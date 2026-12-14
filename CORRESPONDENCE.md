@@ -4443,7 +4443,8 @@ erratum E-4.28-f and the filled gaps recorded with it).
 - **Lemma E.4, (E.13)** (AKM.txt 30295-30347), `QSH.lemma_E_4`. The statement is the book's, in
   integrated form between almost every two times `s ≤ t` (a full-measure set `T ⊆ (t₁, t₂)`), with
   `Λ/(1-ε)`; "`uψ = 0` on `(t₁, t₂) × ∂B_r`" reads as: for a.e. `t` the slice `uψ(·, t)` is in
-  `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`; `ψ` is smooth on an open set containing `B̄_r × (t₁, t₂)`.
+  `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`; `ψ` is smooth on an open set containing `B̄_r × (t₁, t₂)`. This was the
+  statement until card e4wide; it is now `QSH.lemma_E_4_closedBall`, and `QSH.lemma_E_4` is the open-cylinder form below.
 - Reading `ε ∈ (0, ½]` (lc-coord2 ruling, 13 Dec 2026): the extraction of AKM ~30305 lost the interval
   delimiters; the wider reading is taken (the printed proof, Young with `1/(1-ε)`, works at `ε = ½`).
 - Route (the book's): testing with `uψ²` (E.14) is the energy identity `fluxEnergyIdentity` for the
@@ -4462,7 +4463,8 @@ erratum E-4.28-f and the filled gaps recorded with it).
   covers every use of Lemma E.4 in the book. So the ROADMAP row is "in progress" until `ψ` is widened.
 - Widened (card e4wide, route II of the plan, WC; statement lc-chk MATCH + APPROVED-COMMIT 841939f2, approved by lc-coord2;
   route check ra-e4wide): `lemma_E_4 : lemma_E_4_statement d Λ` takes ψ `C^∞` on the open cylinder as printed; the lateral
-  condition is read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))` with the three integrands of (E.13) integrable on `B_r × [s, t]`
+  condition is read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))`, assumed as integrability of `|ψ∇u + u∇ψ|²`, `u²|∇ψ|²` and
+  `u²ψ∂ₜψ` on `B_r × [s, t]` (the integrand `|∇u|²ψ²` follows from these and is not assumed)
   (lc-chk: readings, the print's zero lateral trace AKM 18754-18763 and its integrals; time-local form). The proof generalizes
   the private `energy_main` (split into `energy_step` and `energy_main`); the closed-ball form is the corollary
   `lemma_E_4_closedBall` (old statement token for token), used by the six earlier callers. The row is "proved".
