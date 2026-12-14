@@ -8,15 +8,17 @@ route). For `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, with `N = ‖u‖_{W^{
 `m < 2M`, the family
 `G_ν = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ∂^ν (u ∗ Φ(t, ·)) dt` (`besselFamily`), `|ν| ≤ 2M - m - 1`:
 
-* is in `L^p` with `‖G_ν‖_{L^p} ≤ ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ‖∂^ν (u ∗ Φ(t))‖_{L^p} dt ≤ C N`
-  (Minkowski, `lintegral_rpow_lintegral_le`, and the decay of piece B2, integrable at `t = 0`
-  since `|ν| + m + β < 2M`);
+* is in `L^p` with `‖G_ν‖_{L^p} ≤ ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ‖∂^ν (u ∗ Φ(t))‖_{L^p} dt`
+  (Minkowski, `lintegral_rpow_lintegral_le`), finite by the decay of piece B2, integrable at
+  `t = 0` since `|ν| + m + β < 2M` (`exists_lintegral_eLpNorm_distribHeatFlowDeriv_le`, which
+  gives `‖G_ν‖_{L^p} ≤ C_ν N`);
 * pairs with tests by Fubini (`integral_besselFamily_mul_eq`), so that `G_{iν}` is the weak
   derivative `∂_i G_ν` (the pairing transfer of piece B1) and `G = (G_ν)` is a Sobolev family of
   order `2M - m - 1` (`IsSobolevFamilyLp`);
 * `∫ G_{[]} χ = ⟨u, B_M ∗ χ⟩` for tests `χ` (`integral_besselFamily_nil_mul_eq`).
 
-All of it is collected in `exists_besselFamily`.
+All of it is collected in `exists_besselFamily`, which states the `L^p` bound for `F = G_{[]}`
+only (the bound used in piece B6, through the observation of Proposition D.5).
 -/
 
 open MeasureTheory Filter Set
@@ -37,15 +39,16 @@ def besselFamily (M : ℕ) (S : Finset (List (Fin d))) (f : List (Fin d) → Vec
   ((M - 1)! : ℝ)⁻¹ *
     ∫ t in Ioi (0 : ℝ), t ^ (M - 1) * Real.exp (-t) * distribHeatFlowDeriv S f ν t x
 
-/-- A jointly measurable version of `(t, x) ↦ ∂^ν (u ∗ Φ(t, ·))(x)` on `t > 0`. -/
-theorem exists_measurable_distribHeatFlowDeriv {p : ℝ} {S : Finset (List (Fin d))}
-    {f : List (Fin d) → Vec d → ℝ} (hf : ∀ l ∈ S, MemLp (f l) (ENNReal.ofReal p) volume)
+/-- A jointly measurable version of `(t, x) ↦ ∂^ν (u ∗ Φ(t, ·))(x)` on `t > 0`, for measurable
+`f_l`. -/
+theorem exists_measurable_distribHeatFlowDeriv {S : Finset (List (Fin d))}
+    {f : List (Fin d) → Vec d → ℝ} (hf : ∀ l ∈ S, AEStronglyMeasurable (f l) volume)
     (ν : List (Fin d)) :
     ∃ H : ℝ × Vec d → ℝ, Measurable H ∧
       ∀ t, 0 < t → ∀ x, distribHeatFlowDeriv S f ν t x = H (t, x) := by
   have h : ∀ l : S, ∃ H : ℝ × Vec d → ℝ, Measurable H ∧ ∀ t, 0 < t → ∀ x,
       kconv (heatKernelDeriv t (l.1 ++ ν)) (f l.1) x = H (t, x) := fun l =>
-    exists_measurable_kconv_heatKernelDeriv _ (hf l.1 l.2).aestronglyMeasurable
+    exists_measurable_kconv_heatKernelDeriv _ (hf l.1 l.2)
   choose H hHm hH using h
   refine ⟨fun z => ∑ l : S, H l z, Finset.measurable_sum _ fun l _ => hHm l, fun t ht x => ?_⟩
   simp only [distribHeatFlowDeriv]
@@ -55,7 +58,8 @@ theorem exists_measurable_distribHeatFlowDeriv {p : ℝ} {S : Finset (List (Fin 
 /-! ## The bound in `L^p` -/
 
 /-- `t^{M-1} e^{-t} (t^{-a} + 1)` is integrable on `(0, ∞)` for `a < M`, `M ≥ 1`. -/
-theorem integrableOn_pow_mul_exp_neg_rpow_add_one {M : ℕ} (hM : 1 ≤ M) {a : ℝ} (ha : a < M) :
+private theorem integrableOn_pow_mul_exp_neg_rpow_add_one {M : ℕ} (hM : 1 ≤ M) {a : ℝ}
+    (ha : a < M) :
     IntegrableOn (fun t : ℝ => t ^ (M - 1) * Real.exp (-t) * (t ^ (-a) + 1)) (Ioi 0) := by
   have h1 : IntegrableOn (fun t : ℝ => Real.exp (-t) * t ^ ((M - a) - 1)) (Ioi 0) :=
     Real.GammaIntegral_convergent (by linarith)
@@ -67,16 +71,24 @@ theorem integrableOn_pow_mul_exp_neg_rpow_add_one {M : ℕ} (hM : 1 ≤ M) {a : 
   rw [Pi.add_apply, e, show (M : ℝ) - a - 1 = ((M : ℝ) - 1) + -a by ring, Real.rpow_add ht0]
   ring
 
-/-- **The time integral of the decay of piece B2**: for `|ν| + m + β < 2M` there is `K` with
-`∫_0^∞ t^{M-1} e^{-t} ‖∂^ν (u ∗ Φ(t))‖_{L^p} dt ≤ K ‖u‖_{W^{-(m+β),p}}`. -/
+/-- **The time integral of the decay of piece B2**: for `p ∈ (1, ∞)`, `β ∈ (0, 1)` and
+`|ν| + m + β < 2M` there is `K` with
+`∫_0^∞ t^{M-1} e^{-t} ‖∂^ν (u ∗ Φ(t))‖_{L^p} dt ≤ K ‖u‖_{W^{-(m+β),p}}` for `f_l ∈ L^p`. -/
 theorem exists_lintegral_eLpNorm_distribHeatFlowDeriv_le {p : ℝ} (hp : 1 < p) (m : ℕ) {β : ℝ}
-    (hβ0 : 0 < β) (hβ1 : β < 1) {M : ℕ} (hM : 1 ≤ M) (ν : List (Fin d))
+    (hβ0 : 0 < β) (hβ1 : β < 1) {M : ℕ} (ν : List (Fin d))
     (hν : (ν.length : ℝ) + m + β < 2 * M) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ),
       (∀ l ∈ S, MemLp (f l) (ENNReal.ofReal p) volume) →
       ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
           eLpNorm (distribHeatFlowDeriv S f ν t) (ENNReal.ofReal p) volume ≤
         ENNReal.ofReal K * negativeFractionalSobolevNormDistrib m β p S f := by
+  have hM : 1 ≤ M := by
+    have h0 : (0 : ℝ) < M := by
+      have h1 := Nat.cast_nonneg (α := ℝ) ν.length
+      have h2 := Nat.cast_nonneg (α := ℝ) m
+      linarith
+    have h3 : 0 < M := by exact_mod_cast h0
+    omega
   obtain ⟨C, hC, hD⟩ := exists_eLpNorm_distribHeatFlowDeriv_le (d := d) hp m hβ0 hβ1 ν
   set a : ℝ := ((ν.length : ℝ) + m + β) / 2 with ha
   have haM : a < M := by rw [ha]; linarith
@@ -131,7 +143,8 @@ theorem memLp_besselFamily_of_lintegral {p : ℝ} (hp : 1 < p) (M : ℕ)
           ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
             eLpNorm (distribHeatFlowDeriv S f ν t) (ENNReal.ofReal p) volume := by
   have hp0 : 0 < p := by linarith
-  obtain ⟨H, hHm, hH⟩ := exists_measurable_distribHeatFlowDeriv hf ν
+  obtain ⟨H, hHm, hH⟩ :=
+    exists_measurable_distribHeatFlowDeriv (fun l hl => (hf l hl).aestronglyMeasurable) ν
   have hc0 : 0 ≤ ((M - 1)! : ℝ)⁻¹ := by positivity
   set Fx : Vec d × ℝ → ℝ := fun q => q.2 ^ (M - 1) * Real.exp (-q.2) * H (q.2, q.1) with hFx
   have hFm : Measurable Fx :=
@@ -206,7 +219,8 @@ theorem integral_besselFamily_mul_eq {p : ℝ} (hp : 1 < p) (M : ℕ)
     ∫ x, besselFamily M S f ν x * χ x = ((M - 1)! : ℝ)⁻¹ * ∫ t in Ioi (0 : ℝ),
       t ^ (M - 1) * Real.exp (-t) * ∫ x, distribHeatFlowDeriv S f ν t x * χ x := by
   have hab : p.HolderConjugate (p / (p - 1)) := Real.HolderConjugate.conjExponent hp
-  obtain ⟨H, hHm, hH⟩ := exists_measurable_distribHeatFlowDeriv hf ν
+  obtain ⟨H, hHm, hH⟩ :=
+    exists_measurable_distribHeatFlowDeriv (fun l hl => (hf l hl).aestronglyMeasurable) ν
   have hfin : ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
       (eLpNorm (fun x => H (t, x)) (ENNReal.ofReal p) volume *
         eLpNorm χ (ENNReal.ofReal (p / (p - 1))) volume) < ⊤ := by
@@ -248,8 +262,9 @@ theorem integral_besselFamily_mul_eq {p : ℝ} (hp : 1 < p) (M : ℕ)
         simp only
         rw [hH t ht x]
 
-/-- **The weak derivatives**: `G_{i :: l}` is the weak derivative `∂_i G_l`, by Fubini and the
-pairing transfer (`integral_distribHeatFlowDeriv_mul`), `∂^l ∂_i = ∂_i ∂^l` on tests. -/
+/-- **The weak derivatives**: under the integrability of `memLp_besselFamily_of_lintegral` for `l`
+and for `i :: l`, `G_{i :: l}` is the weak derivative `∂_i G_l`, by Fubini and the pairing
+transfer (`integral_distribHeatFlowDeriv_mul`), `∂^l ∂_i = ∂_i ∂^l` on tests. -/
 theorem hasWeakPartialDerivative_besselFamily {p : ℝ} (hp : 1 < p) (M : ℕ)
     {S : Finset (List (Fin d))} {f : List (Fin d) → Vec d → ℝ}
     (hf : ∀ l ∈ S, MemLp (f l) (ENNReal.ofReal p) volume) (l : List (Fin d)) (i : Fin d)
@@ -287,7 +302,8 @@ theorem hasWeakPartialDerivative_besselFamily {p : ℝ} (hp : 1 < p) (M : ℕ)
     pow_succ]
   ring
 
-/-- **The pairing identity** `∫ G_{[]} χ = ⟨u, B_M ∗ χ⟩` for tests `χ`. -/
+/-- **The pairing identity** `∫ G_{[]} χ = ⟨u, B_M ∗ χ⟩` for tests `χ`, under the integrability
+of `memLp_besselFamily_of_lintegral` for `ν = []`. -/
 theorem integral_besselFamily_nil_mul_eq {p : ℝ} (hp : 1 < p) (M : ℕ)
     {S : Finset (List (Fin d))} {f : List (Fin d) → Vec d → ℝ}
     (hf : ∀ l ∈ S, MemLp (f l) (ENNReal.ofReal p) volume)
@@ -332,7 +348,7 @@ theorem integral_besselFamily_nil_mul_eq {p : ℝ} (hp : 1 < p) (M : ℕ)
 /-- **(R2) The family of `F = (1 - Δ)^{-M} u`**: for `p ∈ (1, ∞)`, `β ∈ (0, 1)` and `m < 2M`
 there is `C` such that for `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, `N = ‖u‖_{W^{-(m+β),p}} < ∞`:
 `(G_ν)` is a Sobolev family of order `2M - m - 1` with `G_{[]} = F`, `∫ F χ = ⟨u, B_M ∗ χ⟩` for
-tests `χ`, and `‖F‖_{L^p} ≤ C N`. -/
+tests `χ`, and `‖F‖_{L^p} ≤ C N` (the `L^p` bound for `F = G_{[]}` only; each `G_ν` is in `L^p`). -/
 theorem exists_besselFamily {p : ℝ} (hp : 1 < p) (m : ℕ) {β : ℝ} (hβ0 : 0 < β) (hβ1 : β < 1)
     {M : ℕ} (hmM : m < 2 * M) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ),
@@ -351,14 +367,14 @@ theorem exists_besselFamily {p : ℝ} (hp : 1 < p) (m : ℕ) {β : ℝ} (hβ0 : 
     have h' : (ν.length : ℝ) + m + 1 ≤ 2 * M := by exact_mod_cast h
     linarith
   obtain ⟨K₀, hK₀, hD₀⟩ := exists_lintegral_eLpNorm_distribHeatFlowDeriv_le (d := d) hp m hβ0 hβ1
-    hM [] (hlen [] (by simp))
+    [] (hlen [] (by simp))
   have hc0 : 0 ≤ ((M - 1)! : ℝ)⁻¹ := by positivity
   refine ⟨((M - 1)! : ℝ)⁻¹ * K₀, mul_nonneg hc0 hK₀, fun S f hf hN => ?_⟩
   have hint : ∀ ν : List (Fin d), ν.length ≤ 2 * M - m - 1 →
       ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
         eLpNorm (distribHeatFlowDeriv S f ν t) (ENNReal.ofReal p) volume < ⊤ := fun ν hν => by
     obtain ⟨K, -, hD⟩ := exists_lintegral_eLpNorm_distribHeatFlowDeriv_le (d := d) hp m hβ0 hβ1
-      hM ν (hlen ν hν)
+      ν (hlen ν hν)
     exact lt_of_le_of_lt (hD S f hf) (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hN)
   have h0 : ([] : List (Fin d)).length ≤ 2 * M - m - 1 := by simp
   refine ⟨⟨rfl, fun ν hν => (memLp_besselFamily_of_lintegral hp M hf ν (hint ν hν)).1,

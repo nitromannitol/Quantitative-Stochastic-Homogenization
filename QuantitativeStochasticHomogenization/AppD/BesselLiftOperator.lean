@@ -17,6 +17,9 @@ route). For `M ≥ 1`, `|w| = 2M` and `r ∈ (1, ∞)`:
 * `exists_fractionalSobolevNorm_kconv_besselKernel_foldr_le`: the same bound on
   `W^{m+σ,r}`, since `B_M ∗ ∂_w` commutes with the derivatives and with translations
   (`fractionalSeminorm_le_of_translate`).
+
+Also Hölder's inequality and the joint integrability on `ℝ^d × (0, ∞)` of the `t`-integrands
+(`integrable_bessel_prod`, `integrable_besselSmooth_prod`), used here and in piece B5.
 -/
 
 open MeasureTheory Filter Set
@@ -57,9 +60,11 @@ theorem integral_mul_heatSmooth_foldr_split {r : ℝ} (hr : 1 < r) {f : Vec d �
   simp only
   rw [heatSmooth_kconv_heatKernelDeriv hs2 hs2 hr.le hf, add_halves]
 
+/-! ## Hölder and joint integrability -/
+
 /-- **Hölder's inequality for the lower integral**:
 `∫ |f| |g| ≤ ‖f‖_{L^a} ‖g‖_{L^b}` for Hölder conjugate `a, b`. -/
-theorem lintegral_enorm_mul_le_eLpNorm_mul {a b : ℝ} (hab : a.HolderConjugate b)
+private theorem lintegral_enorm_mul_le_eLpNorm_mul {a b : ℝ} (hab : a.HolderConjugate b)
     {f g : Vec d → ℝ} (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume) :
     ∫⁻ x, ‖f x‖ₑ * ‖g x‖ₑ ≤
       eLpNorm f (ENNReal.ofReal a) volume * eLpNorm g (ENNReal.ofReal b) volume := by
@@ -72,7 +77,7 @@ theorem lintegral_enorm_mul_le_eLpNorm_mul {a b : ℝ} (hab : a.HolderConjugate 
   simpa only [Pi.mul_apply] using h
 
 /-- `∫_0^∞ t^k e^{-t} dt < ∞` as a lower integral. -/
-theorem lintegral_ofReal_pow_mul_exp_neg_lt_top (k : ℕ) :
+private theorem lintegral_ofReal_pow_mul_exp_neg_lt_top (k : ℕ) :
     ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ k * Real.exp (-t)) < ⊤ := by
   rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_pow_mul_exp_neg k)
     ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun t ht => by
