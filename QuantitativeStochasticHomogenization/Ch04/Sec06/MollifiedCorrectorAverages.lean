@@ -90,7 +90,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 /-- The Gaussian weight at the time `2t` dominates the shifted Gaussian weight at the time `t`
 on the support of `ζ_ε`, `ε² ≤ t`: `ζ_ε(w) Φ(t, y + w) ≤ 2^{d/2} e^{1/4} ζ_ε(w) Φ(2t, y)`. -/
-private theorem scaledMollifier_mul_euclideanHeatKernel_add_le {ε t : ℝ} (hε : 0 < ε)
+theorem mollifiedCorrector_scaledMollifier_mul_euclideanHeatKernel_add_le {ε t : ℝ} (hε : 0 < ε)
     (ht : ε ^ 2 ≤ t) (y w : Vec d) :
     scaledMollifier ε w * euclideanHeatKernel t (y + w) ≤
       (2 : ℝ) ^ ((d : ℝ) / 2) * Real.exp (1 / 4) *
@@ -121,8 +121,8 @@ private theorem scaledMollifier_mul_euclideanHeatKernel_add_le {ε t : ℝ} (hε
 
 /-- From the integrability in (4.2) at the centre `u/ε` and the radius `√(2t)/ε`: the field
 `G(·/ε)_j` is integrable against `Φ(2t, · - u)`. -/
-private theorem integrable_abs_rescaled_mul_euclideanHeatKernel {G : Vec d → Vec d} {ε t : ℝ}
-    (hε : 0 < ε) (ht : 0 < t) (hGm : Measurable G) (j : Fin d) (u : Vec d)
+theorem mollifiedCorrector_integrable_abs_rescaled_mul_euclideanHeatKernel {G : Vec d → Vec d}
+    {ε t : ℝ} (hε : 0 < ε) (ht : 0 < t) (hGm : Measurable G) (j : Fin d) (u : Vec d)
     (hint : Integrable (fun y => heatKernel (ε⁻¹ • u) (ε⁻¹ * Real.sqrt (2 * t)) y • G y)) :
     Integrable (fun x => |G (ε⁻¹ • x) j| * euclideanHeatKernel (2 * t) (x - u)) := by
   have hεi : 0 < ε⁻¹ := inv_pos.mpr hε
@@ -146,8 +146,8 @@ private theorem integrable_abs_rescaled_mul_euclideanHeatKernel {G : Vec d → V
 
 /-- The integrability of `heatAverage_mollifierConv` for `t ≥ ε²`, from the integrability of the
 field against `Φ(2t, · - u)`. -/
-private theorem integrable_mollifier_shift_heatKernel {ε t : ℝ} (hε : 0 < ε) (ht : ε ^ 2 ≤ t)
-    {g : Vec d → ℝ} (hgm : Measurable g) {u : Vec d}
+theorem mollifiedCorrector_integrable_mollifier_shift_heatKernel {ε t : ℝ} (hε : 0 < ε)
+    (ht : ε ^ 2 ≤ t) {g : Vec d → ℝ} (hgm : Measurable g) {u : Vec d}
     (hg : Integrable (fun x => |g x| * euclideanHeatKernel (2 * t) (x - u))) :
     Integrable (Function.uncurry fun x w =>
       scaledMollifier ε w * g (x - w) * euclideanHeatKernel t (x - u))
@@ -163,7 +163,7 @@ private theorem integrable_mollifier_shift_heatKernel {ε t : ℝ} (hε : 0 < ε
       (hc.measurable.comp (measurable_fst.sub_const u))).aestronglyMeasurable
   · obtain ⟨x, w⟩ := p
     have hζ0 := scaledMollifier_nonneg hε w
-    have h := scaledMollifier_mul_euclideanHeatKernel_add_le hε ht (x - w - u) w
+    have h := mollifiedCorrector_scaledMollifier_mul_euclideanHeatKernel_add_le hε ht (x - w - u) w
     have e : x - w - u + w = x - u := by abel
     rw [e] at h
     have hK0 := euclideanHeatKernel_nonneg (lt_of_lt_of_le (by positivity) ht).le (x - u)
@@ -255,9 +255,9 @@ theorem osBound_abs_heatAverage_mollifierConv_rescaled [IsProbabilityMeasure P] 
     exact (measurable_heatAverage_apply hm t u).abs
   refine hA4.of_le_ae hmeas ?_
   filter_upwards [hint] with a ha
-  have hg := integrable_abs_rescaled_mul_euclideanHeatKernel hε ht0 (hGm.comp
+  have hg := mollifiedCorrector_integrable_abs_rescaled_mul_euclideanHeatKernel hε ht0 (hGm.comp
     (measurable_const.prodMk measurable_id)) j u ha
-  have hi := integrable_mollifier_shift_heatKernel hε ht (hga a) hg
+  have hi := mollifiedCorrector_integrable_mollifier_shift_heatKernel hε ht (hga a) hg
   refine (abs_heatAverage_mollifierConv_le hε hi).trans (le_of_eq ?_)
   rw [hμint]
 
