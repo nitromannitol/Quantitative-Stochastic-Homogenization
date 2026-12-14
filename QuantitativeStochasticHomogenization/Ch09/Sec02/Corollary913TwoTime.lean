@@ -95,6 +95,7 @@ theorem log_one_add_sq_rpow_le {r : ℝ} (hr : 0 ≤ r) :
 def logGaussTimeConst (α : ℝ) : ℝ :=
   2 * gaussTimeConst (3 / 2) α 2 + 2 * gaussTimeConst (5 / 4) α 2
 
+/-- The constant of `logGaussTime_integral` is positive. -/
 theorem logGaussTimeConst_pos {α : ℝ} (hα : 0 < α) : 0 < logGaussTimeConst α := by
   have h1 := gaussTimeConst_pos (m := 3 / 2) (n := 2) (by norm_num) (by norm_num) hα
   have h2 := gaussTimeConst_pos (m := 5 / 4) (n := 2) (by norm_num) (by norm_num) hα

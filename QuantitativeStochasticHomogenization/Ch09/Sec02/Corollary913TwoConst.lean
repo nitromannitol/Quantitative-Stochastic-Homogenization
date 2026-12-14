@@ -29,11 +29,6 @@ namespace Corollary913
 
 variable {d : ℕ}
 
-theorem heatKernelOne_sub_pos (z : Vec d) : 0 < euclideanHeatKernel 1 (0 - z) := by
-  unfold euclideanHeatKernel
-  have : 0 < 4 * Real.pi * 1 := by positivity
-  positivity
-
 /-- The limit of `∫_0^T f` as `T → ∞` is `∫_0^∞ f` for `f` integrable on `(0, ∞)`. -/
 theorem limUnder_intervalIntegral_eq {f : ℝ → ℝ} (hf : IntegrableOn f (Ioi 0)) :
     limUnder atTop (fun T : ℝ => ∫ t in (0 : ℝ)..T, f t) = ∫ t in Ioi 0, f t :=
@@ -78,7 +73,7 @@ theorem ae_integrableOn_heatAverage_of_osBound {Ω : Type*} [MeasurableSpace Ω]
     simp only [hw]
     positivity
   have hθpos : ∀ p, 0 < θ p := fun p =>
-    mul_pos (hwpos _ (le_max_right _ _)) (heatKernelOne_sub_pos p.2)
+    mul_pos (hwpos _ (le_max_right _ _)) (euclideanHeatKernel_pos one_pos (0 - p.2))
   have hθint : 0 < ∫ p, θ p ∂μ := by
     refine (integral_pos_iff_support_of_nonneg (fun p => (hθpos p).le) hθi).mpr ?_
     have hsupp : Function.support θ = univ := eq_univ_of_forall fun p => (hθpos p).ne'
@@ -93,7 +88,8 @@ theorem ae_integrableOn_heatAverage_of_osBound {Ω : Type*} [MeasurableSpace Ω]
     have hmeas : Measurable fun a => |F a (max p.1 1) p.2| :=
       continuous_abs.measurable.comp (hF.comp (measurable_id.prodMk hc))
     have h1 : OsBound P (fun a => |F a (max p.1 1) p.2|) σ (w (max p.1 1)) := ⟨hmeas, h.2⟩
-    exact (h1.const_mul (heatKernelOne_sub_pos p.2)).mono_scale (le_of_eq (by simp only [hθ]; ring))
+    exact (h1.const_mul (euclideanHeatKernel_pos one_pos (0 - p.2))).mono_scale
+      (le_of_eq (by simp only [hθ]; ring))
   obtain ⟨hae, -⟩ := osBound_integral_lemmaA4 (P := P) (μ := μ) hXm hX0 hθm hθi hθint hXb
   filter_upwards [hae] with a ha
   have hfub : IntegrableOn (fun t => ∫ z, X (t, z) a) (Ioi 1) := ha.integral_prod_left

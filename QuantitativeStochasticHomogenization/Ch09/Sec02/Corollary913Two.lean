@@ -15,6 +15,10 @@ a.s. `G(x, y) − Ḡ(x − y) + c(y) = ∫_0^∞ (P − P̄)(t, x, y) dt`, and 
 (9.51) in t, with `log^{1/2}(1+t) ⩽ log^{1/2}(1+|x−y|²) + (t/|x−y|²)^{1/4}`. The convergence of
 (8.50) is obtained here a.s. and does not use Nash's estimate (8.59).
 
+In the Lean, the small-time bound of k is the mass bound (E.4) (`green_heatAverage_le`,
+`homogenizedHeatKernel_heatAverage_pole_le`), and the logarithm inequality is used with a factor 2
+on its second term (`log_rpow_half_le`).
+
 (Route checked by lc-chk2, teams/C/batches/c913t-route.md, '## Verdict c913t'.)
 
 Pieces: `Corollary913TwoTime` (the time integral with `log^{1/2}(1 + t)`), `Corollary913TwoBar`
