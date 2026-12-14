@@ -20,7 +20,7 @@ random scale `X_s` is the maximum of the scales of Theorem 8.7 (the base case), 
 deterministic forms `caloricImplication346_holds`, `caloric_implication_347`,
 `caloric_implication_348` and `caloric_implication_349`; the thresholds `H(k)` and the constants
 are chosen before the law. Below `H(k)` the constants are enlarged (AKM 5984-5988: "if `X_s ≤ H`,
-we may simply enlarge the constant in each statement"): by `H^{(d+2)/2} C H^k` for `(i)_k` and
+we may simply enlarge the constant in each statement"): by `H^{(d+2)/2} C_g H^k` for `(i)_k` and
 `(ii)_k` (`enlarge_poly_cyl`), and by `H^{(d+2)/2} H^{k+1}` for `(iii)_k`, with `φ = 0` when
 `R < H` and the estimate at `r' = H` when `r < H ≤ R` (`enlarge_iii_cyl`).
 -/
@@ -266,6 +266,158 @@ private theorem enlarge_iii_cyl {a : CoefficientField d Λ} {k : ℕ} {X H C : �
           le_mul_of_one_le_left (by positivity) (by linarith)
       _ = _ := by ring
 
+/-- The conclusions of Theorem 8.7 (the base case), of the parabolic (3.50) (with the exponent
+`δ`) and of the parabolic (3.52) (with the exponent `γ`) for one coefficient field `a` above `X`,
+with `A` the homogenized matrix. -/
+private def G812 (C₀ δ γ : ℝ) (θ C5 C52 : ℕ → ℝ) (a : CoefficientField d Λ) (A : Mat d)
+    (X : ℝ) : Prop :=
+  (A.transpose = A ∧ HomogenizedMatrixBounds A Λ) ∧
+  (CI a A 0 X C₀ δ ∧ CII a A 0 X C₀ δ ∧ CIIIp a 0 X C₀ δ) ∧
+  (∀ (k : ℕ) (r : ℝ), X ≤ r → ∀ v, IsCaloricCylinder a r v →
+    caloricFlatness A k v (θ k * r) ≤
+      1 / 4 * θ k ^ ((k : ℝ) + 1 - δ / 2) * caloricFlatness A k v r +
+        C5 k * r ^ (-δ) * scalarRms volume (parabolicCylinder d r) v) ∧
+  (∀ (k : ℕ) (r : ℝ), X ≤ r → ∀ q ∈ caloricPolys A k, ∃ u, IsCaloricCylinder a r u ∧
+    scalarRms volume (parabolicCylinder d r) (fun z => u z - q z) ≤
+      C52 k * r ^ (-γ) * scalarRms volume (parabolicCylinder d r) q)
+
+/-- `(i)_k`, `(ii)_k` and `(iii')_k` above `r₀ = X ∨ H(k)`, (3.43), by induction on `k`, with the
+deterministic implications (3.46)-(3.48); `H(k)` and the constant are chosen before the law. -/
+private theorem key_t812 (hd0 : 0 < d) (hΛ : 1 < Λ) {C₀ δ γ : ℝ} {θ C5 C52 : ℕ → ℝ}
+    (hC₀ : 0 ≤ C₀) (hδ0 : 0 < δ) (hδ1 : δ < 1) (hδγ : δ ≤ γ)
+    (hθC : ∀ k, 0 < θ k ∧ θ k < 1 / 2 ∧ 0 < C5 k) (hC52 : ∀ k, 0 ≤ C52 k) (k : ℕ) :
+    ∃ H C : ℝ, 1 ≤ H ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d)
+      (X : ℝ), 1 ≤ X → G812 C₀ δ γ θ C5 C52 a A X →
+      CI a A k (max X H) C δ ∧ CII a A k (max X H) C δ ∧ CIIIp a k (max X H) C δ := by
+  induction k with
+  | zero =>
+    refine ⟨1, C₀, le_rfl, hC₀, fun a A X hX hg => ?_⟩
+    unfold G812 at hg
+    rw [max_eq_left hX]
+    exact hg.2.1
+  | succ k ih =>
+    obtain ⟨H, C, hH, hC, ih⟩ := ih
+    -- the constants of (3.46)
+    obtain ⟨Cii, H46, hCii, hH46, h346⟩ := caloricImplication346_holds hd0 hΛ.le
+      (k := k + 1) (by omega) δ (C52 (k + 1)) C C C hδ0 hδ1 (hC52 _) hC hC hC
+    -- the constants of (3.47), with the conditions (3.55) and (3.59)
+    obtain ⟨Cp, hCp, C₂₇, hC₂₇, h347⟩ := caloric_implication_347 d hΛ.le (k + 1) (by omega)
+    obtain ⟨hθ0, hθ1, hC50⟩ := hθC (k + 1 + 1)
+    have htδ : 0 < 1 - θ (k + 1 + 1) ^ δ :=
+      sub_pos.2 (Real.rpow_lt_one hθ0.le (by linarith) hδ0)
+    obtain ⟨H₁, hH₁, hS₁⟩ := exists_scale_rpow_le
+      (C5 (k + 1 + 1) * (θ (k + 1 + 1) ^ (k + 1 + 1))⁻¹) (by norm_num : (0 : ℝ) < 1 / 4) hδ0
+    obtain ⟨H₂, hH₂, hS₂⟩ := exists_scale_rpow_le
+      (caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) /
+        (1 - θ (k + 1 + 1) ^ δ)) (by norm_num : (0 : ℝ) < 1 / 2) hδ0
+    obtain ⟨CI', hCI'⟩ : ∃ CI' : ℝ, CI' = Cii * C₂₇ + C * (1 + C₂₇) := ⟨_, rfl⟩
+    have hCI0 : 0 ≤ CI' := by rw [hCI']; positivity
+    -- the constants of (3.48), with the conditions (3.72)
+    obtain ⟨Cg, hCg, h348⟩ := caloric_implication_348 d hΛ.le (k + 1)
+    obtain ⟨hθ'0, hθ'1, -⟩ := hθC (k + 1)
+    have hβ : 0 < θ (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) := Real.rpow_pos_of_pos hθ'0 _
+    obtain ⟨H₃, hH₃, hS₃⟩ := exists_scale_rpow_le (C5 (k + 1))
+      (by positivity : 0 < 1 / 8 * θ (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2)) hδ0
+    obtain ⟨H₄, hH₄, hS₄⟩ := exists_scale_rpow_le
+      (Cii * (Real.sqrt ((1 / θ (k + 1)) ^ (d + 2)) + 1))
+      (by positivity : 0 < 1 / 2 * θ (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2)) hδ0
+    obtain ⟨H₅, hH₅, hS₅⟩ := exists_scale_rpow_le CI' (by norm_num : (0 : ℝ) < 1 / 2) hδ0
+    obtain ⟨D, hD⟩ : ∃ D : ℝ, D = caloric348Constant d (θ (k + 1))
+        (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) (1 - δ / 2) Cg := ⟨_, rfl⟩
+    have hD0 : 0 ≤ D := by
+      rw [hD]; exact caloric348Constant_nonneg hθ'0 (by linarith) hCg _
+    obtain ⟨Hn, hHn⟩ : ∃ Hn : ℝ,
+        Hn = max (max H H46) (max (max H₁ H₂) (max H₃ (max H₄ H₅))) := ⟨_, rfl⟩
+    have hHHn : H ≤ Hn := by rw [hHn]; exact le_max_of_le_left (le_max_left _ _)
+    refine ⟨Hn, max (max Cii CI') D, hH.trans hHHn, le_max_of_le_right hD0,
+      fun a A X hX hg => ?_⟩
+    obtain ⟨hI, hII, hIII⟩ := ih a A X hX hg
+    unfold G812 at hg
+    obtain ⟨⟨hAs, hbA⟩, -, h50a, h52a⟩ := hg
+    obtain ⟨r₀, hr₀⟩ : ∃ r₀, r₀ = max X Hn := ⟨_, rfl⟩
+    rw [← hr₀]
+    have hXr : X ≤ r₀ := by rw [hr₀]; exact le_max_left _ _
+    have hHnr : Hn ≤ r₀ := by rw [hr₀]; exact le_max_right _ _
+    have hr₀1 : 1 ≤ r₀ := hX.trans hXr
+    have hr₀0 : 0 < r₀ := by linarith
+    have hmr : max X H ≤ r₀ := max_le hXr (hHHn.trans hHnr)
+    have hH46r : H46 ≤ r₀ :=
+      le_trans (by rw [hHn]; exact le_max_of_le_left (le_max_right _ _)) hHnr
+    have hH₁r : H₁ ≤ r₀ := le_trans (by
+      rw [hHn]; exact le_max_of_le_right (le_max_of_le_left (le_max_left _ _))) hHnr
+    have hH₂r : H₂ ≤ r₀ := le_trans (by
+      rw [hHn]; exact le_max_of_le_right (le_max_of_le_left (le_max_right _ _))) hHnr
+    have hH₃r : H₃ ≤ r₀ := le_trans (by
+      rw [hHn]; exact le_max_of_le_right (le_max_of_le_right (le_max_left _ _))) hHnr
+    have hH₄r : H₄ ≤ r₀ := le_trans (by
+      rw [hHn]
+      exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_left _ _))))
+      hHnr
+    have hH₅r : H₅ ≤ r₀ := le_trans (by
+      rw [hHn]
+      exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_right _ _))))
+      hHnr
+    have hm0 : 0 ≤ max X H := by linarith [le_max_left X H]
+    have hI' := ci_mono hI hm0 hmr le_rfl
+    have hII' := cii_mono hII hm0 hmr le_rfl
+    have hIII' := ciiip_mono hIII hm0 hmr le_rfl
+    -- (3.46): `(ii)_{k+1}`
+    have hII1 : CII a A (k + 1) r₀ Cii δ := h346 a A hAs hbA r₀ hH46r
+      (fun r hr q hq => by
+        obtain ⟨u, hu, hb⟩ := h52a (k + 1) r (hXr.trans hr) q hq
+        exact ⟨u, hu, hb.trans (mul_le_mul_of_nonneg_right
+          (mul_rpow_neg_le_of_le (hC52 _) (hr₀1.trans hr) hδγ) (srms_nonneg_t812 _ _))⟩)
+      hI' hII' hIII'
+    -- (3.47): `(i)_{k+1}`
+    have h359 : caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) *
+        (r₀ ^ (-δ) / (1 - θ (k + 1 + 1) ^ δ)) ≤ 1 / 2 := by
+      have h := hS₂ r₀ hH₂r
+      calc caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) *
+            (r₀ ^ (-δ) / (1 - θ (k + 1 + 1) ^ δ))
+          = caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) /
+            (1 - θ (k + 1 + 1) ^ δ) * r₀ ^ (-δ) := by ring
+        _ ≤ 1 / 2 := h
+    have hI1 : CI a A (k + 1) r₀ CI' δ := by
+      rw [hCI']
+      exact h347 a A hAs hbA (θ (k + 1 + 1)) (C5 (k + 1 + 1)) δ r₀ C Cii hθ0 (by linarith)
+        hC50.le hδ0 hδ1 hr₀0 hC hCii
+        (fun r hr v hv => by
+          have h := h50a (k + 1 + 1) r (hXr.trans hr) v hv
+          exact_mod_cast h)
+        (hS₁ r₀ hH₁r) h359 hI' hII1
+    -- (3.48): `(iii')_{k+1}`
+    have hIII1 : CIIIp a (k + 1) r₀ D δ := by
+      rw [hD]
+      exact h348 a A hAs hbA r₀ (θ (k + 1)) δ (C5 (k + 1)) CI' Cii hr₀0 hθ'0 (by linarith)
+        hδ0 hδ1.le hCI0 hCii (fun r hr v hv => h50a (k + 1) r (hXr.trans hr) v hv) hI1 hII1
+        (hS₃ r₀ hH₃r) ((le_of_eq (by ring)).trans (hS₄ r₀ hH₄r)) (hS₅ r₀ hH₅r)
+    exact ⟨ci_mono hI1 hr₀0.le le_rfl (le_max_of_le_left (le_max_right _ _)),
+      cii_mono hII1 hr₀0.le le_rfl (le_max_of_le_left (le_max_left _ _)),
+      ciiip_mono hIII1 hr₀0.le le_rfl (le_max_right _ _)⟩
+
+/-- (3.49): `(iii)_k` above `X ∨ H'(k)`, from level `k + 1` of `key_t812`. -/
+private theorem key3_t812 (hd0 : 0 < d) (hΛ : 1 < Λ) {C₀ δ γ : ℝ} {θ C5 C52 : ℕ → ℝ}
+    (hC₀ : 0 ≤ C₀) (hδ0 : 0 < δ) (hδ1 : δ < 1) (hδγ : δ ≤ γ)
+    (hθC : ∀ k, 0 < θ k ∧ θ k < 1 / 2 ∧ 0 < C5 k) (hC52 : ∀ k, 0 ≤ C52 k) (k : ℕ) :
+    ∃ H C : ℝ, 1 ≤ H ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d)
+      (X : ℝ), 1 ≤ X → G812 C₀ δ γ θ C5 C52 a A X → CIII a k (max X H) C := by
+  obtain ⟨H, C, hH, hC, hk⟩ := key_t812 hd0 hΛ hC₀ hδ0 hδ1 hδγ hθC hC52 (k + 1)
+  obtain ⟨H₆, hH₆, hS₆⟩ := exists_scale_rpow_le C (by norm_num : (0 : ℝ) < 1 / 2) hδ0
+  obtain ⟨C₂₇, hC₂₇, h349⟩ := caloric_implication_349 d hΛ.le k
+  refine ⟨max H H₆, C + 2 * (1 + C) * C₂₇ * (1 + C), le_max_of_le_left hH, by positivity,
+    fun a A X hX hg => ?_⟩
+  obtain ⟨hI, hII, hIII⟩ := hk a A X hX hg
+  unfold G812 at hg
+  obtain ⟨⟨hAs, hbA⟩, -⟩ := hg
+  have hm : max X H ≤ max X (max H H₆) := max_le_max le_rfl (le_max_left _ _)
+  have hm0 : 0 ≤ max X H := by linarith [le_max_left X H]
+  have hr1 : 1 ≤ max X (max H H₆) := hX.trans (le_max_left _ _)
+  intro R hR u hu
+  exact h349 a A hAs hbA (max X (max H H₆)) δ C C C hr1 hδ0 (by linarith) hC hC hC
+    (hS₆ _ ((le_max_right H H₆).trans (le_max_right _ _)))
+    (ciiip_mono hIII hm0 hm le_rfl) (ci_mono hI hm0 hm le_rfl) (cii_mono hII hm0 hm le_rfl)
+    R hR u hu
+
 /-- **Theorem 8.12 with one exponent and one random scale** (AKM 19785-19814), the printed form
 `theorem_8_12_statement` (erratum qa-145: the constants depend on `s`): for `d ≥ 2`, `Λ > 1` and
 `s ∈ (0, d)` there are `δ(s, d, Λ) ∈ (0, ½]`, constants `C(s, k, d, Λ)` for every `k` and
@@ -299,150 +451,9 @@ theorem theorem_8_12 {s : ℝ} : theorem_8_12_statement d Λ s := by
   have hδ2 : δ ≤ 1 / 2 := hδδ₀.trans hδ₀2
   have hδ1 : δ < 1 := by linarith
   obtain ⟨θ, C5, CX5, hCX5, hθC, h50⟩ := h50all δ hδ0 hδδ₀
-  -- the conclusions of the three results above, for one coefficient field above `X`
-  obtain ⟨G, hG⟩ : ∃ G : CoefficientField d Λ → Mat d → ℝ → Prop, G = fun a A X =>
-      (A.transpose = A ∧ HomogenizedMatrixBounds A Λ) ∧
-      (CI a A 0 X C₀ δ ∧ CII a A 0 X C₀ δ ∧ CIIIp a 0 X C₀ δ) ∧
-      (∀ (k : ℕ) (r : ℝ), X ≤ r → ∀ v, IsCaloricCylinder a r v →
-        caloricFlatness A k v (θ k * r) ≤
-          1 / 4 * θ k ^ ((k : ℝ) + 1 - δ / 2) * caloricFlatness A k v r +
-            C5 k * r ^ (-δ) * scalarRms volume (parabolicCylinder d r) v) ∧
-      (∀ (k : ℕ) (r : ℝ), X ≤ r → ∀ q ∈ caloricPolys A k, ∃ u, IsCaloricCylinder a r u ∧
-        scalarRms volume (parabolicCylinder d r) (fun z => u z - q z) ≤
-          C52 k * r ^ (-γ) * scalarRms volume (parabolicCylinder d r) q) := ⟨_, rfl⟩
-  -- `(i)_k`, `(ii)_k` and `(iii')_k` above `r₀ = X ∨ H(k)`, (3.43), by induction on `k`
-  have key : ∀ k : ℕ, ∃ H C : ℝ, 1 ≤ H ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d)
-      (X : ℝ), 1 ≤ X → G a A X →
-      CI a A k (max X H) C δ ∧ CII a A k (max X H) C δ ∧ CIIIp a k (max X H) C δ := by
-    intro k
-    induction k with
-    | zero =>
-      refine ⟨1, C₀, le_rfl, hC₀, fun a A X hX hg => ?_⟩
-      rw [hG] at hg
-      rw [max_eq_left hX]
-      exact hg.2.1
-    | succ k ih =>
-      obtain ⟨H, C, hH, hC, ih⟩ := ih
-      -- the constants of (3.46)
-      obtain ⟨Cii, H46, hCii, hH46, h346⟩ := caloricImplication346_holds hd0 hΛ.le
-        (k := k + 1) (by omega) δ (C52 (k + 1)) C C C hδ0 hδ1 (hC52 _) hC hC hC
-      -- the constants of (3.47), with the conditions (3.55) and (3.59)
-      obtain ⟨Cp, hCp, C₂₇, hC₂₇, h347⟩ := caloric_implication_347 d hΛ.le (k + 1) (by omega)
-      obtain ⟨hθ0, hθ1, hC50⟩ := hθC (k + 1 + 1)
-      have htδ : 0 < 1 - θ (k + 1 + 1) ^ δ :=
-        sub_pos.2 (Real.rpow_lt_one hθ0.le (by linarith) hδ0)
-      obtain ⟨H₁, hH₁, hS₁⟩ := exists_scale_rpow_le
-        (C5 (k + 1 + 1) * (θ (k + 1 + 1) ^ (k + 1 + 1))⁻¹) (by norm_num : (0 : ℝ) < 1 / 4) hδ0
-      obtain ⟨H₂, hH₂, hS₂⟩ := exists_scale_rpow_le
-        (caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) /
-          (1 - θ (k + 1 + 1) ^ δ)) (by norm_num : (0 : ℝ) < 1 / 2) hδ0
-      obtain ⟨CI', hCI'⟩ : ∃ CI' : ℝ, CI' = Cii * C₂₇ + C * (1 + C₂₇) := ⟨_, rfl⟩
-      have hCI0 : 0 ≤ CI' := by rw [hCI']; positivity
-      -- the constants of (3.48), with the conditions (3.72)
-      obtain ⟨Cg, hCg, h348⟩ := caloric_implication_348 d hΛ.le (k + 1)
-      obtain ⟨hθ'0, hθ'1, -⟩ := hθC (k + 1)
-      have hβ : 0 < θ (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) := Real.rpow_pos_of_pos hθ'0 _
-      obtain ⟨H₃, hH₃, hS₃⟩ := exists_scale_rpow_le (C5 (k + 1))
-        (by positivity : 0 < 1 / 8 * θ (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2)) hδ0
-      obtain ⟨H₄, hH₄, hS₄⟩ := exists_scale_rpow_le
-        (Cii * (Real.sqrt ((1 / θ (k + 1)) ^ (d + 2)) + 1))
-        (by positivity : 0 < 1 / 2 * θ (k + 1) ^ (((k + 1 : ℕ) : ℝ) + 1 - δ / 2)) hδ0
-      obtain ⟨H₅, hH₅, hS₅⟩ := exists_scale_rpow_le CI' (by norm_num : (0 : ℝ) < 1 / 2) hδ0
-      obtain ⟨D, hD⟩ : ∃ D : ℝ, D = caloric348Constant d (θ (k + 1))
-          (((k + 1 : ℕ) : ℝ) + 1 - δ / 2) (1 - δ / 2) Cg := ⟨_, rfl⟩
-      have hD0 : 0 ≤ D := by
-        rw [hD]; exact caloric348Constant_nonneg hθ'0 (by linarith) hCg _
-      obtain ⟨Hn, hHn⟩ : ∃ Hn : ℝ,
-          Hn = max (max H H46) (max (max H₁ H₂) (max H₃ (max H₄ H₅))) := ⟨_, rfl⟩
-      have hHHn : H ≤ Hn := by rw [hHn]; exact le_max_of_le_left (le_max_left _ _)
-      refine ⟨Hn, max (max Cii CI') D, hH.trans hHHn, le_max_of_le_right hD0,
-        fun a A X hX hg => ?_⟩
-      obtain ⟨hI, hII, hIII⟩ := ih a A X hX hg
-      rw [hG] at hg
-      obtain ⟨⟨hAs, hbA⟩, -, h50a, h52a⟩ := hg
-      obtain ⟨r₀, hr₀⟩ : ∃ r₀, r₀ = max X Hn := ⟨_, rfl⟩
-      rw [← hr₀]
-      have hXr : X ≤ r₀ := by rw [hr₀]; exact le_max_left _ _
-      have hHnr : Hn ≤ r₀ := by rw [hr₀]; exact le_max_right _ _
-      have hr₀1 : 1 ≤ r₀ := hX.trans hXr
-      have hr₀0 : 0 < r₀ := by linarith
-      have hmr : max X H ≤ r₀ := max_le hXr (hHHn.trans hHnr)
-      have hH46r : H46 ≤ r₀ :=
-        le_trans (by rw [hHn]; exact le_max_of_le_left (le_max_right _ _)) hHnr
-      have hH₁r : H₁ ≤ r₀ := le_trans (by
-        rw [hHn]; exact le_max_of_le_right (le_max_of_le_left (le_max_left _ _))) hHnr
-      have hH₂r : H₂ ≤ r₀ := le_trans (by
-        rw [hHn]; exact le_max_of_le_right (le_max_of_le_left (le_max_right _ _))) hHnr
-      have hH₃r : H₃ ≤ r₀ := le_trans (by
-        rw [hHn]; exact le_max_of_le_right (le_max_of_le_right (le_max_left _ _))) hHnr
-      have hH₄r : H₄ ≤ r₀ := le_trans (by
-        rw [hHn]
-        exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_left _ _))))
-        hHnr
-      have hH₅r : H₅ ≤ r₀ := le_trans (by
-        rw [hHn]
-        exact le_max_of_le_right (le_max_of_le_right (le_max_of_le_right (le_max_right _ _))))
-        hHnr
-      have hm0 : 0 ≤ max X H := by linarith [le_max_left X H]
-      have hI' := ci_mono hI hm0 hmr le_rfl
-      have hII' := cii_mono hII hm0 hmr le_rfl
-      have hIII' := ciiip_mono hIII hm0 hmr le_rfl
-      -- (3.46): `(ii)_{k+1}`
-      have hII1 : CII a A (k + 1) r₀ Cii δ := h346 a A hAs hbA r₀ hH46r
-        (fun r hr q hq => by
-          obtain ⟨u, hu, hb⟩ := h52a (k + 1) r (hXr.trans hr) q hq
-          exact ⟨u, hu, hb.trans (mul_le_mul_of_nonneg_right
-            (mul_rpow_neg_le_of_le (hC52 _) (hr₀1.trans hr) hδγ) (srms_nonneg_t812 _ _))⟩)
-        hI' hII' hIII'
-      -- (3.47): `(i)_{k+1}`
-      have h359 : caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) *
-          (r₀ ^ (-δ) / (1 - θ (k + 1 + 1) ^ δ)) ≤ 1 / 2 := by
-        have h := hS₂ r₀ hH₂r
-        calc caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) *
-              (r₀ ^ (-δ) / (1 - θ (k + 1 + 1) ^ δ))
-            = caloric360Constant d (k + 1) Cp (θ (k + 1 + 1)) (C5 (k + 1 + 1)) /
-              (1 - θ (k + 1 + 1) ^ δ) * r₀ ^ (-δ) := by ring
-          _ ≤ 1 / 2 := h
-      have hI1 : CI a A (k + 1) r₀ CI' δ := by
-        rw [hCI']
-        exact h347 a A hAs hbA (θ (k + 1 + 1)) (C5 (k + 1 + 1)) δ r₀ C Cii hθ0 (by linarith)
-          hC50.le hδ0 hδ1 hr₀0 hC hCii
-          (fun r hr v hv => by
-            have h := h50a (k + 1 + 1) r (hXr.trans hr) v hv
-            exact_mod_cast h)
-          (hS₁ r₀ hH₁r) h359 hI' hII1
-      -- (3.48): `(iii')_{k+1}`
-      have hIII1 : CIIIp a (k + 1) r₀ D δ := by
-        rw [hD]
-        exact h348 a A hAs hbA r₀ (θ (k + 1)) δ (C5 (k + 1)) CI' Cii hr₀0 hθ'0 (by linarith)
-          hδ0 hδ1.le hCI0 hCii (fun r hr v hv => h50a (k + 1) r (hXr.trans hr) v hv) hI1 hII1
-          (hS₃ r₀ hH₃r) ((le_of_eq (by ring)).trans (hS₄ r₀ hH₄r)) (hS₅ r₀ hH₅r)
-      exact ⟨ci_mono hI1 hr₀0.le le_rfl (le_max_of_le_left (le_max_right _ _)),
-        cii_mono hII1 hr₀0.le le_rfl (le_max_of_le_left (le_max_left _ _)),
-        ciiip_mono hIII1 hr₀0.le le_rfl (le_max_right _ _)⟩
-  -- (3.49): `(iii)_k` above `X ∨ H'(k)`
-  have key3 : ∀ k : ℕ, ∃ H C : ℝ, 1 ≤ H ∧ 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (A : Mat d)
-      (X : ℝ), 1 ≤ X → G a A X → CIII a k (max X H) C := by
-    intro k
-    obtain ⟨H, C, hH, hC, hk⟩ := key (k + 1)
-    obtain ⟨H₆, hH₆, hS₆⟩ := exists_scale_rpow_le C (by norm_num : (0 : ℝ) < 1 / 2) hδ0
-    obtain ⟨C₂₇, hC₂₇, h349⟩ := caloric_implication_349 d hΛ.le k
-    refine ⟨max H H₆, C + 2 * (1 + C) * C₂₇ * (1 + C), le_max_of_le_left hH, by positivity,
-      fun a A X hX hg => ?_⟩
-    obtain ⟨hI, hII, hIII⟩ := hk a A X hX hg
-    rw [hG] at hg
-    obtain ⟨⟨hAs, hbA⟩, -⟩ := hg
-    have hm : max X H ≤ max X (max H H₆) := max_le_max le_rfl (le_max_left _ _)
-    have hm0 : 0 ≤ max X H := by linarith [le_max_left X H]
-    have hr1 : 1 ≤ max X (max H H₆) := hX.trans (le_max_left _ _)
-    intro R hR u hu
-    exact h349 a A hAs hbA (max X (max H H₆)) δ C C C hr1 hδ0 (by linarith) hC hC hC
-      (hS₆ _ ((le_max_right H H₆).trans (le_max_right _ _)))
-      (ciiip_mono hIII hm0 hm le_rfl) (ci_mono hI hm0 hm le_rfl) (cii_mono hII hm0 hm le_rfl)
-      R hR u hu
   -- the constants, before the law, enlarged below `H(k)`
-  choose H C hH hC hkey using key
-  choose H3 C3 hH3 hC3 hkey3 using key3
+  choose H C hH hC hkey using key_t812 hd0 hΛ hC₀ hδ0 hδ1 hδγ hθC hC52
+  choose H3 C3 hH3 hC3 hkey3 using key3_t812 hd0 hΛ hC₀ hδ0 hδ1 hδγ hθC hC52
   choose Cgr hCgr hgrow using fun k : ℕ => caloricPolys_scalarRms_growth d hΛ.le k
   have hE3 : ∀ k, 0 ≤ (C3 k + 1) * Real.sqrt (H3 k ^ (d + 2)) * H3 k ^ (k + 1) := fun k =>
     mul_nonneg (mul_nonneg (by linarith [hC3 k]) (Real.sqrt_nonneg _))
@@ -465,8 +476,8 @@ theorem theorem_8_12 {s : ℝ} : theorem_8_12_statement d Λ s := by
   have hX5s : X₅ a ≤ Xs := by rw [hXs]; exact le_max_of_le_left (le_max_right _ _)
   have hX2s : X₂ a ≤ Xs := by rw [hXs]; exact le_max_right _ _
   have hXs1 : 1 ≤ Xs := (hX₀1 a).trans hX0s
-  have hg : G a (homogenizedMatrix P) Xs := by
-    rw [hG]
+  have hg : G812 C₀ δ γ θ C5 C52 a (homogenizedMatrix P) Xs := by
+    unfold G812
     refine ⟨⟨hAs, hbA⟩, ?_, fun k r hr v hv => ha5 k r (hX5s.trans hr) v hv,
       fun k r hr q hq => ha2 k r (hX2s.trans hr) q hq⟩
     rw [hC₀def]
