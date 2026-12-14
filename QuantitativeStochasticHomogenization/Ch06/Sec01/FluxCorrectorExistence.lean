@@ -138,7 +138,7 @@ theorem ae_heatFormulaHypotheses_representativeFlux (hd : 2 ≤ d) (hK : 1 < K)
     (hP : LawHypotheses P) (he : euclideanNorm e = 1) (φ : Corrector P e) :
     ∀ᵐ a ∂P, HeatFormulaHypotheses (representativeFlux φ a) := by
   have hK1 : 1 ≤ K := hK.le
-  obtain ⟨β, C, hβ, hC, hbounds⟩ := exists_corrector_bounds d hd K hK
+  obtain ⟨β, C, hβ, hC, hbounds⟩ := exists_corrector_bounds_highContrast d hd K hK
   obtain ⟨Cs, hCs, hX⟩ := hbounds 1 one_pos (by exact_mod_cast (show 1 < d by omega))
   obtain ⟨X, hXm, -, hX1, hXbd⟩ := hX P hP
   obtain ⟨κ, hκ, hpair⟩ := exists_hasScalePairingBound_flux d hd K hK

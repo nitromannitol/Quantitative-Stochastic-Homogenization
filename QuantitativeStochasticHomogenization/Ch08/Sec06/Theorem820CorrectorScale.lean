@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBounds
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUniformOscillation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPotentialTranslation
 import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
+import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBoundsLemma317
 
 /-!
 # Theorem 8.20: (3.85) and (6.13) above the lattice scale, from the library

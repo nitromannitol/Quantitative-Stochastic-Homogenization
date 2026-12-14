@@ -340,8 +340,10 @@ following property. For every law and every unit slope `e`, a random radius `X �
 every corrector `φ` of slope `e` satisfies
 `‖φ - (φ)_{B_r}‖_{L²(B_r)} ≤ C r^(1 - β(d-s))` and `‖∇φ‖_{L²(B_r)} ≤ C`, almost surely
 (normalized norms). This is the scalar part of Armstrong, Kuusi and Mourrat, Lemma 3.17,
-(3.85)–(3.86). -/
-theorem exists_corrector_bounds (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
+(3.85)–(3.86), by the high-contrast route. The same statement from the printed Lemma 3.17 is
+`exists_corrector_bounds` (Lemma317AllCorrectors.lean); this form is kept for
+`ae_heatFormulaHypotheses_representativeFlux`, which lies below Lemma 3.17 in the imports. -/
+theorem exists_corrector_bounds_highContrast (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
     ∃ β C : ℝ, 0 < β ∧ 0 < C ∧ ∀ s : ℝ, 0 < s → s < d → ∃ Cs : ℝ, 0 < Cs ∧
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
         ∃ X : CoefficientField d K → ℝ, Measurable X ∧ OsBound P X s Cs ∧ (∀ a, 1 ≤ X a) ∧

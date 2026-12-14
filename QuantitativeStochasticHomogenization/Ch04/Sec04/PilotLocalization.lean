@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalization
 import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizationEstimateReduction
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCommutatorLinear
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalizationLemma317
 
 /-!
 # Proposition 4.11 at the exponents of the bootstrap from the single-slope estimate

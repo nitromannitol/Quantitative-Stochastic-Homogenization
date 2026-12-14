@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationScales
+import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBoundsLemma317
 
 /-!
 # The observation of the smoothed correctors from the linear estimate

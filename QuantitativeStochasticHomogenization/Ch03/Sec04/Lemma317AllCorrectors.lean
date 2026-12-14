@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, Lemma 3.17 (AKM 6974-7056): for `r ≥ X_s` and `e 
 oscillation term of (3.85) is at most `C r^{1-β(d-s)}`, and (3.86) `‖∇φ_e‖_{L̲²(B_r)} ≤ C`.
 
 `lemma_3_17` states these for the correctors `S.linearize.corrector e` of one homogenization
-data `S`. `exists_corrector_bounds_printed` states them for every corrector `φ : Corrector P e`.
+data `S`. `exists_corrector_bounds` states them for every corrector `φ : Corrector P e`.
 The passage is the uniqueness of Lemma 3.16 (AKM 6939-6948): the corrector is determined, up to
 an additive constant, by membership of `ℓ_e + φ_e` in `A₁` and sublinearity. The oscillation and
 `∇φ` do not see the constant.
@@ -16,7 +16,7 @@ an additive constant, by membership of `ℓ_e + φ_e` in `A₁` and sublinearity
   a constant, with almost everywhere equal gradients, by (i)₀ of Theorem 3.8
   (`IsSlopeCorrected.ae_eq_add_const`).
 * `ballOscillation_eq_of_ae_eq_add_const`: the oscillation does not see an additive constant.
-* `exists_corrector_bounds_printed`: the statement of `exists_corrector_bounds`
+* `exists_corrector_bounds`: the statement of `exists_corrector_bounds_highContrast`
   (Ch06/Sec01/HighContrastEnergyBounds.lean), verbatim, from `lemma_3_17` with one `S` fixed by
   `homogenizationDataExists` before the scale.
 -/
@@ -97,12 +97,12 @@ theorem ballOscillation_eq_of_ae_eq_add_const {f g : Vec d → ℝ} {c r : ℝ} 
   ring
 
 /-- **`exists_corrector_bounds` from the printed Lemma 3.17** (AKM 6974-6991, proof 6993-7056),
-with the statement of `exists_corrector_bounds` (HighContrastEnergyBounds.lean) verbatim. One
-`S` is fixed by `homogenizationDataExists` before the scale, so `X` does not depend on `S`;
-`Measurable X` is the first field of `OsBound`. The oscillation term of (3.85) is the first of
-the four summands of `lemma_3_17`; (3.86) is `lemma_3_17`'s. They pass from
+with the statement of `exists_corrector_bounds_highContrast` (HighContrastEnergyBounds.lean)
+verbatim. One `S` is fixed by `homogenizationDataExists` before the scale, so `X` does not
+depend on `S`; `Measurable X` is the first field of `OsBound`. The oscillation term of (3.85)
+is the first of the four summands of `lemma_3_17`; (3.86) is `lemma_3_17`'s. They pass from
 `S.linearize.corrector e` to `φ` by `Corrector.ae_eq_add_const_printed`. -/
-theorem exists_corrector_bounds_printed (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
+theorem exists_corrector_bounds (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
     ∃ β C : ℝ, 0 < β ∧ 0 < C ∧ ∀ s : ℝ, 0 < s → s < d → ∃ Cs : ℝ, 0 < Cs ∧
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
         ∃ X : CoefficientField d K → ℝ, Measurable X ∧ OsBound P X s Cs ∧ (∀ a, 1 ≤ X a) ∧

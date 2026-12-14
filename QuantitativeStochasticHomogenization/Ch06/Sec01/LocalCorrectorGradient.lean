@@ -4,6 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectedAffine
 import QuantitativeStochasticHomogenization.Ch03.Sec03.QuarterExcessStepReduction
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317AllCorrectors
 
 /-!
 # Local gradient energy of correctors
