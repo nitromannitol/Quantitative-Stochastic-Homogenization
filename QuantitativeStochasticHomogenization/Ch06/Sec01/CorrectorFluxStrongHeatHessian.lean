@@ -1,12 +1,23 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxHessianBound
-import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxShortHeatHessian
-import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxHessianTailInterpolation
+import QuantitativeStochasticHomogenization.Ch06.Sec01.NegativeSobolevBallComparison
+import QuantitativeStochasticHomogenization.Ch05.Sec04.NegativeSobolevCorrectorStageB
+import QuantitativeStochasticHomogenization.Ch05.Sec04.NegativeSobolevCorrectorFrac
 
 /-!
-# A superquadratic tail for the corrector flux Hessian
+# The `O_{2+δ}` branch of (6.11)
 
-The energy bound and the sharp averaged flux bound estimate the same random
-variable. Their geometric mean gives the stronger stochastic exponent in (6.11).
+Lemma 6.1, the `O_{2+δ}` branch of (6.11) (AKM 15426-15433) by Theorem 4.24 at `α = 1` (`d ≥ 3`)
+and `α = 3/4` (`d = 2`).
+
+* `exists_negativeSobolevCorrectorRate_below`: `d ≥ 3`, Theorem 4.24 at `α = m = 1 < d/2`
+  (`negativeSobolevCorrectorBelow_holds`), the rate `O_{2+δ}(C ε)` in `H̲^{-1}(B₁)`;
+* `exists_negativeSobolevCorrectorRate_threeQuarters`: Theorem 4.24 at `α = 3/4`
+  (`negativeSobolevCorrectorFracBelow_holds`, norm (B.4) of `W^{-3/4,2}(B₁)`) and the comparison
+  `negativeIntegerSobolevNorm_one_le_negativeSobolevNormBall`, the rate `O_{2+δ}(C ε^{3/4})` in
+  `H̲^{-1}(B₁)`;
+* `exists_corrector_flux_strong_heatHessian_bound`: the filled gap between (4.126) and (6.11)
+  (`exists_corrector_flux_heatHessian_bound_of_rate`, `m = 1`) and `t^{-1-α/2} ≤ t^{-1-1/4}` for
+  `t ≥ 1`.
 -/
 
 open MeasureTheory
@@ -15,8 +26,72 @@ noncomputable section
 
 namespace QSH
 
-/-- The actual centered flux Hessian has a tail exponent greater than two and
-decays at least as the inverse five-fourths power of positive times above one. -/
+/-- **`d ≥ 3`: Theorem 4.24 at `α = m = 1 < d/2`** (`negativeSobolevCorrectorBelow_holds`): the
+rate `O_{2+δ}(C ε)` in the normalized `H^{-1}(B₁)` norm (0.29). -/
+theorem exists_negativeSobolevCorrectorRate_below (d : ℕ) (hd : 3 ≤ d) (K : ℝ) (hK : 1 < K) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ NegativeSobolevCorrectorRate d K 1 (2 + δ) 1 C := by
+  have hd3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  obtain ⟨δ, C, hδ, hC, hB⟩ :=
+    negativeSobolevCorrectorBelow_holds d (by omega) K hK 1 one_pos (by push_cast; linarith)
+  refine ⟨δ, C, hδ, hC, fun P hP => ?_⟩
+  obtain ⟨S, hS⟩ := hB P hP
+  refine ⟨S, fun e he ε hε hε₂ => ?_⟩
+  obtain ⟨Z, hZm, hZ, hae⟩ := hS e he ε hε hε₂
+  exact ⟨Z, hZm, by simpa only [pow_one, Real.rpow_one] using hZ, hae⟩
+
+/-- The order `3/4` is admissible in `NegativeSobolevCorrectorFracBelow` for every `d ≥ 2`:
+`3/4 ∉ ℕ`, `3/4 − ⌊3/4⌋ ≠ 1/2` and `3/4 < d/2`. -/
+private theorem threeQuarters_admissible (d : ℕ) (hd : 2 ≤ d) :
+    (0 : ℝ) < 3 / 4 ∧ (∀ k : ℕ, (3 / 4 : ℝ) ≠ k) ∧ (3 / 4 : ℝ) - ⌊(3 / 4 : ℝ)⌋ ≠ 1 / 2 ∧
+      (3 / 4 : ℝ) < (d : ℝ) / 2 := by
+  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  have hfl : ⌊(3 / 4 : ℝ)⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by norm_num, by norm_num⟩
+  refine ⟨by norm_num, fun k hk => ?_, by rw [hfl]; norm_num, by linarith⟩
+  rcases Nat.eq_zero_or_pos k with rfl | hk1
+  · norm_num at hk
+  · have : (1 : ℝ) ≤ k := by exact_mod_cast hk1
+    linarith
+
+/-- **Theorem 4.24 at `α = 3/4`** (`negativeSobolevCorrectorFracBelow_holds`, the norm (B.4) of
+`W^{-3/4,2}(B₁)`, componentwise) with the comparison of norms
+`negativeIntegerSobolevNorm_one_le_negativeSobolevNormBall`: the rate `O_{2+δ}(C ε^{3/4})` in the
+normalized `H^{-1}(B₁)` norm (0.29), for every `d ≥ 2`. -/
+theorem exists_negativeSobolevCorrectorRate_threeQuarters (d : ℕ) (hd : 2 ≤ d) (K : ℝ)
+    (hK : 1 < K) :
+    ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ NegativeSobolevCorrectorRate d K 1 (2 + δ) (3 / 4) C := by
+  obtain ⟨h0, hn, hfr, hdα⟩ := threeQuarters_admissible d hd
+  obtain ⟨δ, C₀, hδ, hC₀, hB⟩ :=
+    negativeSobolevCorrectorFracBelow_holds d hd K hK (3 / 4) h0 hn hfr hdα
+  obtain ⟨Cc, hCc, hc⟩ :=
+    negativeIntegerSobolevNorm_one_le_negativeSobolevNormBall (d := d) (by omega) h0
+      (by norm_num)
+  refine ⟨δ, Cc * C₀, hδ, mul_pos hCc hC₀, fun P hP => ?_⟩
+  obtain ⟨S, hS⟩ := hB P hP
+  refine ⟨S, fun e he ε hε hε₂ => ?_⟩
+  obtain ⟨Z, hZm, hZ, hae⟩ := hS e he ε hε hε₂
+  refine ⟨fun a => Cc * Z a, measurable_const.mul hZm, ?_, ?_⟩
+  · simpa only [mul_assoc] using hZ.const_mul hCc
+  · filter_upwards [hae] with a ha
+    have hv : ∀ F : Vec d → Vec d, vectorNegativeIntegerSobolevNorm 1 (originBall d 1) F ≤
+        ENNReal.ofReal Cc * ∑ j : Fin d, negativeSobolevNormBall (3 / 4) 2 (fun x => F x j) := by
+      intro F
+      rw [vectorNegativeIntegerSobolevNorm, Finset.mul_sum]
+      exact Finset.sum_le_sum fun j _ => hc _
+    calc _ ≤ ENNReal.ofReal Cc * _ + ENNReal.ofReal Cc * _ := add_le_add (hv _) (hv _)
+      _ = ENNReal.ofReal Cc * (_ + _) := (mul_add _ _ _).symm
+      _ ≤ ENNReal.ofReal Cc * ENNReal.ofReal (Z a) := by gcongr
+      _ = ENNReal.ofReal (Cc * Z a) := (ENNReal.ofReal_mul hCc.le).symm
+
+/-- **The `O_{2+δ}` branch of (6.11)** (AKM 15426-15433, "According to Theorem 4.24"), for each
+scalar component of the centered flux and all times `t ≥ 1`.
+(6.11), O_{2+δ} branch: Theorem 4.24 at α = 1 (d ⩾ 3, `negativeSobolevCorrectorBelow_holds`) and at
+α = 3/4 (d = 2, `negativeSobolevCorrectorFracBelow_holds`); the print does not name α; both give
+O_{2+δ}(C t^{−1−α/2}) ⩽ O_{2+δ}(C t^{−1−1/4}) for t ⩾ 1, so (6.11) holds as printed (α = 1/2, the
+natural reading, is the order excluded at p = 2 by D6-frac).
+Filled gap between (4.126) and (6.11), as for the `O_s` branch:
+`exists_corrector_flux_heatHessian_bound_of_rate` at `m = 1`; for `d = 2` the norm (B.4) of
+`W^{-3/4,2}(B₁)` bounds the normalized `H^{-1}(B₁)` norm
+(`negativeIntegerSobolevNorm_one_le_negativeSobolevNormBall`, `H¹₀(B₁) ⊆ W^{3/4,2}(B₁)`). -/
 theorem exists_corrector_flux_strong_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
     (K : ℝ) (hK : 1 < K) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧
@@ -25,75 +100,17 @@ theorem exists_corrector_flux_strong_heatHessian_bound (d : ℕ) (hd : 2 ≤ d)
           (i j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
             OsBound P (fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) x|)
               (2 + δ) (C * T ^ (-(5 / 4) : ℝ)) := by
-  obtain ⟨ε, A, hε, hA, henergy⟩ := exists_corrector_flux_heatHessian_energy_bound d hd K hK
-  let p := 2 + ε
-  have hp : 2 < p := by dsimp [p]; linarith
-  obtain ⟨q, hq₁, hq₂, hpq⟩ := exists_subquadratic_exponent_for_interpolation hp
-  obtain ⟨B, hB, hsharp⟩ := exists_corrector_flux_heatHessian_bound d hd K q hK
-    (zero_lt_one.trans_le hq₁) hq₂
-  let s := (q / (1 / 2)) * (p / (1 / 2)) / (q / (1 / 2) + p / (1 / 2))
-  have hs : 2 < s := hpq
-  have hs0 : 0 < s := by linarith
-  have hqp : q ≤ p := by linarith
-  have hsp : s ≤ p := by
-    dsimp [s]
-    apply (div_le_iff₀ (show 0 < q / (1 / 2) + p / (1 / 2) by positivity)).2
-    norm_num [div_eq_mul_inv]
-    nlinarith only [mul_le_mul_of_nonneg_left hqp (show 0 ≤ p by linarith)]
-  let D := B ^ (1 / 2 : ℝ) * A ^ (1 / 2 : ℝ)
-  let E := (2 * Real.exp 1 - 1) ^ s⁻¹ * A * (2 : ℝ) ^ (1 / 4 : ℝ)
-  have hD : 0 < D := by dsimp [D]; positivity
-  have hbase : 0 < 2 * Real.exp 1 - 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
-  have hE : 0 < E := by
-    dsimp [E]
-    positivity
-  refine ⟨s - 2, D + E, by linarith, add_pos hD hE, ?_⟩
-  intro P hP e he φ i j k x T hT
-  let : IsProbabilityMeasure P := hP.1
-  have hT0 : 0 < T := zero_lt_one.trans_le hT
-  have henergyT := henergy P hP e he φ i j k x T hT
-  rw [show 2 + (s - 2) = s by ring]
-  by_cases hlarge : 2 ≤ T
-  · have hsharpT := hsharp P hP e he φ i j k x T hlarge
-    have h := hsharpT.geometric_mean henergyT (fun _ => abs_nonneg _)
-    apply h.mono_scale
-    have hscale :
-        (B * T ^ (-(1 + (d : ℝ) / 4))) ^ (1 / 2 : ℝ) *
-          (A * T⁻¹) ^ (1 / 2 : ℝ) = D * T ^ (-(1 + (d : ℝ) / 8)) := by
-      rw [← Real.rpow_neg_one T,
-        Real.mul_rpow hB.le (Real.rpow_nonneg hT0.le _),
-        Real.mul_rpow hA.le (Real.rpow_nonneg hT0.le _),
-        ← Real.rpow_mul hT0.le, ← Real.rpow_mul hT0.le]
-      calc
-        _ = D * (T ^ (-(1 + (d : ℝ) / 4) * (1 / 2)) * T ^ ((-1 : ℝ) * (1 / 2))) := by
-          dsimp [D]
-          ring
-        _ = _ := by
-          have hrate : -(1 + (d : ℝ) / 4) * (1 / 2) + (-1) * (1 / 2) =
-              -(1 + (d : ℝ) / 8) := by ring
-          rw [← Real.rpow_add hT0, hrate]
-    rw [hscale]
-    have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
-    calc
-      _ ≤ D * T ^ (-(5 / 4) : ℝ) :=
-        mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hT (by linarith)) hD.le
-      _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hE.le)
-        (Real.rpow_nonneg hT0.le _)
-  · have h := henergyT.mono_exponent hs0 hsp
-    apply h.mono_scale
-    rw [show T⁻¹ = T ^ (-(5 / 4) : ℝ) * T ^ (1 / 4 : ℝ) by
-      rw [← Real.rpow_add hT0, show -(5 / 4 : ℝ) + 1 / 4 = -1 by norm_num,
-        Real.rpow_neg_one]]
-    have hpow : T ^ (1 / 4 : ℝ) ≤ (2 : ℝ) ^ (1 / 4 : ℝ) :=
-      Real.rpow_le_rpow hT0.le (le_of_not_ge hlarge) (by norm_num)
-    calc
-      _ ≤ (2 * Real.exp 1 - 1) ^ s⁻¹ * (A * (T ^ (-(5 / 4) : ℝ) * (2 : ℝ) ^ (1 / 4 : ℝ))) := by
-        exact mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left
-            (mul_le_mul_of_nonneg_left hpow (Real.rpow_nonneg hT0.le _)) hA.le)
-          (Real.rpow_nonneg hbase.le _)
-      _ = E * T ^ (-(5 / 4) : ℝ) := by dsimp [E]; ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right (le_add_of_nonneg_left hD.le)
-        (Real.rpow_nonneg hT0.le _)
+  obtain ⟨β, δ, C₁, hβ, hδ, hC₁, hrate⟩ : ∃ β δ C₁ : ℝ, 1 / 2 ≤ β ∧ 0 < δ ∧ 0 < C₁ ∧
+      NegativeSobolevCorrectorRate d K 1 (2 + δ) β C₁ := by
+    rcases (show d = 2 ∨ 3 ≤ d by omega) with rfl | hd3
+    · obtain ⟨δ, C₁, hδ, hC₁, h⟩ := exists_negativeSobolevCorrectorRate_threeQuarters 2 le_rfl K hK
+      exact ⟨3 / 4, δ, C₁, by norm_num, hδ, hC₁, h⟩
+    · obtain ⟨δ, C₁, hδ, hC₁, h⟩ := exists_negativeSobolevCorrectorRate_below d hd3 K hK
+      exact ⟨1, δ, C₁, by norm_num, hδ, hC₁, h⟩
+  obtain ⟨C, hC, hb⟩ := exists_corrector_flux_heatHessian_bound_of_rate d hd K hK 1
+    (by linarith) (by linarith) hC₁ hrate
+  refine ⟨δ, C, hδ, hC, fun P hP e he φ i j k x T hT => ?_⟩
+  refine (hb P hP e he φ i j k x T hT).mono_scale (mul_le_mul_of_nonneg_left ?_ hC.le)
+  exact Real.rpow_le_rpow_of_exponent_le hT (by linarith)
 
 end QSH

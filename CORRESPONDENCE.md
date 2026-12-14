@@ -1527,10 +1527,18 @@ Proofs so far:
   `O_{2+δ}(C₂ t^(-5/4))`. The exponent improvement `δ` precedes `s`, and the
   constants precede the law and the unit slope. Each spatial Hessian integrand is
   almost surely integrable.
-  The `O_s` branch is Theorem 4.24 at `α = m = d` for every `t ≥ 1`, as printed.
-  The `O_{2+δ}` branch combines the energy estimate at exponent `2 + ε` and scale `t⁻¹`
-  with the sharp scalar decay using the geometric mean, then the coordinates are summed;
-  rework pending (it waits for Theorem 4.24 at `α = 1/2`), see DEVIATIONS.md.
+  The `O_s` branch is Theorem 4.24 at `α = m = d` for every `t ≥ 1`, as printed
+  (`exists_corrector_flux_heatHessian_bound_of_one_le'`, the filled gap
+  `exists_corrector_flux_heatHessian_bound_of_rate` at `m = d`, `β = d/2`).
+  The `O_{2+δ}` branch: (6.11), O_{2+δ} branch: Theorem 4.24 at α = 1 (d ⩾ 3,
+  `negativeSobolevCorrectorBelow_holds`) and at α = 3/4 (d = 2, `negativeSobolevCorrectorFracBelow_holds`);
+  the print does not name α; both give O_{2+δ}(C t^{−1−α/2}) ⩽ O_{2+δ}(C t^{−1−1/4}) for t ⩾ 1, so
+  (6.11) holds as printed (α = 1/2, the natural reading, is the order excluded at p = 2 by D6-frac).
+  Filled gap (4.126) → (6.11) as for the `O_s` branch
+  (`exists_corrector_flux_heatHessian_bound_of_rate`, `m = 1`); for `d = 2` through
+  `negativeIntegerSobolevNorm_one_le_negativeSobolevNormBall`
+  (`Ch06/Sec01/NegativeSobolevBallComparison.lean`). Then the coordinates are summed
+  (`exists_corrector_flux_strong_heatHessian_bound`, `Ch06/Sec01/CorrectorFluxStrongHeatHessian.lean`).
 - Lemma 6.1 at unit ellipticity. For `d ≥ 2` and `Λ = 1`, each coefficient is
   the identity and the gradients of the supplied first-order and heat-selected flux
   correctors vanish almost everywhere. The normalized unit-ball bound (6.8) and
@@ -1550,10 +1558,8 @@ Proofs so far:
   representative with the same gradient. The cases `Λ > 1` and `Λ = 1` come from the results
   listed in this section; at `Λ = 1` the stronger unit-ellipticity forms are used only in
   the common form.
-  Route: as printed since rw08 (rw08a-rw08f, landed together; route audit ra139), with the
-  Step 2 near part a difference of form (lc-chk3, 9 Dec); rework pending (lc-coord
-  2026-12-08T20:37Z) only for the `O_{2+δ}` branch of (6.11), which waits for Theorem 4.24
-  at `α = 1/2`, see DEVIATIONS.md.
+  Route: as printed since rw08 (rw08a-rw08f, landed together; route audit ra139) and l61rw (the
+  `O_{2+δ}` branch of (6.11)), with the Step 2 near part a difference of form (lc-chk3, 9 Dec).
 - Lemma 6.1, stationary potential field. Under the law hypotheses,
   `FluxCorrector.grad_stationary` gives lattice stationarity for the gradient of
   each entry of the given heat-selected flux corrector. It translates the finite
