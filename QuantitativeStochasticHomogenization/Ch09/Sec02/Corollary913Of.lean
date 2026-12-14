@@ -274,6 +274,103 @@ theorem exists_green_bound (hE1 : propositionE1_statement d Λ)
   rw [huniq a (G a) P' (DxG a) (DyG a) DxP' DyP' (hG.green a) hP' t ht x y]
   exact (hb α hα t ht x y).1
 
+/-! ## Small times: the Gaussian bounds of `P` and `P̄` -/
+
+/-- **`P` and `P̄` at small times**: with `r = |x − y|`, (E.7) for `G` and the bound of `P̄` give
+`|P(s, x, y)| ⩽ |C₁| s^{-d/2} e^{-αr²/4s}` and `|P̄(s, x − y)| ⩽ (4π)^{-d/2} s^{-d/2} e^{-αr²/4s}`,
+so `|P − P̄|(s) ⩽ (|C₁| + (4π)^{-d/2}) s^{-m} e^{-αr²/4s}` on `(0, 1]` for every `m ⩾ d/2`. Used in
+both branches of Corollary 9.13. -/
+theorem green_sub_homogenized_bounds {Ω : Type*} {G : Ω → ℝ → Vec d → Vec d → ℝ} {C₁ α : ℝ}
+    (hC₁ : ∀ a, ∀ t : ℝ, 0 < t → ∀ x y : Vec d,
+      |G a t x y| ≤ C₁ * t ^ (-(d : ℝ) / 2) * Real.exp (-α * euclideanSq (x - y) / (4 * t)))
+    {A : Mat d} (hsymm : A.transpose = A) (hAb : HomogenizedMatrixBounds A Λ)
+    (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) {m : ℝ} (hm : (d : ℝ) / 2 ≤ m) (x y : Vec d) :
+    (∀ a, ∀ s : ℝ, 0 < s →
+      |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α (euclideanNorm (x - y)) s) ∧
+    (∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
+      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α (euclideanNorm (x - y)) s) ∧
+    (∀ a, ∀ s ∈ Ioc (0 : ℝ) 1, |G a s x y - homogenizedHeatKernel A s (x - y)| ≤
+      (|C₁| + (4 * Real.pi) ^ (-(d : ℝ) / 2)) * gaussTime m α (euclideanNorm (x - y)) s) := by
+  set r := euclideanNorm (x - y) with hr
+  have hSq : euclideanSq (x - y) = r ^ 2 := by
+    rw [hr, euclideanNorm, Real.sq_sqrt (euclideanSq_nonneg _)]
+  have hG : ∀ a, ∀ s : ℝ, 0 < s → |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s := by
+    intro a s hs
+    refine (hC₁ a s hs x y).trans ?_
+    unfold gaussTime
+    rw [hSq, neg_div, mul_assoc]
+    exact mul_le_mul_of_nonneg_right (le_abs_self _)
+      (mul_nonneg (Real.rpow_nonneg hs.le _) (Real.exp_pos _).le)
+  have hPb : ∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
+      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s := by
+    intro s hs
+    refine (homogenizedHeatKernel_bound hsymm hAb hα.2.le hs (x - y)).trans (le_of_eq ?_)
+    unfold gaussTime
+    rw [hSq, neg_div]
+    ring
+  refine ⟨hG, hPb, fun a s hs => ?_⟩
+  have hmono : gaussTime ((d : ℝ) / 2) α r s ≤ gaussTime m α r s := by
+    unfold gaussTime
+    refine mul_le_mul_of_nonneg_right
+      (Real.rpow_le_rpow_of_exponent_ge hs.1 hs.2 (by linarith)) (Real.exp_pos _).le
+  calc |G a s x y - homogenizedHeatKernel A s (x - y)|
+      ≤ |G a s x y| + |homogenizedHeatKernel A s (x - y)| := by
+        simpa using abs_sub_le (G a s x y) 0 (homogenizedHeatKernel A s (x - y))
+    _ ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s +
+        (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s :=
+      add_le_add (hG a s hs.1) (hPb s hs.1)
+    _ = (|C₁| + (4 * Real.pi) ^ (-(d : ℝ) / 2)) * gaussTime ((d : ℝ) / 2) α r s := by ring
+    _ ≤ (|C₁| + (4 * Real.pi) ^ (-(d : ℝ) / 2)) * gaussTime m α r s :=
+      mul_le_mul_of_nonneg_left hmono
+        (add_nonneg (abs_nonneg _) (Real.rpow_nonneg (by positivity) _))
+
+/-! ## Lemma A.4 on `(1, ∞)` for the parabolic error -/
+
+/-- **Lemma A.4 on `(1, ∞)` with a time weight `w`**: if `|H(s)| ⩽ O_σ(w(s))` for every `s ⩾ 1`,
+with `w` measurable, positive and integrable on `(1, ∞)`, then `H` is a.s. integrable on `(1, ∞)`
+and `∫_1^∞ |H| ⩽ O_σ(C_σ ∫_1^∞ w)` (`osBound_integral_lemmaA4`, with the time clamped at `1`). Used
+for `H(s) = P(s, x, y) − P̄(s, x − y)` in both branches of Corollary 9.13. -/
+theorem osBound_setIntegral_Ioi_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {H : Ω → ℝ → ℝ} (hH : Measurable (Function.uncurry H)) {w : ℝ → ℝ}
+    {σ : ℝ} (hwm : Measurable w) (hwi : IntegrableOn w (Ioi 1))
+    (hwpos : ∀ s : ℝ, 1 ≤ s → 0 < w s)
+    (hb : ∀ s : ℝ, 1 ≤ s → AEOsBound P (fun a => |H a s|) σ (w s)) :
+    (∀ᵐ a ∂P, IntegrableOn (H a) (Ioi 1)) ∧
+      OsBound P (fun a => ∫ s in Ioi 1, |H a s|) σ (lemmaA4Const σ * ∫ s in Ioi 1, w s) := by
+  set X : ℝ → Ω → ℝ := fun s a => |H a (max s 1)| with hX
+  set θ : ℝ → ℝ := fun s => w (max s 1) with hθ
+  have hmax : Measurable fun s : ℝ => max s 1 := measurable_id.max measurable_const
+  have hXm : Measurable (Function.uncurry X) :=
+    continuous_abs.measurable.comp (hH.comp (measurable_snd.prodMk (hmax.comp measurable_fst)))
+  have hθm : Measurable θ := hwm.comp hmax
+  have hθeq : EqOn w θ (Ioi 1) := fun s hs => by
+    simp only [hθ, max_eq_left (mem_Ioi.mp hs).le]
+  have hθi : IntegrableOn θ (Ioi 1) := hwi.congr_fun hθeq measurableSet_Ioi
+  have hθpos : ∀ s, 0 < θ s := fun s => hwpos _ (le_max_right s 1)
+  have hθint : 0 < ∫ s in Ioi 1, θ s := by
+    refine (integral_pos_iff_support_of_nonneg (fun s => (hθpos s).le) hθi).mpr ?_
+    have hsupp : Function.support θ = univ := eq_univ_of_forall fun s => (hθpos s).ne'
+    rw [hsupp, Measure.restrict_apply_univ, Real.volume_Ioi]
+    exact ENNReal.zero_lt_top
+  have hXs : ∀ s, OsBound P (X s) σ (θ s) := fun s =>
+    ⟨hXm.comp (measurable_const.prodMk measurable_id), (hb (max s 1) (le_max_right s 1)).2⟩
+  obtain ⟨hae, hY⟩ := osBound_integral_lemmaA4 (P := P) (μ := volume.restrict (Ioi (1 : ℝ)))
+    hXm (fun _ _ => abs_nonneg _) hθm hθi hθint hXs
+  have hXeq : (fun a => ∫ s in Ioi 1, X s a) = fun a => ∫ s in Ioi 1, |H a s| :=
+    funext fun a => setIntegral_congr_fun measurableSet_Ioi fun s hs => by
+      simp only [hX, max_eq_left (mem_Ioi.mp hs).le]
+  have hθeq' : ∫ s in Ioi 1, θ s = ∫ s in Ioi 1, w s :=
+    (setIntegral_congr_fun measurableSet_Ioi hθeq).symm
+  refine ⟨?_, ?_⟩
+  · filter_upwards [hae] with a ha
+    have hHa : Measurable (H a) := hH.comp (measurable_const.prodMk measurable_id)
+    refine Integrable.mono' ha hHa.aestronglyMeasurable
+      ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun s hs => ?_))
+    rw [Real.norm_eq_abs]
+    simp only [hX, max_eq_left (mem_Ioi.mp hs).le, le_refl]
+  · rw [hXeq, hθeq'] at hY
+    exact hY
+
 end Corollary913
 
 open Corollary913
@@ -322,35 +419,10 @@ theorem corollary_9_13_three_le_of_unique (h912 : theorem_9_12_statement)
   have hsymm : A.transpose = A := homogenizedMatrix_transpose hdata.law (by linarith)
   have hAb : HomogenizedMatrixBounds A Λ := homogenizedMatrixBounds_of_law hdata.law (by linarith)
   -- the deterministic Gaussian bounds of `P` and `P̄`
-  have hG : ∀ a, ∀ s : ℝ, 0 < s → |G a s x y| ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s := by
-    intro a s hs
-    refine (hC₁ G DxG DyG hdata.family a s hs x y).trans ?_
-    unfold gaussTime
-    rw [hSq, neg_div, mul_assoc]
-    exact mul_le_mul_of_nonneg_right (le_abs_self _)
-      (mul_nonneg (Real.rpow_nonneg hs.le _) (Real.exp_pos _).le)
-  have hPb : ∀ s : ℝ, 0 < s → |homogenizedHeatKernel A s (x - y)| ≤
-      (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s := by
-    intro s hs
-    refine (homogenizedHeatKernel_bound hsymm hAb hα.2.le hs (x - y)).trans (le_of_eq ?_)
-    unfold gaussTime
-    rw [hSq, neg_div]
-    ring
-  have hsmall : ∀ a, ∀ s ∈ Ioc (0 : ℝ) 1,
-      |G a s x y - homogenizedHeatKernel A s (x - y)| ≤ C₂ * gaussTime m₁ α r s := by
-    intro a s hs
-    have hmono : gaussTime ((d : ℝ) / 2) α r s ≤ gaussTime m₁ α r s := by
-      unfold gaussTime
-      refine mul_le_mul_of_nonneg_right
-        (Real.rpow_le_rpow_of_exponent_ge hs.1 hs.2 (by linarith)) (Real.exp_pos _).le
-    calc |G a s x y - homogenizedHeatKernel A s (x - y)|
-        ≤ |G a s x y| + |homogenizedHeatKernel A s (x - y)| := by
-          simpa using abs_sub_le (G a s x y) 0 (homogenizedHeatKernel A s (x - y))
-      _ ≤ |C₁| * gaussTime ((d : ℝ) / 2) α r s +
-          (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussTime ((d : ℝ) / 2) α r s :=
-        add_le_add (hG a s hs.1) (hPb s hs.1)
-      _ = C₂ * gaussTime ((d : ℝ) / 2) α r s := by rw [hC₂]; ring
-      _ ≤ C₂ * gaussTime m₁ α r s := mul_le_mul_of_nonneg_left hmono hC₂0
+  obtain ⟨hG, hPb, hsmall⟩ := green_sub_homogenized_bounds (hC₁ G DxG DyG hdata.family) hsymm hAb
+    hα (m := m₁) (by linarith) x y
+  rw [← hr] at hG hPb hsmall
+  rw [← hC₂] at hsmall
   -- integrability in time
   have hgd := gaussTime_integral (m := (d : ℝ) / 2) (α := α) (r := r) d hm₀1 hm₀d hα.1 hr0
   have hg1 := gaussTime_integral (m := m₁) (α := α) (r := r) d hm₁1 hm₁d hα.1 hr0
@@ -374,76 +446,48 @@ theorem corollary_9_13_three_le_of_unique (h912 : theorem_9_12_statement)
       ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun s hs => by
         rw [Real.norm_eq_abs]
         exact hPb s hs))
-  -- large times: Lemma A.4 on `(1, ∞)`, with the time clamped at `1`
-  set X : ℝ → CoefficientField d Λ → ℝ := fun s a =>
-    |G a (max s 1) x y - homogenizedHeatKernel A (max s 1) (x - y)| with hX
-  set θ : ℝ → ℝ := fun s => C9 * gaussTime m₁ α r (max s 1) with hθ
-  have hXm : Measurable (Function.uncurry X) := by
-    have hmax : Measurable fun p : ℝ × CoefficientField d Λ => max p.1 1 :=
-      measurable_fst.max measurable_const
-    have hc : Measurable fun _ : ℝ × CoefficientField d Λ => (x, y) := measurable_const
-    have h1 : Measurable fun p : ℝ × CoefficientField d Λ => G p.2 (max p.1 1) x y := by
-      have h := hdata.family.measurable_green.comp (measurable_snd.prodMk (hmax.prodMk hc))
-      exact h
-    have h2 : Measurable fun p : ℝ × CoefficientField d Λ =>
-        homogenizedHeatKernel A (max p.1 1) (x - y) :=
-      hPm.comp (measurable_fst.max measurable_const)
-    exact continuous_abs.measurable.comp (h1.sub h2)
-  have hθm : Measurable θ :=
-    measurable_const.mul ((measurable_gaussTime m₁ α r).comp (measurable_id.max measurable_const))
-  have hθeq : EqOn (fun s => C9 * gaussTime m₁ α r s) θ (Ioi 1) := fun s hs => by
-    show C9 * gaussTime m₁ α r s = C9 * gaussTime m₁ α r (max s 1)
-    rw [max_eq_left (mem_Ioi.mp hs).le]
-  have hθi : IntegrableOn θ (Ioi 1) :=
-    IntegrableOn.congr_fun
-      (Integrable.const_mul (hg1.1.mono_set (Ioi_subset_Ioi zero_le_one)) C9) hθeq
-      measurableSet_Ioi
-  have hθpos : ∀ s, 0 < θ s := fun s =>
-    mul_pos hC9pos (gaussTime_pos _ _ _ (lt_of_lt_of_le one_pos (le_max_right s 1)))
-  have hθint_pos : 0 < ∫ s in Ioi 1, θ s := by
-    refine (integral_pos_iff_support_of_nonneg (fun s => (hθpos s).le) hθi).mpr ?_
-    have hsupp : Function.support θ = univ := eq_univ_of_forall fun s => (hθpos s).ne'
-    rw [hsupp, Measure.restrict_apply_univ, Real.volume_Ioi]
-    exact ENNReal.zero_lt_top
-  have hXs : ∀ s, OsBound P (X s) σ (θ s) := by
-    intro s
-    have hs1 : (1 : ℝ) ≤ max s 1 := le_max_right s 1
-    have h := hC912 P G DxG DyG hdata (max s 1) hs1 x y
-    have hmeas : Measurable (X s) := hXm.comp (measurable_const.prodMk measurable_id)
-    refine OsBound.mono_scale ⟨hmeas, h.2⟩ ?_
+  -- large times: Lemma A.4 on `(1, ∞)` (`osBound_setIntegral_Ioi_one`)
+  set w : ℝ → ℝ := fun s => C9 * gaussTime m₁ α r s with hw
+  have hwm : Measurable w := measurable_const.mul (measurable_gaussTime m₁ α r)
+  have hwi : IntegrableOn w (Ioi 1) :=
+    (hg1.1.mono_set (Ioi_subset_Ioi zero_le_one)).const_mul C9
+  have hwpos : ∀ s : ℝ, 1 ≤ s → 0 < w s := fun s hs =>
+    mul_pos hC9pos (gaussTime_pos _ _ _ (by linarith))
+  have hHm : Measurable (Function.uncurry fun a s =>
+      G a s x y - homogenizedHeatKernel A s (x - y)) := by
+    have hc : Measurable fun _ : CoefficientField d Λ × ℝ => (x, y) := measurable_const
+    exact (hdata.family.measurable_green.comp
+      (measurable_fst.prodMk (measurable_snd.prodMk hc))).sub (hPm.comp measurable_snd)
+  have hb : ∀ s : ℝ, 1 ≤ s → AEOsBound P
+      (fun a => |G a s x y - homogenizedHeatKernel A s (x - y)|) σ (w s) := by
+    intro s hs
+    refine (hC912 P G DxG DyG hdata s hs x y).mono_scale ?_
     simp only [dimLog, h2d, ↓reduceIte, mul_one]
     rw [hSq]
-    show C912 * max s 1 ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) * Real.exp (-α * r ^ 2 / (4 * max s 1)) ≤
-      C9 * gaussTime m₁ α r (max s 1)
+    show C912 * s ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) * Real.exp (-α * r ^ 2 / (4 * s)) ≤
+      C9 * gaussTime m₁ α r s
     unfold gaussTime
     rw [show -(1 / 2 : ℝ) - (d : ℝ) / 2 = -m₁ by rw [hm₁]; ring, mul_assoc]
     exact mul_le_mul_of_nonneg_right (le_max_left _ _)
       (mul_nonneg (Real.rpow_nonneg (by linarith) _) (Real.exp_pos _).le)
-  obtain ⟨-, hY⟩ := osBound_integral_lemmaA4 (P := P) (μ := volume.restrict (Ioi (1 : ℝ))) hXm
-    (fun _ _ => abs_nonneg _) hθm hθi hθint_pos hXs
-  have hθbound : ∫ s in Ioi 1, θ s ≤ C9 * (K * r ^ (1 - (d : ℝ))) := by
-    have heq : ∫ s in Ioi 1, θ s = C9 * ∫ s in Ioi 1, gaussTime m₁ α r s := by
-      rw [← integral_const_mul]
-      exact (setIntegral_congr_fun measurableSet_Ioi hθeq).symm
-    rw [heq]
+  obtain ⟨-, hY⟩ := osBound_setIntegral_Ioi_one (P := P) hHm hwm hwi hwpos hb
+  have hθbound : ∫ s in Ioi 1, w s ≤ C9 * (K * r ^ (1 - (d : ℝ))) := by
+    show ∫ s in Ioi 1, C9 * gaussTime m₁ α r s ≤ _
+    rw [integral_const_mul]
     refine mul_le_mul_of_nonneg_left ?_ hC9pos.le
     have hsplit := setIntegral_Ioi_zero_split hg1.1
     have h0 : 0 ≤ ∫ s in Ioc 0 1, gaussTime m₁ α r s :=
       setIntegral_nonneg measurableSet_Ioc fun s hs => gaussTime_nonneg _ _ _ hs.1.le
     linarith [hg1.2]
-  -- the pointwise bound `|G − Ḡ| ≤ c + ∫_1^∞ X`
+  -- the pointwise bound `|G − Ḡ| ≤ c + ∫_1^∞ |P − P̄|`
   have hD : ∀ a, |ellipticGreenOf (G a) x y -
       ellipticGreenOf (fun s x' y' => homogenizedHeatKernel A s (x' - y')) x y| ≤
-        (C₂ * K + 1) * r ^ (1 - (d : ℝ)) + ∫ s in Ioi 1, X s a := by
+        (C₂ * K + 1) * r ^ (1 - (d : ℝ)) +
+          ∫ s in Ioi 1, |G a s x y - homogenizedHeatKernel A s (x - y)| := by
     intro a
     simp only [ellipticGreenOf, h2d, ↓reduceIte]
     have h := abs_integral_sub_le (hGi a) hPi (Integrable.const_mul hg1.1 C₂)
       (fun s hs => mul_nonneg hC₂0 (gaussTime_nonneg _ _ _ hs.le)) (hsmall a)
-    have hXeq : ∫ s in Ioi 1, |G a s x y - homogenizedHeatKernel A s (x - y)| =
-        ∫ s in Ioi 1, X s a :=
-      setIntegral_congr_fun measurableSet_Ioi fun s hs => by
-        show _ = |G a (max s 1) x y - homogenizedHeatKernel A (max s 1) (x - y)|
-        rw [max_eq_left (mem_Ioi.mp hs).le]
     have hsm : ∫ s in Ioi 0, C₂ * gaussTime m₁ α r s ≤ (C₂ * K + 1) * r ^ (1 - (d : ℝ)) := by
       rw [integral_const_mul]
       nlinarith [mul_le_mul_of_nonneg_left hg1.2 hC₂0]
@@ -473,7 +517,7 @@ theorem corollary_9_13_three_le_of_unique (h912 : theorem_9_12_statement)
   refine AEOsBound.of_le_ae (AEOsBound.mono_scale
     (hsum.aeOsBound_of_ae_eq (EventuallyEq.refl _ _)) ?_) hDm (Eventually.of_forall hD)
   calc quasiTriangleConst σ * ((C₂ * K + 1) * r ^ (1 - (d : ℝ)) / Real.log 2 ^ σ⁻¹ +
-        lemmaA4Const σ * ∫ s in Ioi 1, θ s)
+        lemmaA4Const σ * ∫ s in Ioi 1, w s)
       ≤ quasiTriangleConst σ * ((C₂ * K + 1) * r ^ (1 - (d : ℝ)) / Real.log 2 ^ σ⁻¹ +
         lemmaA4Const σ * (C9 * (K * r ^ (1 - (d : ℝ))))) :=
         mul_le_mul_of_nonneg_left (add_le_add le_rfl (mul_le_mul_of_nonneg_left hθbound hA4)) hq
