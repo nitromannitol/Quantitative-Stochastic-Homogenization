@@ -159,8 +159,9 @@ s, k, d, Λ"). The constants come from the same place here, so they depend on `s
 chosen after `s`.
 
 Other differences with the print: `Λ > 1`; `X_s` real valued. For one `k` this implies
-`parabolicStatementI`–`III` (take the same `δ`, `C k` and `X_s`). The library proves only the
-per-`k` form for Theorem 3.8 (one scale for every `k` is open there too). -/
+`parabolicStatementI`–`III` (take the same `δ`, `C k` and `X_s`). The one-scale form is proved
+for Theorem 3.8 (`theorem_3_8_uniform`) and for Theorem 8.12 (`theorem_8_12`, module
+`Ch08/Sec04/Theorem812UniformScale.lean`). -/
 def theorem_8_12_statement (d : ℕ) (Λ s : ℝ) : Prop :=
   2 ≤ d → 1 < Λ → 0 < s → s < d →
   ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), (∀ k, 0 ≤ C k) ∧ 0 < CX ∧

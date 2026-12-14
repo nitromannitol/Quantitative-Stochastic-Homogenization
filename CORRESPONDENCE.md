@@ -5193,7 +5193,8 @@ Statements approved by the coordinator after an independent review. Book lines a
   on one event of full probability for all `k`, with constants `C k`. Erratum qa-145: the print has `C(k, d, Λ)`; the
   constants are chosen after `s`, because the printed proof of Theorem 8.12 is that of Theorem 3.8 (19812-19814), which takes
   them from `r₀ := H ∨ X_s` (3.43) and the prefactor `H^{d/2}`, with `H` depending on `s, k, d, Λ` (5974-5984). One scale for
-  every `k` is open, as for Theorem 3.8.
+  every `k` is proved, `theorem_8_12` (`Ch08/Sec04/Theorem812UniformScale.lean`), as `theorem_3_8_uniform` for
+  Theorem 3.8.
 - **(8.39) (19806-19809).** `caloricPolys_finrank_statement`: `finrank (span (caloricPolys A k)) = (d + k choose d)` for every
   matrix `A`. `caloricGrowthSpace_dimension_statement`: almost surely, for every `k`, a family of `(d + k choose d)` elements
   of `A_k(Q_∞)`, independent modulo almost-everywhere equality on `Q_∞`, spanning `A_k(Q_∞)` modulo that equality.
@@ -5326,13 +5327,32 @@ Statements approved by the coordinator after an independent review. Book lines a
   with `section_8_3_caloric_approximation_of`, `parabolicEquation352_of_theorem_8_3`, `caloricImplication346_holds`).
   The interior parabolic Meyers estimate is `interior_parabolic_meyers` (route audit ra145: PASS). Conditional on
   `theorem_8_7_statement`, `theorem_8_3_random_statement` and `cauchy_dirichlet_zero_source_field_statement`. The printed
-  form `theorem_8_12_statement` (one scale for every `k`) stays open, as for Theorem 3.8. Route audit ra204: PASS.
+  form `theorem_8_12_statement` (one scale for every `k`) is proved separately, `theorem_8_12`. Route audit ra204: PASS.
   Without the third input: `theorem_8_12_per_k_of_8_7_8_3` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`), conditional on
   `theorem_8_7_statement` and `theorem_8_3_random_statement` only. Route audit ra206: PASS.
   Conditional on Theorem 8.3 (random) only: `theorem_8_12_per_k_of_8_3` (same module), from
-  `theorem_8_12_per_k_of_8_7_8_3` and `theorem_8_7_of_theorem_8_3_only`; the one-scale form stays open. Route audit
+  `theorem_8_12_per_k_of_8_7_8_3` and `theorem_8_7_of_theorem_8_3_only`; the one-scale form is `theorem_8_12`. Route audit
   ra208: PASS.
 - `Λ > 1`, `d ≥ 2`, and scales real valued with `X ≥ 1`, as in `theorem_3_8`.
+
+
+## Section 8.4: Theorem 8.12 with one exponent and one random scale (`Ch08/Sec04/Theorem812UniformScale.lean`)
+
+- Lean: `QSH.theorem_8_12 : theorem_8_12_statement d Λ s` (AKM 19785-19814): one exponent `δ(s, d, Λ) ∈ (0, ½]` and one
+  random scale `X_s ≤ O_s(C(s, d, Λ))` for every `k`, `(i)_k`, `(ii)_k`, `(iii)_k` on one event of full probability; no
+  hypothesis (from `theorem_8_3_random`, `interior_parabolic_meyers` and `cauchy_dirichlet_zero_source_field`).
+- Route: the printed one, that of Theorem 3.8 with parabolic cylinders (19812-19814), as `theorem_3_8_uniform`. `X_s` is
+  the maximum of the scales of Theorem 8.7 (the base case), of the parabolic (3.50) at the exponent `δ` (Lemma 8.11 in
+  place of Lemma 3.6) and of the parabolic (3.52); none depends on `k`. `δ = γ ∧ δ₀`, `δ₀ = ½ ∧ α₀(d − s)` as (3.44),
+  `γ` the exponent of (3.52), fixed before the induction. Above `r₀ = H(k) ∨ X_s` (3.43) the implications (3.46)-(3.49)
+  run by induction on `k` in their deterministic forms (`caloricImplication346_holds`, `caloric_implication_347`,
+  `caloric_implication_348`, `caloric_implication_349`); the thresholds `H(k)` and the constants are chosen before the
+  law. Below `H(k)` the constants are enlarged (`enlarge_poly_cyl`, `enlarge_iii_cyl`).
+- Status: route deviation, erratum E-T38c-enlarge (AKM 5984-5988), extended to Theorem 8.12 (DEVIATIONS rows
+  E-T38c-enlarge and Theorem 8.12): with cylinders `|Q_r| ∝ r^{d+2}`, the factors are `H^{(d+2)/2+k}` for `(i)_k`,
+  `(ii)_k` and `H^{(d+2)/2+k+1}` for `(iii)_k`; the constants are `C(s, k, d, Λ)` (erratum qa-145). Ruling
+  t812-onescale (lc-chk2). Route audit ra-t812: route and marks PASS; re-audit ra-t812b (F1 split) PASS.
+- (8.39) is `caloricPolys_finrank` (deterministic half) and `caloricGrowthSpace_dimension` (random half), as above.
 
 ## Section 8.5: Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14, statements (`Ch08/Sec05/Statements.lean`)
 
