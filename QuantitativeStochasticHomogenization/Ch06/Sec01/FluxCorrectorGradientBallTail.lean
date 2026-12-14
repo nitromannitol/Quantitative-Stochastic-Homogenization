@@ -43,7 +43,6 @@ theorem exists_fluxCorrector_gradient_ball_tail (d : ℕ) (hd : 2 ≤ d)
   let ρ : ℝ := (n : ℝ) + 1
   have hρ : 1 ≤ ρ := le_add_of_nonneg_left (Nat.cast_nonneg n)
   have hρpos : 0 < ρ := zero_lt_one.trans_le hρ
-  have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
   let q : ℝ := 2 + ε / 2
   let v₁ : ℝ := (volume (ball (0 : Vec d) ρ)).toReal ^ (1 / 2 : ℝ)
   let v₂ : ℝ := (volume (ball (0 : Vec d) (ρ + 1))).toReal ^ (1 / 2 : ℝ)
@@ -54,10 +53,10 @@ theorem exists_fluxCorrector_gradient_ball_tail (d : ℕ) (hd : 2 ≤ d)
   let V : ℝ := v₁⁻¹ * d
   let D : ℝ := (2 * Real.exp 1 - 1) ^ q⁻¹ * C
   let E : ℝ := 1 / Real.log 2 ^ q⁻¹
-  let T₀ : ℝ := ρ / Real.log 2 ^ (d : ℝ)⁻¹ + T
+  let T₀ : ℝ := ρ / Real.log 2 ^ (1 : ℝ)⁻¹ + T
   let F : ℝ := (2 * C + 2 / Real.log 2 ^ (2 + ε)⁻¹) *
-    ((2 / ((d : ℝ) * (1 / q - 1 / (2 + ε)))) *
-      T₀ ^ ((d : ℝ) * (1 / q - 1 / (2 + ε))))
+    ((2 / ((1 : ℝ) * (1 / q - 1 / (2 + ε)))) *
+      T₀ ^ ((1 : ℝ) * (1 / q - 1 / (2 + ε))))
   have hq : 0 < q := by dsimp [q]; linarith
   have hq1 : 1 ≤ q := by dsimp [q]; linarith
   have hqp : q < 2 + ε := by dsimp [q]; linarith
@@ -103,12 +102,12 @@ theorem exists_fluxCorrector_gradient_ball_tail (d : ℕ) (hd : 2 ≤ d)
     simpa only [add_comm] using osBound_add hYq hone hq1
   let R₀ : CoefficientField d K → ℝ := fun a => max ρ (R a)
   have hR₀ : ∀ a, 1 ≤ R₀ a := fun a => hρ.trans (le_max_left _ _)
-  have hρo : OsBound P (fun _ : CoefficientField d K => ρ) d
-      (ρ / Real.log 2 ^ (d : ℝ)⁻¹) :=
-    osBound_of_le_const measurable_const (zero_lt_one.trans_le hd1) hρpos
+  have hρo : OsBound P (fun _ : CoefficientField d K => ρ) 1
+      (ρ / Real.log 2 ^ (1 : ℝ)⁻¹) :=
+    osBound_of_le_const measurable_const zero_lt_one hρpos
       (Eventually.of_forall fun _ => le_rfl)
-  have hR₀o : OsBound P R₀ d T₀ := by
-    refine (osBound_add hρo hRo hd1).of_le (measurable_const.max hRo.1) ?_
+  have hR₀o : OsBound P R₀ 1 T₀ := by
+    refine (osBound_add hρo hRo le_rfl).of_le (measurable_const.max hRo.1) ?_
     intro a
     exact max_le (le_add_of_nonneg_right (zero_le_one.trans (hR a)))
       (le_add_of_nonneg_left (zero_le_one.trans hρ))
