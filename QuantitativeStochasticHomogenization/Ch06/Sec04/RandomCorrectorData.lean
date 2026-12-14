@@ -187,7 +187,7 @@ private theorem hasWeakDivergence_sum_smul_rcd {ι : Type*} (s : Finset ι) (c :
     simpa only [Finset.sum_insert hi] using h1
 
 /-- The rows of the linearly combined flux correctors have the divergence of (6.6). -/
-private theorem hasWeakDivergence_linearizedFluxCorrector_row_rcd
+theorem hasWeakDivergence_linearizedFluxCorrector_row_rcd
     {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P)
     (S : ∀ i : Fin d, FluxCorrector (H.corrector (unitVector i))) (a : CoefficientField d Λ)
     (hdiv : ∀ i j : Fin d, HasWeakDivergence Set.univ (fun x k => (S i).potential a x j k)
@@ -221,7 +221,7 @@ private theorem hasWeakDivergence_linearizedFluxCorrector_row_rcd
       smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
 
 /-- Linear combinations of skew-symmetric coordinate flux potentials are skew-symmetric. -/
-private theorem linearizedFluxCorrector_potential_swap_rcd {P : Measure (CoefficientField d Λ)}
+theorem linearizedFluxCorrector_potential_swap_rcd {P : Measure (CoefficientField d Λ)}
     (H : HomogenizationData P) (S : ∀ i : Fin d, FluxCorrector (H.corrector (unitVector i)))
     (hskew : ∀ (i : Fin d) (a : CoefficientField d Λ) (x : Vec d) (j k : Fin d),
       (S i).potential a x k j = -(S i).potential a x j k)
