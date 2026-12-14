@@ -838,6 +838,9 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   corrector has bounded energy and oscillation `r^(1-θ) X^θ`, and the flux corrector, selected by
   the heat formula (6.7), has oscillation `r (r/X)^(-ϑ)`. The random radius is `(B X)^p` with
   `p = 2d/(d+s)`; its tail gives the stretched-exponential bound of order `s ∈ (0, d)`.
+  This is the route of `sublinearCorrectors` itself. `exists_corrector_bounds` (Lemma 3.17 for every corrector, rw317)
+  and `proposition_6_2_oscillation` ((6.13), rw613c) now follow the printed route (section "Lemma 3.17" and the entry
+  below); `sublinearCorrectors` remains for the flux-corrector family and for the (6.13) of Theorem 8.20 until rw613d.
 - Statement of `sublinearCorrectors`. The exponent `1 - β(d - s)` is that of (3.85) and (6.13).
   The departures for this statement are that the
   random scale `X` depends on the slope `e`, on the corrector `φ` and on the flux corrector `S`,
@@ -855,6 +858,8 @@ Lean: (i) `QSH.exists_blockBound_all_scales`
   bound.
   Route: as printed, with three filled gaps (rw09d (1)-(3)); the DEVIATIONS row "Proposition 6.2, (6.13)" is done
   for `proposition_6_2_oscillation` (Theorem 8.20 still takes (6.13) from the old route until rw613d).
+  Its Lemma 3.17 inputs are printed except through the flux-corrector family (`nonempty_fluxCorrector`), see the
+  DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used downstream'.
   Filled gap (route (A) of fill (3), approved lc-coord2 2026-12-12): (6.13) small scales:
   Lemma 6.1 Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per
   AKM 15618-15620. `QSH.exists_fluxCorrector_smallScale_bound` gives one scale `X ≥ 1` with
@@ -1338,6 +1343,15 @@ Proofs so far:
   composed with the measure-preserving `τ_n` (Frobenius norm for `S_e`). The uses of (4.7) and (6.16) and the radii of the
   per-cube bound are recorded with that bound. `log_div_le_mul_abs_log`: `log(A/ε) ≤ (1 + log A / log 2)|log ε|` for
   `A ≥ 1`, `0 < ε ≤ 1/2`.
+- **Section 6.4, `d = 2`: corrector fields from the random inputs** (in progress until (4.7) with `log^{1/2}` and
+  (6.16) are proved; `PlanarCorrectorFields`, `exists_planarCorrectorFields`, `Ch06/Sec04/PlanarCorrectorFields.lean`,
+  card R1'b): for `Λ ≥ 1`, given (4.7) with `log^{1/2}` and (6.16) (`theorem_4_1_oscillation_sqrtLog_statement`,
+  `proposition_6_2_oscillation_sqrtLog_statement`, `Ch06/Sec04/PlanarRandomInputs.lean`), every law with
+  `LawHypotheses` has one jointly measurable choice of `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}`, `∇S_{e_k}` at `d = 2`, almost
+  surely `CorrectorData a ā`, with (3.87), (4.6) and (6.15) at the lattice centres (entry above), (4.7) and (6.16);
+  `δ(Λ)` from (3.87), `C(s, Λ)` for `s ∈ (0, 2)`. For `Λ > 1`, `φ_{e_k}` is twice the jointly measurable potential
+  (`exists_continuousPotentials`) of the linearized data at `e_k / 2` and `S_{e_k}` is the skew part of a flux corrector
+  of the coordinate corrector; for `Λ = 1` all fields vanish.
 - **Corrector data for the random forms of Sections 6.3 and 6.4, `d ≥ 3`** (proved;
   `StationaryCorrectorFields`, `exists_stationaryCorrectorFields`, `Ch06/Sec04/RandomCorrectorData.lean`): for every law with
   `LawHypotheses`, one choice of `ℤ^d`-stationary fields `φ_{e_k}`, `∇φ_{e_k}`, `S_{e_k}` (Definition 3.14) whose linear
@@ -1381,6 +1395,11 @@ Proofs so far:
   `StationaryCorrectorFields.exists_osBound_layerCorrMajorant_uniform`,
   `StationaryCorrectorFields.exists_osBound_layerGradMajorant_uniform` (the forms with the constant after the law are
   their corollaries).
+  The layer count and Lemma A.4 for the layer sums hold for `ε ≤ 2ρ` (`exists_layerWeight_le_two_mul`,
+  `exists_osBound_layerMajorant_linear`; `ε ≤ 2R(ε)` by `le_two_mul_boundaryLayerWidth`), and the layer norms of the
+  gradients are bounded for a stationary gradient field (`gradFieldCubeBound`, `osBound_gradFieldCubeBound`,
+  `ae_layerCorrectorGradX_le_gradField`, `exists_osBound_layerGradFieldMajorant`, `d ≥ 2`, `ρ ≥ R(ε)`); the
+  `StationaryCorrectorFields` gradient lemmas (`d ≥ 3`) are their corollaries (R3gen).
 - **The stochastic input of Section 6.3 for `d ≥ 3`, and the random forms of Lemma 6.13, Theorems 6.11 and 6.15 for
   `d ≥ 3`** (proved; `Ch06/Sec04/Section63InputThreeLe.lean`): `section63StochasticInputAt_of_three_le` proves
   `section63StochasticInputAt d Λ` for `d ≥ 3`, `Λ ≥ 1`, with `δ` and the correctors of
@@ -7237,7 +7256,10 @@ side is $O(L^{-2})$.
   (3.85)-(3.86) inputs of its consumers (among them Theorem 8.20) are therefore printed, with no edit of their own.
   The earlier high-contrast proof stays as `exists_corrector_bounds_highContrast`
   (`Ch06/Sec01/HighContrastEnergyBounds.lean`) only for the flux-corrector family
-  (`ae_heatFormulaHypotheses_representativeFlux`, `nonempty_fluxCorrector`; RW-3.16, RW-3.17, DEVIATIONS.md).
+  (`ae_heatFormulaHypotheses_representativeFlux`, `nonempty_fluxCorrector`, and through them the `sublinearCorrectors`
+  family, including `ae_integrable_heatKernel_mul_euclideanSq_correctorColumn` (`Ch04/Sec01/J1HeatGram.lean`), which the
+  moved SlopeLocalization chain still uses, so that chain is printed in its (3.85)-(3.86) input only (rw317b finding,
+  ra-rw317b); RW-3.16, RW-3.17, DEVIATIONS.md).
 - `Corrector.ae_grad_eq` (`Ch06/Sec01/CorrectorGradAeEq.lean`): re-proved in place, same name and statement, by the
   uniqueness of Lemma 3.16 (AKM 6939-6948): for `1 < Λ` through `Corrector.ae_eq_add_const_printed`; for `Λ = 1`
   both gradients vanish (`Corrector.ae_grad_eq_zero_of_unit_ellipticity`) and no Lemma 3.16 is needed (rw317). It
@@ -7358,9 +7380,11 @@ side is $O(L^{-2})$.
   `QSH.theorem820ScaleInputs_of_named`: `Theorem820ScaleInputs` from `Theorem820NamedScaleInputs` ((3.94), (8.52),
   (E.8) only), the three lattice families combined by their maximum, the exponent `β(d − σ)` with
   `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d` (`d − s = (d − σ)/4` at `s = ((σ + d)/2 + d)/2`);
-  `QSH.theorem_8_20_of_lemmas_and_named_inputs`. Inherited route: both library inputs come from `sublinearCorrectors`
-  (high-contrast homogenization at a polynomial scale, see Section 6.1 above); for (6.13) this is the ROUTE DEVIATION
-  (rework pending) of `proposition_6_2_oscillation`.
+  `QSH.theorem_8_20_of_lemmas_and_named_inputs`. Inherited route: (3.85) comes from `exists_translated_corrector_bounds`, printed from Lemma 3.17
+  (`exists_corrector_bounds`, `Ch03/Sec04/Lemma317AllCorrectors.lean`, rw317); (6.13) comes from `sublinearCorrectors`
+  (high-contrast homogenization at a polynomial scale, see Section 6.1 above) through
+  `exists_basis_fluxCorrector_common_scale`: the old route of the DEVIATIONS row "Proposition 6.2, (6.13)", rework
+  pending for Theorem 8.20 (rw613d).
 - **(3.94) from (3.85), Remark 3.19** (`Ch08/Sec06/Theorem820CorrectorOscillation.lean`,
   `QSH.exists_correctorOscillationAbove_of_correctorL2Above`): for one coefficient field, (3.85) at `y` above `X ⩾ 1`
   with exponent `θ` gives (3.94) at `y` above `X` with exponent `γθ`, `γ = β/(β + d)`, `β` the De Giorgi–Nash exponent
@@ -7407,8 +7431,8 @@ side is $O(L^{-2})$.
   Remark 3.19), `theorem820ScaleInputs_of_named` ((3.85), (6.13), the `CorrectorData`; lattice families by their
   maximum, `β = β₀ ∧ β₁/4 ∧ β₂/4 ∧ 1/d`, `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, `θ = β(d − σ)`).
   `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
-  `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85), (6.13) from `sublinearCorrectors`
-  (ROUTE DEVIATION, rework pending, at `proposition_6_2_oscillation`). Open input: `propositionE1_statement` (team C).
+  `theorem_8_20_of_scaleInputs`. No route change of its own; inherited: (3.85) from the printed Lemma 3.17 (`exists_corrector_bounds`), (6.13) from `sublinearCorrectors`
+  (old route, rework pending for Theorem 8.20, rw613d; DEVIATIONS row "Proposition 6.2, (6.13)"). Open input: `propositionE1_statement` (team C).
 - **Theorem 8.20 proved** (`Ch08/Sec06/Theorem820Proved.lean`, card q39e1): `QSH.theorem_8_20 : theorem_8_20_statement`
   is `theorem_8_20_of_E1 propositionE1_holds` (Proposition E.1 proved by team C, `AppE/PropositionE1Holds.lean`). No
   open input; no route change of its own; inherited: the ROUTE DEVIATION (rework pending) of (6.13) above.
