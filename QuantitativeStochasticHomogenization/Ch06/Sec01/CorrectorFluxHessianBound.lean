@@ -14,10 +14,11 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianTestPairing
 /-!
 # Heat Hessian decay for the actual corrector flux
 
-Armstrong–Kuusi–Mourrat, Lemma 6.1, the `O_s` branch of (6.11) (AKM 15426-15433): "According to
-Theorem 4.24, for each `x ∈ ℝ^d`, `t > 0` and `i, j`,
-`|∫ g_{e,i}(y) ∇∂_{x_j}Φ(t, y − x) dy| ≤ O_s(C t^{−1−d/4})`". The print only cites
-Theorem 4.24; the steps from (4.126) to (6.11) are a filled gap:
+Armstrong–Kuusi–Mourrat, Lemma 6.1, (6.11) (AKM 15426-15433): "According to Theorem 4.24, for
+each `x ∈ ℝ^d`, `t > 0` and `i, j`, `|∫ g_{e,i}(y) ∇∂_{x_j}Φ(t, y − x) dy| ≤ O_s(C t^{−1−d/4}) ∧
+O_{2+δ}(C t^{−1−1/4})`". The print only cites Theorem 4.24; the steps from (4.126) to (6.11) are
+a filled gap, one for both branches, from a rate `O_q(C ε^β)` of (4.126) in the normalized
+`H^{−m}(B_1)` norm (`NegativeSobolevCorrectorRate`):
 
 1. the rescaling `ε = t^{−1/2}` (`heatHessianConv_eq_rescale`): the pairing is `ε²` times the
    pairing of `g(ε⁻¹ ·)` with `Ψ(εx − ·)`, `Ψ = ∂_j∂_iΦ(1, ·)`;
@@ -26,13 +27,16 @@ Theorem 4.24; the steps from (4.126) to (6.11) are a filled gap:
    `B_{4(k+1)}`, whose `H^m` norms in the unit variable decay faster than any power of `k`
    (`exists_integerSobolevTestNorm_ringPiece_heatHessian_le`);
 3. each piece paired through the definition (0.29) of the `H^{−m}(B_1)` norm
-   (`ofReal_abs_setAverage_mul_le_negativeIntegerSobolevNorm`), which Theorem 4.24, (4.126) with
-   `α = m = d > d/2` and `p = 2`, bounds at the scale `ε / (4(k+1)) < 1/2`
-   (`negativeSobolevCorrectorAt_holds`, applied to the slope `e/2`);
+   (`ofReal_abs_setAverage_mul_le_negativeIntegerSobolevNorm`), which the rate bounds at the
+   scale `ε / (4(k+1)) < 1/2`, applied to the slope `e/2`
+   (`abs_integral_ringPiece_le_of_negativeIntegerSobolevNorm`);
 4. the sum over the pieces by Lemma A.4 (`osBound_tsum_of_summable_scale`).
 
-`exists_corrector_flux_heatHessian_bound_of_one_le'` is the resulting bound for all `t ≥ 1`;
-`exists_corrector_flux_heatHessian_bound` is its case `t ≥ 2`.
+`exists_corrector_flux_heatHessian_bound_of_rate` is the resulting bound `O_q(C t^{−1−β/2})` for
+all `t ≥ 1`. The `O_s` branch, `exists_corrector_flux_heatHessian_bound_of_one_le'`, is its case
+`α = m = d > d/2`, `p = 2`, as printed (`negativeSobolevCorrectorAt_holds`, `β = d/2`);
+`exists_corrector_flux_heatHessian_bound` is the case `t ≥ 2` of that. The `O_{2+δ}` branch is in
+`CorrectorFluxStrongHeatHessian.lean`.
 -/
 
 open MeasureTheory Filter
@@ -906,66 +910,190 @@ theorem integral_mul_eq_setAverage_originBall (ρ Ψ' H : Vec d → ℝ) {R : �
   rw [setAverage_eq, smul_eq_mul, h2, h1, measureReal_def]
   field_simp
 
+/-- **One piece through the `H^{-m}(B_1)` norm** (step 3 of (6.11)): if the `n`-th piece of
+`Ψ(w - ·)`, read in the unit variable `u = z / (4(n+1))`, is a test function in `B_1` with
+normalized `H^m` norm at most `C₂ (n+1)^m (n+1)^{-(m+d+2)}`, and `Z` bounds the normalized
+`H^{-m}(B_1)` norm (0.29) of `g(ρ 4(n+1) ·)`, then the piece paired with `2 g(ρ ·)` is at most
+`2 · 4^d |B_1| C₂ (n+1)^{-2} max(Z, 0)`. -/
+private theorem abs_integral_ringPiece_le_of_negativeIntegerSobolevNorm {χ Ψ g gk : Vec d → ℝ}
+    {m : ℕ} {C₂ ρ Z : ℝ} (hC₂ : 0 < C₂) (n : ℕ) (w : Vec d)
+    (htest : IsSpatialTest (originBall d 1) (fun u =>
+      ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u)))
+    (hN : integerSobolevTestNorm m (originBall d 1) (fun u =>
+      ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u)) ≤
+        C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2))
+    (hgk : ∀ u, gk u = g (ρ • (4 * ((n : ℝ) + 1)) • u))
+    (hk : negativeIntegerSobolevNorm m (originBall d 1) gk ≤ ENNReal.ofReal Z) :
+    |∫ z, ringPiece χ 1 n z * (Ψ (w - z) * (2 * g (ρ • z)))| ≤
+      2 * 4 ^ d * (volume (originBall d 1)).toReal * C₂ * (((n : ℝ) + 1) ^ 2)⁻¹ * max Z 0 := by
+  have hVpos : 0 < (volume (originBall d 1)).toReal :=
+    ENNReal.toReal_pos volume_originBall_pos.ne' volume_originBall_lt_top.ne
+  have hn0 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  have hRpos : (0 : ℝ) < 4 * ((n : ℝ) + 1) := by positivity
+  obtain ⟨ψt, hψt⟩ : ∃ ψt : Vec d → ℝ, ∀ u, ψt u =
+      ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u) :=
+    ⟨_, fun _ => rfl⟩
+  have hψt' : ψt = fun u =>
+      ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u) :=
+    funext hψt
+  rw [← hψt'] at htest hN
+  obtain ⟨avg, havg⟩ : ∃ avg : ℝ,
+      avg = ⨍ u in originBall d 1, gk u * ψt u ∂volume := ⟨_, rfl⟩
+  have hsupp : ∀ u, u ∉ originBall d 1 →
+      ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) *
+        (fun z => Ψ (w - z)) ((4 * ((n : ℝ) + 1)) • u) = 0 := by
+    intro u hu
+    by_contra hne
+    refine hu (htest.2.2 (subset_tsupport _ ?_))
+    rw [Function.mem_support, hψt]
+    exact hne
+  have hF := integral_mul_eq_setAverage_originBall (ringPiece χ 1 n) (fun z => Ψ (w - z))
+    (fun z => 2 * g (ρ • z)) hRpos hsupp
+  have hpiece_eq : ∫ z, ringPiece χ 1 n z * (Ψ (w - z) * (2 * g (ρ • z))) =
+      (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * (2 * avg) := by
+    rw [hF]
+    congr 1
+    show (⨍ u in originBall d 1, 2 * g (ρ • (4 * ((n : ℝ) + 1)) • u) *
+      (ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u))
+        ∂volume) = 2 * avg
+    have efun : (fun u : Vec d => 2 * g (ρ • (4 * ((n : ℝ) + 1)) • u) *
+        (ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u))) =
+        fun u => 2 * (gk u * ψt u) := by
+      funext u
+      rw [hgk, hψt]
+      ring
+    rw [efun, havg, setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul,
+      integral_const_mul]
+    ring
+  have hNpos : 0 < C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2) := by positivity
+  have hdual := ofReal_abs_setAverage_mul_le_negativeIntegerSobolevNorm m gk htest hNpos hN
+  rw [← havg] at hdual
+  have hAavg : |avg| ≤ max Z 0 * (C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2)) := by
+    have h1 : ENNReal.ofReal |avg| ≤ ENNReal.ofReal (max Z 0 *
+        (C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2))) := by
+      calc ENNReal.ofReal |avg| ≤ negativeIntegerSobolevNorm m (originBall d 1) gk *
+            ENNReal.ofReal (C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2)) := hdual
+        _ ≤ ENNReal.ofReal (max Z 0) *
+            ENNReal.ofReal (C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2)) :=
+            mul_le_mul' (hk.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))) le_rfl
+        _ = _ := (ENNReal.ofReal_mul (le_max_right _ _)).symm
+    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (le_max_right _ _) hNpos.le)).mp h1
+  have hRN : (4 * ((n : ℝ) + 1)) ^ d *
+      (C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2)) =
+      4 ^ d * C₂ * (((n : ℝ) + 1) ^ 2)⁻¹ := by
+    rw [mul_pow, pow_add, pow_add]
+    field_simp
+  have hfacpos : 0 < (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2 :=
+    mul_pos (mul_pos (pow_pos hRpos d) hVpos) two_pos
+  calc |∫ z, ringPiece χ 1 n z * (Ψ (w - z) * (2 * g (ρ • z)))|
+      = (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2 * |avg| := by
+        rw [hpiece_eq, show (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal *
+          (2 * avg) = ((4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2) *
+            avg by ring, abs_mul, abs_of_pos hfacpos]
+    _ ≤ (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2 *
+        (max Z 0 * (C₂ * ((n : ℝ) + 1) ^ m / ((n : ℝ) + 1) ^ (m + d + 2))) :=
+        mul_le_mul_of_nonneg_left hAavg hfacpos.le
+    _ = 2 * 4 ^ d * (volume (originBall d 1)).toReal * C₂ * (((n : ℝ) + 1) ^ 2)⁻¹ * max Z 0 := by
+        linear_combination (2 * (volume (originBall d 1)).toReal * max Z 0) * hRN
+
 end RingPieces
 
 section FluxHessian
 
-/-- **The `O_s` branch of (6.11)** for each scalar component of the centered flux and all times
-`t ≥ 1` (AKM 15426-15433, "According to Theorem 4.24"):
-`|∫ g_{e,k}(y) ∂_j∂_iΦ(t, x − y) dy| ≤ O_s(C t^{−1−d/4})`. Filled gap between (4.126) and (6.11):
-the rescaling `ε = t^{−1/2}`, one lattice shift by stationarity, the pieces of `∂_j∂_iΦ(1, ·)`
-paired through (0.29) with the `H^{−m}(B_1)` norm of the rescaled flux of the slope `e/2`
-(Theorem 4.24 at the scale `ε/(4(k+1))`, `m = d`), and the sum of the pieces by Lemma A.4. The
-time enters only through `t > 0` and `√t ≥ 1`, which makes every scale `ε/(4(k+1))` less than
-`1/2`. -/
-theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤ d)
-    (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
+/-- The comparison series `∑ (n+1)^{-2}` of the sum over the pieces converges to a positive
+number. -/
+private theorem summable_inv_succ_sq :
+    Summable (fun n : ℕ => (((n : ℝ) + 1) ^ 2)⁻¹) ∧ 0 < ∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹ := by
+  have h := (summable_nat_add_iff (f := fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) 1).mpr
+    (Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2))
+  have hS : Summable (fun n : ℕ => (((n : ℝ) + 1) ^ 2)⁻¹) := by
+    refine h.congr fun n => ?_
+    rw [Nat.cast_add, Nat.cast_one]
+  exact ⟨hS, hS.tsum_pos (fun n => by positivity) 0 (by positivity)⟩
+
+/-- The linearized corrector of `e` has twice the gradient of the one of `e / 2`. -/
+private theorem linearize_grad_eq_two_smul_half {d : ℕ} {K : ℝ}
+    {P : Measure (CoefficientField d K)} (H : HomogenizationData P) (e : Vec d)
+    (a : CoefficientField d K) (y : Vec d) :
+    (H.linearize.corrector e).grad a y =
+      (2 : ℝ) • (H.linearize.corrector ((1 / 2 : ℝ) • e)).grad a y := by
+  rw [HomogenizationData.linearize_grad, HomogenizationData.linearize_grad, Finset.smul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [smul_smul]
+  congr 1
+  simp only [Pi.smul_apply, smul_eq_mul]
+  ring
+
+/-- The heat Hessian of a scalar component of the centered flux at a point is measurable in
+the coefficient field. -/
+private theorem measurable_abs_heatHessianConv_representativeFlux {d : ℕ} {K : ℝ}
+    {P : Measure (CoefficientField d K)} {e : Vec d} (φ : Corrector P e) (T : ℝ)
+    (i j k : Fin d) (x : Vec d) :
+    Measurable (fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) x|) := by
+  unfold heatHessianConv
+  have hker : Measurable (fun p : CoefficientField d K × Vec d =>
+      coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - p.2)) :=
+    (contDiff_coordinateDerivative_top (contDiff_coordinateDerivative_top
+      (contDiff_euclideanHeatKernel T) i) j).continuous.measurable.comp
+      (measurable_const.sub measurable_snd)
+  exact (((hker.mul (measurable_representativeFlux φ k)).stronglyMeasurable.integral_prod_right'
+    (ν := (volume : Measure (Vec d)))).measurable).abs
+
+/-- **(4.126) at a rate, in the normalized `H^{-m}(B_1)` norm (0.29)**: `O_q(C ε^β)` for the
+rescaled gradient and flux of the corrector of every slope `|e| < 1`, with `C` chosen before the
+law. `NegativeSobolevCorrectorAt` (`m > d/2`, `q = s`, `β = d/2`) and
+`NegativeSobolevCorrectorBelow` (`m < d/2`, `q = 2 + δ`, `β = m`) have this form. -/
+def NegativeSobolevCorrectorRate (d : ℕ) (K : ℝ) (m : ℕ) (q β C : ℝ) : Prop :=
+  ∀ P : Measure (CoefficientField d K), LawHypotheses P →
+    ∃ S : HomogenizationData P, ∀ e : Vec d, euclideanNorm e < 1 →
+    ∀ ε : ℝ, 0 < ε → ε < 1 / 2 →
+      ∃ Z : CoefficientField d K → ℝ, Measurable Z ∧ OsBound P Z q (C * ε ^ β) ∧
+        ∀ᵐ a ∂P,
+          vectorNegativeIntegerSobolevNorm m (originBall d 1)
+            (fun x => (S.corrector e).grad a (ε⁻¹ • x)) +
+          vectorNegativeIntegerSobolevNorm m (originBall d 1)
+            (fun x => (a (ε⁻¹ • x)).mulVec (e + (S.corrector e).grad a (ε⁻¹ • x)) -
+              S.homogenized.mulVec e) ≤
+          ENNReal.ofReal (Z a)
+
+/-- **(6.11) from (4.126) at a rate** for each scalar component of the centered flux and all times
+`t ≥ 1` (AKM 15426-15433, "According to Theorem 4.24"): if Theorem 4.24 gives the rate
+`O_q(C ε^β)` in the normalized `H^{−m}(B_1)` norm (`NegativeSobolevCorrectorRate`), then
+`|∫ g_{e,k}(y) ∂_j∂_iΦ(t, x − y) dy| ≤ O_q(C t^{−1−β/2})`. Filled gap between (4.126) and (6.11),
+one mark for both branches of (6.11): the rescaling `ε = t^{−1/2}`, one lattice shift by
+stationarity, the pieces of `∂_j∂_iΦ(1, ·)` paired through (0.29) with the `H^{−m}(B_1)` norm of
+the rescaled flux of the slope `e/2` (Theorem 4.24 at the scale `ε/(4(k+1))`, order `m`, rate
+`ε^β`), and the sum of the pieces by Lemma A.4. The `k`-th summand is `≲ (k+1)^{d+m−M−β}`,
+`M = m+d+2`, summable for `β ≥ 0`. The time enters only through `t > 0` and `√t ≥ 1`, which makes
+every scale `ε/(4(k+1))` less than `1/2`. -/
+theorem exists_corrector_flux_heatHessian_bound_of_rate (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K)
+    (m : ℕ) {q β C₁ : ℝ} (hq : 1 ≤ q) (hβ : 0 ≤ β) (hC₁ : 0 < C₁)
+    (h424 : NegativeSobolevCorrectorRate d K m q β C₁) :
     ∃ C > 0, ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
       ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e)
         (i j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
           OsBound P (fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) x|)
-            s (C * T ^ (-(1 + (d : ℝ) / 4))) := by
-  have hq : (1 : ℝ) ≤ max 1 s := le_max_left _ _
-  have hq0 : (0 : ℝ) < max 1 s := zero_lt_one.trans_le hq
-  have hq2 : max 1 s < 2 := max_lt (by norm_num) hs₂
-  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
-  have hdm : (d : ℝ) / 2 < (d : ℕ) := by linarith
-  obtain ⟨C₁, hC₁, h424⟩ := negativeSobolevCorrectorAt_holds d hd K (max 1 s) hK hq0 hq2 d hdm
+            q (C * T ^ (-(1 + β / 2))) := by
   obtain ⟨χ, D, -, hχtest, hχb, hχ1, hχD⟩ := exists_nonnegative_reference_spatial_cutoff d
   obtain ⟨C₂, hC₂, hnorm⟩ :=
-    exists_integerSobolevTestNorm_ringPiece_heatHessian_le hχtest hχb hχ1 hχD d (2 * d + 2)
+    exists_integerSobolevTestNorm_ringPiece_heatHessian_le hχtest hχb hχ1 hχD m (m + d + 2)
   have hVpos : 0 < (volume (originBall d 1)).toReal :=
     ENNReal.toReal_pos volume_originBall_pos.ne' volume_originBall_lt_top.ne
-  have hS : Summable (fun n : ℕ => (((n : ℝ) + 1) ^ 2)⁻¹) := by
-    have h := (summable_nat_add_iff (f := fun n : ℕ => ((n : ℝ) ^ 2)⁻¹) 1).mpr
-      (Real.summable_nat_pow_inv.mpr (by norm_num : 1 < 2))
-    refine h.congr fun n => ?_
-    rw [Nat.cast_add, Nat.cast_one]
-  have hSpos : 0 < ∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹ :=
-    hS.tsum_pos (fun n => by positivity) 0 (by positivity)
+  obtain ⟨hS, hSpos⟩ := summable_inv_succ_sq
   obtain ⟨c₀, hc₀⟩ : ∃ c₀ : ℝ, c₀ = 2 * 4 ^ d * (volume (originBall d 1)).toReal * C₂ :=
     ⟨_, rfl⟩
-  have hc₀pos : 0 < c₀ := by
-    rw [hc₀]
-    exact mul_pos (mul_pos (by positivity) hVpos) hC₂
-  have hEpos : 0 < (2 * Real.exp 1 - 1) ^ s⁻¹ :=
-    Real.rpow_pos_of_pos (by linarith [Real.add_one_le_exp (1 : ℝ)]) _
-  refine ⟨(2 * Real.exp 1 - 1) ^ s⁻¹ * (c₀ * (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) * C₁),
-    mul_pos hEpos (mul_pos (mul_pos hc₀pos hSpos) hC₁), ?_⟩
+  have hc₀pos : 0 < c₀ := by rw [hc₀]; exact mul_pos (mul_pos (by positivity) hVpos) hC₂
+  refine ⟨c₀ * (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) * C₁, mul_pos (mul_pos hc₀pos hSpos) hC₁, ?_⟩
   intro P hP e he φ i j k x T hT
   have : IsProbabilityMeasure P := hP.1
   obtain ⟨H₀, hH₀⟩ := h424 P hP
   have hT0 : 0 < T := by linarith
   obtain ⟨rT, hrT⟩ : ∃ rT : ℝ, rT = Real.sqrt T := ⟨_, rfl⟩
-  have hrT1 : 1 ≤ rT := by
-    rw [hrT]
-    exact Real.one_le_sqrt.mpr (by linarith)
+  have hrT1 : 1 ≤ rT := by rw [hrT]; exact Real.one_le_sqrt.mpr (by linarith)
   have hrT0 : 0 < rT := by linarith
   have hrTsq : rT⁻¹ ^ 2 = T⁻¹ := by rw [hrT, inv_pow, Real.sq_sqrt hT0.le]
   obtain ⟨e', he'⟩ : ∃ e' : Vec d, e' = (1 / 2 : ℝ) • e := ⟨_, rfl⟩
-  have hee : e = (2 : ℝ) • e' := by
-    rw [he', smul_smul]
-    norm_num
+  have hee : e = (2 : ℝ) • e' := by rw [he', smul_smul]; norm_num
   have he'lt : euclideanNorm e' < 1 := by
     rw [he', euclideanNorm_smul_abs, he]
     norm_num
@@ -973,8 +1101,7 @@ theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤
   obtain ⟨τ, hτ⟩ : ∃ τ : CoefficientField d K → CoefficientField d K,
       τ = translate (latticeShift k₀) := ⟨_, rfl⟩
   have hτmp : MeasurePreserving τ P P := by
-    rw [hτ]
-    exact ⟨measurable_translateCoefficient _, hP.2.1 k₀⟩
+    rw [hτ]; exact ⟨measurable_translateCoefficient _, hP.2.1 k₀⟩
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Corrector P e', ψ = H₀.corrector e' := ⟨_, rfl⟩
   obtain ⟨A, hA⟩ : ∃ A : Mat d, A = H₀.homogenized := ⟨_, rfl⟩
   have h424' := hH₀ e' he'lt
@@ -993,12 +1120,12 @@ theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤
     lt_of_le_of_lt (inv_anti₀ (by norm_num) (hrk4 n)) (by norm_num)
   choose Z hZm hZos hZae using fun n => h424' (rk n)⁻¹ (inv_pos.mpr (hrkpos n)) (hεlt n)
   simp only [inv_inv] at hZae
-  have hTp : 0 < T ^ (-(d : ℝ) / 4) := Real.rpow_pos_of_pos hT0 _
-  have hεpow : ∀ n, ((rk n)⁻¹) ^ ((d : ℝ) / 2) ≤ T ^ (-(d : ℝ) / 4) := fun n => by
+  have hTp : 0 < T ^ (-β / 2) := Real.rpow_pos_of_pos hT0 _
+  have hεpow : ∀ n, ((rk n)⁻¹) ^ β ≤ T ^ (-β / 2) := fun n => by
     have h1 : (rk n)⁻¹ ≤ rT⁻¹ := inv_anti₀ hrT0 (hrkT n)
-    calc ((rk n)⁻¹) ^ ((d : ℝ) / 2) ≤ (rT⁻¹) ^ ((d : ℝ) / 2) :=
-          Real.rpow_le_rpow (inv_nonneg.mpr (hrkpos n).le) h1 (by positivity)
-      _ = T ^ (-(d : ℝ) / 4) := by
+    calc ((rk n)⁻¹) ^ β ≤ (rT⁻¹) ^ β :=
+          Real.rpow_le_rpow (inv_nonneg.mpr (hrkpos n).le) h1 hβ
+      _ = T ^ (-β / 2) := by
           rw [hrT, Real.sqrt_eq_rpow, ← Real.rpow_neg hT0.le, ← Real.rpow_mul hT0.le]
           congr 1
           ring
@@ -1006,18 +1133,18 @@ theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤
   have hcn : ∀ n : ℕ, 0 < c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ := fun n =>
     mul_pos hc₀pos (inv_pos.mpr (by positivity))
   have hXos : ∀ n : ℕ, OsBound P
-      (fun a => c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * max (Z n (τ a)) 0) (max 1 s)
-      (c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-(d : ℝ) / 4))) := fun n => by
+      (fun a => c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * max (Z n (τ a)) 0) q
+      (c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-β / 2))) := fun n => by
     have h0 := ((hZos n).comp_measurePreserving hτmp).mono_scale
       (mul_le_mul_of_nonneg_left (hεpow n) hC₁.le)
-    have h1 : OsBound P (fun a => max (Z n (τ a)) 0) (max 1 s) (C₁ * T ^ (-(d : ℝ) / 4)) :=
+    have h1 : OsBound P (fun a => max (Z n (τ a)) 0) q (C₁ * T ^ (-β / 2)) :=
       ⟨h0.1.max measurable_const, h0.2.1, h0.2.2.1, by simpa only [hmm] using h0.2.2.2⟩
     exact h1.const_mul (hcn n)
   have hθsum : Summable
-      (fun n : ℕ => c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-(d : ℝ) / 4))) :=
+      (fun n : ℕ => c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-β / 2))) :=
     (hS.mul_left c₀).mul_right _
-  have hθval : ∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-(d : ℝ) / 4)) =
-      c₀ * (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) * (C₁ * T ^ (-(d : ℝ) / 4)) := by
+  have hθval : ∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-β / 2)) =
+      c₀ * (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) * (C₁ * T ^ (-β / 2)) := by
     rw [tsum_mul_right, tsum_mul_left]
   obtain ⟨hsumm, hY⟩ := osBound_tsum_of_summable_scale (P := P)
     (X := fun (n : ℕ) a => c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * max (Z n (τ a)) 0) hq
@@ -1054,18 +1181,8 @@ theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤
           ((a y).mulVec (e + φ.grad a y)) k - (meanFlux φ) k := by
         rw [hy]
         rfl
-      have hlin : (H₀.linearize.corrector e).grad a y =
-          (2 : ℝ) • (H₀.linearize.corrector e').grad a y := by
-        rw [HomogenizationData.linearize_grad, HomogenizationData.linearize_grad,
-          Finset.smul_sum]
-        refine Finset.sum_congr rfl fun l _ => ?_
-        rw [smul_smul]
-        congr 1
-        rw [he']
-        simp only [Pi.smul_apply, smul_eq_mul]
-        ring
       have e2 : e + φ.grad a y = (2 : ℝ) • (e' + ψ.grad a y) := by
-        rw [h2y, hlin, ← h3y, smul_add, ← hee]
+        rw [h2y, linearize_grad_eq_two_smul_half H₀ e a y, ← he', ← h3y, smul_add, ← hee]
       have hA1 : ((a y).mulVec (e + φ.grad a y)) k =
           2 * ((a y).mulVec (e' + ψ.grad a y)) k := by
         rw [e2, Matrix.mulVec_smul]
@@ -1114,128 +1231,65 @@ theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤
                 rw [hv, smul_add, smul_inv_smul₀ hrT0.ne']
               rw [e1, e2, hz'])
     -- each piece by Theorem 4.24 at the origin
+    -- each piece by Theorem 4.24 at the origin
     have hpieces : ∀ n : ℕ,
         |∫ z, ringPiece χ 1 n z * (Ψ (w - z) * (2 * G (τ a) (rT • z)))| ≤
           c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * max (Z n (τ a)) 0 := by
       intro n
-      have hn0 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-      have hRpos : (0 : ℝ) < 4 * ((n : ℝ) + 1) := by positivity
       obtain ⟨htest, hN⟩ := hnorm i j n w hwn
-      obtain ⟨ψt, hψt⟩ : ∃ ψt : Vec d → ℝ, ∀ u, ψt u =
-          ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u) :=
-        ⟨_, fun _ => rfl⟩
-      have hψt' : ψt = fun u =>
-          ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u) :=
-        funext hψt
-      have htest' : IsSpatialTest (originBall d 1) ψt := by
-        rw [hψt', hΨ]
-        exact htest
-      have hN' : integerSobolevTestNorm d (originBall d 1) ψt ≤
-          C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2) := by
-        rw [hψt', hΨ]
-        exact hN
-      obtain ⟨gk, hgk⟩ : ∃ gk : Vec d → ℝ, ∀ u, gk u =
-          ((τ a (rk n • u)).mulVec (e' + ψ.grad (τ a) (rk n • u)) - A.mulVec e') k :=
-        ⟨_, fun _ => rfl⟩
-      have hgk' : gk = fun u =>
-          ((τ a (rk n • u)).mulVec (e' + ψ.grad (τ a) (rk n • u)) - A.mulVec e') k :=
-        funext hgk
-      obtain ⟨avg, havg⟩ : ∃ avg : ℝ,
-          avg = ⨍ u in originBall d 1, gk u * ψt u ∂volume := ⟨_, rfl⟩
-      have hsupp : ∀ u, u ∉ originBall d 1 →
-          ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) *
-            (fun z => Ψ (w - z)) ((4 * ((n : ℝ) + 1)) • u) = 0 := by
-        intro u hu
-        by_contra hne
-        refine hu (htest'.2.2 (subset_tsupport _ ?_))
-        rw [Function.mem_support, hψt]
-        exact hne
-      have hF := integral_mul_eq_setAverage_originBall (ringPiece χ 1 n) (fun z => Ψ (w - z))
-        (fun z => 2 * G (τ a) (rT • z)) hRpos hsupp
-      have hpiece_eq : ∫ z, ringPiece χ 1 n z * (Ψ (w - z) * (2 * G (τ a) (rT • z))) =
-          (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * (2 * avg) := by
-        rw [hF]
-        congr 1
-        show (⨍ u in originBall d 1, 2 * G (τ a) (rT • (4 * ((n : ℝ) + 1)) • u) *
-          (ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u))
-            ∂volume) = 2 * avg
-        have efun : (fun u : Vec d => 2 * G (τ a) (rT • (4 * ((n : ℝ) + 1)) • u) *
-            (ringPiece χ 1 n ((4 * ((n : ℝ) + 1)) • u) * Ψ (w - (4 * ((n : ℝ) + 1)) • u))) =
-            fun u => 2 * (gk u * ψt u) := by
-          funext u
-          rw [hG, hgk, hψt, smul_smul, ← hrk n]
-          ring
-        rw [efun, havg, setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul,
-          integral_const_mul]
-        ring
-      have hNpos : 0 < C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2) := by positivity
-      have hdual := ofReal_abs_setAverage_mul_le_negativeIntegerSobolevNorm d gk htest'
-        hNpos hN'
-      rw [← havg] at hdual
-      have hk : negativeIntegerSobolevNorm d (originBall d 1) gk ≤
-          ENNReal.ofReal (Z n (τ a)) := by
-        refine le_trans ?_ (le_trans le_add_self (h5 n))
-        rw [hgk']
-        unfold vectorNegativeIntegerSobolevNorm
-        exact Finset.single_le_sum (f := fun l : Fin d =>
-          negativeIntegerSobolevNorm d (originBall d 1) (fun u =>
-            ((τ a (rk n • u)).mulVec (e' + ψ.grad (τ a) (rk n • u)) - A.mulVec e') l))
-          (fun _ _ => zero_le) (Finset.mem_univ k)
-      have hAavg : |avg| ≤ max (Z n (τ a)) 0 *
-          (C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2)) := by
-        have h1 : ENNReal.ofReal |avg| ≤ ENNReal.ofReal (max (Z n (τ a)) 0 *
-            (C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2))) := by
-          calc ENNReal.ofReal |avg| ≤ negativeIntegerSobolevNorm d (originBall d 1) gk *
-                ENNReal.ofReal (C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2)) := hdual
-            _ ≤ ENNReal.ofReal (max (Z n (τ a)) 0) *
-                ENNReal.ofReal (C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2)) :=
-                mul_le_mul' (hk.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))) le_rfl
-            _ = _ := (ENNReal.ofReal_mul (le_max_right _ _)).symm
-        exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (le_max_right _ _) hNpos.le)).mp h1
-      have hRN : (4 * ((n : ℝ) + 1)) ^ d *
-          (C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2)) =
-          4 ^ d * C₂ * (((n : ℝ) + 1) ^ 2)⁻¹ := by
-        rw [mul_pow, show 2 * d + 2 = d + d + 2 by ring, pow_add, pow_add]
-        field_simp
-      have hfacpos : 0 < (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2 :=
-        mul_pos (mul_pos (pow_pos hRpos d) hVpos) two_pos
-      calc |∫ z, ringPiece χ 1 n z * (Ψ (w - z) * (2 * G (τ a) (rT • z)))|
-          = (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2 * |avg| := by
-            rw [hpiece_eq, show (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal *
-              (2 * avg) = ((4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2) *
-                avg by ring, abs_mul, abs_of_pos hfacpos]
-        _ ≤ (4 * ((n : ℝ) + 1)) ^ d * (volume (originBall d 1)).toReal * 2 *
-            (max (Z n (τ a)) 0 * (C₂ * ((n : ℝ) + 1) ^ d / ((n : ℝ) + 1) ^ (2 * d + 2))) :=
-            mul_le_mul_of_nonneg_left hAavg hfacpos.le
-        _ = c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * max (Z n (τ a)) 0 := by
-            rw [hc₀]
-            linear_combination
-              (2 * (volume (originBall d 1)).toReal * max (Z n (τ a)) 0) * hRN
+      rw [← hΨ] at htest hN
+      rw [hc₀]
+      refine abs_integral_ringPiece_le_of_negativeIntegerSobolevNorm hC₂ n w htest hN
+        (gk := fun u => ((τ a (rk n • u)).mulVec (e' + ψ.grad (τ a) (rk n • u)) -
+          A.mulVec e') k) (fun u => by rw [hG, smul_smul, ← hrk n]) ?_
+      refine le_trans ?_ (le_trans le_add_self (h5 n))
+      unfold vectorNegativeIntegerSobolevNorm
+      exact Finset.single_le_sum (f := fun l : Fin d =>
+        negativeIntegerSobolevNorm m (originBall d 1) (fun u =>
+          ((τ a (rk n • u)).mulVec (e' + ψ.grad (τ a) (rk n • u)) - A.mulVec e') l))
+        (fun _ _ => zero_le) (Finset.mem_univ k)
     have hfinal := abs_integral_le_tsum_of_ringPiece hχtest hχb hχ1 hχD
       (G := fun z => Ψ (w - z) * (2 * G (τ a) (rT • z))) hsm hpieces
     rw [← heq, hresc, hI, abs_mul, abs_of_nonneg (by positivity), hrTsq]
     exact mul_le_mul_of_nonneg_left hfinal (inv_nonneg.mpr hT0.le)
-  have hm : Measurable (fun a => |heatHessianConv T i j
-      (fun y => representativeFlux φ a y k) x|) := by
-    unfold heatHessianConv
-    have hker : Measurable (fun p : CoefficientField d K × Vec d =>
-        coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - p.2)) :=
-      (contDiff_coordinateDerivative_top (contDiff_coordinateDerivative_top
-        (contDiff_euclideanHeatKernel T) i) j).continuous.measurable.comp
-        (measurable_const.sub measurable_snd)
-    exact (((hker.mul (measurable_representativeFlux φ k)).stronglyMeasurable.integral_prod_right'
-      (ν := (volume : Measure (Vec d)))).measurable).abs
   have hfin : OsBound P (fun a => |heatHessianConv T i j
-      (fun y => representativeFlux φ a y k) x|) (max 1 s)
-      (T⁻¹ * ∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-(d : ℝ) / 4))) :=
-    (hY.const_mul (inv_pos.mpr hT0)).of_le_ae hm hmain
-  have hscale : T⁻¹ * (∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-(d : ℝ) / 4))) =
-      c₀ * (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) * C₁ * T ^ (-(1 + (d : ℝ) / 4)) := by
-    rw [hθval, show -(1 + (d : ℝ) / 4) = -1 + -(d : ℝ) / 4 by ring, Real.rpow_add hT0,
+      (fun y => representativeFlux φ a y k) x|) q
+      (T⁻¹ * ∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-β / 2))) :=
+    (hY.const_mul (inv_pos.mpr hT0)).of_le_ae
+      (measurable_abs_heatHessianConv_representativeFlux φ T i j k x) hmain
+  have hscale : T⁻¹ * (∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * (C₁ * T ^ (-β / 2))) =
+      c₀ * (∑' n : ℕ, (((n : ℝ) + 1) ^ 2)⁻¹) * C₁ * T ^ (-(1 + β / 2)) := by
+    rw [hθval, show -(1 + β / 2) = -1 + -β / 2 by ring, Real.rpow_add hT0,
       Real.rpow_neg_one]
     ring
   rw [hscale] at hfin
-  simpa only [mul_assoc] using hfin.mono_exponent hs (le_max_right 1 s)
+  exact hfin
+
+/-- **The `O_s` branch of (6.11)** for each scalar component of the centered flux and all times
+`t ≥ 1` (AKM 15426-15433, "According to Theorem 4.24"):
+`|∫ g_{e,k}(y) ∂_j∂_iΦ(t, x − y) dy| ≤ O_s(C t^{−1−d/4})`. Theorem 4.24, (4.126) with
+`α = m = d > d/2` and `p = 2`, as printed (`negativeSobolevCorrectorAt_holds`), gives the rate
+`O_{max(1,s)}(C ε^{d/2})`; the filled gap between (4.126) and (6.11) is
+`exists_corrector_flux_heatHessian_bound_of_rate` at `m = d`, `β = d/2`. -/
+theorem exists_corrector_flux_heatHessian_bound_of_one_le' (d : ℕ) (hd : 2 ≤ d)
+    (K s : ℝ) (hK : 1 < K) (hs : 0 < s) (hs₂ : s < 2) :
+    ∃ C > 0, ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+      ∀ (e : Vec d), euclideanNorm e = 1 → ∀ (φ : Corrector P e)
+        (i j k : Fin d) (x : Vec d) (T : ℝ), 1 ≤ T →
+          OsBound P (fun a => |heatHessianConv T i j (fun y => representativeFlux φ a y k) x|)
+            s (C * T ^ (-(1 + (d : ℝ) / 4))) := by
+  have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+  obtain ⟨C₁, hC₁, h424⟩ := negativeSobolevCorrectorAt_holds d hd K (max 1 s) hK
+    (zero_lt_one.trans_le (le_max_left _ _)) (max_lt (by norm_num) hs₂) d (by linarith)
+  obtain ⟨C, hC, h⟩ := exists_corrector_flux_heatHessian_bound_of_rate d hd K hK d
+    (le_max_left 1 s) (by positivity) hC₁ h424
+  refine ⟨(2 * Real.exp 1 - 1) ^ s⁻¹ * C,
+    mul_pos (Real.rpow_pos_of_pos (by linarith [Real.add_one_le_exp (1 : ℝ)]) _) hC,
+    fun P hP e he φ i j k x T hT => ?_⟩
+  have : IsProbabilityMeasure P := hP.1
+  have hb := (h P hP e he φ i j k x T hT).mono_exponent hs (le_max_right 1 s)
+  rw [show -(1 + (d : ℝ) / 2 / 2) = -(1 + (d : ℝ) / 4) by ring] at hb
+  simpa only [mul_assoc] using hb
 
 /-- **The `O_s` branch of (6.11)** for times `t ≥ 2`: the case `t ≥ 2` of
 `exists_corrector_flux_heatHessian_bound_of_one_le'`. -/

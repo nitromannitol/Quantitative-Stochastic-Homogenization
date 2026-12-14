@@ -20,9 +20,7 @@ singular integral by the Fourier multiplier on `ℝ^d`. The Lean makes the same 
 `ℝ^d` for the time windows (`(6.7)` read through time truncations), so `R ≡ 0`, and bounds both
 printed terms by the Plancherel bound of (6.12) (`eLpNorm_heatHessianWindow_le`); nothing after
 Step 2 uses `R` or `B3`.
-ROUTE DEVIATION (rework pending, lc-coord 2026-12-08T20:37Z): waits for Theorem 4.24 at α = 1/2 —
-the `O_{2+δ}` branch of (6.11) (AKM 15426-15433) by an interpolation through the high-contrast
-energy bound.
+The `O_{2+δ}` branch of (6.11) as printed: `exists_corrector_flux_strong_heatHessian_bound`.
 
 **Lemma 6.1** of Armstrong–Kuusi–Mourrat, for every ellipticity ratio `K ≥ 1`.
 
