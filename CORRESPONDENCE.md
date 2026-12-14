@@ -4305,6 +4305,8 @@ erratum E-4.28-f and the filled gaps recorded with it).
   integrated form between almost every two times `s ≤ t` (a full-measure set `T ⊆ (t₁, t₂)`), with
   `Λ/(1-ε)`; "`uψ = 0` on `(t₁, t₂) × ∂B_r`" reads as: for a.e. `t` the slice `uψ(·, t)` is in
   `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`; `ψ` is smooth on an open set containing `B̄_r × (t₁, t₂)`.
+- Reading `ε ∈ (0, ½]` (lc-coord2 ruling, 13 Dec 2026): the extraction of AKM ~30305 lost the interval
+  delimiters; the wider reading is taken (the printed proof, Young with `1/(1-ε)`, works at `ε = ½`).
 - Route (the book's): testing with `uψ²` (E.14) is the energy identity `fluxEnergyIdentity` for the
   cutoff `θ ζ_δ ψ` (time cutoff `EnergyE4.exists_timeCutoff`); Young's inequality with `ε` and (0.6)
   is `EnergyE4.young_flux_lower`; the integration over `B_r` with `uψ = 0` on `∂B_r` is the limit

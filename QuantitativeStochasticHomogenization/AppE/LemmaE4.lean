@@ -445,9 +445,12 @@ private theorem energy_main {Λ : ℝ} (a : CoefficientField d Λ) {r t₁ t₂ 
 
 /-- **Lemma E.4** (AKM.txt 30295-30347, (E.13)). Let `u ∈ H¹_par((t₁, t₂) × B_r)` solve
 `(∂ₜ - ∇·a∇)u = 0` in `(t₁, t₂) × B_r`, and let `ψ` be smooth with `uψ = 0` on
-`(t₁, t₂) × ∂B_r`. For every `ε ∈ (0, ½)` and almost every `t`,
+`(t₁, t₂) × ∂B_r`. For every `ε ∈ (0, ½]` and almost every `t`,
 `½ ∂ₜ ∫_{B_r} |uψ|² + ε ∫_{B_r} |∇u|² ψ² ≤ ∫_{B_r} |u|² (Λ/(1-ε) |∇ψ|² + ψ ∂ₜψ)`,
 stated in integrated form between almost every two times `s ≤ t`.
+
+Reading: the extraction of AKM ~30305 lost the interval delimiters; the wider reading `(0, ½]` is
+taken (lc-coord2 ruling, 13 Dec).
 
 Reading: `B_r = ball 0 r` (Euclidean); `ψ` is `C^∞` on an open set `O ⊇ B̄_r × (t₁, t₂)`;
 `uψ = 0` on the lateral boundary means that for a.e. `t` the slice `uψ(·, t)` is in `H¹₀(B_r)`
@@ -474,7 +477,7 @@ theorem lemma_E_4 (d : ℕ) (Λ : ℝ) :
       (∀ᵐ t ∂(volume.restrict (Ioo t₁ t₂)),
         H01 (ball 0 r) (fun x => u.toFun (x, t) * ψ (x, t))
           (fun x => ψ (x, t) • u.grad (x, t) + u.toFun (x, t) • PDE.parSpaceGrad ψ (x, t))) →
-      ∀ ε : ℝ, 0 < ε → ε < 1 / 2 →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
         ∃ T : Set ℝ, T ⊆ Ioo t₁ t₂ ∧ volume (Ioo t₁ t₂ \ T) = 0 ∧
           ∀ s ∈ T, ∀ t ∈ T, s ≤ t →
             (1 / 2) * (∫ x in ball 0 r, (u.toFun (x, t) * ψ (x, t)) ^ 2) -
