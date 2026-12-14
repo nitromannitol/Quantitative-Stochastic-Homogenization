@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec04.RandomCorrectorData
 import QuantitativeStochasticHomogenization.Ch06.Sec04.RandomLatticeSums
 import QuantitativeStochasticHomogenization.Ch06.Sec04.Statements
 import QuantitativeStochasticHomogenization.Ch06.Sec03.LayerGeometry
+import QuantitativeStochasticHomogenization.Ch06.Sec03.Lemma613
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma68a
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 import QuantitativeStochasticHomogenization.AppC.BallIntegralContinuity
@@ -154,19 +155,19 @@ theorem finite_latticePoints_layer {U : Set (Vec d)} (hUb : Bornology.IsBounded 
   (finite_latticePoints_cubeThickening hUb hε hε2).subset fun _ hn =>
     mem_cubeThickening_of_boundaryLayer hn
 
-/-- **The normalized count of the layer of width `ρ ≥ ε`**:
-`ρ⁻¹ ε^d #{z ∈ εℤ^d ∩ (L_ρ + ε □₀)} ≤ K` with `K` independent of `ρ ≥ ε` and `ε ∈ (0, 1/2]`. For
-`ρ + ε ≤ r₀` by `latticeCount_cubeThickening_boundaryLayer_le` (`≤ C (ρ + ε) ≤ 2Cρ`); otherwise
-`ρ ≥ r₀ / 2` and the count is at most `ε^{-d} |U + □₀|`. -/
-theorem exists_layerWeight_le [NeZero d] {U : Set (Vec d)} (hU : IsLipschitzDomain U)
-    (hUb : Bornology.IsBounded U) :
-    ∃ K : ℝ, 0 < K ∧ ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ε ≤ ρ →
+/-- **The normalized count of the layer of width `ρ ≥ ε / 2`**:
+`ρ⁻¹ ε^d #{z ∈ εℤ^d ∩ (L_ρ + ε □₀)} ≤ K` with `K` independent of `ρ ≥ ε / 2` and `ε ∈ (0, 1/2]`.
+For `ρ + ε ≤ r₀` by `latticeCount_cubeThickening_boundaryLayer_le` (`≤ C (ρ + ε) ≤ 3Cρ`);
+otherwise `ρ ≥ r₀ / 3` and the count is at most `ε^{-d} |U + □₀|`. -/
+theorem exists_layerWeight_le_two_mul [NeZero d] {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    ∃ K : ℝ, 0 < K ∧ ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ε ≤ 2 * ρ →
       ρ⁻¹ * ε ^ d * ((latticeFinset (cubeThickening (boundaryLayer U ρ) ε) ε).card : ℝ) ≤ K := by
   obtain ⟨r₀, C₁, hr₀, hC₁, hsmall⟩ := latticeCount_cubeThickening_boundaryLayer_le hU hUb
   set W := (volume (cubeThickening U 1)).toReal with hW
   have hW0 : 0 ≤ W := ENNReal.toReal_nonneg
-  refine ⟨2 * C₁ + 2 * W / r₀ + 1, by positivity, fun ρ ε hε hε2 hερ => ?_⟩
-  have hρ : 0 < ρ := hε.trans_le hερ
+  refine ⟨3 * C₁ + 3 * W / r₀ + 1, by positivity, fun ρ ε hε hε2 hερ => ?_⟩
+  have hρ : 0 < ρ := by linarith
   set V := cubeThickening (boundaryLayer U ρ) ε
   have hfin := finite_latticePoints_layer hUb ρ hε hε2
   set F := latticeFinset V ε
@@ -174,7 +175,7 @@ theorem exists_layerWeight_le [NeZero d] {U : Set (Vec d)} (hU : IsLipschitzDoma
   have hcard : ε ^ d * (F.card : ℝ) ≤ W :=
     latticeCount_finset_le_volume_real hUb hε hε2 F fun n hn =>
       mem_cubeThickening_of_boundaryLayer (hFV n hn)
-  have h2W : 0 ≤ 2 * W / r₀ := by positivity
+  have h3W : 0 ≤ 3 * W / r₀ := by positivity
   rw [mul_assoc, inv_mul_le_iff₀ hρ]
   by_cases h : ρ + ε ≤ r₀
   · classical
@@ -186,12 +187,23 @@ theorem exists_layerWeight_le [NeZero d] {U : Set (Vec d)} (hU : IsLipschitzDoma
     have hs := (mul_le_mul' le_rfl hle).trans (hsmall ρ ε hρ hε h)
     rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (pow_nonneg hε.le d)] at hs
     have hs' := (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 hs
+    have h3 : C₁ * (ρ + ε) ≤ C₁ * (3 * ρ) := mul_le_mul_of_nonneg_left (by linarith) hC₁.le
     nlinarith
-  · have hr : r₀ ≤ 2 * ρ := by linarith [not_le.1 h]
-    have : W ≤ ρ * (2 * W / r₀) := by
+  · have hr : r₀ ≤ 3 * ρ := by linarith [not_le.1 h]
+    have : W ≤ ρ * (3 * W / r₀) := by
       rw [mul_div_assoc', le_div_iff₀ hr₀]
       nlinarith
     nlinarith
+
+/-- **The normalized count of the layer of width `ρ ≥ ε`**:
+`ρ⁻¹ ε^d #{z ∈ εℤ^d ∩ (L_ρ + ε □₀)} ≤ K` with `K` independent of `ρ ≥ ε` and `ε ∈ (0, 1/2]`: the
+case `ε ≤ ρ` of `exists_layerWeight_le_two_mul`. -/
+theorem exists_layerWeight_le [NeZero d] {U : Set (Vec d)} (hU : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) :
+    ∃ K : ℝ, 0 < K ∧ ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ε ≤ ρ →
+      ρ⁻¹ * ε ^ d * ((latticeFinset (cubeThickening (boundaryLayer U ρ) ε) ε).card : ℝ) ≤ K := by
+  obtain ⟨K, hK, h⟩ := exists_layerWeight_le_two_mul hU hUb
+  exact ⟨K, hK, fun ρ ε hε hε2 hερ => h ρ ε hε hε2 (by linarith)⟩
 
 /-! ## Lemma A.4 for the layer sums -/
 
@@ -223,6 +235,31 @@ theorem layerLatticeNorm_le_ofReal {U : Set (Vec d)} {ρ ε : ℝ} (hρ : 0 < ρ
   rw [← ENNReal.ofReal_mul (Real.rpow_nonneg hρ.le _), mul_assoc,
     Real.mul_rpow (inv_nonneg.2 hρ.le) hS, Real.inv_rpow hρ.le, Real.rpow_neg hρ.le]
 
+/-- **Lemma A.4 for the layer sums**, linear in the per-cube scale: there is `K` such that for
+every probability space, every `ρ ≥ ε / 2`, `ε ∈ (0, 1/2]` and `θ > 0`, if the per-cube bounds
+are nonnegative and `O_s(θ)` at the lattice points of the layer, `s ≥ 1`, then the layer majorant
+is `O_s(K θ)`. -/
+theorem exists_osBound_layerMajorant_linear [NeZero d] {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {s q : ℝ} (hs : 1 ≤ s)
+    (hq : 0 < q) :
+    ∃ K : ℝ, 0 < K ∧ ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω),
+      IsProbabilityMeasure P → ∀ ρ ε θ : ℝ, 0 < ε → ε ≤ 1 / 2 → ε ≤ 2 * ρ → 0 < θ →
+      ∀ B : Fin d → LatticeIndex d → Ω → ℝ, (∀ k n ω, 0 ≤ B k n ω) →
+        (∀ k, ∀ n ∈ latticeFinset (cubeThickening (boundaryLayer U ρ) ε) ε,
+          OsBound P (B k n) s θ) →
+        OsBound P (layerMajorant U ρ ε q B) s (K * θ) := by
+  obtain ⟨K, hK, hW⟩ := exists_layerWeight_le_two_mul hU hUb
+  have hκ : 0 < lemmaA4Const (s / q) :=
+    one_pos.trans_le (one_le_lemmaA4Const (div_pos (by linarith) hq))
+  refine ⟨∑ _k : Fin d, (lemmaA4Const (s / q) * K) ^ (1 / q),
+    Finset.sum_pos (fun _ _ => by positivity) Finset.univ_nonempty,
+    fun P _ ρ ε θ hε hε2 hερ hθ B hB0 hB => ?_⟩
+  have hρ : 0 < ρ := by linarith
+  rw [Finset.sum_mul]
+  exact osBound_finset_sum Finset.univ Finset.univ_nonempty hs fun k _ =>
+    osBound_weighted_lq_finset_sum _ (by linarith) hθ hq (by positivity) hK
+      (hW ρ ε hε hε2 hερ) (hB0 k) (hB k)
+
 /-- **Lemma A.4 for the layer sums, one constant for every probability space**: if the per-cube
 bounds are nonnegative and `O_s(θ)`, `s ≥ 1`, then the layer majorant is `O_s(C')` with `C'`
 independent of the probability space, of `ρ ≥ ε`, `ε ∈ (0, 1/2]` and of the bounds. -/
@@ -232,17 +269,10 @@ theorem exists_osBound_layerMajorant_uniform [NeZero d] {U : Set (Vec d)}
     ∃ C' : ℝ, 0 < C' ∧ ∀ {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω),
       IsProbabilityMeasure P → ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ε ≤ ρ →
       ∀ B : Fin d → LatticeIndex d → Ω → ℝ, (∀ k n ω, 0 ≤ B k n ω) →
-        (∀ k n, OsBound P (B k n) s θ) → OsBound P (layerMajorant U ρ ε q B) s C' := by
-  obtain ⟨K, hK, hW⟩ := exists_layerWeight_le hU hUb
-  have hκ : 0 < lemmaA4Const (s / q) :=
-    one_pos.trans_le (one_le_lemmaA4Const (div_pos (by linarith) hq))
-  refine ⟨∑ _k : Fin d, (lemmaA4Const (s / q) * K) ^ (1 / q) * θ,
-    Finset.sum_pos (fun _ _ => by positivity) Finset.univ_nonempty,
-    fun P hP ρ ε hε hε2 hερ B hB0 hB => ?_⟩
-  have hρ : 0 < ρ := hε.trans_le hερ
-  exact osBound_finset_sum Finset.univ Finset.univ_nonempty hs fun k _ =>
-    osBound_weighted_lq_finset_sum _ (by linarith) hθ hq (by positivity) hK
-      (hW ρ ε hε hε2 hερ) (hB0 k) fun n _ => hB k n
+        (∀ k n, OsBound P (B k n) s θ) → OsBound P (layerMajorant U ρ ε q B) s C' :=
+  (exists_osBound_layerMajorant_linear hU hUb hs hq).elim fun K hK => ⟨K * θ, mul_pos hK.1 hθ,
+    fun P hP ρ ε hε hε2 hερ B hB0 hB => hK.2 P hP ρ ε θ hε hε2 (by linarith) hθ B hB0
+      fun k n _ => hB k n⟩
 
 /-- **Lemma A.4 for the layer sums**: if the per-cube bounds are nonnegative and `O_s(θ)`,
 `s ≥ 1`, then the layer majorant is `O_s(C')` with `C'` independent of `ρ ≥ ε`, `ε ∈ (0, 1/2]` and
@@ -261,6 +291,108 @@ theorem exists_osBound_layerMajorant [NeZero d] {U : Set (Vec d)} (hU : IsLipsch
 theorem boundaryLayerWidth_eq_of_three_le (hd : 3 ≤ d) (ε : ℝ) : boundaryLayerWidth d ε = ε := by
   simp [boundaryLayerWidth, show d ≠ 2 by omega]
 
+/-! ## The layer norms of a stationary gradient field -/
+
+section GradField
+
+variable {Λ : ℝ}
+
+/-- The per-cube bound of `‖G_k(·/ε)‖_{L̲²(εn + 2ε □₀)}` for a gradient field `G`: the sum of the
+unit-cell norms `‖G_k‖_{L²(n + m + □₀)}`, `m ∈ {-1, 0, 1}^d`. For
+`R : StationaryCorrectorFields P δ C`, `R.gradCubeBound = gradFieldCubeBound R.Dφ` by `rfl`. -/
+def gradFieldCubeBound (G : Fin d → CoefficientField d Λ → Vec d → Vec d) (k : Fin d)
+    (n : LatticeIndex d) (a : CoefficientField d Λ) : ℝ :=
+  ∑ m ∈ neighbourOffsets d, Real.sqrt (∫ x in latticeCell 1 (n + m), euclideanSq (G k a x))
+
+theorem gradFieldCubeBound_nonneg (G : Fin d → CoefficientField d Λ → Vec d → Vec d)
+    (k : Fin d) (n : LatticeIndex d) (a : CoefficientField d Λ) :
+    0 ≤ gradFieldCubeBound G k n a :=
+  Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _
+
+/-- (3.87) on the cube for a stationary gradient field with the unit-cell bound `O_{2+δ}(C)`:
+`gradFieldCubeBound ≤ O_{2+δ}(3^d C)` (stationarity and Lemma A.4 over the `3^d` cells). -/
+theorem osBound_gradFieldCubeBound {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
+    {δ C : ℝ} (hδ : 0 < δ) {G : Fin d → CoefficientField d Λ → Vec d → Vec d}
+    (hG : ∀ k, IsStationaryRandomField P (G k))
+    (hGC : ∀ k, OsBound P (fun a => Real.sqrt (∫ x in unitCell d, euclideanSq (G k a x)))
+      (2 + δ) C)
+    (k : Fin d) (n : LatticeIndex d) :
+    OsBound P (gradFieldCubeBound G k n) (2 + δ) (3 ^ d * C) := by
+  have h := osBound_finset_sum (neighbourOffsets d) ⟨0, by simp [neighbourOffsets]⟩
+    (by linarith) fun m _ =>
+      (hG k).osBound_sqrt_latticeCell hP continuous_euclideanSq.measurable (hGC k) (n + m)
+  rw [Finset.sum_const, card_neighbourOffsets, nsmul_eq_mul] at h
+  exact_mod_cast h
+
+/-- The cube norm of `G_k(·/ε)` is at most `gradFieldCubeBound` when `|G_k|²` is integrable on
+the unit cells. -/
+theorem cubeMeanL2_gradField_le {P : Measure (CoefficientField d Λ)}
+    {G : Fin d → CoefficientField d Λ → Vec d → Vec d} {k : Fin d}
+    (hG : IsStationaryRandomField P (G k)) {a : CoefficientField d Λ}
+    (hi : ∀ z, IntegrableOn (fun x => euclideanSq (G k a x)) (latticeCell 1 z))
+    {ε : ℝ} (hε : 0 < ε) (n : LatticeIndex d) :
+    cubeMeanL2 ε (fun x => euclideanNorm (G k a (ε⁻¹ • x))) (ε • latticeShift n) ≤
+      ENNReal.ofReal (gradFieldCubeBound G k n a) := by
+  have hm : Measurable fun x => euclideanNorm (G k a x) :=
+    continuous_euclideanNorm_of_vec.measurable.comp (hG.1.comp measurable_prodMk_left)
+  have h := cubeMeanL2_comp_inv_smul_le_ofReal hε hm n fun m _ => by
+    simpa only [sq_euclideanNorm] using hi (n + m)
+  simpa only [sq_euclideanNorm, gradFieldCubeBound] using h
+
+/-- **The layer norms of `G_k(·/ε)`** for a stationary gradient field `G`, almost surely for all
+`p`, `ε`, `ρ` at once: for every corrector data `D` whose gradients are the linear combinations
+of the `G_k`, `layerCorrectorGradX U ρ ε p D.Dφ ≤ layerMajorant U ρ ε q (gradFieldCubeBound G)`. -/
+theorem ae_layerCorrectorGradX_le_gradField {P : Measure (CoefficientField d Λ)}
+    (hP : LawHypotheses P) {G : Fin d → CoefficientField d Λ → Vec d → Vec d}
+    (hG : ∀ k, IsStationaryRandomField P (G k))
+    (hGi : ∀ k, ∀ᵐ a ∂P, IntegrableOn (fun x => euclideanSq (G k a x)) (unitCell d))
+    {U : Set (Vec d)} (hUb : Bornology.IsBounded U) :
+    ∀ᵐ a ∂P, ∀ D : CorrectorData a (homogenizedMatrix P),
+      (∀ e x, D.Dφ e x = ∑ k, e k • G k a x) →
+      ∀ p : ℝ≥0∞, 2 < p → ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → 0 < ρ →
+        layerCorrectorGradX U ρ ε p D.Dφ ≤
+          ENNReal.ofReal (layerMajorant U ρ ε (dualExponent p) (gradFieldCubeBound G) a) := by
+  have hcell : ∀ᵐ a ∂P, ∀ k : Fin d, ∀ z : LatticeIndex d,
+      IntegrableOn (fun x => euclideanSq (G k a x)) (latticeCell 1 z) :=
+    ae_all_iff.mpr fun k => ae_all_iff.mpr fun z =>
+      (hG k).ae_integrableOn_latticeCell hP (g := euclideanSq) (hGi k) z
+  filter_upwards [hcell] with a ha D hD p hp ρ ε hε hε2 hρ
+  rw [layerCorrectorGradX, layerMajorant, ENNReal.ofReal_sum_of_nonneg fun k _ =>
+    Real.rpow_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg fun n _ =>
+      Real.rpow_nonneg (gradFieldCubeBound_nonneg G k n a) _)) _]
+  refine Finset.sum_le_sum fun k _ => ?_
+  have hDk : ∀ x, D.Dφ (unitVector k) x = G k a x := fun x => by
+    rw [hD]
+    exact sum_unitVector_smul_eq k _
+  simp_rw [hDk]
+  exact layerLatticeNorm_le_ofReal hρ hε hp (finite_latticePoints_layer hUb ρ hε hε2)
+    (fun n => gradFieldCubeBound_nonneg G k n a) fun n _ =>
+      cubeMeanL2_gradField_le (hG k) (ha k) hε n
+
+/-- **The layer norms of a stationary gradient field are `O_{2+δ}(K)`**, `d ≥ 2`: for every
+`p > 2` there is `K`, chosen before the law, with
+`layerMajorant U ρ ε q (gradFieldCubeBound G) ≤ O_{2+δ}(K)` for every `ε ∈ (0, 1/2]` and
+`ρ ≥ R(ε)` (`ε ≤ 2R(ε)`, `le_two_mul_boundaryLayerWidth`). -/
+theorem exists_osBound_layerGradFieldMajorant (hd : 2 ≤ d) {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {δ C : ℝ} (hδ : 0 < δ)
+    (hC : 0 < C) {p : ℝ≥0∞} (hp : 2 < p) :
+    ∃ K : ℝ, 0 < K ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ G : Fin d → CoefficientField d Λ → Vec d → Vec d,
+      (∀ k, IsStationaryRandomField P (G k)) →
+      (∀ k, OsBound P (fun a => Real.sqrt (∫ x in unitCell d, euclideanSq (G k a x)))
+        (2 + δ) C) →
+      ∀ ε ρ : ℝ, 0 < ε → ε ≤ 1 / 2 → boundaryLayerWidth d ε ≤ ρ →
+        OsBound P (layerMajorant U ρ ε (dualExponent p) (gradFieldCubeBound G)) (2 + δ) K := by
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨K, hK, h⟩ := exists_osBound_layerMajorant_linear hU hUb (s := 2 + δ) (by linarith)
+    (dualExponent_pos hp)
+  refine ⟨K * (3 ^ d * C), by positivity, fun P hP G hG hGC ε ρ hε hε2 hρ => ?_⟩
+  have hR := le_two_mul_boundaryLayerWidth (d := d) hε hε2
+  exact h P hP.1 ρ ε (3 ^ d * C) hε hε2 (by linarith) (by positivity) (gradFieldCubeBound G)
+    (gradFieldCubeBound_nonneg G) fun k n _ => osBound_gradFieldCubeBound hP hδ hG hGC k n
+
+end GradField
+
 namespace StationaryCorrectorFields
 
 variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)} {δ C : ℝ}
@@ -273,16 +405,13 @@ def gradCubeBound (R : StationaryCorrectorFields P δ C) (k : Fin d) (n : Lattic
 
 theorem gradCubeBound_nonneg (R : StationaryCorrectorFields P δ C) (k : Fin d)
     (n : LatticeIndex d) (a : CoefficientField d Λ) : 0 ≤ R.gradCubeBound k n a :=
-  Finset.sum_nonneg fun _ _ => Real.sqrt_nonneg _
+  gradFieldCubeBound_nonneg R.Dφ k n a
 
 /-- (3.87) on the cube: `gradCubeBound ≤ O_{2+δ}(3^d C)` (Lemma A.4 over the `3^d` cells). -/
 theorem osBound_gradCubeBound (R : StationaryCorrectorFields P δ C) (hP : LawHypotheses P)
     (hδ : 0 < δ) (k : Fin d) (n : LatticeIndex d) :
-    OsBound P (R.gradCubeBound k n) (2 + δ) (3 ^ d * C) := by
-  have h := osBound_finset_sum (neighbourOffsets d) ⟨0, by simp [neighbourOffsets]⟩
-    (by linarith) fun m _ => R.osBound_Dφ_latticeCell hP k (n + m)
-  rw [Finset.sum_const, card_neighbourOffsets, nsmul_eq_mul] at h
-  exact_mod_cast h
+    OsBound P (R.gradCubeBound k n) (2 + δ) (3 ^ d * C) :=
+  osBound_gradFieldCubeBound hP hδ R.stationary_Dφ R.osBound_Dφ k n
 
 /-- The cube norm of `(∇φ_{e_k})(·/ε)` is at most `gradCubeBound` when `∇φ_{e_k}` is square
 integrable on the unit cells. -/
@@ -290,13 +419,8 @@ theorem cubeMeanL2_grad_le (R : StationaryCorrectorFields P δ C) {a : Coefficie
     {k : Fin d} (hi : ∀ z, IntegrableOn (fun x => euclideanSq (R.Dφ k a x)) (latticeCell 1 z))
     {ε : ℝ} (hε : 0 < ε) (n : LatticeIndex d) :
     cubeMeanL2 ε (fun x => euclideanNorm (R.Dφ k a (ε⁻¹ • x))) (ε • latticeShift n) ≤
-      ENNReal.ofReal (R.gradCubeBound k n a) := by
-  have hm : Measurable fun x => euclideanNorm (R.Dφ k a x) :=
-    continuous_euclideanNorm_of_vec.measurable.comp
-      ((R.stationary_Dφ k).1.comp measurable_prodMk_left)
-  have h := cubeMeanL2_comp_inv_smul_le_ofReal hε hm n fun m _ => by
-    simpa only [sq_euclideanNorm] using hi (n + m)
-  simpa only [sq_euclideanNorm, gradCubeBound] using h
+      ENNReal.ofReal (R.gradCubeBound k n a) :=
+  cubeMeanL2_gradField_le (R.stationary_Dφ k) hi hε n
 
 /-- **The layer norms of `(∇φ_{e_k})(·/ε)`**, almost surely for all `p`, `ε`, `ρ` at once: for every
 corrector data `D` whose gradients are the linear combinations of `R.Dφ`,
@@ -307,18 +431,8 @@ theorem ae_layerCorrectorGradX_le (R : StationaryCorrectorFields P δ C) (hP : L
       (∀ e x, D.Dφ e x = ∑ k, e k • R.Dφ k a x) →
       ∀ p : ℝ≥0∞, 2 < p → ∀ ρ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → 0 < ρ →
         layerCorrectorGradX U ρ ε p D.Dφ ≤
-          ENNReal.ofReal (layerMajorant U ρ ε (dualExponent p) R.gradCubeBound a) := by
-  filter_upwards [R.ae_integrableOn_Dφ_latticeCell hP] with a ha D hD p hp ρ ε hε hε2 hρ
-  rw [layerCorrectorGradX, layerMajorant, ENNReal.ofReal_sum_of_nonneg fun k _ =>
-    Real.rpow_nonneg (mul_nonneg (by positivity) (Finset.sum_nonneg fun n _ =>
-      Real.rpow_nonneg (R.gradCubeBound_nonneg k n a) _)) _]
-  refine Finset.sum_le_sum fun k _ => ?_
-  have hDk : ∀ x, D.Dφ (unitVector k) x = R.Dφ k a x := fun x => by
-    rw [hD]
-    exact sum_unitVector_smul_eq k _
-  simp_rw [hDk]
-  exact layerLatticeNorm_le_ofReal hρ hε hp (finite_latticePoints_layer hUb ρ hε hε2)
-    (fun n => R.gradCubeBound_nonneg k n a) fun n _ => R.cubeMeanL2_grad_le (ha k) hε n
+          ENNReal.ofReal (layerMajorant U ρ ε (dualExponent p) R.gradCubeBound a) :=
+  ae_layerCorrectorGradX_le_gradField hP R.stationary_Dφ R.integrableOn_Dφ hUb
 
 /-- **The layer norms of `(∇φ_{e_k})(·/ε)` are `O_{2+δ}(C')`**, `d ≥ 3`, with `C'` chosen before
 the law: for every `p > 2` there is `C'` with
@@ -330,14 +444,9 @@ theorem exists_osBound_layerGradMajorant_uniform (hδ : 0 < δ) (hC : 0 < C) (hd
     ∃ C' : ℝ, 0 < C' ∧ ∀ (P : Measure (CoefficientField d Λ))
       (R : StationaryCorrectorFields P δ C), LawHypotheses P →
       ∀ ε ρ : ℝ, 0 < ε → ε ≤ 1 / 2 → boundaryLayerWidth d ε ≤ ρ →
-        OsBound P (layerMajorant U ρ ε (dualExponent p) R.gradCubeBound) (2 + δ) C' := by
-  have : NeZero d := ⟨by omega⟩
-  have hθ : 0 < (3 : ℝ) ^ d * C := mul_pos (pow_pos (by norm_num) d) hC
-  obtain ⟨C', hC', h⟩ := exists_osBound_layerMajorant_uniform hU hUb (s := 2 + δ) (by linarith)
-    hθ (dualExponent_pos hp)
-  refine ⟨C', hC', fun P R hP ε ρ hε hε2 hρ => h P hP.1 ρ ε hε hε2 ?_ _ R.gradCubeBound_nonneg
-    fun k n => R.osBound_gradCubeBound hP hδ k n⟩
-  rwa [boundaryLayerWidth_eq_of_three_le hd] at hρ
+        OsBound P (layerMajorant U ρ ε (dualExponent p) R.gradCubeBound) (2 + δ) C' :=
+  (exists_osBound_layerGradFieldMajorant (Λ := Λ) (by omega) hU hUb hδ hC hp).imp
+    fun _ h => ⟨h.1, fun P R hP => h.2 P hP R.Dφ R.stationary_Dφ R.osBound_Dφ⟩
 
 /-- **The layer norms of `(∇φ_{e_k})(·/ε)` are `O_{2+δ}(C')`**, `d ≥ 3`: for every `p > 2` there
 is `C'` with `layerMajorant U ρ ε q R.gradCubeBound ≤ O_{2+δ}(C')` for every `ε ∈ (0, 1/2]` and
