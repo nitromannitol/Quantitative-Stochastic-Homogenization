@@ -230,55 +230,7 @@ private theorem one_div_toReal_lt_half_of_two_lt {p : ℝ≥0∞} (hp : 2 < p) :
       simpa using this
     exact one_div_lt_one_div_of_lt (by norm_num) h
 
-/-- The coefficient of `X¹_ε` in `boundaryLayerBound` (`t = 1/p`). -/
-private def layerCoeffX (d : ℕ) (ε t α γ : ℝ) : ℝ :=
-  boundaryLayerWidth d ε ^ (1 / 2 : ℝ) * ε ^ α * boundaryLayerWidth d ε ^ (-t) +
-    boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - t) * (ε / boundaryLayerWidth d ε)
-
-/-- The coefficient of `X²_ε` in `boundaryLayerBound` (`t = 1/p`). -/
-private def layerCoeffY (d : ℕ) (ε t γ : ℝ) : ℝ :=
-  boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - t)
-
-private theorem layerCoeffX_pos {ε t α γ : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
-    0 < layerCoeffX d ε t α γ := by
-  have hR := boundaryLayerWidth_pos (d := d) hε hε2
-  unfold layerCoeffX
-  have h1 := Real.rpow_pos_of_pos hR (1 / 2 : ℝ)
-  have h2 := Real.rpow_pos_of_pos hε α
-  have h3 := Real.rpow_pos_of_pos hR (-t)
-  have h4 := Real.rpow_pos_of_pos hR ((1 / 2 : ℝ) + γ - t)
-  have h5 := div_pos hε hR
-  positivity
-
-private theorem layerCoeffY_pos {ε t γ : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
-    0 < layerCoeffY d ε t γ :=
-  Real.rpow_pos_of_pos (boundaryLayerWidth_pos hε hε2) _
-
-/-- `boundaryLayerBound` of real layer norms is at most the combination `cX x + cY y`. -/
-private theorem boundaryLayerBound_le_ofReal {ε α γ : ℝ} {p : ℝ≥0∞} (hε : 0 < ε)
-    (hε2 : ε ≤ 1 / 2) {A B : ℝ≥0∞} {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
-    (hA : A ≤ ENNReal.ofReal x) (hB : B ≤ ENNReal.ofReal y) :
-    boundaryLayerBound d ε p α γ A B ≤ ENNReal.ofReal
-      (layerCoeffX d ε (1 / p.toReal) α γ * x + layerCoeffY d ε (1 / p.toReal) γ * y) := by
-  have hR := boundaryLayerWidth_pos (d := d) hε hε2
-  have h1 := Real.rpow_pos_of_pos hR (1 / 2 : ℝ)
-  have h2 := Real.rpow_pos_of_pos hε α
-  have h3 := Real.rpow_pos_of_pos hR (-(1 / p.toReal))
-  have h4 := Real.rpow_pos_of_pos hR ((1 / 2 : ℝ) + γ - 1 / p.toReal)
-  have h5 := div_pos hε hR
-  unfold boundaryLayerBound layerCoeffX layerCoeffY
-  calc _ ≤ ENNReal.ofReal (boundaryLayerWidth d ε ^ (1 / 2 : ℝ) * ε ^ α *
-          boundaryLayerWidth d ε ^ (-(1 / p.toReal))) * ENNReal.ofReal x +
-        ENNReal.ofReal (boundaryLayerWidth d ε ^ ((1 / 2 : ℝ) + γ - 1 / p.toReal)) *
-          (ENNReal.ofReal (ε / boundaryLayerWidth d ε) * ENNReal.ofReal x +
-            ENNReal.ofReal y) := by gcongr
-    _ = _ := by
-      rw [← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_add (by positivity) hy, ← ENNReal.ofReal_mul (by positivity),
-        ← ENNReal.ofReal_add (by positivity) (by positivity)]
-      congr 1
-      ring
-
+open RandomRateCalculus in
 /-- **The rate of Lemma 6.13**, (6.44): for `β ∈ (0, 1/2] ∩ (0, 1/2 + α - 1/p)` the exponent `γ`
 of Lemma 6.14 chosen as in the proof (AKM 16402-16438) makes the bound of the proof
 `O(rate of (6.44))`; `t = 1/p` (`t = 0` for `p = ∞`):
@@ -477,6 +429,7 @@ private theorem min_half_lt {p : ℝ≥0∞} {α : ℝ} (hp : 2 < p) :
 
 /-! ## The printed forms -/
 
+open RandomRateCalculus in
 /-- **Lemma 6.13**, the printed form (6.44)-(6.45), at fixed `d ≥ 2`, from the deterministic
 form and the stochastic input: `Z_ε = C (c¹_ε X¹_ε + c²_ε X²_ε)`, the bound of the proof
 (`boundaryLayerZ`) with the exponent `γ` of `exists_boundaryLayer_rate`, and (6.47) for
@@ -520,6 +473,7 @@ theorem lemma613RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d)
             (hX2.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))
       _ = _ := by rw [← ENNReal.ofReal_mul hC₁.le]
 
+open RandomRateCalculus in
 /-- **Theorem 6.11**, the printed form (6.37)-(6.39), at fixed `d ≥ 2`, `Λ ≥ 1`, from the
 deterministic form and the stochastic input: `X_ε = C (ε^α (1 + X_{ε,p}(U)) + Z_ε)`
 (`dirichletTwoScaleX`, AKM 16185-16200), with `Z_ε` the variable of Lemma 6.13 at
@@ -593,6 +547,7 @@ theorem theorem611RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ 
             sobolevOnePlusNorm α p u Du D2u := by gcongr
       _ = _ := by rw [← ENNReal.ofReal_mul hC₁.le]
 
+open RandomRateCalculus in
 /-- **Theorem 6.15**, the printed form (6.57) with (6.37), at fixed `d ≥ 2`, `Λ ≥ 1`, from the
 deterministic form and the stochastic input: `X_ε = C (ε^α (1 + X_{ε,p}(U)) + Z^S_ε)`
 (`neumannTwoScaleX`), with `Z^S_ε` the bound of Lemma 6.13 for the flux layer norm and
