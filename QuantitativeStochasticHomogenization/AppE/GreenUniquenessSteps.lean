@@ -465,7 +465,7 @@ private theorem exists_green_energy_bound (hd : 0 < d) (a : CoefficientField d �
       funext x; rw [hspace]
     rw [e1, e2]
     exact key
-  obtain ⟨T₀, hT₀sub, hT₀null, hE⟩ := lemma_E_4 d Λ a (3 * R) (ε / 2) (T + 1) u ψ univ hu
+  obtain ⟨T₀, hT₀sub, hT₀null, hE⟩ := lemma_E_4_closedBall d Λ a (3 * R) (ε / 2) (T + 1) u ψ univ hu
     isOpen_univ (subset_univ _) hψsmooth.contDiffOn hH (1 / 4) (by norm_num) (by norm_num)
   obtain ⟨s, hsT, hs1, hs2⟩ := exists_mem_of_null_compl hT₀null (le_refl (ε / 2))
     (by linarith : ε / 2 < ε) (by linarith : ε ≤ T + 1)

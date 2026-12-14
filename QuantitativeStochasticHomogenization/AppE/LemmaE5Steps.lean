@@ -1044,8 +1044,8 @@ theorem energy_E17 {Λ : ℝ} (a : CoefficientField d Λ) {B : ℝ} (hB0 : 0 ≤
       ball (0 : Vec d) r :=
     (cylEta_tsupport_subset hr hσ' hσσ).trans (ball_zero_subset_ball_zero' (by nlinarith))
   have hH := ae_H01_slice hr v hηs hKc hKU fun x t hx => cylEta_eq_zero_of_notMem hx t
-  obtain ⟨T, hTJ, hTnull, hT⟩ := lemma_E_4 d Λ a r (-(ε * r ^ 2)) 0 v η univ hv isOpen_univ
-    (subset_univ _) hηs.contDiffOn hH (1 / 4) (by norm_num) (by norm_num)
+  obtain ⟨T, hTJ, hTnull, hT⟩ := lemma_E_4_closedBall d Λ a r (-(ε * r ^ 2)) 0 v η univ hv
+    isOpen_univ (subset_univ _) hηs.contDiffOn hH (1 / 4) (by norm_num) (by norm_num)
   have hm1 : -(ε * r ^ 2) < -(ε * ((σ + σ') / 2) * r ^ 2) := by
     have := mul_pos hε (pow_pos hr 2); nlinarith
   have hm2 : -(ε * ((σ + σ') / 2) * r ^ 2) < 0 := by
