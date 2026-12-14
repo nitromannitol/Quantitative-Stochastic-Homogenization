@@ -24,6 +24,28 @@ namespace QSH
 
 variable {d : ℕ}
 
+/-- The truncations of the heat formula (6.7) split into two heat Hessian truncations as soon as
+the components are measurable with Gaussian moments; no large-time decay is used. -/
+theorem iteratedHeatGradientTruncation_eq_of_moments {g : Vec d → Vec d}
+    (hm : ∀ k, Measurable (fun y => g y k)) (hmom : ∀ k, HasGaussianMoments (fun y => g y k))
+    (m n : ℕ) (j k l : Fin d) (x : Vec d) :
+    iteratedHeatGradientTruncation g m n j k l x =
+      heatHessianTruncation m n j l (fun y => g y k) x -
+        heatHessianTruncation m n k l (fun y => g y j) x := by
+  unfold iteratedHeatGradientTruncation heatHessianTruncation heatHessianWindow
+    iteratedHeatTimeWindow
+  rw [← integral_sub ((hmom k).integrableOn_heatHessianConv (natCast_succ_inv_pos m) j l
+    (hm k) x) ((hmom j).integrableOn_heatHessianConv (natCast_succ_inv_pos m) k l (hm j) x)]
+  refine setIntegral_congr_fun measurableSet_Icc fun t ht => ?_
+  have ht0 : 0 < t := lt_of_lt_of_le (natCast_succ_inv_pos m) ht.1
+  unfold heatGradientSpaceIntegral heatHessianConv
+  simp_rw [heatGradientDensity_eq_mixedHessian g t ht0 j k l x]
+  rw [← integral_sub ((hmom k).integrable_heatHessian_mul ht0 j l (hm k) x)
+    ((hmom j).integrable_heatHessian_mul ht0 k l (hm j) x)]
+  congr 1
+  funext y
+  ring
+
 /-- The hypotheses under which the heat formula (6.7) selects a flux gradient. -/
 structure HeatFormulaHypotheses (g : Vec d → Vec d) : Prop where
   measurable : ∀ k, Measurable (fun y => g y k)
@@ -67,14 +89,8 @@ theorem integrable_density {t : ℝ} (ht : 0 < t) (j k l : Fin d) (x : Vec d) :
 theorem truncation_eq (m n : ℕ) (j k l : Fin d) (x : Vec d) :
     iteratedHeatGradientTruncation g m n j k l x =
       heatHessianTruncation m n j l (fun y => g y k) x -
-        heatHessianTruncation m n k l (fun y => g y j) x := by
-  unfold iteratedHeatGradientTruncation heatHessianTruncation heatHessianWindow
-    iteratedHeatTimeWindow
-  rw [← integral_sub ((hg.moments k).integrableOn_heatHessianConv (natCast_succ_inv_pos m) j l
-    (hg.measurable k) x) ((hg.moments j).integrableOn_heatHessianConv (natCast_succ_inv_pos m)
-      k l (hg.measurable j) x)]
-  exact setIntegral_congr_fun measurableSet_Icc fun t ht =>
-    hg.spaceIntegral_eq (lt_of_lt_of_le (natCast_succ_inv_pos m) ht.1) j k l x
+        heatHessianTruncation m n k l (fun y => g y j) x :=
+  iteratedHeatGradientTruncation_eq_of_moments hg.measurable hg.moments m n j k l x
 
 theorem integrableOn_spaceIntegral (m n : ℕ) (j k l : Fin d) (x : Vec d) :
     Integrable (fun t => heatGradientSpaceIntegral g t j k l x)
