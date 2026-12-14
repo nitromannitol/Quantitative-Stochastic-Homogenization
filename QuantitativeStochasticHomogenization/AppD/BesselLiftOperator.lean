@@ -32,7 +32,8 @@ variable {d : ℕ}
 
 /-- **The semigroup split**: for `f ∈ L^r`, `r > 1`, a test `h`, a word `L`, `k ≤ |L|` and
 `s > 0`, `∫ f (Φ(s) ∗ ∂_L h) = (-1)^k ∫ (∂_A Φ(s/2) ∗ f)(∂_B Φ(s/2) ∗ h)`, `A` the first `k`
-letters of `L`, `B` the others, reversed. -/
+letters of `L` and `B` the remaining letters in reverse order (the order does not matter: the
+derivatives of a test commute). -/
 theorem integral_mul_heatSmooth_foldr_split {r : ℝ} (hr : 1 < r) {f : Vec d → ℝ}
     (hf : MemLp f (ENNReal.ofReal r) volume) {h : Vec d → ℝ} (hh : ContDiff ℝ ∞ h)
     (hch : HasCompactSupport h) (L : List (Fin d)) {k : ℕ} (hk : k ≤ L.length) {s : ℝ}
@@ -56,58 +57,121 @@ theorem integral_mul_heatSmooth_foldr_split {r : ℝ} (hr : 1 < r) {f : Vec d �
   simp only
   rw [heatSmooth_kconv_heatKernelDeriv hs2 hs2 hr.le hf, add_halves]
 
-/-- **`(1 - Δ)^{-M}` in a pairing** (Fubini): for continuous `χ, ψ` with compact support,
-`∫ χ (1 - Δ)^{-M} ψ = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ∫ χ (Φ(t) ∗ ψ) dt`. -/
-theorem integral_mul_besselSmooth_eq (M : ℕ) {χ ψ : Vec d → ℝ} (hχ : Continuous χ)
-    (hcχ : HasCompactSupport χ) (hψ : Continuous ψ) (hcψ : HasCompactSupport ψ) :
+/-- **Hölder's inequality for the lower integral**:
+`∫ |f| |g| ≤ ‖f‖_{L^a} ‖g‖_{L^b}` for Hölder conjugate `a, b`. -/
+theorem lintegral_enorm_mul_le_eLpNorm_mul {a b : ℝ} (hab : a.HolderConjugate b)
+    {f g : Vec d → ℝ} (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume) :
+    ∫⁻ x, ‖f x‖ₑ * ‖g x‖ₑ ≤
+      eLpNorm f (ENNReal.ofReal a) volume * eLpNorm g (ENNReal.ofReal b) volume := by
+  rw [eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hab.pos).ne'
+      ENNReal.ofReal_ne_top hf,
+    eLpNorm_eq_lintegral_rpow_enorm_toReal (ENNReal.ofReal_pos.mpr hab.symm.pos).ne'
+      ENNReal.ofReal_ne_top hg,
+    ENNReal.toReal_ofReal hab.nonneg, ENNReal.toReal_ofReal hab.symm.nonneg]
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq volume hab hf.enorm hg.enorm
+  simpa only [Pi.mul_apply] using h
+
+/-- `∫_0^∞ t^k e^{-t} dt < ∞` as a lower integral. -/
+theorem lintegral_ofReal_pow_mul_exp_neg_lt_top (k : ℕ) :
+    ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ k * Real.exp (-t)) < ⊤ := by
+  rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_pow_mul_exp_neg k)
+    ((ae_restrict_iff' measurableSet_Ioi).mpr (Eventually.of_forall fun t ht => by
+      have : 0 < t := ht
+      positivity))]
+  exact ENNReal.ofReal_lt_top
+
+/-- **Joint integrability on `ℝ^d × (0, ∞)`**: for measurable `Φ`, `χ` measurable and Hölder
+conjugate `a, b`, `(x, t) ↦ t^{M-1} e^{-t} Φ(x, t) χ(x)` is integrable if
+`∫_0^∞ t^{M-1} e^{-t} ‖Φ(·, t)‖_{L^a} ‖χ‖_{L^b} dt < ∞`. -/
+theorem integrable_bessel_prod {a b : ℝ} (hab : a.HolderConjugate b) (M : ℕ)
+    {Φ : Vec d × ℝ → ℝ} (hΦ : Measurable Φ) {χ : Vec d → ℝ} (hχ : AEStronglyMeasurable χ volume)
+    (hfin : ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
+      (eLpNorm (fun x => Φ (x, t)) (ENNReal.ofReal a) volume *
+        eLpNorm χ (ENNReal.ofReal b) volume) < ⊤) :
+    Integrable (fun q : Vec d × ℝ => q.2 ^ (M - 1) * Real.exp (-q.2) * (Φ q * χ q.1))
+      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+  have hm : AEStronglyMeasurable (fun q : Vec d × ℝ => q.2 ^ (M - 1) * Real.exp (-q.2) *
+      (Φ q * χ q.1)) ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) :=
+    ((measurable_snd.pow_const _).mul (Real.continuous_exp.measurable.comp
+      measurable_snd.neg)).aestronglyMeasurable.mul (hΦ.aestronglyMeasurable.mul hχ.comp_fst)
+  refine ⟨hm, ?_⟩
+  unfold HasFiniteIntegral
+  rw [lintegral_prod_symm _ hm.enorm]
+  refine lt_of_le_of_lt (setLIntegral_mono' measurableSet_Ioi fun t ht => ?_) hfin
+  have ht0 : 0 < t := ht
+  have e : ∀ x, ‖t ^ (M - 1) * Real.exp (-t) * (Φ (x, t) * χ x)‖ₑ =
+      ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) * (‖Φ (x, t)‖ₑ * ‖χ x‖ₑ) := fun x => by
+    rw [enorm_mul (t ^ (M - 1) * Real.exp (-t)), enorm_mul (Φ (x, t)),
+      Real.enorm_eq_ofReal_abs (t ^ (M - 1) * Real.exp (-t)), abs_of_nonneg (by positivity)]
+  rw [lintegral_congr e, lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  exact mul_le_mul' le_rfl (lintegral_enorm_mul_le_eLpNorm_mul hab
+    (hΦ.comp (measurable_id.prodMk measurable_const)).aestronglyMeasurable hχ)
+
+/-- The joint integrand of `∫ χ besselSmooth M ψ` is integrable on `ℝ^d × (0, ∞)` for `χ ∈ L^r`,
+`r > 1`, and a continuous `ψ` with compact support. -/
+theorem integrable_besselSmooth_prod (M : ℕ) {r : ℝ} (hr : 1 < r) {χ ψ : Vec d → ℝ}
+    (hχ : MemLp χ (ENNReal.ofReal r) volume) (hψ : Continuous ψ) (hcψ : HasCompactSupport ψ) :
+    Integrable (fun q : Vec d × ℝ => q.2 ^ (M - 1) * Real.exp (-q.2) *
+        (heatSmooth q.2 ψ q.1 * χ q.1))
+      ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
+  have hab : (r / (r - 1)).HolderConjugate r := (Real.HolderConjugate.conjExponent hr).symm
+  have hr' : 1 < r / (r - 1) := hab.lt
+  have hψq : MemLp ψ (ENNReal.ofReal (r / (r - 1))) volume := hψ.memLp_of_hasCompactSupport hcψ
+  refine integrable_bessel_prod hab M
+    (Φ := fun q : Vec d × ℝ => heatSmooth q.2 ψ q.1)
+    (stronglyMeasurable_heatSmooth_uncurry hψ.measurable).measurable hχ.aestronglyMeasurable ?_
+  calc ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
+        (eLpNorm (fun x => heatSmooth t ψ x) (ENNReal.ofReal (r / (r - 1))) volume *
+          eLpNorm χ (ENNReal.ofReal r) volume)
+      ≤ ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (t ^ (M - 1) * Real.exp (-t)) *
+        (eLpNorm ψ (ENNReal.ofReal (r / (r - 1))) volume * eLpNorm χ (ENNReal.ofReal r) volume) :=
+        setLIntegral_mono' measurableSet_Ioi fun t ht =>
+          mul_le_mul' le_rfl (mul_le_mul' (memLp_heatSmooth_of_memLp ht hr' hψq).2 le_rfl)
+    _ < ⊤ := by
+        rw [lintegral_mul_const' _ _ (ENNReal.mul_ne_top hψq.eLpNorm_ne_top hχ.eLpNorm_ne_top)]
+        exact ENNReal.mul_lt_top (lintegral_ofReal_pow_mul_exp_neg_lt_top (M - 1))
+          (ENNReal.mul_lt_top hψq.eLpNorm_lt_top hχ.eLpNorm_lt_top)
+
+/-- **`besselSmooth M` in a pairing** (Fubini; `= (1 - Δ)^{-M}` for `M ≥ 1`): for `χ ∈ L^r`,
+`r > 1`, and a continuous `ψ` with compact support,
+`∫ χ besselSmooth M ψ = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ∫ χ (Φ(t) ∗ ψ) dt`, and the
+`t`-integrand is integrable. -/
+theorem integral_mul_besselSmooth_eq (M : ℕ) {r : ℝ} (hr : 1 < r) {χ ψ : Vec d → ℝ}
+    (hχ : MemLp χ (ENNReal.ofReal r) volume) (hψ : Continuous ψ) (hcψ : HasCompactSupport ψ) :
+    IntegrableOn (fun t => t ^ (M - 1) * Real.exp (-t) * ∫ x, χ x * heatSmooth t ψ x) (Ioi 0) ∧
     ∫ x, χ x * besselSmooth M ψ x = ((M - 1)! : ℝ)⁻¹ *
       ∫ t in Ioi (0 : ℝ), t ^ (M - 1) * Real.exp (-t) * ∫ x, χ x * heatSmooth t ψ x := by
-  obtain ⟨K, hK⟩ := hψ.bounded_above_of_compact_support hcψ
-  set w : ℝ → ℝ := fun t => t ^ (M - 1) * Real.exp (-t) with hw
-  set F : Vec d × ℝ → ℝ := fun q => w q.2 * (χ q.1 * heatSmooth q.2 ψ q.1) with hF
-  have hFm : Measurable F :=
-    ((measurable_snd.pow_const _).mul (Real.continuous_exp.measurable.comp
-      measurable_snd.neg)).mul ((hχ.measurable.comp measurable_fst).mul
-      (stronglyMeasurable_heatSmooth_uncurry hψ.measurable).measurable)
-  have hχi : Integrable χ := hχ.integrable_of_hasCompactSupport hcχ
-  have hFi : Integrable F ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) := by
-    have hG : Integrable (fun q : Vec d × ℝ => ‖χ q.1‖ * (w q.2 * K))
-        ((volume : Measure (Vec d)).prod (volume.restrict (Ioi (0 : ℝ)))) :=
-      hχi.norm.mul_prod ((integrableOn_pow_mul_exp_neg (M - 1)).mul_const K)
-    refine hG.mono' hFm.aestronglyMeasurable ?_
-    filter_upwards [Measure.quasiMeasurePreserving_snd.ae
-      (ae_restrict_mem measurableSet_Ioi)] with q hq
-    have ht : 0 < q.2 := hq
-    have hw0 : 0 ≤ w q.2 := by simp only [hw]; positivity
-    have hb := abs_heatSmooth_le_of_abs_le ht (fun y => (Real.norm_eq_abs (ψ y)) ▸ hK y) q.1
-    simp only [hF, Real.norm_eq_abs, abs_mul, abs_of_nonneg hw0]
-    rw [show w q.2 * (|χ q.1| * |heatSmooth q.2 ψ q.1|) =
-        (|χ q.1| * w q.2) * |heatSmooth q.2 ψ q.1| by ring,
-      show |χ q.1| * (w q.2 * K) = (|χ q.1| * w q.2) * K by ring]
-    exact mul_le_mul_of_nonneg_left hb (mul_nonneg (abs_nonneg _) hw0)
+  set F : Vec d × ℝ → ℝ := fun q => q.2 ^ (M - 1) * Real.exp (-q.2) *
+    (heatSmooth q.2 ψ q.1 * χ q.1) with hF
+  have hFi := integrable_besselSmooth_prod M hr hχ hψ hcψ
+  have hinner : ∀ t, ∫ x, F (x, t) = t ^ (M - 1) * Real.exp (-t) * ∫ x, χ x * heatSmooth t ψ x :=
+    fun t => by
+      simp only [hF]
+      rw [← integral_const_mul]
+      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
+      simp only
+      ring
+  refine ⟨(hFi.integral_prod_right).congr (Eventually.of_forall hinner), ?_⟩
   have hsw : ∀ x, χ x * besselSmooth M ψ x =
       ((M - 1)! : ℝ)⁻¹ * ∫ t in Ioi (0 : ℝ), F (x, t) := by
     intro x
     rw [besselSmooth, mul_left_comm, ← integral_const_mul]
     congr 1
     refine integral_congr_ae (Eventually.of_forall fun t => ?_)
-    simp only [hF, hw]
+    simp only [hF]
     ring
   calc ∫ x, χ x * besselSmooth M ψ x
       = ∫ x, ((M - 1)! : ℝ)⁻¹ * ∫ t in Ioi (0 : ℝ), F (x, t) :=
         integral_congr_ae (Eventually.of_forall hsw)
     _ = ((M - 1)! : ℝ)⁻¹ * ∫ t in Ioi (0 : ℝ), ∫ x, F (x, t) := by
         rw [integral_const_mul, integral_integral_swap hFi]
-    _ = _ := by
-        congr 1
-        refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
-        simp only [hF, hw]
-        rw [integral_const_mul]
+    _ = _ := by simp_rw [hinner]
 
 /-! ## Cauchy–Schwarz in `t`, Hölder in `x` -/
 
-/-- **A mixed-norm Hölder inequality**: for measurable `A, B : ℝ × ℝ^d → [0, ∞]`, a weight `ρ`
-and an s-finite `μ` on `ℝ`, `∫∫ ρ A B dμ dx ≤ ‖(∫ ρ A² dμ)^{1/2}‖_{L^p} ‖(∫ ρ B² dμ)^{1/2}‖_{L^q}`
+/-- **A mixed-norm Hölder inequality**: for Hölder conjugate `p, q`, measurable
+`A, B : ℝ × ℝ^d → [0, ∞]`, a measurable weight `ρ` and an s-finite `μ` on `ℝ`,
+`∫∫ ρ A B dμ dx ≤ ‖(∫ ρ A² dμ)^{1/2}‖_{L^p} ‖(∫ ρ B² dμ)^{1/2}‖_{L^q}`
 (Cauchy–Schwarz in `s` for `ρ μ`, then Hölder in `x`). -/
 theorem lintegral_lintegral_mul_le_mixed {p q : ℝ} (hpq : p.HolderConjugate q) {μ : Measure ℝ}
     [SFinite μ] {ρ : ℝ → ℝ≥0∞} (hρ : Measurable ρ) {A B : ℝ × Vec d → ℝ≥0∞}
@@ -147,7 +211,7 @@ theorem lintegral_lintegral_mul_le_mixed {p q : ℝ} (hpq : p.HolderConjugate q)
   exact (lintegral_mono hCS).trans hH
 
 /-- `ofReal(√a)² = ofReal(a)` for every real `a`. -/
-theorem ofReal_sqrt_rpow_two (a : ℝ) :
+private theorem ofReal_sqrt_rpow_two (a : ℝ) :
     ENNReal.ofReal (Real.sqrt a) ^ (2 : ℝ) = ENNReal.ofReal a := by
   rw [ENNReal.rpow_two, ← ENNReal.ofReal_pow (Real.sqrt_nonneg a)]
   rcases le_total 0 a with ha | ha
@@ -156,7 +220,7 @@ theorem ofReal_sqrt_rpow_two (a : ℝ) :
     simp
 
 /-- `(∫ (c G)^{p/2})^{1/p} = c^{1/2} (∫ G^{p/2})^{1/p}` for `c < ∞`, `p > 0`. -/
-theorem lintegral_const_mul_rpow_half {p : ℝ} (hp : 0 < p) {c : ℝ≥0∞} (hc : c ≠ ⊤)
+private theorem lintegral_const_mul_rpow_half {p : ℝ} (hp : 0 < p) {c : ℝ≥0∞} (hc : c ≠ ⊤)
     (G : Vec d → ℝ≥0∞) :
     (∫⁻ x, (c * G x) ^ (p / 2)) ^ (1 / p) = c ^ (1 / 2 : ℝ) * (∫⁻ x, G x ^ (p / 2)) ^ (1 / p) := by
   have hp2 : 0 ≤ p / 2 := by positivity
@@ -267,7 +331,7 @@ theorem exists_eLpNorm_kconv_besselKernel_foldr_le {M : ℕ} (hM : 1 ≤ M) {r :
       integral_congr_ae (Eventually.of_forall fun x => by
         simp only
         rw [kconv_besselKernel_eq M hψ.1 hψ.2 x, mul_comm])
-    rw [e1, integral_mul_besselSmooth_eq M hχ.continuous hcχ hψ.1.continuous hψ.2]
+    rw [e1, (integral_mul_besselSmooth_eq M hr' hχq hψ.1.continuous hψ.2).2]
     congr 1
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
     rw [integral_mul_heatSmooth_foldr_split hr' hχq hg hcg w (k := M) (by omega) ht]
@@ -359,7 +423,7 @@ theorem kconv_translate_sub {K : Vec d → ℝ} (hK : Integrable K) {ψ : Vec d 
   simp only
   rw [add_sub_add_right_eq_sub]
 
-/-- **The seminorm under a translation bound**: if
+/-- **The seminorm under a translation bound**: for `σ, p > 0`, measurable `G, h` and `A < ∞`, if
 `∫ |G(x + z) - G(x)|^p dx ≤ A^p ∫ |h(x + z) - h(x)|^p dx` for every `z`, then
 `[G]_{σ,p} ≤ A [h]_{σ,p}`. -/
 theorem fractionalSeminorm_le_of_translate {σ p : ℝ} (hσ : 0 < σ) (hp0 : 0 < p)
@@ -386,9 +450,9 @@ theorem fractionalSeminorm_le_of_translate {σ p : ℝ} (hσ : 0 < σ) (hp0 : 0 
           mul_one_div_cancel hp0.ne', ENNReal.rpow_one]
 
 /-- **(R4) on the seminorm**: an `L^r` bound for `B_M ∗ ∂_w` on tests gives
-`[B_M ∗ ∂_w h]_{σ,r} ≤ C [h]_{σ,r}`, since `B_M ∗ ∂_w` commutes with translations. -/
+`[B_M ∗ ∂_w h]_{σ,r} ≤ C [h]_{σ,r}` (`σ, r > 0`), since `B_M ∗ ∂_w` commutes with translations. -/
 theorem fractionalSeminorm_kconv_besselKernel_foldr_le {M : ℕ} {r C σ : ℝ} (hσ : 0 < σ)
-    (hr : 1 < r) (hB : ∀ w : List (Fin d), w.length = 2 * M → ∀ g : Vec d → ℝ,
+    (hr0 : 0 < r) (hB : ∀ w : List (Fin d), w.length = 2 * M → ∀ g : Vec d → ℝ,
       ContDiff ℝ ∞ g → HasCompactSupport g →
       eLpNorm (kconv (besselKernel M) (w.foldr coordinateDerivative g)) (ENNReal.ofReal r)
         volume ≤ ENNReal.ofReal C * eLpNorm g (ENNReal.ofReal r) volume)
@@ -396,7 +460,6 @@ theorem fractionalSeminorm_kconv_besselKernel_foldr_le {M : ℕ} {r C σ : ℝ} 
     (hch : HasCompactSupport h) :
     fractionalSeminorm σ r (kconv (besselKernel M) (w.foldr coordinateDerivative h)) ≤
       ENNReal.ofReal C * fractionalSeminorm σ r h := by
-  have hr0 : 0 < r := by linarith
   have hwh := foldr_coordinateDerivative_smooth hh hch w
   have hGc : Continuous (kconv (besselKernel M) (w.foldr coordinateDerivative h)) :=
     (contDiff_kconv (integrable_besselKernel M).locallyIntegrable hwh.1 hwh.2).continuous
@@ -428,7 +491,8 @@ theorem fractionalSeminorm_kconv_besselKernel_foldr_le {M : ℕ} {r C σ : ℝ} 
 
 /-- **(R4) on `W^{m+σ,r}`**: for `M ≥ 1`, `r ∈ (1, ∞)`, `σ > 0` and `m ∈ ℕ` there is `C` with
 `‖B_M ∗ ∂_w g‖_{W^{m+σ,r}} ≤ C ‖g‖_{W^{m+σ,r}}` for tests `g` and `|w| = 2M`: `B_M ∗ ∂_w` commutes
-with the derivatives `∂_v` and with translations. -/
+with the derivatives `∂_v` and with translations; `C` is the constant on `L^r`
+(`exists_eLpNorm_kconv_besselKernel_foldr_le`), independent of `m` and `σ`. -/
 theorem exists_fractionalSobolevNorm_kconv_besselKernel_foldr_le {M : ℕ} (hM : 1 ≤ M)
     {r σ : ℝ} (hr : 1 < r) (hσ : 0 < σ) (m : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ w : List (Fin d), w.length = 2 * M → ∀ g : Vec d → ℝ,
@@ -457,6 +521,6 @@ theorem exists_fractionalSobolevNorm_kconv_besselKernel_foldr_le {M : ℕ} (hM :
   · rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun v _ => ?_
     have hv := foldr_coordinateDerivative_smooth hg hcg (List.ofFn v)
-    exact fractionalSeminorm_kconv_besselKernel_foldr_le hσ hr hB hw hv.1 hv.2
+    exact fractionalSeminorm_kconv_besselKernel_foldr_le hσ (by linarith) hB hw hv.1 hv.2
 
 end QSH
