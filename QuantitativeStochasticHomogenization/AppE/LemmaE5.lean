@@ -79,8 +79,8 @@ theorem lemma_E_5_zero (Λ : ℝ) : lemmaE5_statement 0 Λ := by
       (fun x => v.toFun (x, t) * ψ (x, t))
       (fun x => ψ (x, t) • v.grad (x, t) + v.toFun (x, t) • PDE.parSpaceGrad ψ (x, t)) :=
     Eventually.of_forall fun t => H01_vec0' hU _ _
-  obtain ⟨T, hTJ, hTnull, hT⟩ := lemma_E_4 0 Λ a r (-(ε * r ^ 2)) 0 v ψ univ hv isOpen_univ
-    (subset_univ _) hψ.contDiffOn hH (1 / 4) (by norm_num) (by norm_num)
+  obtain ⟨T, hTJ, hTnull, hT⟩ := lemma_E_4_closedBall 0 Λ a r (-(ε * r ^ 2)) 0 v ψ univ hv
+    isOpen_univ (subset_univ _) hψ.contDiffOn hH (1 / 4) (by norm_num) (by norm_num)
   have hsq : ∀ s ∈ T, ∀ t ∈ T, s ≤ t → u.toFun (0, t) ^ 2 ≤ u.toFun (0, s) ^ 2 := by
     intro s hs t ht hst
     have h := hT s hs t ht hst
