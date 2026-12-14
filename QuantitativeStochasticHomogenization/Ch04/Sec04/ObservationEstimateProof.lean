@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.ObservationFromFiniteBall
+import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBoundsLemma317
 
 /-!
 # Proof of the observation estimate from the finite-ball observation

@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProo
 import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalization
 import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarsenedCoefficientEstimatesLiouville
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalizationLemma317
 
 /-!
 # The frozen statements E5 and E6 with the first-order Liouville theorem discharged

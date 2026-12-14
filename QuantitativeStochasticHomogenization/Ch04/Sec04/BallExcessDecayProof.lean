@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HighContrastBallExcess
 import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBounds
 import QuantitativeStochasticHomogenization.Ch04.Sec05.CubeDecomposition
 import HCPoly.Provider.PolynomialHomogenization.Root.Corrector.HomotheticEllipsoidVolume
+import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBoundsLemma317
 
 /-!
 # Proof of the excess decay of one slope on balls

@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec04.BallExcessDecayProof
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
+import QuantitativeStochasticHomogenization.Ch04.Sec04.SlopeLocalizationLemma317
 
 /-!
 # The localized energy estimate (5.85) from the observation estimate
