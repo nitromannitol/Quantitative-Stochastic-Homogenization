@@ -2524,7 +2524,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
   terms `j < M` are added (lc-chk2's item 2). Status: statement approved (lc-chk MATCH, re-batch (a)); proved (filled
   gap, cited [128]): `besselLift : besselLift_statement d` (`AppD/BesselLift*.lean`, 1953 lines; FILL ROUTE check lc-chk2
-  bslp: SOUND, conditions S1-S3; route audits ra-bsl1, ra-bsl2, ra-bsl3, ra-bsl4, ra-bsl5). No printed proof (the book cites [128];
+  bslp: SOUND, conditions S1-S3; route audits ra-bsl1 to ra-bsl7). No printed proof (the book cites [128];
   not [128, Lemma 5.3.1], E-D.25 (2)), so the route is a fill, not a deviation (no DEVIATIONS row). Route: `F = B ∗ u`
   with the Bessel kernel `B = Γ(M)^{−1}∫_0^∞ t^{M−1}e^{−t}Φ(t) dt` (`L¹`), `F`'s derivatives `G_ν = ∂^νB ∗ u`
   through the heat flow of `u`. R1: `‖∂^νΦ(t) ∗ u‖_{L^p} ≤ C N t^{−(|ν|+α)/2}` for `t ≤ 1` (`C N` for `t ≥ 1`) by duality,
@@ -2538,7 +2538,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   full norm (B.3) of `G` by the observation of Proposition D.5 (`liftingObservation_fractional` at
   `(p, 2M − m − 1, 1 − β, 2M)`, whose negative order is exactly `W^{−α,p}`) with R2, R1 and R4; not circular (it uses
   the integer case of D.1's second inequality, not the fractional one; the import closure of the bsl modules has no
-  `PropositionD1FractionalUpper` (the proof of (D.2)) and no d2u module). `d = 0` separately (S3).
+  `PropositionD1FractionalUpper` (the proof of (D.2)) and no d2u proof module). `d = 0` separately (S3).
   The second inequality of (D.2) is proved from it: `propositionD1_fractional_upper_of_besselLift`
   (`AppD/PropositionD1FractionalUpper.lean`), the printed route of Step 2 with the book's free `k > α` taken as
   `k = m + 1` and `M = ⌊(m + 2)/2⌋` (a choice). The heat flow of the lift,
