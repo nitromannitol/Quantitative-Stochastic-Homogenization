@@ -157,7 +157,7 @@ theorem latticeCell_one_zero_eq_unitCell : latticeCell 1 (0 : LatticeIndex d) = 
   simp
 
 /-- The corrector gradient of the linearized data at `e_k / 2` is half that of `e_k`. -/
-private theorem linearize_grad_half_unitVector_rcd {P : Measure (CoefficientField d Λ)}
+theorem linearize_grad_half_unitVector_rcd {P : Measure (CoefficientField d Λ)}
     (H : HomogenizationData P) (k : Fin d) (a : CoefficientField d Λ) :
     (H.linearize.corrector ((1 / 2 : ℝ) • unitVector k)).grad a =
       fun x => (1 / 2 : ℝ) • (H.corrector (unitVector k)).grad a x := by
@@ -187,7 +187,7 @@ private theorem hasWeakDivergence_sum_smul_rcd {ι : Type*} (s : Finset ι) (c :
     simpa only [Finset.sum_insert hi] using h1
 
 /-- The rows of the linearly combined flux correctors have the divergence of (6.6). -/
-private theorem hasWeakDivergence_linearizedFluxCorrector_row_rcd
+theorem hasWeakDivergence_linearizedFluxCorrector_row_rcd
     {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P)
     (S : ∀ i : Fin d, FluxCorrector (H.corrector (unitVector i))) (a : CoefficientField d Λ)
     (hdiv : ∀ i j : Fin d, HasWeakDivergence Set.univ (fun x k => (S i).potential a x j k)
@@ -221,7 +221,7 @@ private theorem hasWeakDivergence_linearizedFluxCorrector_row_rcd
       smul_eq_mul, mul_sub, Finset.sum_sub_distrib]
 
 /-- Linear combinations of skew-symmetric coordinate flux potentials are skew-symmetric. -/
-private theorem linearizedFluxCorrector_potential_swap_rcd {P : Measure (CoefficientField d Λ)}
+theorem linearizedFluxCorrector_potential_swap_rcd {P : Measure (CoefficientField d Λ)}
     (H : HomogenizationData P) (S : ∀ i : Fin d, FluxCorrector (H.corrector (unitVector i)))
     (hskew : ∀ (i : Fin d) (a : CoefficientField d Λ) (x : Vec d) (j k : Fin d),
       (S i).potential a x k j = -(S i).potential a x j k)
@@ -402,7 +402,7 @@ theorem exists_stationaryCorrectorFields_of_one_lt (hd : 3 ≤ d) (hΛ : 1 < Λ)
 /-! ## Unit ellipticity -/
 
 /-- At unit ellipticity `ā = 1` (as in `Bridge.lean`). -/
-private theorem homogenizedMatrix_eq_one_rcd {P : Measure (CoefficientField d 1)}
+theorem homogenizedMatrix_eq_one_rcd {P : Measure (CoefficientField d 1)}
     (hP : LawHypotheses P) : homogenizedMatrix P = 1 := by
   refine eq_of_forall_dot_mulVec_eq (homogenizedMatrix_transpose hP zero_le_one)
     Matrix.transpose_one fun e => ?_
