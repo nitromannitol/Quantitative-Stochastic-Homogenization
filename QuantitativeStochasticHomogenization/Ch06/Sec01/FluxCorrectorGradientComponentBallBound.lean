@@ -25,7 +25,7 @@ theorem exists_fluxCorrector_gradient_component_ball_bound (d : ℕ) (hd : 2 ≤
       0 ≤ C₀ ∧ 0 ≤ C₁ ∧
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
         ∃ (Y R : CoefficientField d K → ℝ),
-          OsBound P Y (2 + ε) C ∧ (∀ a, 1 ≤ R a) ∧ OsBound P R d T ∧
+          OsBound P Y (2 + ε) C ∧ (∀ a, 1 ≤ R a) ∧ OsBound P R 1 T ∧
           ∀ e : Vec d, euclideanNorm e = 1 → ∀ (φ : Corrector P e)
             (S : FluxCorrector φ), ∀ᵐ a ∂P,
               0 ≤ Y a ∧ ∀ i j k : Fin d,
