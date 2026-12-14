@@ -189,17 +189,22 @@ theorem setLIntegral_enorm_rpow_two_le {f Q : Vec d → ℝ} (hfQ : ∀ x, f x ^
     Real.rpow_two, sq_abs]
   exact ENNReal.ofReal_le_ofReal (hfQ x)
 
-private theorem sum_sq_le_sq_sum_rtx {ι : Type*} (s : Finset ι) (a : ι → ℝ≥0∞) :
-    ∑ i ∈ s, a i ^ 2 ≤ (∑ i ∈ s, a i) ^ 2 := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert i s hi ih =>
-    rw [Finset.sum_insert hi, Finset.sum_insert hi, add_sq]
-    calc a i ^ 2 + ∑ j ∈ s, a j ^ 2 ≤ a i ^ 2 + (∑ j ∈ s, a j) ^ 2 := add_le_add le_rfl ih
-      _ ≤ a i ^ 2 + 2 * a i * ∑ j ∈ s, a j + (∑ j ∈ s, a j) ^ 2 := by
-        rw [add_assoc]
-        exact add_le_add le_rfl le_add_self
+/-- **Rescaling of a cube**: `∫_{ε z + ε R □₀} F(x/ε) dx = ε^d ∫_{z + R □₀} F`. -/
+theorem setLIntegral_cube_comp_inv_smul {ε : ℝ} (hε : 0 < ε) (z : Vec d) (R : ℝ)
+    {F : Vec d → ℝ≥0∞} (hF : Measurable F) :
+    ∫⁻ x in cube (ε • z) (R * ε), F (ε⁻¹ • x) =
+      ENNReal.ofReal (ε ^ d) * ∫⁻ y in cube z R, F y := by
+  have hpre : (fun x : Vec d => ε⁻¹ • x) ⁻¹' cube z R = cube (ε • z) (R * ε) := by
+    ext x
+    simp only [Set.mem_preimage, cube, Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul]
+    refine forall_congr' fun i => ?_
+    have e : x i - ε * z i = ε * (ε⁻¹ * x i - z i) := by field_simp
+    rw [e, abs_mul, abs_of_pos hε, show R * ε / 2 = ε * (R / 2) by ring]
+    exact ⟨fun h => mul_lt_mul_of_pos_left h hε, fun h => lt_of_mul_lt_mul_left h hε.le⟩
+  rw [← hpre, ← setLIntegral_map (measurableSet_cube_eq z R) hF (measurable_const_smul ε⁻¹),
+    Measure.map_addHaar_smul volume (inv_ne_zero hε.ne'), Module.finrank_fin_fun,
+    Measure.restrict_smul, lintegral_smul_measure, inv_pow, inv_inv, abs_of_pos (pow_pos hε d),
+    smul_eq_mul]
 
 /-- **Rescaling the cube** `εn + 2ε□₀` to `n + 2□₀` and covering it by unit cells:
 `⨍_{εn + 2ε□₀} G(x/ε) dx ≤ ∑_{m ∈ {-1,0,1}^d} ∫_{n + m + □₀} G`. -/
@@ -209,30 +214,11 @@ theorem lintegral_normalizedVolumeOn_cube_le {ε : ℝ} (hε : 0 < ε) {G : Vec 
       ∑ m ∈ latticeBox d 1, ∫⁻ y in latticeCell 1 (n + m), G y := by
   set A := cube (ε • latticeShift n) (2 * ε) with hAdef
   set B := cube (latticeShift n) (2 : ℝ) with hBdef
-  have hmem : ∀ x, x ∈ A ↔ ε⁻¹ • x ∈ B := by
-    intro x
-    simp only [hAdef, hBdef, cube, Set.mem_ofPred_eq, Pi.smul_apply, smul_eq_mul, latticeShift]
-    refine forall_congr' fun i => ?_
-    have e : ε⁻¹ * x i - (n i : ℝ) = ε⁻¹ * (x i - ε * n i) := by
-      rw [mul_sub, ← mul_assoc, inv_mul_cancel₀ hε.ne', one_mul]
-    rw [e, abs_mul, abs_of_pos (inv_pos.mpr hε), inv_mul_lt_iff₀ hε]
-    constructor <;> intro h <;> linarith
-  have hAm : MeasurableSet A := measurableSet_cube_eq _ _
   have hBm : MeasurableSet B := measurableSet_cube_eq _ _
   have hA0 : volume A ≠ 0 := volume_cube_ne_zero _ (by positivity)
   have hAt : volume A ≠ ∞ := (volume_cube_lt_top _ _).ne
-  have hscale : ∫⁻ x in A, G (ε⁻¹ • x) = ENNReal.ofReal (ε ^ d) * ∫⁻ y in B, G y := by
-    have h1 : ∫⁻ x in A, G (ε⁻¹ • x) = ∫⁻ x, B.indicator G (ε⁻¹ • x) := by
-      rw [← lintegral_indicator hAm]
-      refine lintegral_congr fun x => ?_
-      by_cases hx : x ∈ A
-      · rw [Set.indicator_of_mem hx, Set.indicator_of_mem ((hmem x).1 hx)]
-      · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem (fun h => hx ((hmem x).2 h))]
-    rw [h1, ← lintegral_map (hG.indicator hBm) (measurable_const_smul ε⁻¹),
-      Measure.map_addHaar_smul volume (inv_ne_zero hε.ne'), lintegral_smul_measure,
-      Module.finrank_fin_fun, lintegral_indicator hBm]
-    congr 2
-    rw [inv_pow, inv_inv, abs_of_pos (by positivity)]
+  have hscale : ∫⁻ x in A, G (ε⁻¹ • x) = ENNReal.ofReal (ε ^ d) * ∫⁻ y in B, G y :=
+    setLIntegral_cube_comp_inv_smul hε (latticeShift n) 2 hG
   have hcoef : (volume A)⁻¹ * ENNReal.ofReal (ε ^ d) ≤ 1 := by
     rw [ENNReal.inv_mul_le_iff hA0 hAt, mul_one, hAdef, volume_cube_eq_ofReal_pow,
       ← ENNReal.ofReal_pow (by positivity : (0 : ℝ) ≤ 2 * ε)]
@@ -277,7 +263,7 @@ theorem eLpNorm_rescaled_cube_le {ε : ℝ} (hε : 0 < ε) {g Q : Vec d → ℝ}
         Finset.sum_le_sum fun m _ => setLIntegral_enorm_rpow_two_le hgQ (hQ _)
     _ ≤ _ := by
         simp only [ENNReal.rpow_two]
-        exact sum_sq_le_sq_sum_rtx _ _
+        exact Finset.sum_sq_le_sq_sum_of_nonneg fun _ _ => zero_le
 
 /-- **The heat average by cells**: `∫ Φ_r |f| ≤ ∑_z w_r(z) ‖f‖_{L²(z + □₀)}` for `r ≥ 1`
 (`Φ_r ≤ w_r(z)` on the cell `z + □₀`, and Cauchy-Schwarz on a cell of volume one). -/
