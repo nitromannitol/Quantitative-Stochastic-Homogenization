@@ -1,0 +1,13 @@
+{
+  "challenge_module": "QSHAudit.Theorem11_13.Challenge",
+  "solution_module": "QSHAudit.Theorem11_13.Solution",
+  "theorem_names": [
+    "QSHAudit.Theorem11_13.theorem_11_13"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,13 @@
+{
+  "challenge_module": "QSHAudit.Theorem1_17.Challenge",
+  "solution_module": "QSHAudit.Theorem1_17.Solution",
+  "theorem_names": [
+    "QSHAudit.Theorem1_17.theorem_1_17_of_isLipschitzDomain"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

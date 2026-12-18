@@ -1,0 +1,13 @@
+{
+  "challenge_module": "QSHAudit.Theorem5_32.Challenge",
+  "solution_module": "QSHAudit.Theorem5_32.Solution",
+  "theorem_names": [
+    "QSHAudit.Theorem5_32.theorem_5_32"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

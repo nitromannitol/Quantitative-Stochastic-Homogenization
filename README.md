@@ -1,6 +1,6 @@
 # Quantitative stochastic homogenization and large-scale regularity
 
-[![CI](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/build.yml)
+[![CI](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/build.yml) [![Comparator audit](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/comparator.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/comparator.yml)
 
 A Lean 4 formalization of the book
 
@@ -171,13 +171,25 @@ corrections:
 
 - **No `sorry`.** [`scripts/check_frozen.py`](scripts/check_frozen.py) rejects `sorry`, `axiom`,
   `admit`, `sorryAx`, `native_decide`, `unsafe` and similar tokens in the library. It also rejects
-  any change to a pinned statement or to a definition it uses.
+  any change to a pinned statement or to a definition it uses. The comparator challenges under
+  [`QSHAudit/`](QSHAudit/) contain one intentional `sorry` for each restated theorem, which the
+  matching solution proves.
 - **Standard axioms only.**
   [`Meta/AxiomsAudit.lean`](QuantitativeStochasticHomogenization/Meta/AxiomsAudit.lean) fails to
   compile when a declaration of the library depends on an axiom other than `propext`,
   `Classical.choice` and `Quot.sound`.
+- **Independent check of the statements.** Fifteen main theorems of the book have a comparator
+  pair in [`QSHAudit/`](QSHAudit/): Theorems 1.17, 2.4, 3.3, 3.8, 4.1, 5.32, 6.4, 7.1, 8.12, 8.20,
+  9.1, 10.11, 10.20, 11.4 and 11.13. The challenge restates the theorem as it is proved in Lean,
+  together with copies of every definition that the statement uses, and depends only on Mathlib.
+  The solution proves it from the library. [leanprover/comparator](https://github.com/leanprover/comparator)
+  checks that the statements and every definition agree, that only the standard axioms are used,
+  and replays the proofs with the Lean kernel and with nanoda, an independent kernel. The challenge
+  of Theorem 5.32 also imports modules of CoarseGraining and EllipticRegularityLean, because its
+  statement uses private instances of these libraries. See [`QSHAudit/README.md`](QSHAudit/README.md).
 - **Continuous integration.** The **CI** workflow builds the library, rejects any warning, and runs
-  the checker of the pinned statements and the axiom audit.
+  the checker of the pinned statements and the axiom audit. The **Comparator audit** workflow runs
+  the fifteen comparator pairs after each push to `main`.
 
 ## Building
 
@@ -215,6 +227,7 @@ QuantitativeStochasticHomogenization/       namespace QSH
   AppA/ ... AppE/        the appendix statements and proofs
   Frozen/                the seven statements pinned for the formalization of the Einstein relation
   Meta/AxiomsAudit.lean  the axiom audit, compiled by `lake build`, not imported by the root
+QSHAudit/                the comparator pairs, with copies of the definitions they use
 scripts/                 the checker of the pinned statements and the warning checker
 ROADMAP.md               every numbered result of the book, with its status
 FROZEN.md                the pinned statements, with their hashes

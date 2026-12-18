@@ -1,0 +1,15 @@
+{
+  "challenge_module": "QSHAudit.Theorem4_1.Challenge",
+  "solution_module": "QSHAudit.Theorem4_1.Solution",
+  "theorem_names": [
+    "QSHAudit.Theorem4_1.theorem_4_1_gradient",
+    "QSHAudit.Theorem4_1.theorem_4_1_flux",
+    "QSHAudit.Theorem4_1.theorem_4_1_energy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

@@ -28,3 +28,9 @@ require SubdiffusiveProcess from git
 lean_lib QuantitativeStochasticHomogenization where
   globs := #[.andSubmodules `QuantitativeStochasticHomogenization]
   leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩]
+
+-- The comparator pairs of `QSHAudit/` (see `QSHAudit/README.md`): each challenge restates a main
+-- theorem of the book, and its solution proves the restatement from the library. Not a default target.
+lean_lib QSHAudit where
+  globs := #[.submodules `QSHAudit]
+  leanOptions := #[⟨`autoImplicit, false⟩, ⟨`relaxedAutoImplicit, false⟩]
