@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 Filled gap: the `(d − 1)`-dimensional upper density of `∂U`, from the Lipschitz charts (upper bound
 only). For a set `V` with Lipschitz chart data (`J` charts, constant `L`), every point `z` of `ℝ^d`

@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanSqNonneg
 
 Armstrong–Kuusi–Mourrat, Section 8.5: the elliptic Green function is `G = ∫_0^∞ P dt`, (8.49), and
 its derivatives are the time integrals of those of `P` (p. 324, the pattern of (8.53),
-pp. 325–326). Plan task M10 (part b).
+pp. 325–326).
 
 We set `DDG(x, y)_{ij} = ∫_0^∞ ∂_{y_j} ∂_{x_i} P(t, x, y) dt` and prove, at a pole `x`, the `DDG`
 clause of `theorem_8_16_statement` from space-time bounds on the annuli `B_M(x) \ B_δ(x)` around

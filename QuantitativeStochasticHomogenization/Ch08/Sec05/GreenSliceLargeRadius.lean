@@ -22,7 +22,8 @@ The deterministic bound of erratum 8.5-c (ii) for (8.51) at radii `r ∈ [√t/8
 * `scalarRms_le_of_abs_le`, `scalarRms_sub_average_le`: normalized norms bounded by the supremum;
 * `setMeanLpNorm_eq_ofReal_vectorRms`: the norm of the statement as `vectorRms`;
 * `gaussian_shift_le`: the Nash–Aronson envelope at `(τ, x')` near `(t, x)`, at the cost `α₁ > α`;
-* `green_slice_le_of_ae`: the slice at the exact time `t` (8.5-c (i), with M4);
+* `green_slice_le_of_ae`: the slice at the exact time `t` (8.5-c (i), with
+  `integral_euclideanSq_le_of_tendsto_weakGradient`);
 * `ball_subset_iUnion_latticeCentre`, `vectorRms_le_of_cover`: the covering by `C(d)` balls.
 -/
 
@@ -348,7 +349,7 @@ theorem timeNegativeSobolevNorm_zero (I : Set ℝ) (U : Set (Vec d)) :
 /-! ## Lemmas 8.1 and 8.2 at a general centre (inputs) -/
 
 /-- The statement of Lemma 8.1 at the centre `(t₀, x₀)` with the constant `C` (the body of
-`lemma_8_1_at` of task M3, module `Ch08/Sec05/CentredCaccioppoli.lean`). -/
+`lemma_8_1_at`, module `Ch08/Sec05/CentredCaccioppoli.lean`). -/
 def CentredLemma81 (d : ℕ) (Λ C : ℝ) : Prop :=
   ∀ (a : CoefficientField d Λ) (x₀ : Vec d) (t₀ r : ℝ), 0 < r →
     ∀ (u : PDE.ParH1Function (ball x₀ (2 * r)) (Ioc (t₀ - (2 * r) ^ 2) t₀))
@@ -368,7 +369,7 @@ def CentredLemma81 (d : ℕ) (Λ C : ℝ) : Prop :=
               timeNegativeSobolevNorm (Ioc (t₀ - (2 * r) ^ 2) t₀) (ball x₀ (2 * r)) F
 
 /-- The statement of Lemma 8.2 at the centre `(t₀, x₀)` with the constant `C` (the body of
-`lemma_8_2_at` of task M3). -/
+`lemma_8_2_at`). -/
 def CentredLemma82 (d : ℕ) (Λ C : ℝ) : Prop :=
   ∀ (a : CoefficientField d Λ) (x₀ : Vec d) (t₀ R : ℝ), 0 < R →
     ∀ u : PDE.ParH1Function (ball x₀ (2 * R)) (Ioc (t₀ - (2 * R) ^ 2) t₀),

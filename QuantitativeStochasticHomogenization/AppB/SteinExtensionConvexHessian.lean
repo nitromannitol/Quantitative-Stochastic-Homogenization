@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppB.SteinExtensionConvexSecond
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470: citation of Stein;
 statement), the extension theorem. Filled gap: the book gives no proof and cites Stein, Chapter VI.
 The construction versus Stein's weight `ψ`: see the Filled gap note of
-`AppB/SteinExtensionConvex.lean`. Plan row X4, the step after
+`AppB/SteinExtensionConvex.lean`. The step after
 `AppB/SteinExtensionConvexSecond.lean`.
 
 By `fderiv_steinRaw_apply`, outside `Ū` the derivative of `2 A_1 u - A_2 u` in a direction `v` is

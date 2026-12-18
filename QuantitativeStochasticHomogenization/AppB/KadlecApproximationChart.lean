@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppB.H2Energy
 # Approximation of `H² ∩ H¹₀` in one chart and in the interior
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
-cite Grisvard 3.1.2.1). Plan row K3, step 2 (density), the route "flatten, odd reflection,
+cite Grisvard 3.1.2.1). Step 2 (density) of the route of `AppB/KadlecInequality.lean`: "flatten, odd reflection,
 mollify, unflatten" in one chart, and the interior piece.
 
 Filled gap (p. 471 cite the result without proof).

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 Armstrong–Kuusi–Mourrat, Section 3.3, p. 95 (pp. 94–95): for a polynomial `p`, the
 solutions of `-∇·(a∇u) = -∇·(ā∇p)` in `U` form `A[p](U)`, and `A_k[p]` is the affine space of
 the global ones with `limsup_{r→∞} r^{-(k+1)} ‖u‖_{L̲²(B_r)} = 0`. In the equation the second
-coefficient is `ā` (the extraction drops the overbar; with `a` itself `A[p] = p + A`). Here it is
+coefficient is `ā` (with `a` itself, `A[p] = p + A`). Here it is
 a matrix `A` (in Lemma 3.9, `A = ā`).
 
 This file holds the definitions and the linear algebra used by the proof of Lemma 3.9, which is

@@ -385,7 +385,7 @@ Proposition E.1. Printed step proved; inputs open (Proposition E.1, through (9.9
 Statement erratum L94-grad: (9.24) is not part of
 `lemma_9_4_statement`.
 
-ROUTE TABLE (book step | Lean | status):
+The printed proof step by step (book step | Lean | status):
 * "Since for every x ∈ Rd, the random variable g(x) is F(B1(x))-measurable, we obtain
   that u′(r, t, x) is F(Br(x))-measurable from (9.10)" |
   `exists_localSigma_ae_eq_semigroupSolution_localized`: each integrand `g(y)·∇_yP_r(t, x, y)` is

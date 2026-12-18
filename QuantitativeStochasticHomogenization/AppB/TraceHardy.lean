@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row). In it, the difference `f(x) − (f)_{Q_k⁺(x)}` is the tail
+sources. In it, the difference `f(x) − (f)_{Q_k⁺(x)}` is the tail
 `∑_{j ≥ k} a_j(x)` of the differences of averages over the cubes `Q_j⁺(x)` of side `≍ 2^{-j}` in
 the cone of a chart at `x ∈ ∂U`, and the weighted sum over the scales `k` of the `p`-th powers of
 these tails is bounded by the discrete Hardy inequality

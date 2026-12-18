@@ -292,7 +292,7 @@ theorem pairing_le_of_trace (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {U : Se
   have hgradϑ : ∀ i, MemLp (fun x => gradient ϑ x i) 2 (volume.restrict U) :=
     memLp_gradient_test (hθt m)
   set Gϑ := ∫ x in U, euclideanSq (PDE.spaceGradC1 ϑ x) with hGϑ
-  -- (K5)
+  -- the energy of `ϑ` against that of `φ`
   have hK5 : Gϑ ≤ 2 * G + 2 * ∫ x in U, euclideanSq (gradient ϑ x - Dφ x) := by
     have h1 : Integrable (fun x => euclideanSq (gradient ϑ x - Dφ x)) (volume.restrict U) :=
       integrable_euclideanSq' fun i => (hgradϑ i).sub (hDφ i)
@@ -310,7 +310,7 @@ theorem pairing_le_of_trace (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {U : Se
         1 / (2 * lam) * (p - lam * q) ^ 2 := by
       field_simp; ring
     linarith [mul_nonneg (by positivity : (0 : ℝ) ≤ 1 / (2 * lam)) (sq_nonneg (p - lam * q))]
-  -- (K2) and (K4)
+  -- Young's inequality for the two pairings
   have hK2 : (∫ x in U, (φ x - ϑ x) * (u.toFun (x, s) - k)) ≤
       1 / (2 * lam) * (∫ x in U, (ϑ x - φ x) ^ 2) + lam / 2 * W := by
     rw [← integral_const_mul, hW, ← integral_const_mul, ← integral_add

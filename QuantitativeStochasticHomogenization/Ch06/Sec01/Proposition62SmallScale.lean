@@ -448,7 +448,7 @@ theorem oscShellConst_pos (d : ℕ) : 0 < oscShellConst d := by
   unfold oscShellConst
   positivity
 
-/-- **Shell domination (N2)**: on the shell `n R ≤ |x| < (n + 1)R`, `n = ⌊|x|/R⌋`,
+/-- **Shell domination**: on the shell `n R ≤ |x| < (n + 1)R`, `n = ⌊|x|/R⌋`,
 `W_R(x) ≤ c (n + 1)^{d+2} e^{−n} Φ(((n + 1)R)², x)`. -/
 theorem oscWeight_le_shell {R : ℝ} (hR : 0 < R) (x : Vec d) :
     oscWeight d R x ≤ oscShellConst d *
@@ -542,7 +542,7 @@ theorem smallScaleWeightConst_nonneg (d : ℕ) : 0 ≤ smallScaleWeightConst d :
     tsum_nonneg fun n => by positivity
   positivity
 
-/-- **The weighted small-scale bound (C3: one lemma for every weight `W_R ∗ Φ_t`, `t ≤ R²`)**:
+/-- **The weighted small-scale bound (one lemma for every weight `W_R ∗ Φ_t`, `t ≤ R²`)**:
 if `∫ Φ(r, ·) F ≤ B (1 + log r)²` for every `r ≥ R²`, then
 `∫ W_R(x) ∫ Φ(t, y − x) F(y) dy dx ≤ C B (1 + log R)²` for `0 < t ≤ R²`. -/
 theorem lintegral_oscWeight_heat_le {R t B : ℝ} (hR : 1 ≤ R) (ht : 0 < t) (htR : t ≤ R ^ 2)

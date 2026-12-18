@@ -11,7 +11,7 @@ Departure from the printed proof (erratum L910-S2). Step 2 runs on the `z`-side:
 `∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy = ∫ u(t/2, z) W(z) dz`, and the printed localization,
 centring and summation (Lemma A.12) are applied to `h(z) = u(t/2, z) W(z)`.
 
-This file proves the representation (S2a):
+This file proves the representation:
 * `lintegral_lintegral_gradY_gauss_lt_top`: `∫∫ |∇_yP(τ, z, y)| e^{-β|x-y|²/(4T)} dy dz < ∞`, from
   the local `L²` bound (9.9) of `∇_yP(τ, z, ·)` with its Gaussian factor in `z − y`
   (`exists_greenGradient_ball_bound`, Proposition E.1 and Lemma 8.2);

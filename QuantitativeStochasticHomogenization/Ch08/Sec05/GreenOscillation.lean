@@ -23,7 +23,7 @@ function:
 The lower bound of (8.58) uses the Nash–Aronson lower bound, which is not among the data of
 Section 8.5, and is not used in the proof of Theorem 8.16; it is not stated here.
 
-Filled gap (convergence of (8.50), erratum E11 of the plan): for `t ≥ 1`,
+Filled gap (convergence of (8.50)): for `t ≥ 1`,
 `|P(t, x, y) - (P(t, ·, y) ∗ Φ(1, ·))(0)| ≤ K_H t^{-1-γ/2} + 2K t^{-5/4} (|x| + 2e²)`, from
 Nash's Hölder estimate at radius `t^{1/4}` and (8.47) outside that ball.
 
@@ -301,7 +301,7 @@ private theorem continuousOn_greenHeatMean {P : ℝ → Vec d → Vec d → ℝ}
   · refine Eventually.of_forall fun z => ?_
     exact (continuousAt_greenTime hcont ht₀' z y).mul continuousAt_const
 
-/-- **The renormalized integrand of (8.50) for `t ≥ 1`** (filled gap, erratum E11 of the plan):
+/-- **The renormalized integrand of (8.50) for `t ≥ 1`** (filled gap):
 `|P(t, x, y) - (P(t, ·, y) ∗ Φ(1, ·))(0)| ≤ K_H t^{-1-γ/2} + 2K t^{-5/4} (|x| + 2e²)`, by
 Nash's Hölder estimate on `B_{t^{1/4}}(x)` and (8.47) outside it. -/
 private theorem abs_green_sub_heatMean_le {P : ℝ → Vec 2 → Vec 2 → ℝ} {α K γ KH : ℝ}

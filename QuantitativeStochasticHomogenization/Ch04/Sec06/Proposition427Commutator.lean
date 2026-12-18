@@ -1289,7 +1289,7 @@ theorem p427Xi_doubleHalf {P : Measure (CoefficientField d Λ)} (S : Homogenizat
 end Step5Kernel
 
 /-- Departure from the printed proof (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e` at `χ = ∂_jΨ_ρ` and
-`|e| ≤ 1`** in `d = 2` (pp. 185–186 with `h_{k,j} = ∂_jΨ_k`, gap §3 item 5): for `T ≥ 1`,
+`|e| ≤ 1`** in `d = 2` (pp. 185–186 with `h_{k,j} = ∂_jΨ_k`): for `T ≥ 1`,
 `|∫ Ξ_{e,i} ∂_jΨ_ρ − ∫ Ξ_{e,i} Φ(T) ∗ ∂_jΨ_ρ| ≤ O_σ(C T^{1/2} ρ⁻¹)`, the printed rate
 `T^{1/2}(r2^k)^{-1}` at `ρ = r2^k`. Here `Ψ_ρ` is `Ψ` of the profile `η̂(v/ρ²)`, `Q` is invertible
 with `|det Q| ≥ 1` and `|Q v| ≤ K|v|`, `‖Q⁻¹‖ ≤ K`, and the correctors are those of

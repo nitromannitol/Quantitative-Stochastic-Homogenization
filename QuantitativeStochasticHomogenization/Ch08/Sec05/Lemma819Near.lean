@@ -412,7 +412,7 @@ of `|∇_y P(t, x, ·)|`: if, for every `R ≥ √s`, with `q = p/(p - 1)`,
 where `T = greenTailLpNorm p (β - α) √s y g`. The route is the print's: (8.61), Hölder in the balls
 and in `r` ((8.64), splitting `exp(-βr²/4) = exp(-αr²/4) exp(-(β-α)r²/4)`), (8.65), (8.61) again
 (the layer-cake identity (8.62) for `qα`) and the semigroup property of `Φ`. The print's tail has
-`/4` where `greenTailLpNorm` has `/8` (plan E7); `/8` is weaker, so the bound holds as stated. -/
+`/4` where `greenTailLpNorm` has `/8`; `/8` is weaker, so the bound holds as stated. -/
 theorem lintegral_heatKernel_mul_le_of_average_bound (hd : 1 ≤ d) {α β p : ℝ} (hα : 0 < α)
     (hαβ : α < β) (hp : 2 ≤ p) :
     ∃ C : ℝ, 0 < C ∧ ∀ (t s M : ℝ) (x y : Vec d) (g : Vec d → ℝ) (f : Vec d → ℝ≥0∞),

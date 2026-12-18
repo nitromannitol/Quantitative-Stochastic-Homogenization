@@ -25,7 +25,7 @@ The route is that of the library's (3.52) (`dirichletApprox_of_bound`, `dirichle
 `equation_3_52_exponent` in `Equation352.lean`): the data gradient `∇q` in `L^{2+δ}` by the Meyers
 estimate for the constant field `ā` (`meyers_halfBall`), the Dirichlet problem with the values of
 `q` for `a`, Theorem 2.18 after the dilation, and the growth of polynomials (3.27). The half-ball
-adaptation is the filled gap G7 (see `equation_3_52_halfSpace_exponent`).
+adaptation is a filled gap (see `equation_3_52_halfSpace_exponent`).
 -/
 
 open MeasureTheory Filter Set
@@ -565,7 +565,7 @@ every `r ≥ X` and every `q ∈ Ā_k`, there is a weak solution `u ∈ H¹(E_r)
 `‖u - q‖_{L̲²(E_r)} ≤ C_k r^{-α(d-s)} ‖q‖_{L̲²(E_r)}`. The exponent, the constants and the scale do
 not depend on `e`.
 
-Filled gap (G7, p. 85 and 7962-7966): the print uses (3.52) (Step 1 of the proof of (3.46),
+Filled gap (pp. 85 and 117): the print uses (3.52) (Step 1 of the proof of (3.46),
 "Theorem 2.18 applied to `u_m(r_m ·)`") on balls; the half-space version needed by Exercise 3.39 is
 not printed. It is proved by the same steps as `dirichletApproximation`/`equation_3_52_exponent`
 (Meyers for `ā`, the Dirichlet problem with the values of `q`, Theorem 2.18 after the dilation, the
@@ -668,7 +668,7 @@ theorem equation_3_52_halfSpace_exponent (hd : 2 ≤ d) (hΛ : 1 < Λ) :
 above a random scale `X ≤ O_s(C)`, for almost every coefficient field, every unit vector `e`, every
 `k`, every `r ≥ X` and every `q ∈ Ā_k`, there is a weak solution `u ∈ H¹(E_r)` of `-∇·(a∇u) = 0` in
 `E_r` with `u = q` on `B_r ∩ ∂H_e` and `‖u - q‖_{L̲²(E_r)} ≤ C_k r^{-γ} ‖q‖_{L̲²(E_r)}`,
-`γ = α(d - s)`. Filled gap (G7): see `equation_3_52_halfSpace_exponent`. -/
+`γ = α(d - s)`. Filled gap: see `equation_3_52_halfSpace_exponent`. -/
 theorem equation_3_52_halfSpace (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     ∃ γ : ℝ, 0 < γ ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), 0 < CX ∧ (∀ k, 0 ≤ C k) ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →

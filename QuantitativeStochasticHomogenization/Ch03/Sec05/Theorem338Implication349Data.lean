@@ -484,7 +484,7 @@ theorem isSolutionHalfBall_congr_trace {Λ : ℝ} {a : CoefficientField (n + 1) 
   · funext x; ext i; simp only [Pi.add_apply, Pi.sub_apply]; ring
 
 /-- **The subtraction of `φ_q`** (filled gap): with `φ_q` a solution with the trace of `p = T_k g` on `∂H_e`
-(`(ii)_k` in the form G9), `u − φ_q` has the trace `ĝ = (g − T_k g) ∘ π_e` on `B_R ∩ ∂H_e`. -/
+(`(ii)_k` in the form `HalfStatementII`), `u − φ_q` has the trace `ĝ = (g − T_k g) ∘ π_e` on `B_R ∩ ∂H_e`. -/
 theorem isSolutionHalfBall_sub_ext {Λ : ℝ} {a : CoefficientField (n + 1) Λ} {e : Vec (n + 1)}
     (he : euclideanNorm e = 1) {k : ℕ} (hk : 1 ≤ k) {R : ℝ} {g u φ : Vec (n + 1) → ℝ}
     (hg : ContDiff ℝ k g) {Pp : MvPolynomial (Fin (n + 1)) ℝ}

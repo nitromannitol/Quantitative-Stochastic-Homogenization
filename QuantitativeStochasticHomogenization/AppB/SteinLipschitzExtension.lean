@@ -189,8 +189,8 @@ open SteinLipschitz
 /-- **Proposition B.14 at integer orders**, including `k = 0` (pp. 469–470).
 
 No printed proof (p. 469: citation [124, Chap. VI, Theorem 5] for α ∈ ℕ,
-not available); standard argument, reconstructed, not compared with the source;
-no deviation row. Use the Stein-type operator with a mollified-depth
+not available); standard argument, reconstructed, not compared with the source.
+Use the Stein-type operator with a mollified-depth
 weight and k-node polynomial reproduction, then the finite chart partition. -/
 theorem proposition_B_14_k : proposition_B_14_k_statement := by
   intro d hd k p hp hpTop U hUb hU

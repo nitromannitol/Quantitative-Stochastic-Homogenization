@@ -159,7 +159,7 @@ theorem HasSobolevPoincare.of_orthogonal {Q : Mat d} (hQ : Q ∈ Matrix.orthogon
   rw [ENNReal.ofReal_one, one_mul, e1, eLpNorm_comp_measurePreserving
     (hcn.comp_aestronglyMeasurable hu.2.1.aestronglyMeasurable) hmpP]
 
-/-- **Piece 3: graph slabs.** For `Q` orthogonal, `γ` Lipschitz, `c ∈ ℝ^d` and `s > 0`, the graph
+/-- **Graph slabs.** For `Q` orthogonal, `γ` Lipschitz, `c ∈ ℝ^d` and `s > 0`, the graph
 slab `{x : Q x − γ((Qx)') e_i ∈ c + s□₀}`, i.e. `|(Qx)_j − c_j| < s/2` (`j ≠ i`) and
 `|(Qx)_i − γ((Qx)') − c_i| < s/2`, carries the Sobolev–Poincaré inequality: it is the preimage
 under `x ↦ Qx` of the image of the cube under the shear `y ↦ y + γ(y') e_i`. -/
@@ -276,7 +276,7 @@ theorem exists_graphSlab_nhds_of_mem_frontier (hd : 2 ≤ d) {p : ℝ} (hp : 1 �
       nlinarith
     · nlinarith [abs_lt.1 hxi, abs_le.1 hl, mul_le_mul_of_nonneg_left hcq hL0]
 
-/-- **Piece 4: the cover.** A bounded Lipschitz domain `U` is the union of finitely many open
+/-- **The cover.** A bounded Lipschitz domain `U` is the union of finitely many open
 pieces `V j ⊆ U` carrying the Sobolev–Poincaré inequality (graph slabs at the boundary, cubes
 inside), any two joined by a chain of pieces with consecutive pieces intersecting. -/
 theorem exists_finite_graphSlab_cover (hd : 2 ≤ d) {p : ℝ} (hp : 1 ≤ p) (hpd : p < d)

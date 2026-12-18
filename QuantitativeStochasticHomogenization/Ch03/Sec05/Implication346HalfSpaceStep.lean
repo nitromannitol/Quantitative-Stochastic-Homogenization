@@ -533,7 +533,7 @@ there is `u ∈ A_k(H_e)` with the trace `q` on `∂H_e` and
 The steps of `implication_346_homogeneous`: Step 1 the sequences `u_m`, `w_m = u_{m+1} − u_m`,
 `φ_m`, `p_m` on the radii `2^m r₀` and (3.53) (`Family353.bound_353` for the half balls); Step 2
 the limit of `v_n = u_n − ∑_{m<n} φ_m` (`solution_limit_isSolutionHalfBall`), its estimate and its
-growth. Filled gap (G9: the print does not say which trace the solution of (ii)_k has, nor which
+growth. Filled gap (the print does not say which trace the solution of (ii)_k has, nor which
 data `(iii')_{k−1}` is used with): the `u_m` all have the trace `q`, so `w_m` has zero trace and
 `(iii')_{k−1}` is used with zero data; the corrections `φ_m` have zero trace, so every `v_n` has
 the trace `q`, the limit keeps it, and `u ∈ A_k(H_e)` with the same trace as `q`. -/

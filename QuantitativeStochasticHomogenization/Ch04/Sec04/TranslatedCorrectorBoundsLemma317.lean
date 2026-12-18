@@ -7,9 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317AllCorrectors
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Lemma 3.17, (3.85)-(3.86) (pp. 100–101), at the center `z` instead of the origin:
 `exists_translated_corrector_bounds`, from `exists_corrector_bounds` (Lemma317AllCorrectors.lean,
-from `lemma_3_17`) and the translation lemmas of TranslatedCorrectorBounds.lean. The declaration
-was moved here verbatim from TranslatedCorrectorBounds.lean, which lies below Lemma 3.17 in the
-imports.
+from `lemma_3_17`) and the translation lemmas of TranslatedCorrectorBounds.lean.
 -/
 
 open MeasureTheory Filter

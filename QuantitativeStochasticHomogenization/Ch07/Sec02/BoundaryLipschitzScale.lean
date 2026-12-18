@@ -178,7 +178,7 @@ private theorem holderSeminorm_zero_fun (β : ℝ) (S : Set (Vec d)) :
     holderSeminorm β S (fun _ => (0 : Vec d)) = 0 := by
   simp [holderSeminorm, euclideanNorm, euclideanSq, dot]
 
-/-- **Translation (A2)**: the estimate of Theorem 3.26 for `T_{ε⁻¹ z} a` on `U - z` at `0`, above
+/-- **Translation**: the estimate of Theorem 3.26 for `T_{ε⁻¹ z} a` on `U - z` at `0`, above
 `t`, gives (3.114) with `g = 0` for `a(·/ε)` on `U` at `z`, above `ε t`. -/
 theorem boundaryHalfEstimateAt_of_translate {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} (hUo : IsOpen U)
     {z : Vec d} {ε t C : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) (ht : 0 < t) (hC : 0 ≤ C)
@@ -332,7 +332,7 @@ private theorem one_div_mul_le_div_mul_iff_bls {r R A B K : ℝ} (hr : 0 < r) (h
     1 / r * A ≤ K / R * B ↔ A * R ≤ K * B * r := by
   rw [div_mul_eq_mul_div, one_mul, div_mul_eq_mul_div, div_le_div_iff₀ hr hR]
 
-/-- **Transfer (A3)**, the comparison of balls of Remark 3.13 between boundary points: the estimate
+/-- **Transfer**, the comparison of balls of Remark 3.13 between boundary points: the estimate
 (3.114) with `g = 0` at `z₀ ∈ ∂U` above `t` gives `BoundaryLipschitzEstimateAt` at every
 `z ∈ ∂U` with `|z - z₀| ≤ δ`, above `4 t + 4 δ`, with `boundaryTransferConstant`. The radii
 `r ≤ R/8` use `B_r(z) ⊆ B_{2r}(z₀)` and `B_{R/2}(z₀) ⊆ B_R(z)`, the others the comparison of

@@ -307,7 +307,7 @@ theorem exists_isGradientGFFLaw_of_posSemidef {Q : Mat d} (hQ : Q.PosSemidef) :
 
 include hd hsym ha in
 /-- **(5.48) on every ball `B_R`** (the sibling of `IsGradientGFFLaw.exists_majorant`, for
-`∇Ψ ∈ W^{-α,∞}_loc`). Departure from the printed proof (minor), DEVIATIONS row RD-5.21-ball: the print extends the
+`∇Ψ ∈ W^{-α,∞}_loc`). Departure from the printed proof (minor): the print extends the
 bound on `B₁` to every ball by translation invariance and a covering (p. 212); here the
 comparison of erratum E-5.21-U runs on `B_R` directly: given a white noise `W′` of covariance
 `|Q| I` with a majorant on the tests supported in `B_R` (Exercise 5.20 on `B_R`,

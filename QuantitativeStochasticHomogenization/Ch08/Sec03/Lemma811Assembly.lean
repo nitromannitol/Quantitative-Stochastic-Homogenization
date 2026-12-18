@@ -15,14 +15,14 @@ Armstrong–Kuusi–Mourrat, Section 8.3, Exercise 8.10 and Lemma 8.11 (pp. 318�
   and Taylor's remainder theorem"). The representative of `w` is the commutator integral
   `v = caloricUnitCommutatorIntegral w`, equal to `w` almost everywhere on `Q_{1/2}`
   (`ae_eq_caloricUnitCommutatorIntegral_cylinder`). It is smooth on the cutoff neighborhood with
-  the bounds (8.30) (T4 and the bridge,
+  the bounds (8.30) (`exists_norm_iteratedFDeriv_caloricUnitCommutatorIntegral_le` and the bridge,
   `CaloricTaylor.exists_timeDerivIter_slice_bound_caloricUnitCommutatorIntegral`), and it solves
   the heat equation there (`caloricUnitCommutatorIntegral_caloric`). Its parabolic Taylor
-  polynomial (T5, `CaloricTaylor.exists_caloricTaylorPolynomial`) is the polynomial `p`.
+  polynomial (`CaloricTaylor.exists_caloricTaylorPolynomial`) is the polynomial `p`.
 * `caloricPolyApproximation_unconditional`: (8.33) for every `k`, as printed, by
   `caloricPolyApproximation_of_unit`.
 * `lemma_8_11_unconditional` and `lemma_8_11_zero_unconditional`: Lemma 8.11 for every `k`, by
-  `lemma_8_11_of_833` and `lemma_8_11_zero'` (the latter a route deviation, erratum 8.11-α0).
+  `lemma_8_11_of_833` and `lemma_8_11_zero'` (the latter a departure from the printed proof, erratum 8.11-α0).
 
 Filled gap (p. 318): the hint applies the Taylor polynomial to `w` itself and uses
 that `w` is caloric. For a weak solution the heat equation holds pointwise on the whole
@@ -46,8 +46,10 @@ section Assembly
 /-- **(8.33) on the unit cylinder for the heat equation, every `k`**
 (`caloricPolyUnitEstimate_statement`; Exercise 8.10, p. 318). The commutator integral
 `v` of `w` equals `w` almost everywhere on `Q_{1/2}`, is smooth on the cutoff neighborhood with
-the bounds (8.30) (T4 and the bridge), and solves the heat equation there
-(`caloricUnitCommutatorIntegral_caloric`). Its parabolic Taylor polynomial of order `k` (T5) is
+the bounds (8.30) (`exists_norm_iteratedFDeriv_caloricUnitCommutatorIntegral_le` and the
+bridge), and solves the heat equation there
+(`caloricUnitCommutatorIntegral_caloric`). Its parabolic Taylor polynomial of order `k`
+(`CaloricTaylor.exists_caloricTaylorPolynomial`) is
 a caloric polynomial of parabolic degree at most `k` with remainder `(k + 2) M s^{k+1}`,
 `M = C ∫_{Q_1} |w|`. -/
 theorem caloricPolyUnitEstimate (d k : ℕ) : caloricPolyUnitEstimate_statement d k := by

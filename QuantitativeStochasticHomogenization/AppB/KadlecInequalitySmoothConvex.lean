@@ -3,18 +3,20 @@ import QuantitativeStochasticHomogenization.AppB.KadlecInequality
 import QuantitativeStochasticHomogenization.AppB.PropositionB18Convex
 
 /-!
-# Kadlec's inequality on smooth convex domains from the density statement (rows K3 → K4)
+# Kadlec's inequality on smooth convex domains from the density statement
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
-cite Grisvard 3.1.2.1). The pieces of rows K2 and K3 are put together:
+cite Grisvard 3.1.2.1). The sign of Kadlec's identity and the approximation argument of `AppB/KadlecInequality.lean` are
+put together:
 
-* `kadlecIdentitySign_of_isSmoothConvexDomain`: the sign of Kadlec's identity (row K2,
-  `integral_sum_sq_hess_le_of_isSmoothConvexDomain`) is the hypothesis `KadlecIdentitySign U` of K3.
+* `kadlecIdentitySign_of_isSmoothConvexDomain`: the sign of Kadlec's identity
+  (`integral_sum_sq_hess_le_of_isSmoothConvexDomain`) is the hypothesis `KadlecIdentitySign U` of
+  `kadlec_inequality_of_identitySign`.
 * `H01.isW01p_two`: the class `H01` of the book's (1.7) is contained in `W^{1,2}_0`
-  (`IsW01p U 2`), the class of K3.
+  (`IsW01p U 2`), the class of `kadlec_inequality_of_identitySign`.
 * `kadlecInequality_of_hasKadlecApproximation`: on a bounded smooth convex domain, the density
-  statement `HasKadlecApproximation U` gives the hypothesis `KadlecInequality U` of row K4
-  (`proposition_B_18_of_kadlec`).
+  statement `HasKadlecApproximation U` gives the hypothesis `KadlecInequality U` of
+  `proposition_B_18_of_kadlec`.
 * `proposition_B_18_of_hasKadlecApproximation`: Proposition B.18 once the density statement holds
   on bounded smooth convex domains.
 
@@ -30,7 +32,8 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The sign of Kadlec's identity** (row K2) in the form of the hypothesis of row K3. -/
+/-- **The sign of Kadlec's identity** in the form of the hypothesis `KadlecIdentitySign U` of
+`kadlec_inequality_of_identitySign`. -/
 theorem kadlecIdentitySign_of_isSmoothConvexDomain {U : Set (Vec d)}
     (hU : IsSmoothConvexDomain U) (hb : Bornology.IsBounded U) : KadlecIdentitySign U :=
   fun _ hφ _ => integral_sum_sq_hess_le_of_isSmoothConvexDomain hU hb hφ.1 hφ.2
@@ -117,9 +120,9 @@ theorem integral_le_of_kadlecHessL2Sq_le {U : Set (Vec d)} {D2 : Fin d → Vec d
   exact (ENNReal.ofReal_le_ofReal_iff (integral_nonneg fun x => sq_nonneg _)).1 h
 
 /-- **Kadlec's inequality on a bounded smooth convex domain from the density statement**: the
-hypothesis `KadlecInequality U` of row K4. The sign of the identity is
+hypothesis `KadlecInequality U` of `proposition_B_18_of_kadlec`. The sign of the identity is
 `kadlecIdentitySign_of_isSmoothConvexDomain`; the passage to the limit is
-`kadlec_inequality_of_identitySign` (row K3). -/
+`kadlec_inequality_of_identitySign`. -/
 theorem kadlecInequality_of_hasKadlecApproximation {U : Set (Vec d)}
     (hU : IsSmoothConvexDomain U) (hb : Bornology.IsBounded U) (hA : HasKadlecApproximation U) :
     KadlecInequality U := fun _ _ _ hu0 hu =>
@@ -127,8 +130,7 @@ theorem kadlecInequality_of_hasKadlecApproximation {U : Set (Vec d)}
     (kadlec_inequality_of_identitySign (kadlecIdentitySign_of_isSmoothConvexDomain hU hb) hA
       hu0.isW01p_two hu)
 
-/-- **Proposition B.18 from the density statement** on bounded smooth convex domains (rows K3,
-K4). -/
+/-- **Proposition B.18 from the density statement** on bounded smooth convex domains. -/
 theorem proposition_B_18_of_hasKadlecApproximation
     (hA : ∀ (d : ℕ) (W : Set (Vec d)), IsSmoothConvexDomain W → Bornology.IsBounded W →
       HasKadlecApproximation W) :

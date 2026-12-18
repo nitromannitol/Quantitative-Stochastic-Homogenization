@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.AverageMeasurability
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 proof of Lemma 4.21, the observation of the smoothed correctors. For a coefficient field at which the correctors
 have weak gradients, are locally square integrable, have finite Gaussian energies, and satisfy the
-oscillation and energy bounds of E8 on the balls `B_t(z)` with `t ≥ t₀`, the smoothed observation
+oscillation and energy bounds of `exists_translated_corrector_bounds` on the balls `B_t(z)` with `t ≥ t₀`, the smoothed observation
 of `smoothed_observation_pathwise` applies to every corrector `φ_{e_i}`. On the same coefficient
 fields the linear quantity `∫ Φ_{p,ρ} (e_i + ∇φ_{e_i}) - e_i` is the Gaussian average of `∇φ_{e_i}`.
 -/
@@ -59,11 +59,11 @@ theorem euclideanSq_grad_le (S : HomogenizationData P) (a : CoefficientField d �
     simp [euclideanSq, dot]
   linarith
 
-/-- The oscillation bound of E8 at the radius `t`. -/
+/-- The oscillation bound of `exists_translated_corrector_bounds` at the radius `t`. -/
 def correctorOscillation (d : ℕ) (C₈ κ t : ℝ) : ℝ :=
   2 ^ d * (C₈ * (2 * t) ^ (1 - κ)) ^ 2 * (t ^ d * volume.real (ball (0 : Vec d) 1))
 
-/-- The energy density of the corrector gradients from E8. -/
+/-- The energy density of the corrector gradients from `exists_translated_corrector_bounds`. -/
 def correctorEnergyDensity (d : ℕ) (C₈ : ℝ) : ℝ := 2 * (2 ^ (d + 1) * (1 + C₈ ^ 2)) + 2
 
 /-- **The smoothed observation of one corrector above the minimal scale.** -/

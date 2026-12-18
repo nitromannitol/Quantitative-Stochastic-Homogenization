@@ -18,7 +18,7 @@ Armstrong–Kuusi–Mourrat, proof of Theorem 4.24 (pp. 177–180), the first tw
 * `exists_osBound_negativeSobolevNormBall_mollifierConv`: for a jointly measurable scalar `F` with
   (4.142) at `r ≥ 1` and (4.143) for `f_ε = F(·/ε) ∗ ζ_ε`, `‖f_ε‖_{W^{-α,p}(B₁)} ≤ O(C scale)`;
   Remark D.6 by cases: `α ∉ ℕ` (D.27) with P5; `α ∈ ℕ`, `p > 2` (D.26) with P6b; `α ∈ ℕ`,
-  `p = 2` (D.28) with P5. F1: (D.26) at `p = 2` is the printed (D.28), whose right side is that
+  `p = 2` (D.28) with P5. (D.26) at `p = 2` is the printed (D.28), whose right side is that
   of (D.26) at `p = 2` by Tonelli.
 * `ae_mollifierConv_flux_sub_eq`, `mollifierConv_fluxVersion_eq`: `(āe)_j` inside the convolution
   (`mollifierConv_sub_const`; the flux is locally integrable) and the transfer to `fluxVersion`.
@@ -127,9 +127,9 @@ theorem mollifiedNormScale_le_of_ne {α p σ σ' K b B ε : ℝ} (hα : 0 < α) 
       hσ' hB hb hε hε1
   · exact heatPowerScale_le_of_ne hα (by linarith) hb hε hε1 hσ hσ' hK hB
 
-/-- **The critical range `b = α`** (N5: `b = d/2` is `m`): `mollifiedNormScale ≤
+/-- **The critical range `b = α`** (`b = d/2` is `m`): `mollifiedNormScale ≤
 C ε^α |log ε|^{1/2}` for `ε ∈ (0, ½]` (`heatSquarePowerScale_le_of_eq`, `heatPowerScale_le_of_eq`,
-with the F4 Filled gap `rpow_abs_log_le_mul_sqrt` on the (D.27) path). -/
+with the filled gap `rpow_abs_log_le_mul_sqrt` on the (D.27) path). -/
 theorem mollifiedNormScale_le_of_eq {α p σ σ' K B ε : ℝ} (hα : 0 < α) (hp : 2 ≤ p)
     (hε : 0 < ε) (hε12 : ε ≤ 1 / 2) (hσ : 0 < σ) (hσ' : 0 < σ') (hK : 0 ≤ K) (hB : 0 ≤ B) :
     mollifiedNormScale d α p σ σ' K α B ε ≤
@@ -254,7 +254,7 @@ theorem mollifierConv_fluxVersion_eq (S : HomogenizationData P) (e : Vec d)
   filter_upwards [ae_fluxVersion_rescaled_eq S e a hε] with y hy
   simp only [hy, rescaledFlux]
 
-/-- **The constant inside the convolution** (F3, form): almost surely, for every `x`,
+/-- **The constant inside the convolution** (difference of form): almost surely, for every `x`,
 `((a(·/ε)(e + ∇φ_e(·/ε)))_j ∗ ζ_ε)(x) − (āe)_j = ((a(·/ε)(e + ∇φ_e(·/ε)) − āe)_j ∗ ζ_ε)(x)`
 (`mollifierConv_sub_const`; the flux is locally integrable by the weak divergence of
 `Corrector.harmonic`). -/

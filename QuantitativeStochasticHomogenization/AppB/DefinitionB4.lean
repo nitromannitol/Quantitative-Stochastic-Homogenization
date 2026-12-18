@@ -4,8 +4,7 @@ import PDEFoundation.Sobolev.W1p.ZeroBoundary
 /-!
 # Definition B.4: the negative Sobolev spaces `W^{-α,p}(U)`
 
-Armstrong–Kuusi–Mourrat, Definition B.4, pp. 466–467 (verbatim, up to the extraction of the
-formulas):
+Armstrong–Kuusi–Mourrat, Definition B.4, pp. 466–467 (quoted, with the formulas in plain text):
 
 "Definition B.4 (Sobolev space W^{-α,p}(U)) Let α > 0, p ∈ [1, ∞], and let p' be the conjugate
 exponent of p, that is, p' = p/(p−1) ∈ [1, ∞]. For every distribution u, we define
@@ -14,7 +13,7 @@ where we abuse the notation slightly and denote by (u, v) ↦ ∫_U uv the canon
 pairing. The Sobolev space W^{-α,p}(U) is the space of distributions for which this norm is
 finite. Equipped with this norm, it is a Banach space."
 
-Reading choices (one per line; the notes file repeats them with reasons):
+Reading choices (one per line; CORRESPONDENCE.md repeats them with reasons):
 * R1. `‖v‖_{W^{α,p'}(U)}` is the frozen norm of Definition B.3 for every `α > 0`: (B.1) as
   `wkpNorm` when `α ∈ ℕ`, (B.3) as `fractionalSobolevNormOn ⌊α⌋ (α − ⌊α⌋)` otherwise
   (`sobolevTestNormOn`), of the family `l ↦ ∂_l v` of classical derivatives along lists.

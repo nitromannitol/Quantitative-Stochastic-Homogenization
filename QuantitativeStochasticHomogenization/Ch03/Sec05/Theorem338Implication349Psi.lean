@@ -63,7 +63,7 @@ private lemma arith_psi {C₂ C₃ C₁ cz CF ρ U B S₁ S₂ X : ℝ} (hC₂ :
   linarith
 
 /-- **`(3.74)` with the data term** (filled gap). Above `r₀ ⩾ X_A ∨ H₃`, with `(ii)_k` in the
-form G9 (constant `C₂`, exponent `δ`) and the zero-data `(iii')_{k+1}` (constant `C₃`, exponent
+form `HalfStatementII` (constant `C₂`, exponent `δ`) and the zero-data `(iii')_{k+1}` (constant `C₃`, exponent
 `η`), every `a`-harmonic `u ∈ H¹(E_R)` with `u = g` on `B_R ∩ ∂H_e`, `R ⩾ r₀`, has some
 `ψ ∈ A_{k+1}(H_e)` whose trace is a polynomial of degree at most `k` (`T_k g` on `∂H_e`) with
 `‖u − ψ‖_{L̲²(E_r)} ⩽ (1 + C₂)(1 + C₃) C₀ ((r/R)^η (‖u‖_{L̲²(E_R)} + R^{k+γ} H) + R^{k+γ} H)`

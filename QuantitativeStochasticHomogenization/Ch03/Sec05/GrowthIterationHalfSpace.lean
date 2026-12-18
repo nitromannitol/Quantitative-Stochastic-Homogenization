@@ -20,7 +20,7 @@ step by step, generalized to such a family (the library keeps its own proofs).
 * `step_356`, `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `data_term_sum`,
   `steps_12_347`.
 
-Filled gap (G9: the data term of (3.146)): on half balls the hypothesis (3.51) of Step 1 is
+Filled gap (the data term of (3.146)): on half balls the hypothesis (3.51) of Step 1 is
 (3.146) at `m = k + 1` (`HalfSpace350.equation_3_50_halfSpace`), whose right side has the data
 term `C r^{−δ} (‖u − P(0)‖_{L̲²(E_r)} + r ‖∇_{e⊥} P‖_{L^∞})` for the trace `P` of `u ∈ A_k(H_e)`
 (and `r^{k+γ} [∇^k P]_{C^{0,γ}} = 0`, since `P` has degree `⩽ k`). The print does not say how
@@ -135,7 +135,7 @@ theorem scalarRms_truncPoly_le_sum (hE : Family347 E D) (k : ℕ) (Q : MvPolynom
 extra term `C₆ r^{k−δ}` (`H50`), the triangle inequality
 `r_j^{-(k+1)} ‖u‖ ≤ E_{k+1}(r_j) + r_j^{-(k+1)} ‖p_j‖` and (3.55) (`c r₀^{-δ} ≤ ¼`) give
 `E_{k+1}(r_j) ≤ ½ E_{k+1}(r_{j+1}) + c (r_{j+1}^{-(k+1+δ)} ‖p_{j+1}‖_{L̲²(E_{r_{j+1}})}
-+ r_{j+1}^{-(1+δ)})`. Filled gap (G9: the data term of (3.146), module docstring). -/
++ r_{j+1}^{-(1+δ)})`. Filled gap (the data term of (3.146), module docstring). -/
 theorem step_356 (hE : Family347 E D) {A : Mat d} {θ C₅ C₆ δ X r₀ c : ℝ} {k : ℕ}
     (hθ0 : 0 < θ) (hθ1 : θ < 1) (hC₅ : 0 ≤ C₅) (hC₆ : 0 ≤ C₆) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
     (hX1 : 1 ≤ X) (hXr : X ≤ r₀) (hc : c = (C₅ + C₆) * θ ^ (-((k : ℝ) + 1)))
@@ -602,7 +602,7 @@ smallness (3.59) (`8cC Σ_j r_j^{-δ} ≤ 1`) (`step_2_increment`, `steps_354_35
 `Ẽ_k(r_m) ≤ r_m E_{k+1}(r_m) + r_m |∇^{k+1} p_m| ≤ C₁ r_m Σ_{j ≥ m} b_j` (`step_361`), and by (3.63)
 (`step_363_364`) and the geometric sum of `r_j^{-(1+δ)}`, (3.64) with the extra term:
 `Ẽ_k(r_m) ≤ C₁ r_m^{-(k+δ)} ω(m) + C₁ (1 − θ^{1+δ})^{-1} r_m^{-δ}`.
-Filled gap (G9: the data term of (3.146), module docstring). -/
+Filled gap (the data term of (3.146), module docstring). -/
 theorem steps_12_347 (hE : Family347 E D) {A : Mat d} {θ C₅ C₆ δ X r₀ C27 c C C1 : ℝ}
     {k : ℕ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hC₅ : 0 ≤ C₅) (hC₆ : 0 ≤ C₆) (hδ0 : 0 < δ)
     (hδ1 : δ ≤ 1) (hX1 : 1 ≤ X) (hXr : X ≤ r₀) (hC27 : 0 ≤ C27)

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma915ThreeLe
 Armstrong–Kuusi–Mourrat, Lemma 9.15 (pp. 375–376): printed step proved; inputs open
 ((9.70) via Lemma 9.14; (4.147) of Proposition 4.27, for `d = 2`).
 
-## Route table, `d = 2` (p. 376)
+## The printed proof step by step, `d = 2` (p. 376)
 
 * "On the other hand, in dimension `d = 2`, Theorem 4.1 and Remark 3.19 yield
   `∑_k |φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)| ⩽ O_σ(C log^{1/2}(2 + √t + |x − y|))`": in the form

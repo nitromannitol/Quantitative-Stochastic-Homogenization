@@ -6,7 +6,7 @@ import EllipticRegularity.Parabolic.ParabolicDef
 import PDEFoundation.Monotonicity.Core.Homogeneous
 
 /-!
-# Lemma 8.11, task T5: the parabolic Taylor polynomial
+# Lemma 8.11: the parabolic Taylor polynomial
 
 Armstrong–Kuusi–Mourrat, Section 8.3, (8.33) for every `k` (Exercise 8.10, p. 318), the
 step at unit scale and for the identity coefficient: a smooth caloric function `v` near `Q_{1/2}`
@@ -1034,7 +1034,7 @@ theorem parabolicTaylorPoly_caloric {k : ℕ} {M : ℝ} {v : Vec d × ℝ → �
   rw [parabolicForm_eq_zero hzero z.1 z.2] at h
   exact sub_eq_zero.mp h
 
-/-- **Lemma 8.11, T5 (Exercise 8.10 at unit scale, for the identity coefficient).** A smooth
+/-- **Lemma 8.11 (Exercise 8.10 at unit scale, for the identity coefficient).** A smooth
 caloric function `v` near `Q_{1/2}` whose parabolic derivatives `D_x^j ∂ₜ^m v`, `2m + j ≤ k + 2`,
 are bounded by `M` is approximated on `Q_s`, `s ≤ 1/2`, by the caloric polynomial
 `parabolicTaylorPoly v k` of parabolic degree at most `k`, up to `(k + 2) M s^{k+1}`. -/

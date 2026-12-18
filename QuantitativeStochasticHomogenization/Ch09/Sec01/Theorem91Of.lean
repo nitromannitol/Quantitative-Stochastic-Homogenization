@@ -11,7 +11,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 proof of Theorem 9.1, pp. 368–369. Printed step proved; inputs open
 (`semigroupSolution_regular_statement`, the regularity of the solution of (9.1); Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10, `lemma_9_2_statement`, …).
 
-## ROUTE TABLE
+## The printed proof step by step
 
 Each row: book step — Lean — status.
 
@@ -531,7 +531,7 @@ theorem theorem_9_1_of_one_lt
   simpa only [mul_assoc] using h
 
 /-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, p. 349, from its
-inputs: printed step proved; inputs open (`semigroupSolution_regular_statement`; Lemmas 9.2, 9.5, 9.7, 9.8, 9.10). The proof follows pp. 368–369 (route table in
+inputs: printed step proved; inputs open (`semigroupSolution_regular_statement`; Lemmas 9.2, 9.5, 9.7, 9.8, 9.10). The proof follows pp. 368–369 (step table in
 the module docstring): reduction to `σ ∈ (1, 2)` (for `σ ≤ 1` by `AEOsBound.mono_exponent`), Step 1
 (`step48`), Step 2 (`theorem_9_1_of_one_lt`). -/
 theorem theorem_9_1_of

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch10.Sec03.RandomSettingAPI
 import QuantitativeStochasticHomogenization.Ch01.Sec03.LocalMeasurability
 
 /-!
-# Section 10.3, task T2: measurability of `μ` and of the coarse quantities
+# Section 10.3: measurability of `μ` and of the coarse quantities
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Chapter 10, Section 10.3: ingredients for the `F(U)`-measurability of the entries of `A(U)`,

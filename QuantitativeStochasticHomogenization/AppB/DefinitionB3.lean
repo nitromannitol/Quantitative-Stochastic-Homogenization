@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.AppB.H2Statements
 /-!
 # Definition B.3: the fractional Sobolev spaces `W^{k+α,p}(U)`
 
-Armstrong–Kuusi–Mourrat, Definition B.3, pp. 465–466 (verbatim, up to the
-extraction of the formulas):
+Armstrong–Kuusi–Mourrat, Definition B.3, pp. 465–466 (quoted, with the formulas in plain text):
 
 "Definition B.3 (Sobolev space W^{α,p}(U)) Let α ∈ (0, 1) and p ∈ [1, ∞]. The fractional Sobolev
 W^{α,p}(U) seminorm is defined, for p < ∞, as

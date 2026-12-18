@@ -33,7 +33,7 @@ private theorem summable_ite_geometric_frac (N : ℕ) :
     (fun n => by split_ifs <;> first | exact le_rfl | positivity)
     (summable_geometric_of_lt_one (by norm_num) (by norm_num))
 
-/-- Step of the T32-c Filled gap (with T32-d); see `heatSmoothing_pairing`. -/
+/-- Step of the filled gap on the compact embedding; see `heatSmoothing_pairing`. -/
 theorem hMinusLoc_isCompact_closure_fractional (hd : 1 ≤ d) {m : ℕ} {a γ : ℝ}
     (ha : 0 < a) (haγ : (m : ℝ)+a < γ) (hγm : γ ≤ (m : ℝ)+1) (c : ℕ → ℝ) :
     IsCompact (closure {u : HMinusLoc γ d | ∀ n : ℕ,

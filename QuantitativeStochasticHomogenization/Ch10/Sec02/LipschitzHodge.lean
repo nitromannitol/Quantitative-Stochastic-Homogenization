@@ -13,7 +13,7 @@ import QuantitativeStochasticHomogenization.AppB.LipschitzSobolevPoincare
 import QuantitativeStochasticHomogenization.AppB.LipschitzPoincareL2
 
 /-!
-# Section 10.2 on bounded Lipschitz domains: the Hodge setting (G3)
+# Section 10.2 on bounded Lipschitz domains: the Hodge setting
 
 Armstrong–Kuusi–Mourrat, Chapter 10, Lemmas 10.5, 10.7, 10.9, 10.10, 10.12, 10.13, on a bounded
 Lipschitz domain `U` (Definition B.1).

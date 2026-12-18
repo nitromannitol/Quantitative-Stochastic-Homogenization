@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryStarShaped
 /-!
 # Lemma 3.31: small boundary balls minus a `C¹` domain are star-shaped with respect to a ball
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), piece
-`g4` of the boundary Meyers estimate (`BoundaryMeyersStatement`): the exterior half of the
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), an
+input of the boundary Meyers estimate (`BoundaryMeyersStatement`): the exterior half of the
 boundary density of `B_t ∩ U`.
 
 `exists_starShaped_ball_inter` (`BoundaryStarShaped.lean`) shows that `B_ρ ∩ U` is star-shaped

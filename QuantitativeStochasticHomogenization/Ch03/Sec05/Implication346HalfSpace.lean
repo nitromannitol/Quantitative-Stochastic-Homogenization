@@ -20,7 +20,7 @@ follows closely that of Theorem 3.8"): the tools of the proof of (3.46)
   add (`P + Q`, `C c * P`).
 * `solution_limit_halfSpace`: the half-space analogue of `solution_limit` (Step 2 of the proof of
   (3.46), p. 86: the solution on `ℝ^d` as the limit of the solutions `v_n` on growing
-  balls). Filled gap (G9: the print is silent on the boundary condition of the limit): all `v_n`
+  balls). Filled gap (the print is silent on the boundary condition of the limit): all `v_n`
   have the same trace `q`, so the increments `v_{n+1} − v_n` have zero trace and the boundary
   Caccioppoli estimate `halfBall_caccioppoli` replaces the interior one for the gradients; the
   limit keeps `H¹(E_R)`, the equation in `E_R` and the trace `q` on `B_R ∩ ∂H_e` (the zero
@@ -440,7 +440,7 @@ analogue of `solution_limit`; Step 2 of the proof of (3.46), p. 86). If `v_n` so
 `‖v_{n+1} − v_n‖_{L̲²(E_{2^j r₀})} ⩽ B_j ε^{n−j}` for `j ⩽ n` with `ε < 1`, then `v_n` converges in
 `L̲²(E_{2^j r₀})` for every `j` to a solution `u` in every `E_R`, with the trace `q`.
 
-Filled gap (G9: the print is silent on the boundary condition of the limit): the increments have
+Filled gap (the print is silent on the boundary condition of the limit): the increments have
 zero trace (`HalfBallSolution.sub_same`), so the boundary Caccioppoli estimate
 `halfBall_caccioppoli` bounds the increments of the gradients on `E_{2^j r₀}`, as the interior
 one does in `solution_limit`; the zero extensions of `v_n − q`, `g_n − gq` converge in `L²(B_R)`,

@@ -6,8 +6,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Holds
 
 Composition only. Proposition E.3 is proved (`propositionE3_holds`); its ball case
 (`propositionE3_balls_statement`) follows by `E3Balls.propositionE3_balls_of_propositionE3`, and
-Lemma E.8 (pp. 507–509) follows by `E8.lemma_E_8_of_E3`. No new step: route audits
-ra-E8 (Lemma E.8 from the ball case), ra-E3a and ra-E3b (Proposition E.3).
+Lemma E.8 (pp. 507–509) follows by `E8.lemma_E_8_of_E3`.
 -/
 
 namespace QSH

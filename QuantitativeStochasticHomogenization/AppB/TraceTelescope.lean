@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row): averages over cubes in the cones of the Lipschitz charts.
+sources: averages over cubes in the cones of the Lipschitz charts.
 
 For a chart direction `(Q, i)`, a constant `L`, a base height `t₀ > 0` and a continuous `f`,
 `coneMean Q i L t₀ f y j` is the mean of `f` over the cone cube `Q_j⁺(y)` of height `t₀ 2^{-j}`

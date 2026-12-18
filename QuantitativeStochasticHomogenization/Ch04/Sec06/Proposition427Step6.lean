@@ -57,7 +57,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- Departure from the printed proof (erratum E-4.27-S6), item 8, last two points (gap §3 item 8): for
+/-- Departure from the printed proof (erratum E-4.27-S6), item 8, last two points: for
 `1 ≤ s < 2` there are `δ > 0` with `1 + 2δ ≤ 2/s`, `C` and the localized energies `J₁^{(δ)}`
 such that for every law, every `x` and `T ≥ 1`, `S(T, x)` at `ā` (`p427LocalS`) is
 `F(B_{T^{(1+δ)/2}}(x))`-measurable and the commutator average `𝕏 = Φ(T) ∗ Ξ(x)` of the
@@ -245,7 +245,7 @@ theorem p427StepTime_rpow {δ : ℝ} (hδ : 0 < δ) (m : ℕ) {ρ : ℝ} (hρ : 
     div_self (mul_ne_zero h1 two_ne_zero), Real.rpow_one]
 
 /-- Departure from the printed proof (erratum E-4.27-S6), item 9: **`S_k = −∫ ∇Ψ_k · S(T_k, ·)e`** in coordinates,
-`−Σ_i Σ_j e_j ∫ ∂_iΨ S(T, ·)_{ij}` (gap §3 item 9). The printed Step 6 has
+`−Σ_i Σ_j e_j ∫ ∂_iΨ S(T, ·)_{ij}`. The printed Step 6 has
 `S_k = Σ_j ∫ η_k ∂_jG J₁^{(δ₂)}(T_k, x, e, e_j)` instead. -/
 def p427Sk {Λ : ℝ} (Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) (abar : Mat d)
     (Ψ : Vec d → ℝ) (T : ℝ) (e : Vec d) (a : CoefficientField d Λ) : ℝ :=
@@ -301,7 +301,7 @@ vanishing on `(-∞, a)` and `[b, ∞)` at the scale `ρ = r2^k`, `∂_iΨ_k ≠
 (`ā ≥ I`), the ball `B_{T_k^{(1+δ)/2}}(x) = B_{ρ2^{-m}}(x)` of such `x` lies in `Ã_k`
 (`p427AdaptedAnnulus`). The joint clause of `p427_step6_localization` with `U = {∂_iΨ_k ≠ 0}`,
 `V = Ã_k` and `p427_measurable_integral_mul_of_joint` give the claim. Here `m` need not depend
-on `Λ` (the draft's `m(Λ)`), since `ā ≥ I` by the homogenized bounds gives `|Q⁻¹v| ≤ |v|`; for
+on `Λ`, since `ā ≥ I` by the homogenized bounds gives `|Q⁻¹v| ≤ |v|`; for
 the printed partition (supports in `[1/4, 4]` up to the overlap) `m ≥ 3` suffices. -/
 theorem p427_measurable_sk {Λ δ : ℝ} (hδ : 0 < δ)
     {Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ}

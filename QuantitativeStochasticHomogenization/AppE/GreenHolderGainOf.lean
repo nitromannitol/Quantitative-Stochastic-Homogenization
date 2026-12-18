@@ -19,7 +19,7 @@ spaces indicated in (E.28) is uniformly bounded", on interior cylinders where `�
 inequality itself is not printed (Filled gap); the book uses it implicitly in Lemma E.8 (uniform
 `C^{0,β}` bounds) and in Lemma 9.3, Step 1 after (9.16) (pp. 351–352, erratum 9.16-t2).
 
-## Route table (step | content | source | Lean)
+## The printed proof step by step (step | content | source | Lean)
 
 * 0 | `d = 0`: `P = 1`; `Λ < 1`: no coefficient field | — | `greenHolderGain_of`.
 * 1 | the oscillation of `u_δ` on `Q_{√s/4}(s, y)` by Proposition E.3 with the datum cut off in
@@ -162,7 +162,7 @@ theorem shift_mem_backwardCylinder {x y : Vec d} {s ρ : ℝ} {z : Vec d × ℝ}
 /-- **Interior Hölder gain of the parabolic Green function** (named input
 `greenHolderGain_statement`), library statement (not numbered); proof uses the book's tool
 (p. 508: "by Lemma E.4 and Proposition E.3 ... uniformly bounded", on interior
-cylinders where `ψ = 0`). Filled gap: the inequality is not printed; route table in the module
+cylinders where `ψ = 0`). Filled gap: the inequality is not printed; step table in the module
 docstring. Inputs: Proposition E.3 on balls (open) and the existence for the Cauchy-Dirichlet
 problem on balls (proved in the library, see `greenHolderGain_of_E3`). Step 0: `d = 0` (`P = 1`)
 and `Λ < 1` (no coefficient field); Step 5: the pole `x` by translation

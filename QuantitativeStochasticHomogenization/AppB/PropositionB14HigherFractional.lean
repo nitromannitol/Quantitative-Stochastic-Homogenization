@@ -137,7 +137,7 @@ on the original bounded Lipschitz domain. The noninteger proof follows
 the cited reduction to adjacent integer orders and fractional differences.
 No printed proof (the citations [124, Chap. VI, Theorem 5] and [47, Theorem 5.4]
 are unavailable); standard argument, reconstructed, not compared with the
-sources. No deviation row. -/
+sources. -/
 theorem proposition_B_14_higher_fractional (hd : 0 < d) (m : ℕ)
     {α p : ℝ} (hα : 0 < α) (hα1 : α < 1) (hp : 1 < p)
     {U : Set (Vec d)} (hUb : Bornology.IsBounded U) (hU : IsLipschitzDomain U) :

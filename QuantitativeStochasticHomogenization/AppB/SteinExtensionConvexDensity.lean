@@ -9,8 +9,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatVarianceWeakGradient
 # Density of smooth functions in `H²(U)` on bounded convex domains
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470), the extension theorem,
-cited from Stein, Chapter VI. Filled gap: the print gives no proof. Plan row X5, step 1 (the
-density step of rows X4/X5): on a bounded convex domain `U`, star-shaped about `a ∈ U`, every
+cited from Stein, Chapter VI. Filled gap: the print gives no proof. The
+density step: on a bounded convex domain `U`, star-shaped about `a ∈ U`, every
 `u ∈ H²(U)` is the limit in `H²(U)` of smooth compactly supported functions, by dilation about `a`
 and then mollification. These are in the class of `exists_steinExt_isW2p` (`C²` with `u`, `Du`
 and `D²u` bounded), and the closure step of Proposition B.14 passes from that class to `H²(U)`.

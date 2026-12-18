@@ -30,10 +30,10 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-! ## Statements (from the pieces draft) -/
+/-! ## Statements -/
 
-/-- **`K_M` is relatively compact** in `H^{-γ}_loc` (T32-c, T32-d, diagonal over `n`; needs the
-metric of T32-f): `{u : ‖u‖_{H^{-m}(B_{n+1})} ≤ c_n ∀ n}`, `γ > m`. -/
+/-- **`K_M` is relatively compact** in `H^{-γ}_loc` (heat smoothing, the Arzelà–Ascoli step, diagonal over `n`; needs the
+metric of `Theorem532Metric.lean`): `{u : ‖u‖_{H^{-m}(B_{n+1})} ≤ c_n ∀ n}`, `γ > m`. -/
 def hMinusLoc_isCompact_closure_statement (d : ℕ) : Prop :=
   ∀ (m : ℕ) (γ : ℝ), (m : ℝ) < γ → ∀ c : ℕ → ℝ,
     IsCompact (closure {u : HMinusLoc γ d |
@@ -70,7 +70,7 @@ private theorem summable_ite_geometric (N : ℕ) :
     (fun n => by split_ifs <;> first | exact le_rfl | positivity)
     (summable_geometric_of_lt_one (by norm_num) (by norm_num))
 
-/-- Step of the T32-c Filled gap (with T32-d); see `heatSmoothing_pairing`. -/
+/-- Step of the filled gap on the compact embedding; see `heatSmoothing_pairing`. -/
 theorem hMinusLoc_isCompact_closure : hMinusLoc_isCompact_closure_statement d := by
   intro m γ hmγ c
   have hγ : 0 ≤ γ := (Nat.cast_nonneg m).trans hmγ.le
@@ -136,8 +136,8 @@ theorem hMinusLoc_isCompact_closure : hMinusLoc_isCompact_closure_statement d :=
 
 /-- Filled gap: the print deduces tightness in H^{−γ}_loc from the B₁ tail (p. 238)
 without naming the compact sets; here K_M = {‖u‖_{H^{−m}(B_{n+1})} ⩽ M2^n(n+1)^m ∀n} and the
-union bound over n; the bounds on B_{n+1} are (5.136) on B_R by the route deviation
-(row 'Theorem 5.32, (5.136) on B_R'). -/
+union bound over n; the bounds on B_{n+1} are (5.136) on B_R by the departure from the printed proof
+(DEVIATIONS row 'Theorem 5.32, (5.136) on B_R'). -/
 theorem rescaledCorrectorField_tight : rescaledCorrectorField_tight_statement d := by
   intro hd Λ γ hΛ hγ P hP S e X hX ε hε
   set m : ℕ := d / 2 + 1 with hm_def

@@ -14,8 +14,8 @@ On large scales, solutions of elliptic equations with random coefficients approa
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
 All 226 numbered results of the book, in Chapters 1–11 and Appendices A–E, are in Lean.
 The 205 theorems, propositions, lemmas and corollaries are proved and the 21 definitions are
-formalized. Fifty-two of these results are proved or defined in a corrected form; see
-[Corrections](#corrections). The library contains no `sorry` and uses only the standard axioms
+formalized. Fifty-two of these results are proved or defined in a corrected form, and some are
+proved in a narrower setting than the book's; see [Corrections](#corrections). The library contains no `sorry` and uses only the standard axioms
 (see [Checking the proofs](#checking-the-proofs)).
 
 ## The book
@@ -49,13 +49,13 @@ parabolic equations, nonsymmetric coefficients and nonlinear equations.
 | Proposition 3.21 | `QSH.uniformGaussianCorrectorRate` |
 | Theorem 4.1, (4.2)–(4.4) (corrected) | `QSH.theorem_4_1_gradient`, `QSH.theorem_4_1_flux`, `QSH.theorem_4_1_energy` |
 | Theorem 4.6 (i)–(iv), the additive structure of `J₁` | `QSH.uniformAdditivityJ1_holds`, `QSH.uniformExpectationJ1_holds`, `QSH.uniformFluctuationJ1_holds`, `QSH.uniformLocalizationJ1Full_holds` |
-| Theorem 4.24, (4.126) with `p = 2` | `QSH.negativeSobolevCorrector_holds` |
+| Theorem 4.24, (4.126) with `p = 2` (corrected) | `QSH.negativeSobolevCorrector_holds` |
 | Lemma 5.24 | `QSH.coarsenedCoefficientEstimates_holds` |
 | Lemma 5.29 (i) | `QSH.blockCLT_holds` |
 | Theorem 5.32, scaling limit of the corrector | `QSH.theorem_5_32` |
 | Theorem 6.4, quantitative two-scale expansion (corrected) | `QSH.theorem_6_4` |
 | Theorem 7.1, gradient `Lᵖ`-type estimates (corrected) | `QSH.theorem_7_1` |
-| Lemma 8.1, parabolic Caccioppoli inequality | `QSH.lemma_8_1` |
+| Lemma 8.1, parabolic Caccioppoli inequality (corrected) | `QSH.lemma_8_1` |
 | Theorem 8.20, homogenization of the parabolic Green function | `QSH.theorem_8_20` |
 | Theorem 9.1, optimal decay of the parabolic semigroup | `QSH.theorem_9_1` |
 | Theorem 9.12, optimal convergence of the parabolic Green function | `QSH.theorem_9_12` |
@@ -118,10 +118,14 @@ proof. Page numbers in these files refer to the Springer edition.
 
 ## Corrections
 
-The Lean statements follow the Springer edition except in the 52 results marked as corrected
-in the roadmap. Some corrections replace a printed estimate that fails. Others restrict a
-parameter to the range that the proof covers, or let a constant depend on more parameters.
-[`CORRESPONDENCE.md`](CORRESPONDENCE.md) gives each correction and its reason. Examples:
+The roadmap marks 52 results as corrected. Some corrections replace a printed estimate that
+fails. Others restrict a parameter to the range that the proof covers, or let a constant depend
+on more parameters. Some results are proved in a narrower setting than the printed one. For
+example, Lemma 11.2 is proved for bounded convex sets, where the book takes bounded Lipschitz
+domains, and the fractional case `α ∈ (0, 1)` of Proposition B.11 is proved on cubes, the case
+that Lemmas 6.8 and 6.9 use. The roadmap gives the setting of each declaration, and
+[`CORRESPONDENCE.md`](CORRESPONDENCE.md) gives each correction and its reason. Examples of
+corrections:
 
 - **Proposition 1.11.** The proof bounds `Σ_{n ≤ m} 3^{n−m} 3^{−dn/4}` by `C 3^{−(d/4 ∧ 1)m}`, which
   fails for `d = 4`, where the sum is `(m + 1) 3^{−m}`. So (1.41) is proved as printed for `d ≠ 4`,

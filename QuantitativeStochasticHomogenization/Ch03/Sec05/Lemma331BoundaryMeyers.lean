@@ -10,13 +10,13 @@ import QuantitativeStochasticHomogenization.AppB.W2pBasic
 Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112): the
 two displays of the printed proof (p. 112), `boundaryMeyers_holds : BoundaryMeyersStatement`.
 For `t ≤ T(U)`, with `D₁ = B_{15t/16} ∩ U`:
-* `g̃ = g ∘ π` (piece `g1`, `exists_chartExtension`) has `u = g̃` on `B_t ∩ ∂U` and
+* `g̃ = g ∘ π` (`exists_chartExtension`) has `u = g̃` on `B_t ∩ ∂U` and
   `|∇g̃| ≤ C₁ sup_{B_t ∩ ∂U} |∇g|` on `B_{15t/16}`;
 * `e = u - g̃` cut off by `φ`, `φ₂`, `φ₃²` (cut-offs between `B_{kt/128}` and `B_{(k+1)t/128}`,
-  `k = 112, 114, 116`) is in `H¹₀(D₁)` (piece `g2`, `H01_cutoff_sub_of_contDiffOn`, on the
+  `k = 112, 114, 116`) is in `H¹₀(D₁)` (`H01_cutoff_sub_of_contDiffOn`, on the
   star-shaped `D₁`);
-* Theorem C.7 on `D₁` with constants uniform in `t` (piece `g4`,
-  `theorem_C_7_ball_inter_uniform`), the source bounds of piece `g3` and the Caccioppoli
+* Theorem C.7 on `D₁` with constants uniform in `t`
+  (`theorem_C_7_ball_inter_uniform`), the source bounds and the Caccioppoli
   inequality give `local_estimate`;
 * `G = ∇(φ e) + ∇g̃` on `B_{7t/8} ∩ U` and the volume ratios of the density bound
   `|B_t ∩ U| ≥ |B_{t/8}|` (`exists_hasBoundaryDensity_ball_inter`) give the estimate.
@@ -49,7 +49,7 @@ private theorem le_mul_ofReal {a P : ℝ≥0∞} {α γ : ℝ} (hγ : 0 ≤ γ)
   exact mul_le_mul' le_rfl ha
 
 /-- Filled gap (L331-unif): **the boundary Meyers estimate of Lemma 3.31, uniform in the
-scale** (the two displays of the printed proof, p. 112), from pieces `g1`-`g4`. Uniform
+scale** (the two displays of the printed proof, p. 112), from the steps of the module docstring. Uniform
 form: `C` and `T` are chosen from the numbers `(L, H, r)` of a `C^{1,γ}` chart at `0`, before `U`:
 `T = min T_D (min T₁ ρ₀)` with the radii of `exists_hasBoundaryDensity_ball_inter_uniform`,
 `exists_chartExtension_uniform` and `exists_starShaped_ball_inter_uniform`. -/
@@ -238,7 +238,7 @@ theorem boundaryMeyers_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
       (volume.restrict (ball 0 (15 / 16 * t) ∩ U)) :=
     ((continuousOn_gradient_of_contDiffOn (isOpen_ball 0 _) hgπ₁).aestronglyMeasurable
       (isOpen_ball 0 _).measurableSet).mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
-  -- the cut-offs and piece `g2`
+  -- the cut-offs and `e ∈ H¹₀(D₁)`
   obtain ⟨φ, hφs, hφc, hφsupp, hφ0, hφ1, hφe, hφg⟩ := exists_cutoff_128 (d := d) ht
     (k := 112) (by norm_num)
   obtain ⟨φ₂, hφ₂s, hφ₂c, hφ₂supp, hφ₂0, hφ₂1, hφ₂e, hφ₂g⟩ := exists_cutoff_128 (d := d) ht

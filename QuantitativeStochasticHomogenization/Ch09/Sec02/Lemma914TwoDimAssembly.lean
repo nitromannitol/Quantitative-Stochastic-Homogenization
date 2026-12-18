@@ -16,8 +16,6 @@ Armstrong–Kuusi–Mourrat, p. 374:
 every x ∈ Rd and s′ ⩾ s ⩾ 1, ∫_{1+s′}^{1+s} u_e(t, x) dt = O_σ(C log^{1/2}(2 + s′/s)). As
 u_e(t, x) = ∂_t m(t, x) · e and |m(1, x)| ⩽ C, this gives us (9.65) in the case d = 2."
 
-(The extraction loses the primes, the `Φ`s and the integral signs; restored as above.)
-
 | book step | Lean | status |
 |---|---|---|
 | Remark 4.28 at `f = P̄(1, ·)` (with `P̄(r², ·) = f_r`) | `comparison_of_remark428`, `homogenizedHeatKernel_sq_eq` | printed step proved; input Remark 4.28 open |

@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 
 The proof of Lemma 3.35 (p. 115) takes "an `ā`-harmonic polynomial `q ∈ Ā_k` agreeing with
 the `k`-th degree Taylor series of `g` at the origin" on `∂H_e`. The display (3.142) gives such
-polynomials for `A = I` only; for a general `A` this module fills the gap (plan G3b).
+polynomials for `A = I` only; for a general `A` this module fills the gap.
 
 In the coordinates where `∂H_e = {x_{i₀} = 0}`, a polynomial `P` of degree at most `k` is
 corrected by `x_{i₀}² M`, which vanishes on the hyperplane: `∇·A∇ (x_{i₀}² ·)` maps the
@@ -452,7 +452,7 @@ theorem flatTraceConst_nonneg {k : ℕ} {L : ℝ} (hL : 0 ≤ L) : 0 ≤ flatTra
   have : 0 ≤ flatPreimageConst d k L := by linarith
   positivity
 
-/-- **Plan gap G3b in the coordinates of the hyperplane `{x_{i₀} = 0}`**: a polynomial `P` of
+/-- **Polynomial traces in the coordinates of the hyperplane `{x_{i₀} = 0}`**: a polynomial `P` of
 degree at most `k` agrees on the hyperplane with the `A`-harmonic polynomial `P - x_{i₀}² M` of
 degree at most `k`, and `‖x_{i₀}² M‖_r ≤ C(k, d, L) ‖P‖_r` when `|A_{ij}| ≤ L` and
 `A_{i₀i₀} ≥ 1`. -/
@@ -612,7 +612,7 @@ section Trace
 
 variable {n : ℕ}
 
-/-- **Plan gap G3b**: every polynomial `τ` of degree at most `k` on `∂H_e` (in the coordinates
+/-- **Polynomial traces on `∂H_e`**: every polynomial `τ` of degree at most `k` on `∂H_e` (in the coordinates
 `y ↦ M(y, 0)` of `halfSpaceChart`) is the trace of an `ā`-harmonic polynomial `q ∈ Ā_k`, with
 `|q| ≤ C(k, d, Λ) ‖τ‖_r` on `B_r`. Rotation `halfSpaceFrame` to `∂H_e = {x₀ = 0}`, then
 `exists_harmonic_flat_correction` for the symmetric part of the rotated matrix. -/

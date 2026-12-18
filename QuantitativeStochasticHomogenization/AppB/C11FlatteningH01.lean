@@ -341,7 +341,7 @@ theorem exists_isSpatialTest_near_of_contDiff_one {O : Set (Vec d)} (hO : IsOpen
 
 /-! ## `H¹₀` under the flattening -/
 
-/-- **Transport of `H¹₀` by the flattening** (H5b): if `u ∈ H¹₀(V)` with gradient `Du` for an open
+/-- **Transport of `H¹₀` by the flattening**: if `u ∈ H¹₀(V)` with gradient `Du` for an open
 `V ⊆ {(Qx)' ∈ W}`, and the slopes of `γ` are bounded by `M` on `W`, then `u ∘ Ψ ∈ H¹₀(Φ(V))` with
 gradient `DΨᵀ (Du ∘ Ψ)`. -/
 theorem H01.comp_chartUnflatten {Q : Mat d} (hQ : Q ∈ Matrix.orthogonalGroup (Fin d) ℝ)

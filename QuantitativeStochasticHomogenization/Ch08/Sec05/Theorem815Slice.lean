@@ -253,7 +253,7 @@ theorem theorem_8_15_first_of_centred {Λ α α₁ K CL C₁ C₂ : ℝ} (hd : 2
   exact ENNReal.ofReal_le_ofReal hcases.2
 
 /-- **Theorem 8.15, (8.51) and (8.52)**, from the statements of Lemmas 8.1 and 8.2 at a general
-centre (task M3) with constants `C₁`, `C₂`. The constant
+centre (`CentredLemma81`, `CentredLemma82`) with constants `C₁`, `C₂`. The constant
 `C = (8 C₁ C₂ CL + 4 (16d + 1)^{d/2} C₁ C₂) K 2^{d/2} e^{α(1 + 1/ε)(d + 1)²/4} + 1`, with
 `ε = min(1, (α₁ - α)/(3α))`, depends on `(α, α₁, K, CL, d, Λ)` only (through `C₁`, `C₂`).
 

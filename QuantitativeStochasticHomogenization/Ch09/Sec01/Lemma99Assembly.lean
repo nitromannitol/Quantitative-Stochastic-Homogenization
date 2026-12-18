@@ -15,15 +15,15 @@ Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), p. 362. `lemma_9_9_of`: `
   `Y₈`; the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre
   (`Lemma99Scale.exists_scale_X_sigma`, Remark 8.14 lattice-supremum form) is taken
   for that `S`; the scale of Lemma 9.9 is `Y = Lemma99Of.scale (max(√t₀, X_σ)) Y₈ (2c₁)` (the reach
-  envelope (F1) of erratum L99-step2; the floor `√t₀`, `t₀ = t₀(d, σ, Λ, α)`, for the far region of (F2)); `δ = min(δ₈/2, β/2)` with `β` the exponent of `X_σ` (taken `⩽ 1/d`, so that
+  envelope of erratum L99-step2; the floor `√t₀`, `t₀ = t₀(d, σ, Λ, α)`, for the far region of the cover); `δ = min(δ₈/2, β/2)` with `β` the exponent of `X_σ` (taken `⩽ 1/d`, so that
   `β(d − σ) ⩽ 1`). The split (9.41) of `(a − ā)∇ₓP` into `(a − ā)∇ₓH` (Step 1,
   `Lemma99Step1.exists_step1_bound`) and `(a − ā)(∇ₓP − ∇ₓH)` (Step 2,
   `Lemma99Step2.exists_step2_bound`).
 
 Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
-Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
+Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope in 9.9's own Y and the cover.
 (9.43) is a misprint: read as the right side of (9.40).
-(F2) far region corrected: (F1) does not control X_σ(z′), so ∇φ_k and the
+The far region of the cover (refinement of L99-step2): the reach envelope does not control X_σ(z′), so ∇φ_k and the
 corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
 centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
 Far threshold `K ⩾ 1/2`: the far balls are `|z′ − y| > R₀` with `R₀ = t/(4c₁²) − √d ⩾ √t/2` for
@@ -158,7 +158,7 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
     have h1 := pow_le_pow_left₀ (by positivity) hR₀a 2
     calc κ * t ^ 2 = 4 * (t / (8 * c₁ ^ 2)) ^ 2 := by rw [hκ]; field_simp; ring
       _ ≤ 4 * R₀ ^ 2 := by linarith
-  -- the scale of Theorem 8.20 on the near region, by the reach envelope (F1)
+  -- the scale of Theorem 8.20 on the near region, by the reach envelope
   have hY8near : ∀ z' : Vec d, euclideanNorm (z' - y) ≤ R₀ → Y₈ z' a ≤ Real.sqrt t / 2 := by
     intro z' hz'
     have h := hra y z'
@@ -278,9 +278,9 @@ end Lemma99Of
 (`propositionE1_holds`); statement repair L99-ts (`t ⩽ s`).
 
 Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
-Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
+Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope in 9.9's own Y and the cover.
 (9.43) is a misprint: read as the right side of (9.40).
-(F2) far region corrected: (F1) does not control X_σ(z′), so ∇φ_k and the
+The far region of the cover (refinement of L99-step2): the reach envelope does not control X_σ(z′), so ∇φ_k and the
 corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
 centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7). -/
 theorem lemma_9_9_of (h820 : theorem_8_20_statement) : lemma_9_9_statement := by

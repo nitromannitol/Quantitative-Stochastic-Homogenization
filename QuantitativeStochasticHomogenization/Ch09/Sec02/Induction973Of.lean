@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBoundRpow
 Armstrong–Kuusi–Mourrat, proof of Theorem 9.12, pp. 388–390: printed step proved; inputs
 open (the Duhamel formula (9.74), `duhamel_9_74_statement`; Lemmas 9.15, 9.17, 9.18 and 9.19).
 
-ROUTE TABLE (book step | Lean):
+The printed proof step by step (book step | Lean):
 - "Fix T, C ∈ [1, ∞), σ, α and suppose that S(T, C, σ, α) holds" | `hS` in
   `induction_9_73_core`.
 - "apply the formula (9.74) to a fixed t ∈ [η⁻¹T, T] and with s := (η − 1)t, where η ∈ [2, ∞)"

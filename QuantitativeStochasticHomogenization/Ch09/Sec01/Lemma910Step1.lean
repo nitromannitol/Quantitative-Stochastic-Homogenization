@@ -30,9 +30,9 @@ second argument of `P`, here `z`), and the time threshold is `t/2 ⩾ Y_θ(z)²`
 
 The steps, as printed:
 * `θ := d(σ + 2)/4`, `α := (2Λ)⁻¹`; Lemma 9.9 with exponent `θ` gives `Y_θ` and (9.40) at time
-  `t/2` on the good event (`lemma_9_9_statement`, with `Y ⩾ 0`, repair S1);
+  `t/2` on the good event (`lemma_9_9_statement`, with `Y ⩾ 0`);
 * on the good event, (9.44) and Lemma A.4 (`osBound_integral`) give the first bound;
-* the quenched bound (route deviation L910-input: `quenchedGreenGradient_9_10_statement` in place
+* the quenched bound (departure from the printed proof, L910-input: `quenchedGreenGradient_9_10_statement` in place
   of Lemma 8.19), `1{bad} ⩽ t^{−θ/(2σ)}(Y_θ(z)^{θ/σ} + Y_θ(x)^{θ/σ})` (and `(2/t)^{θ/(2σ)}` for
   `t < 2`, where Lemma 9.9 does not apply at time `t/2`), `|u(t/2, z)| ⩽ Kt^{−1/2}` and Lemma A.4
   give the second; `δ := min(δ₉ d/4, d/16)` ("after possibly reducing δ").
@@ -424,8 +424,8 @@ threshold `t/2 ⩾ Y_θ(z)²`.
 For `t ⩾ 1`, `s ⩾ t`, `x, x' ∈ ℝ^d`, `r > 0`, under (9.44):
 `|∫_{x'+r□₀} u(t/2, z) (∫ (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy) dz|
   ≤ O_σ(CKt^{−δ(2−σ)−1−d/4} s^{−1/2} ‖Φ((t+s)/α, ·−x)‖_{L¹(x'+r□₀)})`, with `α = (2Λ)⁻¹`, so
-`(t + s)/α = 2Λ(t + s)`. Inputs: Lemma 9.9 (exponent `θ = d(σ+2)/4`, after repair S1) and the
-quenched bound (route deviation L910-input), with Lemma A.4 (`osBound_integral`) twice
+`(t + s)/α = 2Λ(t + s)`. Inputs: Lemma 9.9 (exponent `θ = d(σ+2)/4`) and the
+quenched bound (departure from the printed proof, L910-input), with Lemma A.4 (`osBound_integral`) twice
 (`lemma910_step1_core`). -/
 theorem lemma_9_10_step1_of (h99 : lemma_9_9_statement)
     (hq : quenchedGreenGradient_9_10_statement) :

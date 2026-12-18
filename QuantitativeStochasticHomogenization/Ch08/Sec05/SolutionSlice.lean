@@ -18,7 +18,7 @@ general solution `v` in place of `P(·, ·, y)` and the `L²` norm of `v` on the
   Lemma 8.1 for `v - c`, (8.24) above the scale from `4r'` to `R = √t/2`
   (`ParabolicLipschitzEstimateAbove`); the mean subtracted on `Q_R` is dropped
   (`scalarRms_sub_average_le_self`) and `Q_R` lies in the cylinder (`scalarRms_cyl_le`);
-* the exact time `t` (fill 8.5-c (i)): M4's lower semicontinuity
+* the exact time `t` (filled gap 8.5-c (i)): the lower semicontinuity
   (`integral_euclideanSq_le_of_tendsto_weakGradient`), with the weak continuity in time of
   `H¹_par` (`PDE.ParH1Function.weakCont`) in place of the continuity of `P`
   (`solution_slice_le_of_ae`);
@@ -314,7 +314,8 @@ section Solution
 variable {Λ : ℝ} {a : CoefficientField d Λ} {v : Vec d × ℝ → ℝ} {Dv : Vec d × ℝ → Vec d}
 
 /-- **The slice at the exact time `t`** for a solution in `(0, ∞) × ℝ^d` with weak gradients at
-every time (fill of erratum 8.5-c (i), with M4 and `PDE.ParH1Function.weakCont`): a bound for
+every time (filled gap 8.5-c (i), with `integral_euclideanSq_le_of_tendsto_weakGradient` and
+`PDE.ParH1Function.weakCont`): a bound for
 almost every time of `(t, t + δ)` on `B_ρ(x₀)` gives `L²` and the bound at time `t`. -/
 theorem solution_slice_le_of_ae (hv : IsHalfSpaceParabolicSolution a v Dv)
     (hw : ∀ τ, 0 < τ → HasWeakGradient univ (fun y' => v (y', τ)) (fun y' => Dv (y', τ)))

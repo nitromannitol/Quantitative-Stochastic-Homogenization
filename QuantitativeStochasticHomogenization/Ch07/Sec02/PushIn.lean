@@ -27,7 +27,7 @@ Results, for `P : PushInData U γ` (`exists_pushInData`):
   `|∇ρ_ε| > 1/2 - τ` on it (`isCompact_S`, `volume_S`, `S_subset_U`, `S_subset_V`,
   `lt_gradient_ρε_of_mem_S`).
 
-Constants. The route takes a cutoff with `0 ≤ ζ' ≤ 64` and `δ₁ ≤ 1/136`. Here a bound `A` on
+Constants. A bound `A` on
 `|∇χ|` over `B̄_1` comes from compactness. `τ` is then chosen with `τ ≤ δ₁/8` and
 `τ (8 (1 + 4A)) ≤ 1`, and `s ∈ (2τ, 3τ)`. These give the three inequalities used:
 `s - τ > 0`, `s + τ < δ₁` and `τ + A (s + τ) < 1/4`.

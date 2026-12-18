@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppD.HeatEquation
 import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 
 /-!
-# The standard heat kernel is the Green function of the identity (B5, `Λ = 1`)
+# The standard heat kernel is the Green function of the identity (`Λ = 1`)
 
 `heatKernelIsGreen : heatKernelIsGreen_statement d`: for every coefficient field `a` with
 `Λ = 1` (each is the identity, `coefficientField_one_eq`), `Φ(t, x - y)` satisfies (E.1)–(E.4)
@@ -140,7 +140,7 @@ private theorem lintegral_forwardHeatKernel {t : ℝ} (ht : 0 < t) (y : Vec d) :
     integral_sub_right_eq_self (fun x => euclideanHeatKernel t x) y,
     integral_euclideanHeatKernel ht, ENNReal.ofReal_one]
 
-/-- **The standard heat kernel is the Green function of the identity** (B5, `Λ = 1`):
+/-- **The standard heat kernel is the Green function of the identity** (`Λ = 1`):
 `heatKernelIsGreen_statement d`, with `∇ₓP(t, x, y) = ∇W_y(x, t)` and `∇_yP(t, x, y) = ∇W_x(y, t)`
 the classical gradients. -/
 theorem heatKernelIsGreen : heatKernelIsGreen_statement d := by
@@ -184,7 +184,7 @@ theorem heatKernelIsGreen : heatKernelIsGreen_statement d := by
           lintegral_congr fun y => by rw [euclideanHeatKernel_sub_comm t x y]
       _ = 1 := lintegral_forwardHeatKernel ht x
 
-/-- **B5 proved**: for `Λ = 1`, (8.76) holds with `Y ≡ 0` (`greenScale_8_76_one` with
+/-- **(8.76) for the identity**: for `Λ = 1`, (8.76) holds with `Y ≡ 0` (`greenScale_8_76_one` with
 `heatKernelIsGreen`). -/
 theorem greenScale_8_76_one_proved : ∃ δ : ℝ, 0 < δ ∧ ∀ τ ∈ Ioo (0 : ℝ) d,
       ∃ C₀ : ℝ, 0 < C₀ ∧ ∃ C : ℝ → ℝ, (∀ α, 0 < C α) ∧

@@ -8,8 +8,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Lemma 4.21 and (5.85). The oscillation, Gaussian energy and outer energy hypotheses of
 `LocalizationCorrectorSlopeData` follow from the corrector bounds at the center `z`
 (`exists_translated_corrector_bounds`, from the printed Lemma 3.17, with the exponent `sγ < d`),
-with the helpers of SlopeLocalization.lean. The four declarations were moved here verbatim from
-SlopeLocalization.lean, which lies below Lemma 3.17 in the imports.
+with the helpers of SlopeLocalization.lean.
 -/
 
 open MeasureTheory Filter Topology

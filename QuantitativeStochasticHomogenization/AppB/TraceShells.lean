@@ -8,10 +8,10 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 For `t_k = t₀ 2^{-k}`, a pair `x ≠ y` with `|x − y| < t₀` lies in exactly one shell
-`t_{k+1} < |x − y| ≤ t_k`, where (C2) at the scale `k` and `|x − y|^{-s} ≤ t_{k+1}^{-s}` apply.
+`t_{k+1} < |x − y| ≤ t_k`, where `enorm_sub_le_coneIncrement` at the scale `k` and `|x − y|^{-s} ≤ t_{k+1}^{-s}` apply.
 
 * `add_add_rpow_le`: `(a + b + c)^q ≤ 2^{q−1} 2^{q−1} (a^q + b^q + c^q)`;
 * `exists_mem_dyadic_shell`: the shell index of `0 < δ < t₀`;

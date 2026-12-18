@@ -12,13 +12,13 @@ Armstrong–Kuusi–Mourrat, proof of Theorem 5.32 (p. 238): the embedding
 `H^{-m}_loc → H^{-γ}_loc` (`γ > m`) is compact.
 
 Filled gap: the print uses the compactness of H^{−γ′}_loc → H^{−γ}_loc (p. 238) without
-proof or citation; standard argument, reconstructed (T32-c with T32-d): heat smoothing with a
+proof or citation; standard argument, reconstructed: heat smoothing with a
 cutoff and (B.4) duality; at the fractional order, the heat rate from the ℝ^d Gagliardo seminorm,
 the zero extension from B_R at order s = (γ − m)/4 < 1/4 (the library fractional Hardy inequality
 on B₁, `fractionalSeminorm_rpow_le_of_test_of_lt_one`, moved to B_R by the B.4 scaling laws), and
-the lowering [f]_{s,B_R} ⩽ C(R, s, θ)[f]_{θ,B_R}; no deviation row.
+the lowering [f]_{s,B_R} ⩽ C(R, s, θ)[f]_{θ,B_R}.
 
-Its first half (plan §8 (5), pieces draft `heatSmoothing_pairing_statement`): for a cutoff `χ`
+Its first half (`heatSmoothing_pairing_statement`): for a cutoff `χ`
 (`= 1` on `B_{R+1/2}`, supported in `B_{R+1}`) and a test field `G` of `B_R`, `G' = χ (Φ_ρ ∗ G)`
 is a test field and `|⟨u, G - G'⟩| ≤ C ρ^κ ‖u‖_{H^{-m}(B_{R+1})} ‖G‖_{H^γ(B_R)}`
 (`heatSmoothing_pairing`).
@@ -34,9 +34,6 @@ is a test field and `|⟨u, G - G'⟩| ≤ C ρ^κ ‖u‖_{H^{-m}(B_{R+1})} ‖
   `|y|^{d+2s} Φ(t, y) ≤ C t^s`), the zero extension `[f]_{W^{s,2}(ℝ^d)} ≲ ‖f‖_{L²(B_R)} +
   [f]_{W^{s,2}(B_R)}` for `2s < 1` (`fractionalSeminorm_rpow_le_of_test_of_lt_one` on `B₁`, moved
   to `B_R` by dilation), and `[f]_{W^{s,2}(B_R)} ≲ [f]_{W^{γ-m,2}(B_R)}`.
-
-The definition `vecSobolevTestNormOn` and the statement `heatSmoothing_pairing_statement` repeat
-the pieces draft verbatim.
 -/
 
 open MeasureTheory Filter
@@ -48,7 +45,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## From the pieces draft (verbatim) -/
+/-! ## The test norm and the statement -/
 
 /-- The norm of `H^γ(U; ℝ^d)` of a test vector field: the sum over the components of
 Definition B.4's test norm `sobolevTestNormOn γ 2' U` (`2' = (2 : ℝ≥0∞).conjExponent`), the norm
@@ -56,7 +53,7 @@ dual to the maximum over the components in `negSobolevBallNorm`. -/
 def vecSobolevTestNormOn (γ : ℝ) (U : Set (Vec d)) (G : Vec d → Vec d) : ℝ≥0∞ :=
   ∑ i : Fin d, sobolevTestNormOn γ (2 : ℝ≥0∞).conjExponent U (fun x => G x i)
 
-/-- **Heat smoothing** (plan §8 (5), (D.2)/(D.5) at `p = 2`): for a cutoff `χ` (`= 1` on
+/-- **Heat smoothing** ((D.2)/(D.5) at `p = 2`): for a cutoff `χ` (`= 1` on
 `B_{R+1/2}`, supported in `B_{R+1}`) and a test field `G` of `B_R`, the field
 `G' = χ (Φ_ρ ∗ G)` is a test field and `|⟨u, G - G'⟩| ≤ C ρ^κ ‖u‖_{H^{-m}(B_{R+1})} ‖G‖_{H^γ(B_R)}`,
 `ρ ∈ (0, 1]`, for some `κ > 0` (`Φ_ρ = heatKernel · ρ`, the mask (4.1)). -/
@@ -363,7 +360,7 @@ theorem fractionalSeminormOn_two_rpow_two (α : ℝ) (U : Set (Vec d)) (f : Vec 
 
 /-- Lowering the order on `B_R`: for `0 < s ≤ θ < 1`,
 `[f]²_{W^{s,2}(B_R)} ≤ (1 - s)/(1 - θ) (2R)^{2(θ-s)} [f]²_{W^{θ,2}(B_R)}`.
-(step of the T32-c Filled gap; see `heatSmoothing_pairing`) -/
+(step of the filled gap; see `heatSmoothing_pairing`) -/
 theorem fractionalSeminormOn_ball_rpow_two_le {s θ : ℝ} (hs : 0 < s) (hsθ : s ≤ θ)
     (hθ : θ < 1) {R : ℝ} (hR : 0 < R) (f : Vec d → ℝ) :
     fractionalSeminormOn s 2 (QSH.ball (0 : Vec d) R) f ^ (2 : ℝ) ≤
@@ -423,7 +420,7 @@ theorem fractionalSeminormOn_ball_rpow_two_le {s θ : ℝ} (hs : 0 < s) (hsθ : 
 /-- **The zero extension at radius `R`** (`fractionalSeminorm_rpow_le_of_test_of_lt_one` on `B₁`,
 moved to `B_R` by dilation): for `s > 0`, `2s < 1` there is `K < ∞` with
 `[f]²_{W^{s,2}(ℝ^d)} ≤ K (‖f‖²_{L²(B_R)} + [f]²_{W^{s,2}(B_R)})` for every test `f` of `B_R`.
-(step of the T32-c Filled gap; see `heatSmoothing_pairing`) -/
+(step of the filled gap; see `heatSmoothing_pairing`) -/
 theorem exists_fractionalSeminormOn_univ_le (hd : 1 ≤ d) {s : ℝ} (hs : 0 < s)
     (hs2 : s * 2 < 1) {R : ℝ} (hR : 0 < R) :
     ∃ K : ℝ≥0∞, K ≠ ⊤ ∧ ∀ f : Vec d → ℝ, IsSpatialTest (QSH.ball (0 : Vec d) R) f →
@@ -664,7 +661,7 @@ theorem mul_mul_sum_ofReal_mul_le {K : ℝ≥0∞} (hK : K ≠ ⊤) {c : ℝ} (h
             rw [ENNReal.ofReal_mul ENNReal.toReal_nonneg, ENNReal.ofReal_toReal hK]
         _ ≤ _ := ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (by linarith) hc)
 
-/-! ## T32-c: the reduction to the rate of `G - Φ_ρ ∗ G` in `W^{m,2}(ℝ^d)` -/
+/-! ## Heat smoothing: the reduction to the rate of `G - Φ_ρ ∗ G` in `W^{m,2}(ℝ^d)` -/
 
 /-- **The reduction** (cutoff and duality): with `G' = χ (Φ_ρ ∗ G)` componentwise,
 `|⟨u, G - G'⟩| ≤ K ‖u‖_{H^{-m}(B_{R+1})} Σᵢ Aᵢ` whenever `‖∂_l (Gᵢ - Φ_ρ ∗ Gᵢ)‖_{L²(ℝ^d)} ≤ Aᵢ`
@@ -768,9 +765,9 @@ theorem exists_heatSmoothing_pairing_le (m : ℕ) {R : ℝ} {χ : Vec d → ℝ}
         rw [Finset.mul_sum, Finset.mul_sum]
         exact Finset.sum_congr rfl fun i _ => by ring
 
-/-! ## T32-c for `γ ≥ m + 1` -/
+/-! ## Heat smoothing for `γ ≥ m + 1` -/
 
-/-- **T32-c, integer-order case** (`γ ≥ m + 1`, rate `κ = 1`): `heatSmoothing_pairing_statement`
+/-- **Heat smoothing, integer-order case** (`γ ≥ m + 1`, rate `κ = 1`): `heatSmoothing_pairing_statement`
 with the hypothesis `(m : ℝ) < γ` replaced by `(m : ℝ) + 1 ≤ γ`. -/
 theorem heatSmoothing_pairing_of_succ_le :
     ∀ (m : ℕ) (γ R : ℝ), (m : ℝ) + 1 ≤ γ → 0 < R →
@@ -824,7 +821,7 @@ theorem heatSmoothing_pairing_of_succ_le :
     (K.toReal + 1) * (c0 * (d + 1)) * ρ ^ (1 : ℝ) by ring]
   rfl
 
-/-! ## T32-c for `m < γ < m + 1` -/
+/-! ## Heat smoothing for `m < γ < m + 1` -/
 
 /-- **The fractional heat rate on `B_R`** (`d ≥ 1`, `0 < s ≤ θ < 1`, `2s < 1`): there is `C`
 with `‖f - Φ_ρ ∗ f‖_{L²(ℝ^d)} ≤ C ρ^s F` for every test `f` of `B_R` with `‖f‖_{L²(B_R)} ≤ F` and
@@ -899,7 +896,7 @@ theorem exists_eLpNorm_sub_heatSmooth_le_fractional (hd : 1 ≤ d) {s θ R : ℝ
           ring
   exact (ENNReal.pow_le_pow_left_iff two_ne_zero).1 hsq
 
-/-- **T32-c, fractional case** (`m < γ < m + 1`, rate `κ = (γ - m)/4`):
+/-- **Heat smoothing, fractional case** (`m < γ < m + 1`, rate `κ = (γ - m)/4`):
 `heatSmoothing_pairing_statement` with the added hypothesis `γ < m + 1`. -/
 theorem heatSmoothing_pairing_of_lt_succ :
     ∀ (m : ℕ) (γ R : ℝ), (m : ℝ) < γ → γ < m + 1 → 0 < R →
@@ -992,15 +989,15 @@ theorem heatSmoothing_pairing_of_lt_succ :
     (K.toReal + 1) * C2 * ρ ^ ((γ - m) / 4) by ring]
   rfl
 
-/-- **T32-c** (`heatSmoothing_pairing_statement`): `heatSmoothing_pairing_of_succ_le` for
+/-- **Heat smoothing** (`heatSmoothing_pairing_statement`): `heatSmoothing_pairing_of_succ_le` for
 `γ ≥ m + 1`, `heatSmoothing_pairing_of_lt_succ` for `m < γ < m + 1`.
 
 Filled gap: the print uses the compactness of H^{−γ′}_loc → H^{−γ}_loc (p. 238) without
-proof or citation; standard argument, reconstructed (T32-c with T32-d): heat smoothing with a
+proof or citation; standard argument, reconstructed: heat smoothing with a
 cutoff and (B.4) duality; at the fractional order, the heat rate from the ℝ^d Gagliardo seminorm,
 the zero extension from B_R at order s = (γ − m)/4 < 1/4 (the library fractional Hardy inequality
 on B₁, `fractionalSeminorm_rpow_le_of_test_of_lt_one`, moved to B_R by the B.4 scaling laws), and
-the lowering [f]_{s,B_R} ⩽ C(R, s, θ)[f]_{θ,B_R}; no deviation row. -/
+the lowering [f]_{s,B_R} ⩽ C(R, s, θ)[f]_{θ,B_R}. -/
 theorem heatSmoothing_pairing : heatSmoothing_pairing_statement d := by
   intro m γ R hmγ hR
   rcases le_or_gt ((m : ℝ) + 1) γ with h | h

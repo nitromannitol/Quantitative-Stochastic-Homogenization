@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.SmoothedObservationBound
 import QuantitativeStochasticHomogenization.Ch08.Sec02.CaloricInteriorBounds
 
 /-!
-# Lemma 8.11, row T6: the inputs of `caloricPolyApproximation`
+# Lemma 8.11: the inputs of `caloricPolyApproximation`
 
 Armstrong–Kuusi–Mourrat, Section 8.3, proof of Lemma 8.11: the passage from the unit-cylinder
 estimate (8.33) to `Q_r` uses two standard facts, which the book does not prove.

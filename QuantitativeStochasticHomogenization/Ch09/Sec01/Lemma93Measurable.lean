@@ -286,7 +286,7 @@ theorem measurable_localizedGreen (hΛ : 1 ≤ Λ) {G : CoefficientField d Λ �
     rw [h]
     exact (hN.inv.smul hPg).sub ((hP.mul (hN.mul hN).inv).smul hNg)
 
-/-! ## Joint measurability in `(x', y)` with locality (repair G2) -/
+/-! ## Joint measurability in `(x', y)` with locality -/
 
 /-- `q ↦ F(a_U(q), t, x(q), y(q))` is measurable for any σ-algebra on the parameter space in which
 `q ↦ a(q)` is `F(B)`-measurable for a ball `B ⊇ U`. -/
@@ -385,7 +385,7 @@ theorem measurableSet_ball_cube_l93 (mα : MeasurableSpace (CoefficientField d �
     exact ((isOpen_ball_l93 x s).preimage continuous_fst).inter h2
   exact (@measurable_snd _ _ mα _) hE.measurableSet
 
-/-- **(9.10), joint form with locality (repair G2), for the printed division**: for
+/-- **(9.10), joint form with locality, for the printed division**: for
 `17(d + 1)ρ ⩽ r` and `s > 0`, on `x' ∈ B_s(x)` the maps `(a, x', y) ↦ P_ρ(t, x', y)` and
 `(a, x', y) ↦ ∇_yP_ρ(t, x', y)` are `F(B_{s+r}(x)) ⊗ Borel`-measurable (p. 353): for
 `y ∈ x' + 12ρ□₀` only the boxes inside `B_{s+r}(x)` of one fixed finite window contribute. -/

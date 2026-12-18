@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.AppB.W2p
 # Kadlec's inequality `‖∇²u‖_{L²(U)} ≤ ‖Δu‖_{L²(U)}` by approximation
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 (p. 471), which cites
-Grisvard 3.1.2.1 for convex domains. This is row K3 of the plan for B.18 on convex domains:
+Grisvard 3.1.2.1 for convex domains. Kadlec's inequality on convex domains:
 for `u ∈ H² ∩ H¹₀(U)` on a smooth convex domain, `∑_{j,k} ‖∂_j ∂_k u‖²_{L²(U)} ≤ ‖Δu‖²_{L²(U)}`.
 
 Filled gap (p. 471 cite the result without proof). The route is Grisvard's:
-1. for functions smooth up to the boundary and vanishing on it, the identity of row K2
+1. for functions smooth up to the boundary and vanishing on it, Kadlec's identity
    (`AppB/KadlecIdentity.lean`) gives `∫_U (Δφ)² - abs(∇²φ)² ≥ 0` on a convex domain;
 2. such functions approximate every `u ∈ H² ∩ H¹₀(U)` in the second derivatives;
 3. the inequality passes to the limit, since the `L²` norm is continuous.
@@ -180,18 +180,18 @@ theorem kadlecHessL2Sq_le_of_integral {U : Set (Vec d)} {D2 : Fin d → Vec d �
 
 /-! ## The hypotheses of steps 1 and 2, and the assembly -/
 
-/-- The class of row K2: `C³` functions on `ℝ^d` that vanish on `∂U`. -/
+/-- The class of Kadlec's identity: `C³` functions on `ℝ^d` that vanish on `∂U`. -/
 def KadlecSmoothClass (U : Set (Vec d)) (φ : Vec d → ℝ) : Prop :=
   ContDiff ℝ 3 φ ∧ ∀ x ∈ frontier U, φ x = 0
 
-/-- Step 1 in integral form (the sign of row K2): for every `φ` in the class of K2 with second
+/-- Step 1 in integral form (the sign of Kadlec's identity): for every `φ` in `KadlecSmoothClass U` with second
 derivatives in `L²(U)`, `∫_U abs(∇²φ)² ≤ ∫_U (Δφ)²`. -/
 def KadlecIdentitySign (U : Set (Vec d)) : Prop :=
   ∀ φ : Vec d → ℝ, KadlecSmoothClass U φ →
     (∀ k j, MemLp (fun x => smoothHess φ k x j) 2 (volume.restrict U)) →
     ∫ x in U, ∑ k, ∑ j, smoothHess φ k x j ^ 2 ≤ ∫ x in U, (∑ k, smoothHess φ k x k) ^ 2
 
-/-- Step 2 (density): every `u ∈ H² ∩ H¹₀(U)` is approximated by functions of the class of K2
+/-- Step 2 (density): every `u ∈ H² ∩ H¹₀(U)` is approximated by functions of `KadlecSmoothClass U`
 whose second derivatives are in `L²(U)` and converge to those of `u` in `L²(U)`. -/
 def HasKadlecApproximation (U : Set (Vec d)) : Prop :=
   ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d),
@@ -201,8 +201,8 @@ def HasKadlecApproximation (U : Set (Vec d)) : Prop :=
       ∀ k j, Tendsto (fun n => eLpNorm (fun x => smoothHess (φ n) k x j - D2u k x j) 2
         (volume.restrict U)) atTop (𝓝 0)
 
-/-- **Kadlec's inequality on `H² ∩ H¹₀(U)`, from steps 1 and 2.** If the sign of the identity
-of K2 holds on `U` (`KadlecIdentitySign U`) and `H² ∩ H¹₀(U)` is approximated by the class of K2
+/-- **Kadlec's inequality on `H² ∩ H¹₀(U)`, from steps 1 and 2.** If the sign of Kadlec's
+identity holds on `U` (`KadlecIdentitySign U`) and `H² ∩ H¹₀(U)` is approximated by `KadlecSmoothClass U`
 (`HasKadlecApproximation U`), then `∑_{k,j} ‖∂_j ∂_k u‖²_{L²(U)} ≤ ‖Δu‖²_{L²(U)}` for every
 `u ∈ H² ∩ H¹₀(U)`. Filled gap: p. 471 cite Grisvard 3.1.2.1; this is its last step. -/
 theorem kadlec_inequality_of_identitySign {U : Set (Vec d)} (hK : KadlecIdentitySign U)

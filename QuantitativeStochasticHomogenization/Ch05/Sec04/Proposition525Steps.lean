@@ -54,8 +54,7 @@ def IsGaussianQuadraticForm (μ : ProbabilityMeasure (Fin (d + d) → Fin (d + d
 
 variable {Λ : ℝ}
 
-/-- The left side of (5.72): `r^{d/2} ⨍_{□_r(z)} (J₁(Φ_{x,r^η}, p, q) - E[J₁(Φ_{x,r^η}, p, q)]) dx`
-(the average bar is lost in the extraction; (5.111) confirms it). -/
+/-- The left side of (5.72): `r^{d/2} ⨍_{□_r(z)} (J₁(Φ_{x,r^η}, p, q) - E[J₁(Φ_{x,r^η}, p, q)]) dx`. -/
 def j1CubeFluctuation (P : Measure (CoefficientField d Λ)) (η r : ℝ) (z p q : Vec d)
     (a : CoefficientField d Λ) : ℝ :=
   r ^ ((d : ℝ) / 2) * ⨍ x in cube z r,

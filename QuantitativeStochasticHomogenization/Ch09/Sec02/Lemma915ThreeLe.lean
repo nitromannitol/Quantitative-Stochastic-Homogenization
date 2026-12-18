@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 Armstrong–Kuusi–Mourrat, Lemma 9.15 (pp. 375–376): printed step proved; inputs open
 ((9.70) via Lemma 9.14). The case `d = 2` (with `Λ > 1`) is in `Lemma915Two.lean`.
 
-## Route table (p. 376)
+## The printed proof step by step (p. 376)
 
 * "`K − Q = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q`": `twoScaleFirstMoment_sub`.
 * "In dimensions `d > 2`, Theorem 4.1 and Remark 3.19 imply ... `⩽ O_{2+δ}(C)`": the bound

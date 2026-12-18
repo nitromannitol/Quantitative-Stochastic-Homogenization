@@ -21,7 +21,7 @@ Part of the proof of Lemma 9.14 (pp. 373–374): for the first moment
   the solution (9.2);
 * `|∂ₜm(t, y)| ≤ C t^{−1/2}`: the bound `‖∇P(t, y, ·)‖_{L¹} ≤ C t^{-1/2}` (`lintegral_gradY_le`).
 
-Route table:
+The printed proof step by step:
 | book step | Lean | status |
 |---|---|---|
 | `|m(t,y)| ≤ C t^{1/2}` (Nash–Aronson) | `norm_greenFirstMoment_le` | proved from (E.7) |

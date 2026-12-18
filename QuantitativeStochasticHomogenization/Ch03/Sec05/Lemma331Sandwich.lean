@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 
 /-!
-# Lemma 3.31: the sandwich domain (fill F1 of the gap erratum L331-unif)
+# Lemma 3.31: the sandwich domain (erratum L331-unif)
 
 Armstrong–Kuusi–Mourrat, Section 3.5, Lemma 3.31 (pp. 111–112): the harmonic approximation `ū`
 need only be `ā`-harmonic in `B_{t/2} ∩ U` with `ū = u` on `B_{t/2} ∩ ∂U`. It may therefore be taken
@@ -33,7 +33,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The boundary condition by restriction** (F1): if `W` is open and bounded with
+/-- **The boundary condition by restriction**: if `W` is open and bounded with
 `B_ρ ∩ U ⊆ W ⊆ U` and `h ∈ H¹₀(W)` with gradient `H`, then `h` vanishes on `B_ρ ∩ ∂U`:
 `VanishesOnFrontierWithin (ball 0 ρ) U h H`. -/
 theorem vanishesOnFrontierWithin_of_sandwich {U W : Set (Vec d)} {ρ : ℝ} (hWo : IsOpen W)
@@ -55,7 +55,7 @@ theorem vanishesOnFrontierWithin_of_sandwich {U W : Set (Vec d)} {ρ : ℝ} (hWo
       · rw [indicator_of_notMem (fun hxW => hxU ((key x hx).1 hxW)), indicator_of_notMem hxU])
   exact HasWeakGradient.congr_ae hW hf hg
 
-/-- **The sandwich solution restricted to `B_ρ ∩ U`** (F1): an `H¹(W)` solution `ū` of
+/-- **The sandwich solution restricted to `B_ρ ∩ U`**: an `H¹(W)` solution `ū` of
 `-∇·(A∇ū) = 0` in `W` with `ū - u ∈ H¹₀(W)`, for open bounded `W` with `B_ρ ∩ U ⊆ W ⊆ U`,
 satisfies the three clauses of `lemma_3_31_statement` on `B_ρ ∩ U`. -/
 theorem sandwich_restrict {U W : Set (Vec d)} {ρ : ℝ} (hWo : IsOpen W)
@@ -68,7 +68,7 @@ theorem sandwich_restrict {U W : Set (Vec d)} {ρ : ℝ} (hWo : IsOpen W)
       VanishesOnFrontierWithin (ball 0 ρ) U (fun x => ubar x - u x) (fun x => Gbar x - G x) :=
   ⟨hH1.mono hBW, hdiv.mono' hBW, vanishesOnFrontierWithin_of_sandwich hWo hWb hBW hWU h0⟩
 
-/-- **The averaged norm on a smaller set** (F1, the passage from `W` to `B_{t/2} ∩ U`): for
+/-- **The averaged norm on a smaller set** (the passage from `W` to `B_{t/2} ∩ U`): for
 `V ⊆ W` with `|V| > 0`, `|W| < ∞` and `f² ∈ L¹(W)`,
 `‖f‖_{L̲²(V)} ≤ (|W|/|V|)^{1/2} ‖f‖_{L̲²(W)}`. -/
 theorem scalarRms_le_sqrt_volume_ratio_mul {V W : Set (Vec d)} (hVW : V ⊆ W)

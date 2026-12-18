@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532Smoothing
 # Theorem 5.32, the Arzelà–Ascoli step
 
 Armstrong–Kuusi–Mourrat, proof of Theorem 5.32 (p. 238): the embedding
-`H^{-m}_loc → H^{-γ}_loc` (`γ > m`) is compact (the Filled gap recorded on `heatSmoothing_pairing`,
-T32-c with T32-d). Its second half (plan §8 (5), pieces draft, row T32-d): the smoothed field
-`G' = χ (Φ_ρ ∗ G)` of T32-c pairs as `⟨u, G'⟩ = ∫ Σᵢ Gᵢ(x) ⟨u, K x i⟩ dx`, with the test fields
+`H^{-m}_loc → H^{-γ}_loc` (`γ > m`) is compact (the Filled gap recorded on `heatSmoothing_pairing`).
+Its second half: the smoothed field
+`G' = χ (Φ_ρ ∗ G)` of `heatSmoothing_pairing` pairs as `⟨u, G'⟩ = ∫ Σᵢ Gᵢ(x) ⟨u, K x i⟩ dx`, with the test fields
 `K x i = (χ Φ_{x,ρ}) eᵢ` (`heatCutoffField_exists`, `pairing_heatCutoff_eq`).
 
 The interchange of `u` and the integral (`pairing_integral_eq`): the Riemann sums on `a ℤ^d`
@@ -18,10 +18,10 @@ duality bounds the pairing. The same estimates give the bound and the equicontin
 
 The finite net (`heatCutoffPairing_finiteNet`): those bounds, a finite `δ`-net of the ball
 `|x| ≤ R` and a finite net of the bounded set of the values at its points. The total boundedness
-(`negSobolevBall_totallyBounded`): T32-c's smoothing at a small `ρ`, the finite net, and
+(`negSobolevBall_totallyBounded`): the heat smoothing at a small `ρ`, the finite net, and
 `‖g‖_{L¹(B_R)} ≤ |B_R|^{1/2} ‖g‖_{H^γ(B_R)}`.
 
-Step of the T32-c Filled gap (with T32-d); see `heatSmoothing_pairing`.
+Step of the filled gap on the compact embedding; see `heatSmoothing_pairing`.
 -/
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -33,7 +33,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## T32-d: the Arzelà–Ascoli step -/
+/-! ## The Arzelà–Ascoli step -/
 
 /-- The test fields `K x i = (χ · Φ_{x,ρ}) eᵢ` exist (`χ` smooth, compactly supported). -/
 def heatCutoffField_exists_statement (d : ℕ) : Prop :=
@@ -547,7 +547,7 @@ theorem pairing_heatCutoff_eq : pairing_heatCutoff_eq_statement d := by
 
 /-! ## The finite net -/
 
-/-- **Arzelà–Ascoli** (plan §8 (5); the content of Mathlib
+/-- **Arzelà–Ascoli** (the content of Mathlib
 `BoundedContinuousFunction.arzela_ascoli`, proved here directly by finite nets): on
 `{u : ‖u‖_{H^{-m}(B_{R+1})} ≤ M}` the functions `x ↦ ⟨u, K x i⟩` on `|x| ≤ R` are bounded and
 equicontinuous, so for every `ε > 0` finitely many `v` of that set are `ε`-close in sup norm. -/
@@ -562,7 +562,7 @@ def heatCutoffPairing_finiteNet_statement (d : ℕ) : Prop :=
     ∀ u : TestVecField d →ₗ[ℝ] ℝ, negSobolevBallNorm m (R + 1) u ≤ ENNReal.ofReal M →
       ∃ v ∈ F, ∀ x : Vec d, euclideanNorm x ≤ R → ∀ i : Fin d, |u (K x i) - v (K x i)| < ε
 
-/-- **T32-d, the finite net** (`heatCutoffPairing_finiteNet_statement`): bound and equicontinuity
+/-- **The Arzelà–Ascoli step, the finite net** (`heatCutoffPairing_finiteNet_statement`): bound and equicontinuity
 of `x ↦ ⟨u, K x i⟩` on `|x| ≤ R` (`exists_pairing_modulus`), a finite `δ`-net of the ball, and a
 finite net of the bounded set of the values at its points. Sup-norm `Metric.closedBall` only as
 auxiliary compact/bounded sets (any compact set containing `{|x| ≤ R}` works); every stated ball is
@@ -640,7 +640,7 @@ theorem heatCutoffPairing_finiteNet : heatCutoffPairing_finiteNet_statement d :=
 
 /-! ## The total boundedness -/
 
-/-- **The compact embedding as total boundedness** (T32-c + T32-d; p. 238, no proof
+/-- **The compact embedding as total boundedness** (heat smoothing and the Arzelà–Ascoli step; p. 238, no proof
 printed): a set bounded in `H^{-m}(B_{R+1})` is totally bounded in `H^{-γ}(B_R)`, `γ > m`. -/
 def negSobolevBall_totallyBounded_statement (d : ℕ) : Prop :=
   ∀ (m : ℕ) (γ R M : ℝ), (m : ℝ) < γ → 0 < R → ∀ ε : ℝ, 0 < ε →
@@ -690,7 +690,7 @@ theorem sobolevTestNormOn_zero (γ : ℝ) (U : Set (Vec d)) :
   unfold sobolevTestNormOn
   split_ifs <;> simp [wkpNorm, fractionalSobolevNormOn, fractionalSeminormOn, hl]
 
-/-- **T32-d, the total boundedness** (`negSobolevBall_totallyBounded_statement`): cut off at
+/-- **The Arzelà–Ascoli step, the total boundedness** (`negSobolevBall_totallyBounded_statement`): cut off at
 `B_{R+1/2}`, smooth at a small `ρ` (`heatSmoothing_pairing`), take the finite net of the pairings
 (`heatCutoffPairing_finiteNet`) and `‖g‖_{L¹(B_R)} ≤ |B_R|^{1/2} ‖g‖_{H^γ(B_R)}`. Sup-norm
 `Metric.closedBall` only as auxiliary compact/bounded sets (any compact set containing

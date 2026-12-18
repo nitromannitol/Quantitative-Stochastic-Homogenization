@@ -17,7 +17,7 @@ way by requiring `(φ_e)_∞ = 0`.
 * The candidate `φ̃_e(a, x) = φ_e(a, x) − (φ_e)_∞(a)` does not depend on the additive constant of
   the potential. It is written through `∇φ_e` alone (`Corrector.stationaryPotential`): the
   potential `gradPotential (∇φ_e(a))` rebuilt from the gradient (Lebesgue differentiation and
-  the heat increments of C5, `Theorem41StationaryCorrectorSteps`) minus
+  the heat increments of `Theorem41StationaryCorrectorSteps`) minus
   `gradLargeScaleLimit (∇φ_e(a)) = lim_n ((φ_e ∗ Φ_{2^n})(0) − (φ_e ∗ Φ_1)(0))`. Both are limits
   of measurable functions of `(a, x)`, so `φ̃_e` is jointly measurable, and almost surely it is
   `φ_e(a) − (φ_e)_∞(a)` almost everywhere (`Corrector.ae_stationaryPotential_eq`).

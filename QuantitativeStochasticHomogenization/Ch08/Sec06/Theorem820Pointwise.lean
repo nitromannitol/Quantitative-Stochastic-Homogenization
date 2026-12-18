@@ -11,7 +11,7 @@ Deterministic form (`theorem_8_20_L2_of_scale`), in the style of Lemmas 8.22–8
 correctors satisfy (3.94), (3.85) and (6.8) at `y` above a scale `X ⩾ 1` with exponent `θ`
 (the book's `δ(d − σ)`), (8.52) holds above a `1`-Lipschitz scale function `X_f` with
 `X_f(y) ⩽ X`, and `X² ⩽ t^{1−κ}`. Lemmas 8.22 and 8.25 enter as the hypotheses
-`lemma_8_22_statement`, `lemma_8_25_statement` (cards q31g4 and q31g8 are in progress); Lemma 8.23
+`lemma_8_22_statement`, `lemma_8_25_statement` (proved as `lemma_8_22` and `lemma_8_25`); Lemma 8.23
 is `lemma_8_23`.
 
 **Naming.** The book's time-split parameter `θ` (`s := t^{1−θ}`) is `κ` here
@@ -272,11 +272,11 @@ private theorem euclideanNorm_unitVector_g9 (k : Fin d) : euclideanNorm (unitVec
 and (6.8) above `X ⩾ 1` with `0 ⩽ X_f(y) ⩽ X`, and `t` with `X² ⩽ t^{1−κ}`, `κ = θ/(2(d + 2))`:
 `‖(P(t, ·, y) − P̄(t, · − y)) exp(α|· − y|²/(4t))‖_{L²(ℝ^d)} ⩽ C t^{−d/4 − κ/2}`.
 
-Departure from the printed proof (erratum 8.20-s, ruled fix (a)): the print claims that `√t ⩾ Y_σ(y) =
+Departure from the printed proof (erratum 8.20-s): the print claims that `√t ⩾ Y_σ(y) =
 X_{(σ+d)/2}(y)^{1+θ}` implies `√s ⩾ X_{(σ+d)/2}(y)`, `s = t^{1−θ}` (p. 341); it
-gives only `√s ⩾ X^{1−θ²}`. With the ruled `Y_σ := X^{1/(1−θ)}` the implication holds and Step 1
+gives only `√s ⩾ X^{1−θ²}`. With `Y_σ := X^{1/(1−θ)}` the implication holds and Step 1
 is verbatim; here its conclusion is the hypothesis `X² ⩽ t^{1−κ}`. Lemmas 8.22 and 8.25 are the
-hypotheses `h822`, `h825` (their proofs are cards q31g4 and q31g8).
+hypotheses `h822`, `h825` (their proofs are `lemma_8_22` and `lemma_8_25`).
 
 Filled gaps: the bound on `H − P̄` (from (8.82) at the time `t`, the bound of `∂_kP̄` and the
 absorption of `1 + |x − y|/√t`), and the times with `t^κ < 3` (where `t < 3s` and Lemma 8.22 does

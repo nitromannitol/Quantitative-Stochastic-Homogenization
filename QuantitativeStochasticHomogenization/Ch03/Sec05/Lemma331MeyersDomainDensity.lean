@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoliLemma
 /-!
 # Lemma 3.31: boundary density of `B_t ∩ U`, uniform in `t`
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), piece
-`g4` of the boundary Meyers estimate (`BoundaryMeyersStatement`, ROUTE A: the domain of
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), an
+input of the boundary Meyers estimate (`BoundaryMeyersStatement`; the domain of
 Theorem C.7 is `D_t = B_t ∩ U` itself).
 
 For a `C^{1,γ}` domain `U` with `0 ∈ ∂U` there is `T > 0` such that for `t ∈ (0, T]`, `D_t` has

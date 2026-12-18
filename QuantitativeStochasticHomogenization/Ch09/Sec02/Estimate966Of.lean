@@ -11,7 +11,7 @@ P̄ − Q: ... (9.66)".
 Proved here: `estimate_9_66_of_lemma_9_14 : lemma_9_14_statement → estimate_9_66_statement`, and
 `estimates_9_66_9_70_of_lemma_9_14`, both estimates from Lemma 9.14 (inputs open: Lemma 9.14).
 
-ROUTE TABLE (book step → Lean):
+The printed proof step by step (book step → Lean):
 * `P̄ − Q = m(t, y)·∇P̄(t, x − y)` ((9.57), algebra) → `Estimate966.sub_firstMomentHeatKernel`;
   `|m·∇P̄| ≤ d|m| max_k |∂_kP̄|` → `Estimate966.abs_dot_le`.
 * the Gaussian bound `|∇P̄(t, z)| ≤ Kt^{−1/2−d/2}exp(−α|z|²/(4t))`, `K = K(α, d, Λ)` (filled gap: not

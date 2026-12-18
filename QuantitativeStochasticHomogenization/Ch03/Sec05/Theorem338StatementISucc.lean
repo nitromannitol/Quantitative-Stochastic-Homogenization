@@ -13,7 +13,7 @@ As the model: `δ = 2/(2m+1) ⩽ δ₀` with `δ₀` of (3.50) on half balls
 `k + 2`), the constant of (3.27) on half balls
 (`scalarRms_homogeneousComponents_halfBall (k + 1 + 1)`), the random scale `X` the
 maximum of the scales of the inputs, and the deterministic Step 4 for each field
-(`implication_347_halfSpace`, which carries the filled gap G9). The half-space substitution
+(`implication_347_halfSpace`, which carries a filled gap). The half-space substitution
 adds one input: `lemma_3_31_half_space`, whose per-field conclusion `HalfSpaceApprox` the
 trace of the Step 4 polynomial needs; its scale enters the maximum.
 -/
@@ -33,7 +33,7 @@ variable {n : ℕ}
 /-- **(3.47) on half balls above a random scale, for every `k`** (the analogue of
 `statementI_succ`): `(i)_k` and `(ii)_{k+1}` on half balls give `(i)_{k+1}` on half balls,
 through `H50_halfSpace`, `lemma_3_31_half_space`, (3.27) on half balls and the deterministic
-`implication_347_halfSpace` (with its filled gap G9). -/
+`implication_347_halfSpace` (with its filled gap). -/
 theorem statementI_succ_halfSpace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (hsd : s < (n + 1 : ℕ)) {k : ℕ} (hI : HalfStatementI (n + 1) Λ s k)
     (hII : HalfStatementII (n + 1) Λ s (k + 1)) : HalfStatementI (n + 1) Λ s (k + 1) := by

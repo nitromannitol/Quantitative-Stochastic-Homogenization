@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppB.SteinExtensionConvexL2
 # Proposition B.14 on convex domains: the derivatives of Stein's operator outside `Ū`
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470), the extension theorem.
-Filled gap: pp. 469–470 gives no proof and cites Stein, Chapter VI.5. Plan row X4, the step
+Filled gap: pp. 469–470 gives no proof and cites Stein, Chapter VI.5. The step
 after `AppB/SteinExtensionConvexL2.lean`: the first derivatives of the operator outside `Ū`, for a
 `C¹` function `g` with bounded derivative (the smooth functions of the density step).
 

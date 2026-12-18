@@ -664,7 +664,7 @@ integrated (8.88) on `(s, ∞) × ℝ^d` (`ψ = 1` and `ψ = exp(α|· - y|²/(4
 `‖w(t, ·, s, y) exp(α|· - y|²/(4t))‖_{L²} ≤ C s^{-d/4-θ/2} (t/s)^ε`.
 
 The hypotheses on `w` are the next step (module `Lemma825Energy`: the weak equation (8.86) and the
-energy inequality (8.88) on `ℝ^d`); (8.84) is task G7. -/
+energy inequality (8.88) on `ℝ^d`); (8.84) is `lemma_8_24_bound` (`Lemma824Integral.lean`). -/
 theorem lemma_8_25_of_energy {Λ θ α ε C₈₄ : ℝ} (hθ : 0 < θ) (hα0 : 0 ≤ α) (hαΛ : α < Λ⁻¹)
     (hε0 : 0 < ε) (hC₈₄ : 0 < C₈₄) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d) (cd : CorrectorData a aBar)

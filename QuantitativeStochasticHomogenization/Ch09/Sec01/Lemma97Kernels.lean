@@ -9,7 +9,7 @@ core `exists_osBound_fluxPairing_sub` (`Lemma97CellSum.lean`) for the data of Le
 
 * the localized Green gradient `∇_z P_r(t, y, z)` of Lemma 9.3 is a random cell kernel at scale `r`
   (`isRandomCellKernel_localized`): the joint measurability from (9.10) (`IsLocalizedGreenFunction`,
-  the G2 field), the support from `P_r(t, y, ·) = 0` off `B_{r-1}(y)`, the vanishing `y`-integral
+  the field `measurable`), the support from `P_r(t, y, ·) = 0` off `B_{r-1}(y)`, the vanishing `y`-integral
   from (9.12) (`ae_integral_gradY_localized_eq_zero`) and the `L¹` bound (9.36);
 * differences of cell kernels are cell kernels (`IsRandomCellKernel.sub`, for Step 3), the pairing
   is linear in the kernel (`fluxPairing_sub_eq`);
@@ -232,7 +232,8 @@ variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Ve
   {Pr : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
   {DPr : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d} {C r t : ℝ}
 
-/-- `(a, y, z) ↦ ∇_z P_r(a, t, y, z)` is measurable: the limit of the G2 indicators on `B_n`. -/
+/-- `(a, y, z) ↦ ∇_z P_r(a, t, y, z)` is measurable: the limit of the indicators on `B_n` (the field `measurable` of
+`IsLocalizedGreenFunction`). -/
 theorem IsLocalizedGreenFunction.measurable_gradient
     (hL : IsLocalizedGreenFunction C r G DyG Pr DPr) (ht : t ∈ Ioc (0 : ℝ) (r ^ 2)) :
     Measurable fun p : CoefficientField d Λ × Vec d × Vec d => DPr p.1 t p.2.1 p.2.2 := by

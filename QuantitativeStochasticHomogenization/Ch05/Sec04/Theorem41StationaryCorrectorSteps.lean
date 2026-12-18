@@ -13,7 +13,7 @@ constant, which need not depend measurably on `a`. Here a potential is rebuilt f
 alone, as a jointly measurable function of `(a, x)`:
 
 * `gradPotentialApprox g n y = (Φ(sₙ) ∗ f)(y) − (Φ(1) ∗ f)(0)`, `sₙ = 1/(n+2)`, through the
-  increments `gradHeatIncrement g` of the heat calculus (C5), which only involve `g = ∇f`;
+  increments `gradHeatIncrement g` of the heat calculus, which only involve `g = ∇f`;
 * its averages over the Euclidean balls `B_{r_k}(x)`, `r_k = 1/(k+2)`, converge as `n → ∞` for
   every `x` (`Φ(s) ∗ f → f` in `L²(B_ρ)`), and the limits, divided by `|B_{r_k}|`, converge as
   `k → ∞` to `f(x) − (Φ(1) ∗ f)(0)` at every Lebesgue point `x` of `f`

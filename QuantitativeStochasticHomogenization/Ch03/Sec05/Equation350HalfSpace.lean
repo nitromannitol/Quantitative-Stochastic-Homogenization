@@ -16,19 +16,19 @@ Lemma 3.37 at every radius `r ∈ [X, R]`, and Lemma 3.37 (`lemma337_of_le`) con
 `K = max(C_{3.31}, 1)` and the exponent `δ ⩽ min(α(d − s), 1)`.
 
 Filled gaps (the print leaves Exercise 3.39 to the reader):
-* G1 (plan): Lemma 3.31 at `H_e` is stated for the coefficients `a(·/ε)` in `B_{εR}`; at the radius
+* The dilation: Lemma 3.31 at `H_e` is stated for the coefficients `a(·/ε)` in `B_{εR}`; at the radius
   `t` it is applied with `ε = ½`, `R = t` to the dilation `u_t(y) = ½ u(2y)`,
   `g_t(y) = ½ g(π_e(2y))`
   (`H_e` is invariant under `x ↦ 2x`), and `w_t(x) = 2 ū(x/2)` is the harmonic approximation of
   (3.145) on `E_{t/2}`; every term of (3.136) is multiplied by `½` under the dilation.
-* G2 (plan): Lemma 3.31 bounds the data by `sup |∇g|`, Lemma 3.37 by the tangential
+* The data: Lemma 3.31 bounds the data by `sup |∇g|`, Lemma 3.37 by the tangential
   `sup |∇_{e⊥} g|`; Lemma 3.31 is applied to the data `g ∘ π_e` (equal to `g` on `∂H_e`,
   `vanishesOnFrontierWithin_comp_proj`), whose full gradient on `∂H_e` is the tangential gradient
   of `g` (`iSup_gradient_comp_proj`).
 
 (3.51) is the case `m = k + 1` of `equation_3_50_halfSpace` (approximation by `Ā_m`, `m ⩾ k`, data
 `C^{k,γ}`): with `k + 1` for `g ∈ C^{k+1,γ}`, and with `k` for the mixed-degree form of Exercise
-3.39 (Q6, `lemma337_of_le` at `m = k + 1`).
+3.39 (`lemma337_of_le` at `m = k + 1`).
 -/
 
 open MeasureTheory Filter Set
@@ -44,14 +44,14 @@ open HalfSpaceL331
 
 variable {d : ℕ}
 
-/-- Filled gap (G2): the tangential gradient is bounded by the full gradient,
+/-- Filled gap: the tangential gradient is bounded by the full gradient,
 `‖∇_{e⊥} g‖_{L^∞(S)} ⩽ ‖∇g‖_{L^∞(S)}`. -/
 theorem tangentialGradientSup_le {e : Vec d} (he : euclideanNorm e = 1) (S : Set (Vec d))
     (g : Vec d → ℝ) :
     tangentialGradientSup e S g ≤ ⨆ x ∈ S, ENNReal.ofReal (euclideanNorm (gradient g x)) :=
   iSup₂_mono fun x _ => ENNReal.ofReal_le_ofReal (euclideanNorm_proj_le he (gradient g x))
 
-/-- Filled gap (G2): on `∂H_e` the full gradient of `g ∘ π_e` is the tangential gradient of `g`, so
+/-- Filled gap: on `∂H_e` the full gradient of `g ∘ π_e` is the tangential gradient of `g`, so
 `sup_{B_t ∩ ∂H_e} |∇(g ∘ π_e)| = ‖∇_{e⊥} g‖_{L^∞(B_t ∩ ∂H_e)}`. -/
 theorem iSup_gradient_comp_proj {e : Vec d} (he : euclideanNorm e = 1) {g : Vec d → ℝ}
     (hg : ContDiff ℝ 1 g) (t : ℝ) :
@@ -102,7 +102,7 @@ def HalfSpaceApprox {Λ : ℝ} (P : Measure (CoefficientField d Λ)) (e : Vec d)
                 ENNReal.ofReal (euclideanNorm (gradient g x)))
 
 /-- **The hypothesis (3.145) of Lemma 3.37 from Lemma 3.31 at `H_e`** at one radius `t ⩾ X`
-(Filled gap G1, G2; module docstring.) For an `a`-harmonic `u ∈ H¹(E_t)` with `u = g` on
+(The filled gaps of the module docstring: the dilation and the data.) For an `a`-harmonic `u ∈ H¹(E_t)` with `u = g` on
 `B_t ∩ ∂H_e` there is an `ā`-harmonic `w ∈ H¹(E_{t/2})`, `w = g` on `B_{t/2} ∩ ∂H_e`, with
 `‖u − w‖_{L̲²(E_{t/2})} ⩽ C t^{−α(d−s)} (‖u − g(0)‖_{L̲²(E_t)} +
 t ‖∇_{e⊥} g‖_{L^∞(B_t ∩ ∂H_e)})`. -/
@@ -129,11 +129,11 @@ theorem exists_approx (hd : 0 < d) {Λ : ℝ} {P : Measure (CoefficientField d �
   have hr1 : (2 : ℝ) * (2⁻¹ * t) = t := by ring
   have hr2 : (2 : ℝ)⁻¹ * (t / 2) = 2⁻¹ * t / 2 := by ring
   have hr3 : (2 : ℝ) * (2⁻¹ * t / 2) = t / 2 := by ring
-  -- G2: the data `g ∘ π_e`
+  -- the data `g ∘ π_e`
   set gπ : Vec d → ℝ := fun y => g (proj e y) with hgπdef
   have hgπ : ContDiff ℝ 1 gπ := hg.comp (contDiff_proj e)
   have hvanπ := vanishesOnFrontierWithin_comp_proj he hg hvan
-  -- G1: the dilation by `2`
+  -- the dilation by `2`
   set g' : Vec d → ℝ := fun y => 2⁻¹ * gπ ((2 : ℝ) • y) with hg'def
   have hg' : ContDiff ℝ 1 g' := contDiff_const.mul (hgπ.comp (contDiff_const_smul 2))
   have hgrad : ∀ y, gradient g' y = gradient gπ ((2 : ℝ) • y) :=
@@ -222,10 +222,10 @@ with `u = g` on `B_R ∩ ∂H_e` and every `r ∈ [X, R]`, (3.146) holds with `�
 `inf_{Ā_m} ‖u − p‖_{L̲²(E_{θr})} ⩽ ¼ θ^{m+1−δ/2} inf_{Ā_m} ‖u − p‖_{L̲²(E_r)}
  + C r^{k+γ} [∇^k g]_{C^{0,γ}(B_r ∩ ∂H_e)} + C r^{−δ} (‖u − g(0)‖_{L̲²(E_r)} + r ‖∇_{e⊥} g‖_{L^∞})`.
 `m = k` is the analogue of (3.50) (multiplied by `(θr)^k`, as `equation_3_50`), `m = k + 1` of
-(3.51) (with data in `C^{k+1,γ}` at `k + 1`, or the mixed-degree form of Q6 at `k`).
+(3.51) (with data in `C^{k+1,γ}` at `k + 1`, or the mixed-degree form of Exercise 3.39 at `k`).
 
 Proof as `equation_3_50`: Lemma 3.31 at `H_e` at every radius `t ∈ [X, R]` gives the hypothesis
-(3.145) of Lemma 3.37 with `K = max(C_{3.31}, 1)` (`exists_approx`; filled gaps G1, G2, module
+(3.145) of Lemma 3.37 with `K = max(C_{3.31}, 1)` (`exists_approx`; the filled gaps of the module
 docstring), and Lemma 3.37 (`lemma337_of_le`, `α = δ`) concludes. -/
 theorem equation_3_50_halfSpace (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (hsd : s < d) :

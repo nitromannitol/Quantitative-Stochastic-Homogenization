@@ -900,7 +900,7 @@ private theorem integral_mul_add_three {μ : Measure (Vec d)} {f g₀ g₁ g₂ 
 
 /-! ## First order: the reflection is in `H¹(B)` -/
 
-/-- **The weak gradient of the reflection** (X1a): if `a + b = 1` and `u ∈ H¹(B⁺)` with weak
+/-- **The weak gradient of the reflection** (first order): if `a + b = 1` and `u ∈ H¹(B⁺)` with weak
 gradient `Du`, then `higherOrderReflection i a b u` has weak gradient
 `higherOrderReflectionGradient i a b Du` on the whole ball `B`. -/
 theorem hasWeakGradient_higherOrderReflection {z : Vec d} (hz : z i = 0) {R : ℝ}
@@ -990,7 +990,7 @@ theorem hasWeakGradient_higherOrderReflection {z : Vec d} (hz : z i = 0) {R : �
     hIL, hR, hα, hβ]
   ring
 
-/-- **X1a**: for `a + b = 1`, the reflection of `u ∈ H¹(B⁺)` is in `H¹(B)`. -/
+/-- **First order**: for `a + b = 1`, the reflection of `u ∈ H¹(B⁺)` is in `H¹(B)`. -/
 theorem isW1p_higherOrderReflection {z : Vec d} (hz : z i = 0) {R : ℝ} (hab : a + b = 1)
     {u : Vec d → ℝ} {Du : Vec d → Vec d} (hu : IsW1p (ball z R ∩ {x | 0 < x i}) 2 u Du) :
     IsW1p (ball z R) 2 (higherOrderReflection i a b u) (higherOrderReflectionGradient i a b Du) :=
@@ -1003,7 +1003,7 @@ private theorem abs_mul_reflectionWeight_le {c C t : ℝ} (hc : |c| ≤ C) (ht :
   rw [abs_mul]
   exact (mul_le_of_le_one_right (abs_nonneg _) (abs_reflectionWeight_le ht k)).trans hc
 
-/-- **X1a, the norm**: `‖R_{a,b} u‖_{W^{1,2}(B)} ≤ (1 + 2|a| + 2|b|) ‖u‖_{W^{1,2}(B⁺)}`. -/
+/-- **First order, the norm**: `‖R_{a,b} u‖_{W^{1,2}(B)} ≤ (1 + 2|a| + 2|b|) ‖u‖_{W^{1,2}(B⁺)}`. -/
 theorem w1pNorm_higherOrderReflection_le {z : Vec d} (hz : z i = 0) {R : ℝ} (a b : ℝ)
     {u : Vec d → ℝ} {Du : Vec d → Vec d} (hu : IsW1p (ball z R ∩ {x | 0 < x i}) 2 u Du) :
     w1pNorm (ball z R) 2 (higherOrderReflection i a b u) (higherOrderReflectionGradient i a b Du) ≤
@@ -1044,7 +1044,7 @@ private theorem reflection_coefficients_sum (k : Fin d) :
   unfold reflectionWeight
   split_ifs <;> norm_num
 
-/-- **X1b**: the extension of `u ∈ H²(B⁺)` is in `H²(B)`. -/
+/-- **Second order**: the extension of `u ∈ H²(B⁺)` is in `H²(B)`. -/
 theorem isW2p_halfSpaceExtension {z : Vec d} (hz : z i = 0) {R : ℝ} {u : Vec d → ℝ}
     {Du : Vec d → Vec d} {D2u : Fin d → Vec d → Vec d}
     (hu : IsW2p (ball z R ∩ {x | 0 < x i}) 2 u Du D2u) :
@@ -1053,7 +1053,7 @@ theorem isW2p_halfSpaceExtension {z : Vec d} (hz : z i = 0) {R : ℝ} {u : Vec d
   ⟨isW1p_higherOrderReflection hz (by norm_num) hu.1, fun k =>
     isW1p_higherOrderReflection hz (reflection_coefficients_sum k) (hu.2 k)⟩
 
-/-- **X1b, the norm**: `‖E u‖_{W^{2,2}(B)} ≤ 15 ‖u‖_{W^{2,2}(B⁺)}`. -/
+/-- **Second order, the norm**: `‖E u‖_{W^{2,2}(B)} ≤ 15 ‖u‖_{W^{2,2}(B⁺)}`. -/
 theorem w2pNorm_halfSpaceExtension_le {z : Vec d} (hz : z i = 0) {R : ℝ} {u : Vec d → ℝ}
     {Du : Vec d → Vec d} {D2u : Fin d → Vec d → Vec d}
     (hu : IsW2p (ball z R ∩ {x | 0 < x i}) 2 u Du D2u) :

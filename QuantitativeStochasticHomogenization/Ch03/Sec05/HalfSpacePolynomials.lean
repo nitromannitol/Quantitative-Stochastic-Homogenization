@@ -12,21 +12,21 @@ and (3.150) for Theorem 3.38.
   "Exercise 3.34 Verify the claim that Ā_k(H_e) = {u|_{H_e} : u ∈ Ā_k}, (3.143)" (p. 115)
   "Exercise 3.36 Verify (3.143) using Lemma 3.35." (p. 116)
 
-* G10 (`mvPolynomial_eq_zero_of_eqOn_open`, `mvPolynomial_eq_zero_of_ae_restrict`,
+* Unique continuation (`mvPolynomial_eq_zero_of_eqOn_open`, `mvPolynomial_eq_zero_of_ae_restrict`,
   `eq_zero_of_mem_harmonicPolys_of_ae_restrict`): a polynomial vanishing on a nonempty open set,
   or almost everywhere on it, is zero (it vanishes on a box with infinite sides).
 * `mem_halfSpaceHarmonicSpace_of_mem_harmonicPolys`: every `q ∈ Ā_k` belongs to `Ā_k(H_e)`, with
   trace `q` itself.
-* G3 (`exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace`): every `u ∈ Ā_k(H_e)` agrees
+* (3.143) (`exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace`): every `u ∈ Ā_k(H_e)` agrees
   almost everywhere on `H_e` with some `q ∈ Ā_k`, and `q` has the trace of `u`. As the exercise
   says, by Lemma 3.35: with data the trace `p` (Hölder seminorm `0`), Lemma 3.35 on `E_r` gives
   `p_r ∈ Ā_k` with `‖u − p_r‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖u‖_{L̲²(E_r)} → 0` as `r → ∞`; the
   restrictions of `Ā_k` to `E_s` form a finite-dimensional, hence closed, subspace of `L²(E_s)`,
-  so `u` agrees on `E_s` with an element of `Ā_k`, which does not depend on `s` by G10.
+  so `u` agrees on `E_s` with an element of `Ā_k`, which does not depend on `s` by unique continuation.
 * (3.143) modulo almost-everywhere equality (`classSpan_halfSpaceHarmonicSpace_eq`) and the
   dimension count of (3.150) for `Ā_k(H_e)` (`finrank_classSpan_halfSpaceHarmonicSpace`,
   `finrank_classSpan_halfSpaceHarmonicSpace_eq`): the classes of `1_{H_e} u`, `u ∈ Ā_k(H_e)`, are
-  the image of `Ā_k` under the restriction to `H_e`, which is injective by G10, so
+  the image of `Ā_k` under the restriction to `H_e`, which is injective by unique continuation, so
   `dim Ā_k(H_e) = dim Ā_k`.
 -/
 
@@ -41,13 +41,13 @@ namespace HalfSpace338
 
 open HalfSpace335
 
-/-! ## G10: unique continuation of polynomials -/
+/-! ## Unique continuation of polynomials -/
 
 section UniqueContinuation
 
 variable {d : ℕ}
 
-/-- Filled gap (G10): a polynomial vanishing on a nonempty open set is zero (it vanishes on a box
+/-- Filled gap: a polynomial vanishing on a nonempty open set is zero (it vanishes on a box
 with infinite sides). -/
 theorem mvPolynomial_eq_zero_of_eqOn_open {P : MvPolynomial (Fin d) ℝ} {U : Set (Vec d)}
     (hU : IsOpen U) (hne : U.Nonempty) (h : ∀ x ∈ U, eval x P = 0) : P = 0 := by
@@ -62,7 +62,7 @@ theorem mvPolynomial_eq_zero_of_eqOn_open {P : MvPolynomial (Fin d) ℝ} {U : Se
     rw [ball_pi x₀ hε]
     exact hx
 
-/-- Filled gap (G10): a polynomial vanishing almost everywhere on a nonempty open set is zero. -/
+/-- Filled gap: a polynomial vanishing almost everywhere on a nonempty open set is zero. -/
 theorem mvPolynomial_eq_zero_of_ae_restrict {P : MvPolynomial (Fin d) ℝ} {U : Set (Vec d)}
     (hU : IsOpen U) (hne : U.Nonempty) (h : ∀ᵐ x ∂(volume.restrict U), eval x P = 0) :
     P = 0 := by
@@ -72,7 +72,7 @@ theorem mvPolynomial_eq_zero_of_ae_restrict {P : MvPolynomial (Fin d) ℝ} {U : 
     Measure.eqOn_open_of_ae_eq (f := fun x => eval x P) (g := fun _ => (0 : ℝ)) h hU
       hc.continuousOn continuousOn_const hx
 
-/-- Filled gap (G10): an element of `Ā_k` vanishing almost everywhere on a nonempty open set is
+/-- Filled gap: an element of `Ā_k` vanishing almost everywhere on a nonempty open set is
 zero. -/
 theorem eq_zero_of_mem_harmonicPolys_of_ae_restrict {A : Mat d} {k : ℕ} {p : Vec d → ℝ}
     (hp : p ∈ harmonicPolys A k) {U : Set (Vec d)} (hU : IsOpen U) (hne : U.Nonempty)
@@ -190,7 +190,7 @@ theorem mem_halfSpaceHarmonicSpace_of_mem_harmonicPolys {A : Mat (n + 1)} {e : V
       hasWeakGradient_mono (subset_univ (ball (0 : Vec (n + 1)) R))
         (hasWeakGradient_const (0 : ℝ))
 
-/-! ## G3: every element of `Ā_k(H_e)` is the restriction of an element of `Ā_k` -/
+/-! ## Every element of `Ā_k(H_e)` is the restriction of an element of `Ā_k` -/
 
 /-- Lemma 3.35 with polynomial data `P` of degree at most `k` (Hölder seminorm `0`): the real form
 `lemma335_real` with `g = 0`, `P₀ = −P`, `H = 0`, at `γ = 1`. -/
@@ -286,13 +286,13 @@ private theorem vanishes_of_ae_eq {R : ℝ} {e : Vec (n + 1)} {u q g : Vec (n + 
     · simp only [indicator_of_mem hxH, hx ⟨hxB, hxH⟩]
     · simp only [indicator_of_notMem hxH]
 
-/-- **Filled gap (G3, Exercise 3.36)**, the inclusion `⊆` of (3.143): every `u ∈ Ā_k(H_e)` agrees
+/-- **Filled gap (Exercise 3.36)**, the inclusion `⊆` of (3.143): every `u ∈ Ā_k(H_e)` agrees
 almost everywhere on `H_e` with some `q ∈ Ā_k`, and `q` has the trace of `u` on `∂H_e`. Printed
 hint "Verify (3.143) using Lemma 3.35" (p. 116): Lemma 3.35 on `E_r` with data the trace `P`
 (Hölder seminorm `0`, `exists_approx`) gives `p_r ∈ Ā_k` with
 `‖u − p_r‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖u‖_{L̲²(E_r)}`, which tends to `0` as `r → ∞` by the growth
 condition; `Ā_k` is finite dimensional, so `u` agrees on `E_s` with an element `q_s` of `Ā_k`
-(`exists_mem_ae_eq_of_tendsto`), and `q_s = q_1` by G10. -/
+(`exists_mem_ae_eq_of_tendsto`), and `q_s = q_1` by unique continuation. -/
 theorem exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace (hd : 2 ≤ n + 1) {Λ : ℝ}
     (hΛ : 1 ≤ Λ) {A : Mat (n + 1)} (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)}
     (he : euclideanNorm e = 1) {k : ℕ} {u : Vec (n + 1) → ℝ}
@@ -382,7 +382,7 @@ private theorem indicator_ae_eq_of_ae_restrict {e : Vec (n + 1)} {u q : Vec (n +
   · simp only [indicator_of_mem hxH, hx hxH]
   · simp only [indicator_of_notMem hxH]
 
-/-- **(3.143) modulo almost-everywhere equality** (filled gap G3, Exercise 3.36): the classes of
+/-- **(3.143) modulo almost-everywhere equality** (filled gap, Exercise 3.36): the classes of
 `1_{H_e} u`, `u ∈ Ā_k(H_e)`, span the same space as the classes of the restrictions `1_{H_e} q`,
 `q ∈ Ā_k`. -/
 theorem classSpan_halfSpaceHarmonicSpace_eq (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
@@ -414,7 +414,7 @@ private def restrictMap (e : Vec (n + 1)) :
     MvPolynomial (Fin (n + 1)) ℝ →ₗ[ℝ] (Vec (n + 1) → ℝ) ⧸ aeNullSubmodule (n + 1) :=
   (aeNullSubmodule (n + 1)).mkQ ∘ₗ (indicatorₗ (halfSpace e) ∘ₗ polyEvalₗ (n + 1))
 
-/-- Filled gap (G10): the restriction to `H_e` is injective on polynomials. -/
+/-- Filled gap: the restriction to `H_e` is injective on polynomials. -/
 private theorem restrictMap_injective {e : Vec (n + 1)} (he : euclideanNorm e = 1) :
     Function.Injective (restrictMap e) := by
   rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
@@ -439,10 +439,10 @@ private theorem classSpan_harmonicPolys_eq_map (A : Mat (n + 1)) (e : Vec (n + 1
   rw [classSpan, h1, Submodule.span_image, Submodule.span_eq, restrictMap]
   simp only [Submodule.map_comp]
 
-/-- **`dim Ā_k(H_e) = dim Ā_k`** (filled gaps G3, G10; the `Ā` part of (3.150)): the classes of
+/-- **`dim Ā_k(H_e) = dim Ā_k`** (filled gaps; the `Ā` part of (3.150)): the classes of
 `1_{H_e} u`, `u ∈ Ā_k(H_e)`, span a finite-dimensional space of the dimension of `span Ā_k`, by
 (3.143) (`classSpan_halfSpaceHarmonicSpace_eq`) and the injectivity of the restriction of
-polynomials to `H_e` (G10). -/
+polynomials to `H_e` (unique continuation). -/
 theorem finrank_classSpan_halfSpaceHarmonicSpace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     {A : Mat (n + 1)} (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)}
     (he : euclideanNorm e = 1) (k : ℕ) :

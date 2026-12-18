@@ -10,8 +10,7 @@ Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (pp. 340–341) 
 "Fix `σ ∈ (0, d)` and `α ∈ (0, Λ⁻¹)`. Also take a parameter `θ ∈ (0, (d-σ)/(2σ) ∧ ½]` to be
 selected below, and define `Y_σ(y) := X_{(σ+d)/2}(y)^{1+θ}`. Observe that
 `Y_σ = O_{(σ+d)/(2(1+θ))}(C)`. Since `θ ⩽ (d-σ)/(2σ)`, we see that `(σ+d)/(2(1+θ)) ⩾ σ` and thus
-`Y_σ = O_σ(C)`." (the extraction prints `⩽` in the last inequality; the inequality used, and
-true, is `⩾`.)
+`Y_σ = O_σ(C)`."
 
 "For future reference, we observe that, by the symmetry of the parabolic Green function, the
 estimate of the second term on the left-hand side of (8.70) also holds if `√t ⩾ Y_σ(x) ∧ Y_σ(y)`."
@@ -23,7 +22,7 @@ statements of Section 8.6 is the corrector exponent (the print's `β(d - σ)`); 
 
 Departure from the printed proof (erratum 8.20-s): the print sets `Y_σ := X^{1+κ}` and uses "`√t ⩾ Y_σ(y)` implies
 `√s ⩾ X_{(σ+d)/2}(y)`" with `s = t^{1-κ}` (p. 341); from `√t ⩾ X^{1+κ}` only
-`√s ⩾ X^{1-κ²}` follows. Ruled fix (a): `p = 1/(1 - κ)`, with `κ ⩽ (d - σ)/(4σ) ∧ ½`, so that
+`√s ⩾ X^{1-κ²}` follows. The fix: `p = 1/(1 - κ)`, with `κ ⩽ (d - σ)/(4σ) ∧ ½`, so that
 `pσ ⩽ (1 + 2κ)σ ⩽ (σ + d)/2`; Step 1 is then verbatim. The exposure of the statement holds with
 `θ = p - 1 = κ/(1 - κ)`.
 
@@ -198,8 +197,8 @@ def Theorem820PointwiseAbove {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
         |Pg a t x y - homogenizedHeatKernel (homogenizedMatrix Pr) t (x - y)| ≤
       c * t ^ (-δ * ((d : ℝ) - σ)) * gaussianDecay α t (x - y))
 
-/-- **(8.71) above the scale `Y`** (Step 3 of the proof of Theorem 8.20, p. 343; plan
-row G10, which uses Theorem 8.12), for the realization `a`: if `√t ⩾ Y(y)` and
+/-- **(8.71) above the scale `Y`** (Step 3 of the proof of Theorem 8.20, p. 343,
+which uses Theorem 8.12), for the realization `a`: if `√t ⩾ Y(y)` and
 `r ∈ [Y(x), √t/2]`, then `‖∇_xP(t, ·, y) - ∇_xH(t, ·, y)‖_{L̲²(B_r(x))} ≤
 c t^{-δ(d-σ)} t^{-1/2} t^{-d/2} exp(-α|x - y|²/(4t))`. -/
 def Theorem820GradientAbove {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}

@@ -15,13 +15,14 @@ polynomial `p` of `(i)_k`:
 * `DegreeRelHalf a A e k u q`: `u ∈ A_k(H_e)`, `q = P_k` for some `P ∈ Ā_k` with
   `r^{−k} ‖u − P‖_{L̲²(E_r)} → 0`;
 * uniqueness (`DegreeRelHalf.unique`): `P_k` is determined by the class of `u` on `H_e`, by the
-  half-ball (3.27), the homogeneity of `P_k` and G10 (`mvPolynomial_eq_zero_of_ae_restrict`);
-* existence (`exists_degreeRelHalf_of_sih`): from the per-field `(i)_k` (`SIh`) and G3
+  half-ball (3.27), the homogeneity of `P_k` and unique continuation
+  (`mvPolynomial_eq_zero_of_ae_restrict`);
+* existence (`exists_degreeRelHalf_of_sih`): from the per-field `(i)_k` (`SIh`) and (3.143)
   (`exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace`);
 * surjectivity (`exists_degreeRelHalf_of_siih`): from the per-field `(ii)_k` (`SIIh`);
 * the kernel of `u ↦ p_{k+1}` is `A_k(H_e)` (`degreeRelHalf_zero_iff`): `p_{k+1} = 0` gives
   `‖u‖_{L̲²(E_R)} ⩽ M R^k`; that `u` then lies in `A_k(H_e)` needs, besides the growth, the trace
-  of `u` on `∂H_e` to have degree at most `k`. This is the filled gap G9 (trace of the Step 4
+  of `u` on `∂H_e` to have degree at most `k`. This is a filled gap (the trace of the Step 4
   polynomial, `eval_homogeneousComponent_trace_eq` at `q = 0`), stated here as the hypothesis
   `hT` of the quotient step and proved from `HalfSpaceApprox` in
   `mem_halfSpaceGrowthSpace_of_growth`.
@@ -89,7 +90,7 @@ theorem ae_restrict_of_mkQ_indicator {e : Vec (n + 1)} {u v : Vec (n + 1) → �
 
 /-! ## The degree-`k` part is determined, on half balls -/
 
-/-- G10: a polynomial with `‖Q‖_{L̲²(E_1)} = 0` is zero. -/
+/-- Unique continuation: a polynomial with `‖Q‖_{L̲²(E_1)} = 0` is zero. -/
 private theorem eq_zero_of_scalarRms_halfBall_eq_zero {e : Vec (n + 1)}
     (he : euclideanNorm e = 1) {Q : MvPolynomial (Fin (n + 1)) ℝ}
     (h0 : scalarRms volume (ball 0 1 ∩ halfSpace e) (fun x => eval x Q) = 0) : Q = 0 := by
@@ -117,7 +118,8 @@ private theorem eq_zero_of_scalarRms_halfBall_eq_zero {e : Vec (n + 1)}
 
 /-- **The degree-`k` part is determined by the growth on half balls**: a polynomial `Q` of degree
 at most `k` with `r^{−k} ‖Q‖_{L̲²(E_r)} → 0` has `Q_k = 0`, by the half-ball (3.27)
-(`scalarRms_homogeneousComponents_halfBall`), `‖Q_k‖_{L̲²(E_r)} = r^k ‖Q_k‖_{L̲²(E_1)}` and G10. -/
+(`scalarRms_homogeneousComponents_halfBall`), `‖Q_k‖_{L̲²(E_r)} = r^k ‖Q_k‖_{L̲²(E_1)}` and
+`eq_zero_of_scalarRms_halfBall_eq_zero`. -/
 theorem homogeneousComponent_eq_zero_of_tendsto_halfBall {e : Vec (n + 1)}
     (he : euclideanNorm e = 1) {k : ℕ} {Q : MvPolynomial (Fin (n + 1)) ℝ}
     (hQ : Q.totalDegree ≤ k)
@@ -267,7 +269,7 @@ private theorem tendsto_of_rpow_bound_halfBall {e : Vec (n + 1)} (he : euclidean
       _ = M * R ^ (-δ) * ((R ^ k)⁻¹ * R ^ k) := by simp only [M]; ring
       _ = M * R ^ (-δ) := by rw [inv_mul_cancel₀ hrk.ne', mul_one]
 
-/-- **Existence** from the per-field `(i)_k` (`SIh`) and G3: the polynomial `p ∈ Ā_k(H_e)` of
+/-- **Existence** from the per-field `(i)_k` (`SIh`) and (3.143): the polynomial `p ∈ Ā_k(H_e)` of
 `(i)_k` agrees on `H_e` with some `P ∈ Ā_k`, which satisfies the bound of `(i)_k` and gives
 `DegreeRelHalf u P_k`. -/
 theorem exists_degreeRelHalf_of_sih (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) {A : Mat (n + 1)}
@@ -312,7 +314,7 @@ theorem exists_degreeRelHalf_of_siih {A : Mat (n + 1)} {e : Vec (n + 1)}
 
 /-! ## The kernel of `u ↦ p_{k+1}` -/
 
-/-- **The trace step of the kernel** (filled gap G9, trace of the Step 4 polynomial, at `q = 0`):
+/-- **The trace step of the kernel** (filled gap, trace of the Step 4 polynomial, at `q = 0`):
 `u ∈ A_{k+1}(H_e)` with `‖u‖_{L̲²(E_R)} ⩽ M R^k` for `R ⩾ r₁` lies in `A_k(H_e)`. The degree-
 `(k+1)` part of its trace `Q` vanishes on `∂H_e` (`eval_homogeneousComponent_trace_eq` with
 `q = 0`, `θ = 1/2`, `δ = 1`), so `u` has the trace `Q − Q_{k+1}` of degree at most `k`, and the

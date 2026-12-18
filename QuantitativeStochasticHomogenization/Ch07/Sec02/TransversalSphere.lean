@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Front.Notation
 
 Armstrong–Kuusi–Mourrat, proof of Lemma 7.15, the choice of the domain `Ũ` (p. 291):
 "we select `Ũ` to be a `C^{1,γ}` domain satisfying `B_{3/4} ∩ U ⊆ Ũ ⊆ B_1 ∩ U` and
-`B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`". Filled gap: the book gives no construction. This is the step
-"the cut: a transversal sphere without Sard" (row U5) of the construction.
+`B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`". Filled gap: the book gives no construction. This is the cut of the
+construction in `UtildeDomainMain.lean`: a transversal sphere, without Sard's theorem.
 
 The surface is a general piece `S` given by hypotheses: `S` is compact and Lebesgue-null, and
 `n` is a unit normal field, differentiable on `S`. The normal maps are
@@ -216,7 +216,7 @@ theorem isCompact_inter_sphere_ts {S : Set (Vec d)} (hS : IsCompact S) (c : Vec 
   exact continuous_finsetSum _ fun i _ =>
     ((continuous_apply i).sub continuous_const).mul ((continuous_apply i).sub continuous_const)
 
-/-- **The transversal sphere (row U5).** Let `S` be compact and null, `n` a unit field,
+/-- **The transversal sphere.** Let `S` be compact and null, `n` a unit field,
 differentiable on `S`, and `r > 0`. Then there are a centre `c ∈ B_{1/64}` and an angle `θ₀ > 0`
 such that at every `p ∈ S ∩ ∂B_r(c)`, `abs(n(p) · (p - c)) ≤ (1 - 2θ₀) r`. In particular
 `∂B_r(c)` is nowhere tangent to `S`. Filled gap (p. 291): the choice of `c` avoids

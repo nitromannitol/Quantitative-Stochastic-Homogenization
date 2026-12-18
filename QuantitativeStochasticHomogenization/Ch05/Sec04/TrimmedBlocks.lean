@@ -15,7 +15,7 @@ applied to the integrals of `J₁^{(δ)}(·, t)` over the trimmed cubes, which m
 The localized energy `J₁^{(δ)}(x, t)` is measurable for the field on `B_ρ(x)`, `ρ = t^{1+δ}`
 (`familyJ1`, `measurable_indicator_familyJ1`); in Section 5.4, `t = r^{η₁}`, so
 `ρ = r^{η₁(1+δ)}`. The trimming printed in (5.112) and (5.125), `□_{r₀ - ρ}(z)`, removes only `ρ/2`
-from each side, and the `ρ`-neighbourhoods of adjacent trimmed cubes overlap. As ruled, each side
+from each side, and the `ρ`-neighbourhoods of adjacent trimmed cubes overlap. Each side
 is moved in by `2ρ + 2` (`trimWidth`); the `ρ`-neighbourhoods of distinct trimmed cubes are then
 `2ρ + 4 > 1` apart in one coordinate, and the blocks are independent under (P1)-(P2). Only the
 exponents change: the removed volume is at most `d · 2(2ρ + 2)/r₀` times the volume of the cube.

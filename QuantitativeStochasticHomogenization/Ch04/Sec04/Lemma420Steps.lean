@@ -21,7 +21,7 @@ Section 4.4, proof of Lemma 4.20.
   `∫ Ψ_r v² ≤ C r^{-d} ∫_{B_{r/θ}} (Φ((σr)²) ∗ v)²` for `σ ≤ σ₀`, with `σ₀`, `C`, `θ` depending on
   `d`, `K`, `D` and `N` only.
 
-Route deviation (erratum L420-4.82): in Step 2 the inner variable of (4.82) is split at
+Departure from the printed proof (erratum L420-4.82): in Step 2 the inner variable of (4.82) is split at
 `|z| = r/(2θ)` (`lintegral_compl_ball_expMask_heatSmooth_le`).
 -/
 

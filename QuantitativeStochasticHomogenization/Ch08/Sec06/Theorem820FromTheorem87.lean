@@ -10,9 +10,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820LipschitzScale
 * `lemma_8_25`: Lemma 8.25 from Lemma 8.24 (`lemma_8_25_of_lemma_8_24`, `Lemma825Final.lean`, and
   `lemma_8_24`, `Lemma824.lean`).
 * `theorem_8_20_of_theorem_8_7`: Theorem 8.20 from Theorem 8.7, Proposition E.1 and the gradient
-  input of Step 3 (`Theorem820GradientInput`). The input `Theorem820LipschitzScaleInput` (V2) is
+  input of Step 3 (`Theorem820GradientInput`). The input `Theorem820LipschitzScaleInput` is
   `exists_lattice_parabolicLipschitzEstimateAbove` (`Theorem820LipschitzScale.lean`); the Green
-  inputs (V4) are `theorem_8_20_of_lipschitzScale_E1` (`Theorem820GreenScale.lean`); Lemmas 8.22
+  inputs are `theorem_8_20_of_lipschitzScale_E1` (`Theorem820GreenScale.lean`); Lemmas 8.22
   and 8.25 are proved.
 -/
 

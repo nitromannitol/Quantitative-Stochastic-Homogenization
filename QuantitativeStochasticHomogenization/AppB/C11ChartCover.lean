@@ -139,7 +139,7 @@ theorem exists_c11ChartBall {U : Set (Vec d)} (hU : IsCkAlphaDomain 1 1 U) {x : 
   · rintro ⟨hyb, hlt⟩
     exact ⟨(hUN.superset ⟨(hρsub hyb).1, hlt⟩).1, hyb⟩
 
-/-- **H6a: finitely many chart balls with common constants.** A bounded `C^{1,1}` domain has
+/-- **Finitely many chart balls with common constants.** A bounded `C^{1,1}` domain has
 finitely many `C^{1,1}` chart balls `B_{ρ_j}(x_j)`, centered on `∂U`, with one bound `M` on the
 gradients of the chart functions and one Lipschitz constant `L` of these gradients, such that the
 half balls `B_{ρ_j/2}(x_j)` cover `∂U`. -/
@@ -172,7 +172,7 @@ theorem exists_c11ChartBalls {U : Set (Vec d)} (hU : IsCkAlphaDomain 1 1 U)
 
 /-! ## The interior piece -/
 
-/-- **H6b: the interior piece.** For a bounded open `U` and an open `V ⊇ ∂U` there is an open
+/-- **The interior piece.** For a bounded open `U` and an open `V ⊇ ∂U` there is an open
 `U₀` with compact closure inside `U` such that `U ⊆ U₀ ∪ V`. -/
 theorem exists_isOpen_isCompact_closure_subset {U V : Set (Vec d)} (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hVo : IsOpen V) (hfr : frontier U ⊆ V) :
@@ -234,7 +234,7 @@ theorem exists_forall_abs_coordinateDerivative_le {ι : Type*} [Fintype ι]
 
 /-! ## The cover and the partition of unity together -/
 
-/-- **H6: a finite `C^{1,1}` chart cover with an interior piece and a partition of unity.** For a
+/-- **A finite `C^{1,1}` chart cover with an interior piece and a partition of unity.** For a
 bounded `C^{1,1}` domain `U` there are
 * finitely many `C^{1,1}` chart balls `B_{ρ_j}(x_j)` centered on `∂U`, with common constants `M`
   (bound on `Dγ_j`) and `L` (Lipschitz constant of `Dγ_j`), whose half balls cover `∂U`;

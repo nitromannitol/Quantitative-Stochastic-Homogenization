@@ -982,7 +982,7 @@ theorem HasWeakGradient.comp_chartShear {i : Fin d} {γ : ({j : Fin d // j ≠ i
   rw [hLHS, hRHS, hp1, hp2]
   ring
 
-/-- **Transport of weak gradients by the flattening** (H5b): if `∇u = Du` weakly on an open
+/-- **Transport of weak gradients by the flattening**: if `∇u = Du` weakly on an open
 `V ⊆ {(Qx)' ∈ W}`, then `u ∘ Ψ` has weak gradient `DΨᵀ (Du ∘ Ψ)` on `Φ(V) = Ψ⁻¹(V)`, with
 `DΨ(y) = Qᵀ DS(y)`. -/
 theorem HasWeakGradient.comp_chartUnflatten {Q : Mat d}
@@ -1175,7 +1175,7 @@ theorem HasWeakDivergence.comp_chartUnflatten {Q : Mat d}
   rw [setIntegral_congr_fun hOo.measurableSet hpt, h1, hid, ← h2]
   simp only [← hφχ]
 
-/-- **Transport of the equation** `-∇·(A∇u) = h` (H5b): with `v = u ∘ Ψ` and
+/-- **Transport of the equation** `-∇·(A∇u) = h`: with `v = u ∘ Ψ` and
 `∇v = DΨᵀ (∇u ∘ Ψ)`, the equation becomes `-∇·(B∇v) = h ∘ Ψ` on `Φ(V)`,
 `B = (DΦ A DΦᵀ) ∘ Ψ` (`flattenedCoefficient`). Stated with `f = -h`. -/
 theorem HasWeakDivergence.comp_chartUnflatten_mulVec {Q : Mat d}

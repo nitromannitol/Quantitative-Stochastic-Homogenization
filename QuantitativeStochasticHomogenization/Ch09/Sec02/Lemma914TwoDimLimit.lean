@@ -502,7 +502,7 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
     rw [← hFdef]
     ring
 
-/-! ## D0: bounded times -/
+/-! ## Bounded times -/
 
 /-- **(9.65) on a bounded time range, from (9.63)**: the step "|m(1, x)| ⩽ C" of the case `d = 2`
 (p. 374; for `d > 2`, the term `|m(1, y)|`), in the form `t ∈ [1, T₀]`:
@@ -592,7 +592,7 @@ theorem semigroupSolution_b23_smul_eq {G : CoefficientField d Λ → ℝ → Vec
   refine Finset.sum_congr rfl fun i _ => ?_
   ring
 
-/-- **(9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1`** (the normalization R1 of Lemma 9.14 for `d = 2`
+/-- **(9.69) for `e = (cΛ⁻¹)e_k`, `0 < c ≤ 1`** (the normalization of Lemma 9.14 for `d = 2`
 takes `c = 1/2`, so that `e ∈ B₁` for every `Λ ≥ 1`): for `0 < s < s'` and every `x`,
 `(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − c ∫_{1+s'}^{1+s} u(t, x) dt = O_σ(C)` with
 `u = momentSolution G k`, for any corrector `φ_e`. Printed step proved; inputs open (Proposition

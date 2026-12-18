@@ -228,7 +228,7 @@ theorem abs_integrand_sub_tests_le (a : CoefficientField d Λ) (hΛ0 : 0 ≤ Λ)
   have := abs_add_le ((A'z + ∑ k, B'z k * φz k) * Gz) (dot ((a z).mulVec Dz) dA)
   nlinarith
 
-/-- **The time integrand is integrable on `[t₀, T]`** (step R5): `|h(t′)| ≤ c₀ + c₁ τ^{-1/2}
+/-- **The time integrand is integrable on `[t₀, T]`**: `|h(t′)| ≤ c₀ + c₁ τ^{-1/2}
 + c₂ ∑_k E_k(τ)`, `τ = T − t′`, by `abs_integrand_sub_tests_le` (the corrector tests have
 integral `0`, `corrector_cutoff_test`), the split bounds and `integrableOn_energy`. -/
 theorem intervalIntegrable_duhamel_integrand (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)

@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 * `lintegral_enorm_setAverage_coneCube_rpow_le`: `∫ |(f)_{Q_t⁺(x)}|^q dσ ≤ |Q_t⁺|⁻¹ M ∫_U |f|^q`
   for `σ{x : z ∈ Q_t⁺(x)} ≤ M` (Jensen and Tonelli);

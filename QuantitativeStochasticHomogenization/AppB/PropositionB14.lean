@@ -45,7 +45,7 @@ def proposition_B_14_statement : Prop :=
 
 /-- No printed proof (the cited [124, Chap. VI, Theorem 5] and
 [47, Theorem 5.4] are unavailable); standard argument, reconstructed,
-not compared with the sources. No deviation row. -/
+not compared with the sources. -/
 theorem proposition_B_14 : proposition_B_14_statement := by
   intro d hd α p hα hp hpTop U hUb hU
   by_cases hαint : α = (⌊α⌋₊ : ℝ)

@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakLocalization
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470: citation of Stein;
 statement), the extension theorem. Filled gap: the book gives no proof and cites Stein, Chapter VI.
 The construction versus Stein's weight `ψ`: see the Filled gap note of
-`AppB/SteinExtensionConvex.lean`. Plan row X4, the step after
+`AppB/SteinExtensionConvex.lean`. The step after
 `AppB/SteinExtensionConvexDeriv.lean`: the term of the second derivatives that multiplies
 `∇²δ = O(1/δ)` through `Dρ`, the moment average
 

@@ -5,10 +5,10 @@ import QuantitativeStochasticHomogenization.AppB.KadlecInequalitySmoothConvex
 # The density of the class of Kadlec's identity in `H² ∩ H¹₀` on smooth convex domains
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
-cite Grisvard 3.1.2.1). Plan row K3, step 2 (density), the assembly: on a bounded smooth convex
+cite Grisvard 3.1.2.1). Step 2 (density) of the route of `AppB/KadlecInequality.lean`, the assembly: on a bounded smooth convex
 domain `U`, every `u ∈ H² ∩ H¹₀(U)` is the limit, in the second derivatives in `L²(U)`, of `C³`
-functions vanishing on `∂U` (`HasKadlecApproximation U`). With the sign of Kadlec's identity (row
-K2) this gives Kadlec's inequality on `U` and Proposition B.18.
+functions vanishing on `∂U` (`HasKadlecApproximation U`). With the sign of Kadlec's identity
+(`integral_sum_sq_hess_le_of_isSmoothConvexDomain`) this gives Kadlec's inequality on `U` and Proposition B.18.
 
 Filled gap (p. 471 cite the result without proof).
 
@@ -276,8 +276,8 @@ theorem hasKadlecApproximation_of_isSmoothConvexDomain {U : Set (Vec d)}
 
 /-! ## Kadlec's inequality and Proposition B.18 -/
 
-/-- **Kadlec's inequality on bounded smooth convex domains** (the hypothesis of row K4 on the
-domains `U_m` of row K1). -/
+/-- **Kadlec's inequality on bounded smooth convex domains** (the hypothesis of `proposition_B_18_of_kadlec` on
+the domains `U_m` of `exists_smoothConvexDomain_approx`). -/
 theorem kadlecInequality_of_isSmoothConvexDomain {U : Set (Vec d)} (hU : IsSmoothConvexDomain U)
     (hb : Bornology.IsBounded U) : KadlecInequality U :=
   kadlecInequality_of_hasKadlecApproximation hU hb

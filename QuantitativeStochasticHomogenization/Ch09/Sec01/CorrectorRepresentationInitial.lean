@@ -340,7 +340,7 @@ theorem integral_kernel_mul_flux_swap (a : CoefficientField d Λ) (e : Vec d)
     ((integral_integral_swap (f := fun y t => F (y, t)) hFi).trans
       (integral_congr_ae (Eventually.of_forall hR)).symm)
 
-/-- **The pairing of `green_pairing_sub_eq` with `K`** (R3b, R3c): for `0 < t₁ < t₂` and a
+/-- **The pairing of `green_pairing_sub_eq` with `K`**: for `0 < t₁ < t₂` and a
 continuous `K` with a Gaussian bound,
 `∫ φ P_{t₂}K - ∫ φ P_{t₁}K = ∫_{(t₁, t₂]} ∫ (∫ a(x)e · ∇_xP(t, y, x) dx) K(y) dy dt`. -/
 theorem integral_kernel_mul_pairing_sub (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
@@ -383,7 +383,7 @@ theorem integral_kernel_mul_pairing_sub (hE1 : propositionE1_statement d Λ) (h�
   simp only
   rw [← mul_sub, green_pairing_sub_eq hE1 hΛ a hG hm hY e hw hloc hdiv hφm hφw hgm hgw y ht₁ h12]
 
-/-- **The identity `(I_T)`** (R3c): for `T > 0` and a continuous `K` with a Gaussian bound,
+/-- **The identity `(I_T)`**: for `T > 0` and a continuous `K` with a Gaussian bound,
 `∫_0^T ∫ (∫ a(x)e · ∇_xP(t, y, x) dx) K(y) dy dt = ∫ φ P_TK - ∫ φ K`,
 where `P_TK(x) = ∫ P(T, x, y) K(y) dy`. Since `u_e(t, y) = -∫ a(x)e · ∇_xP(t, y, x) dx`
 (`semigroupSolution`), this is `∫_0^T ∫ u_e K = ∫ φ K - ∫ φ P_TK`. -/

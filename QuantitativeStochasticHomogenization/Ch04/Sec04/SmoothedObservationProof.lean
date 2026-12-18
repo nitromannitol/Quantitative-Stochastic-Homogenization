@@ -11,11 +11,11 @@ satisfy the linear estimate `|∫ Φ_{z,r} (ξ + ∇φ_ξ) - ξ| ≤ O_s(C (1 + 
 correctors are observed at the exponent `β` (`SmoothedCorrectorObservation`), with constants
 chosen before the law:
 
-* `X` is the minimal scale of E8 at the exponent `sγ < d`, so `X^γ = O_s(C)`;
+* `X` is the minimal scale of `exists_translated_corrector_bounds` at the exponent `sγ < d`, so `X^γ = O_s(C)`;
 * `Y = (2d)^{1/2}/θ ∑ᵢ Qᵢ^{1/2} + τ_r`, with `Qᵢ` the segment average of the squared linear
   quantities over the segments from `z` to `B_{S/θ}(z)` and `τ_r` the Gaussian error terms;
 * `Y = O_s(C S^{-β})` by Lemma A.4 below the exponent one, and `Y ≤ C r^{-μ}`, `μ = κ a₁/2`, on
-  `{X ≤ r}` by the oscillation bound of E8 on `B_R(z)`, `R = S r^{ε'}`.
+  `{X ≤ r}` by the oscillation bound of `exists_translated_corrector_bounds` on `B_R(z)`, `R = S r^{ε'}`.
 -/
 
 open MeasureTheory Filter Topology

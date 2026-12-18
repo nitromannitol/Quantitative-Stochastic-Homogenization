@@ -11,7 +11,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevSquareFunc
 heat kernel for Λ = 1, all proved in the library and supplied in `lemma_9_6`
 (`Ch09/Sec02/Theorem820Supplied.lean`). The proof follows p. 356.
 
-## ROUTE TABLE
+## The printed proof step by step
 
 Each row: book step — Lean — status.
 
@@ -278,7 +278,7 @@ end Lemma96
 open Lemma96 in
 /-- **Lemma 9.6 from Theorem 8.20**, p. 356: printed step proved;
 hypotheses 8.20, E.1, continuity, heat kernel Λ = 1 (all supplied in `lemma_9_6`). See the
-ROUTE TABLE of the module docstring. -/
+table of the module docstring. -/
 theorem lemma_9_6_of (h820 : theorem_8_20_statement)
     (hE1 : ∀ d Λ, propositionE1_statement d Λ)
     (hcont : homogenizationDataContinuous_statement)

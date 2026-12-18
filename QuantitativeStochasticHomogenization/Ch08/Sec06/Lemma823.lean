@@ -21,7 +21,7 @@ The printed proof has three steps, followed here in order.
    `Φ(s, · − y)`, whose polynomial moments are absorbed by a Gaussian, compares the heat average
    with `(φ_{e_k})_{B_{√s}(y)}`.
 2. The pointwise bound of the integrand of (8.79) by (8.82), the Gaussian bound of `∂_kP̄`
-   (`exists_coordinateDerivative_homogenizedHeatKernel_le_gaussianDecay`, Section 8.6 G2) and the
+   (`exists_coordinateDerivative_homogenizedHeatKernel_le_gaussianDecay`) and the
    Nash–Aronson bound (E.7) (`IsNashAronsonBounded`):
    `|…| ⩽ C s^{−θ/2} gaussianDecay γ s (z − y) · gaussianDecay γ (t − s) (x − z)`.
    Filled gap: the factor `1 + |z − y|/√s` of (8.82) is absorbed by lowering the Gaussian exponent

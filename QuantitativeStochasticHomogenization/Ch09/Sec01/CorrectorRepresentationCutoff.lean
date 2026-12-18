@@ -191,7 +191,7 @@ theorem combination_eq (a : CoefficientField d Λ) (x e gx Dx vx : Vec d) (c G �
   rw [dot_smul_add_smul, dot_smul_add_smul, dot_mulVec_add_left (a x) e gx Dx, hs]
   ring
 
-/-- **The cutoff identity** (R3b at a fixed cutoff `χ = χ_R`): for a weak solution `φ` of the
+/-- **The cutoff identity** (at a fixed cutoff `χ = χ_R`): for a weak solution `φ` of the
 corrector equation `∇·a(e + ∇φ) = 0` with `φ, ∇φ ∈ L²_loc`, and `0 < t₁ < t₂`,
 `∫ P(t₂, y, ·) χ φ - ∫ P(t₁, y, ·) χ φ =
   ∫_{(t₁, t₂]} ∫ (χ a e · ∇P + P a(e + ∇φ) · ∇χ - φ a∇P · ∇χ)`. -/

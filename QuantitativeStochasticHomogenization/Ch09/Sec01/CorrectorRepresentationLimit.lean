@@ -131,7 +131,7 @@ theorem tendsto_const_div_cast_add_one (c : ℝ) :
   refine h.congr fun n => ?_
   field_simp
 
-/-- **The flux terms at a fixed time** (R3b): with `χ_n = χ_{n+1}`,
+/-- **The flux terms at a fixed time**: with `χ_n = χ_{n+1}`,
 `Φ_n = ∫ (χ_n a e · D + P a(e + g) · ∇χ_n - φ a D · ∇χ_n) → ∫ a e · D`, and `|Φ_n|` is bounded by
 `Λ|e| L₁ + 32Λ ∫ |k||e + g| + 32Λ L₃` when `∫ |D| ≤ L₁`, `|P| ≤ |k|`, `∫ |φ||D| ≤ L₃`. -/
 theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : Vec d)
@@ -306,7 +306,7 @@ theorem tendsto_flux_cutoff (hΛ0 : 0 ≤ Λ) (a : CoefficientField d Λ) (e : V
 
 /-! ## Removing the cutoff -/
 
-/-- **The pairing of `P(t, y, ·)` with the corrector across a time interval** (R3b): for
+/-- **The pairing of `P(t, y, ·)` with the corrector across a time interval**: for
 `0 < t₁ < t₂`,
 `∫ P(t₂, y, ·) φ - ∫ P(t₁, y, ·) φ = ∫_{(t₁, t₂]} ∫ a(z)e · ∇_zP(t, y, z) dz dt`,
 for a weak solution `φ` of `∇·a(e + ∇φ) = 0` with `∫ e^{-|z|} φ² < ∞` and

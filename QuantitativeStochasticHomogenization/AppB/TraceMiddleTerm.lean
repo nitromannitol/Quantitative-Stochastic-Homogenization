@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row): averages over cubes in the cones of the Lipschitz charts.
+sources: averages over cubes in the cones of the Lipschitz charts.
 
 * `lintegral_lintegral_setAverage_coneCube_sub_rpow_le`: on the boundary points
   `Γ = ∂U ∩ B_{ρ/4}(x₀)` of one chart, for `0 < t ≤ ρ/4` and

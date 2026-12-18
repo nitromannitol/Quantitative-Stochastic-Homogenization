@@ -80,7 +80,7 @@ theorem section63StochasticInputAt_of_three_le {Λ : ℝ} (hd : 3 ≤ d) (hΛ : 
   have hU' : ∀ x ∈ U, ∀ i, |x i| ≤ max R₁ 0 := fun x hx i => by
     rw [← Real.norm_eq_abs]
     exact (norm_le_pi_norm x i).trans ((hR₁ x hx).trans (le_max_left _ _))
-  -- the scales of the cube bounds of `φ`, `S` and `∇φ` (R3), independent of the law
+  -- the scales of the cube bounds of `φ`, `S` and `∇φ`, independent of the law
   have hθφ : 0 < cubeCellScale d (2 + δ) C := by
     have hκ : 0 < lemmaA4Const (2 + δ) :=
       one_pos.trans_le (one_le_lemmaA4Const (by linarith))

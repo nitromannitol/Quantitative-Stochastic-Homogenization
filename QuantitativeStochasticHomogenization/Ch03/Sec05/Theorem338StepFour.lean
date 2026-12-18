@@ -12,7 +12,7 @@ Theorem 3.8"), Step 4 of the proof of (3.47) (pp. 91–92) on the half balls
   `halfBall_open_vol`, with the hypothesis `H50` in the form of `HalfSpace347.H50_halfSpace`, data
   term `C₅ K'_Q r^{k−δ}`) gives `q ∈ Ā_k` homogeneous of degree `k` with
   `‖u − q‖_{L̲²(E_{r_j})} ⩽ M r_j^{k−δ}` along `r_j = r₁ θ^{−j}`.
-* Step 4: `(ii)_k` (in the form `HalfStatementII`: the solution has the trace of `q`, gap G9)
+* Step 4: `(ii)_k` (in the form `HalfStatementII`: the solution has the trace of `q`)
   gives `φ_q ∈ A_k(H_e)` with trace `q`. The printed "u − φ_q ∈ A_{k−1}" needs the trace
   `Q − q` of `u − φ_q` to have degree at most `k − 1`: `Q − q = (Q − π_k Q) + (π_k Q − q)`, the
   first part has degree at most `k − 1`, and the second vanishes on `∂H_e`
@@ -20,10 +20,10 @@ Theorem 3.8"), Step 4 of the proof of (3.47) (pp. 91–92) on the half balls
   `lemma_3_31_half_space`), so it is dropped from the trace
   (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`). The growth `o(r^k)` of `u − φ_q` is the
   printed triangle inequality. Then `(i)_{k−1}` gives `q̃ ∈ Ā_{k−1}(H_e)`, which agrees a.e. on
-  `H_e` with an element of `Ā_{k−1}` by (3.143) (gap G3), and `p = q + q̃` concludes by (3.27).
+  `H_e` with an element of `Ā_{k−1}` by (3.143), and `p = q + q̃` concludes by (3.27).
 
-Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
-'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
+Filled gap (trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
+'follows closely Theorem 3.8', p. 117) needs the degree-k part of u's trace to equal q on dH_e,
 which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the
 approximants w_r of (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof,
 7848-7880).
@@ -208,8 +208,8 @@ degree `k` with `‖u − q‖_{L̲²(E_{r_j})} ⩽ M r_j^{k−δ}`; Step 4: `(i
 `q`, `u − φ_q ∈ A_{k−1}(H_e)` (its trace `Q − q` agrees on `∂H_e` with `π_{≤k−1} Q`, by
 `eval_homogeneousComponent_trace_eq`), and `(i)_{k−1}` above `r₀` gives `(i)_k` above `r₀`.
 
-Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
-'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
+Filled gap (trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
+'follows closely Theorem 3.8', p. 117) needs the degree-k part of u's trace to equal q on dH_e,
 which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the
 approximants w_r of (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof,
 7848-7880). -/
@@ -276,7 +276,7 @@ theorem implication_347_halfSpace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
   have hPqh : Pq.IsHomogeneous k := hPq
   have hgrowth' : ∀ j : ℕ, scalarRms volume (ball 0 (r₁ / θ ^ j) ∩ halfSpace e)
       (fun x => u x - eval x Pq) ≤ M * (r₁ / θ ^ j) ^ ((k : ℝ) - δ) := hgrowth
-  -- the trace of the limit polynomial (filled gap G9)
+  -- the trace of the limit polynomial (filled gap)
   have htr : ∀ x, dot x e = 0 → eval x (homogeneousComponent k Q) = eval x Pq :=
     fun x hx => eval_homogeneousComponent_trace_eq hd hΛ hA he hβ ha hk hQ hQR hPq hqA hθ0 hθ1
       hr₁ hM hδ0 hgrowth' hx
@@ -310,7 +310,7 @@ theorem implication_347_halfSpace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     rw [hk1]
     exact tendsto_scalarRms_sub_div_pow he hk' hθ0 hθ1 hr₁ hr₁r hM hδ0 hδ1 hδ₂ hPqh hmemu
       hmemφ hgrowth' hφb
-  -- `(i)_{k−1}`, and `q̃ ∈ Ā_{k−1}(H_e)` agrees a.e. on `H_e` with an element of `Ā_{k−1}` (G3)
+  -- `(i)_{k−1}`, and `q̃ ∈ Ā_{k−1}(H_e)` agrees a.e. on `H_e` with an element of `Ā_{k−1}` ((3.143))
   obtain ⟨pt, hpt, hptb⟩ := Hi _ hA'
   obtain ⟨qt, hqt, hptq, -⟩ :=
     exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace hd hΛ hA he hpt

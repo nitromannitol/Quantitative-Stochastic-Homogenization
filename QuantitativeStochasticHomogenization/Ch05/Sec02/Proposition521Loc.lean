@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, Proposition 5.21 (p. 211), `∇Ψ ∈ W^{-α,∞}_l
 law is bounded, almost surely, on the tests supported in every ball `B_{R+1}` with
 `‖f‖_{W^{α,1}(ℝ^d)} ≤ 1`.
 
-Departure from the printed proof (minor), DEVIATIONS row RD-5.21-ball: the print gets the bound on every ball from
+Departure from the printed proof (minor): the print gets the bound on every ball from
 the bound on `B₁` by translation invariance of the law and a covering by unit balls
 (p. 212); here it comes on each `B_R` directly from the comparison of erratum E-5.21-U
 (`IsGradientGFFLaw.exists_majorant_ball`) with Exercise 5.20 on `B_R`
@@ -27,7 +27,7 @@ variable {d : ℕ} {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
 
 include hd hsym ha in
-/-- **A gradient GFF law is bounded on every ball** (departure from the printed proof (minor), RD-5.21-ball):
+/-- **A gradient GFF law is bounded on every ball** (departure from the printed proof (minor)):
 almost surely, for every `R ∈ ℕ` there is `M` with `|∇Ψ(f)| ≤ M` for every smooth vector test `f`
 supported in `B_{R+1}` with `‖f‖_{W^{α,1}(ℝ^d)} ≤ 1`. -/
 theorem IsGradientGFFLaw.ae_forall_ball_bound {Q : Mat d} (hQ : Q.PosSemidef)

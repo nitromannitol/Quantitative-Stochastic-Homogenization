@@ -823,7 +823,7 @@ with the same order restrictions as for strict ellipticity.
     extra δ is Lemma A.3 (ii) at an exponent above 1 (`heatKernel_energy_below`). The gradient and flux terms are as
     printed. Departure from the printed proof E-4.143-t1 for (4.143) (`t ∈ (0, 1]`, kernel weight `e^{|y|}`), in P4 as for the
     gradient (docstring of `mollifiedEnergy_expWeight_Lp_osBound`). The D6-frac hypothesis is the statement's (entry
-    above; consequence line on the D6-frac row of DEVIATIONS.md). No other DEVIATIONS row.
+    above; consequence line on the D6-frac row of DEVIATIONS.md).
   - The statements assume `1 < Λ`. The separate endpoint proofs above include `Λ = 1`. The route keeps `1 < Λ` only where
     an input needs it: in P2 `ae_integrable_heatKernel_gradFlux`, `heatKernel_gradFlux_decay`,
     `heatKernel_gradFlux_below` (Theorem 4.1 (4.2)-(4.3), through `heatKernel_component_critical` and
@@ -1540,7 +1540,7 @@ for the dual problem. The final proofs supply it through
   entry "The stochastic inputs of Sections 6.3 and 6.4 for `d = 2`" below;
   `theorem_4_1_oscillation_ball_latticeShift`, `proposition_6_2_planar_oscillation_latticeShift`,
   `osBound_corrector_ballOscillation_latticeShift`, `osBound_fluxCorrector_ballOscillation_latticeShift`,
-  `Ch06/Sec04/PlanarCorrectorFields.lean`). Filled gap (no DEVIATIONS row): the
+  `Ch06/Sec04/PlanarCorrectorFields.lean`). Filled gap: the
   per-cube bound behind (6.25) at `d = 2` (p. 252, "By Theorem 4.1, Proposition 6.2 and Lemma A.4", not spelled
   out) uses (4.6) and (6.15), which are printed at centre `0`, at the lattice centre `n` through the `ℤ²`-stationarity
   of the gradient: almost surely `φ_e(τ_n a) = φ_e(a)(· + n) − κ(a)`
@@ -1571,15 +1571,15 @@ for the dual problem. The final proofs supply it through
   `twoScaleXOn_stochastic_bound` (`d ≥ 3`, entry below). Route of that entry with new per-cube bounds: `εn + 2ε□₀`
   rescales to `n + 2□₀ ⊆ B_2(n)` (`cubeMeanL2_sub_le_ball`, factor `π`); the per-cube majorants `corrCubeBound` ((4.6)
   at `n` and (4.7)) and `fluxEntryBound` ((6.15) at `n` and (6.16) twice); Lemma A.4 on the lattice box
-  `|n_i| ≤ ⌈R₀/ε⌉ + 1` (`osBound_weighted_lq_finset_sum`); (6.25) at `max s 1`, then `OsBound.mono_exponent`. Filled gap
-  (no DEVIATIONS row), marked on `exists_osBound_planarCubeBounds`: the per-cube
+  `|n_i| ≤ ⌈R₀/ε⌉ + 1` (`osBound_weighted_lq_finset_sum`); (6.25) at `max s 1`, then `OsBound.mono_exponent`. Filled gap,
+  marked on `exists_osBound_planarCubeBounds`: the per-cube
   bound behind (6.25) at `d = 2` (p. 252, "By Theorem 4.1, Proposition 6.2 and Lemma A.4", not spelled out).
   (4.6) and (6.15) are printed at centre `0` and are used at the lattice centre `n` through the `ℤ²`-stationarity of the
   gradient (the quantity does not see the additive constant; entry "Section 6.4, `d = 2`: (4.6) and (6.15) at the
   lattice centres" above). (4.7) is used once, at `(n, 2) ↔ (0, 1/ε)`. (6.16) is used twice at `r = 1`,
   `(n, 1) ↔ (n, 2)` and `(n, 1) ↔ (0, 1/ε)`, because the single use `(n, 2) ↔ (0, 1/ε)` needs `ε < 1/(2√2)` (printed
   range `r < R/√2`). Every use is inside the printed ranges; the factor `log^{1/2}` by `sqrt_log_le_mul_sqrt_abs_log`.
-  Wider than the print, in the stronger direction (no DEVIATIONS row): every bounded `U` (the print:
+  Wider than the print, in the stronger direction: every bounded `U` (the print:
   `B₁`; at `U = B₁` the constant is `C(s, p, Λ)`, as printed; in general `C` depends on `U` through a coordinate bound
   `R₀`, as the print's `C(s, α, p, U, d, Λ)` of Theorem 6.11, where `X_{ε,p}` is used on `U`) and `Λ ≥ 1` (the print:
   `Λ > 1`).
@@ -2395,8 +2395,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   `t ≥ 1/2`, every datum and `|e| ≤ 1` (`p427_expectation_adaptedHeat_grad`, `Proposition427AdaptedHeat.lean`):
   Step 1 (filled gap) is (3.106) for `Φ` at heat times `s ≥ 1/4` from Lemma 3.23 (one datum, `e ∈ ∂B₁`, `r ≥ 1`)
   by `ae_corrector_ae_eq_correctedField_l417` and linearity, heat times in `[1/4, 1)` by the trivial bound
-  `E ∫ Φ(s, w − y)|∇φ_e(y)| dy ≤ M` (`p427_expectation_heat_grad`, `p427_lintegral_heat_grad_le`); Steps 2-3 (ROUTE
-  DEVIATION, E-4.27-S6) split `Φ^ā(t) = Φ(t/2) ∗ K_t` in the frame `U` (heat times `λ_k t = t/2 + (λ_k − 1/2)t`,
+  `E ∫ Φ(s, w − y)|∇φ_e(y)| dy ≤ M` (`p427_expectation_heat_grad`, `p427_lintegral_heat_grad_le`); Steps 2-3 (departure from the printed proof, E-4.27-S6) split `Φ^ā(t) = Φ(t/2) ∗ K_t` in the frame `U` (heat times `λ_k t = t/2 + (λ_k − 1/2)t`,
   `K_t` the frame Gaussian at heat times `(λ_k − 1/2)t`, `K_t > 0`, `∫ K_t = 1`; `p427_adaptedHeatKernel_split`) and
   use Fubini. Print slip: the chain (p. 188) applies (3.106) to `Φ(t/2)` with `t ≥ r² ≥ 1`,
   i.e. at heat times `≥ 1/2`, below the printed range `r ≥ 1` of Lemma 3.23; hence `t ≥ 1/2` for `Φ^ā(t)` and the
@@ -2522,7 +2521,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   ∫|y||f|))`, the pieces `(1, T)` and `(T, ∞)` with `T = max(r², 4)`. Note: filled gap (E-4.28-f),
   the inner factor of p. 189 needs (4.2) at `√(t/4) ≥ 1`, so the time
   integral is split at `T = max(r², 4)` instead of `r²`; the window `t ∈ (r², max(r², 4))` goes to
-  the printed step of the piece `t < r²` (no DEVIATIONS or ERRATA row). The integrabilities trace to
+  the printed step of the piece `t < r²`. The integrabilities trace to
   the identity of `Remark428Heat.lean` (filled gap E-4.28-f).
   Also `Ch04/Sec06/Remark428Rough.lean` (`d = 2`): for every `t ∈ (0, 1]`,
   `∫ |g (φ_e − Φ(t) ∗ φ_e)| ≤ Z ≤ O_s(K c (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` almost surely
@@ -2967,7 +2966,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   printed route the term `j = M` of `u ∗ Φ(t) = ∑_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t) ∗ F` is the printed display, and the
   terms `j < M` are added. Status: proved (filled
   gap, cited [128]): `besselLift : besselLift_statement d` (`AppD/BesselLift*.lean`, 1953 lines). No printed proof (the book cites [128];
-  not [128, Lemma 5.3.1], E-D.25 (2)), so the route is a filled gap, not a deviation (no DEVIATIONS row). Route: `F = B ∗ u`
+  not [128, Lemma 5.3.1], E-D.25 (2)), so the route is a filled gap, not a deviation. Route: `F = B ∗ u`
   with the Bessel kernel `B = Γ(M)^{−1}∫_0^∞ t^{M−1}e^{−t}Φ(t) dt` (`L¹`), `F`'s derivatives `G_ν = ∂^νB ∗ u`
   through the heat flow of `u`. R1: `‖∂^νΦ(t) ∗ u‖_{L^p} ≤ C N t^{−(|ν|+α)/2}` for `t ≤ 1` (`C N` for `t ≥ 1`) by duality,
   the cutoff bound `|⟨u, ψ⟩| ≤ C N ‖ψ‖_{W^{α,p'}}` for smooth ψ with all derivatives in `L^{p'}` (it is
@@ -4336,7 +4335,7 @@ Notation: `Φ = Φ_{x,r}`, `ξ = -p + ā⁻¹q`, `G_ξ = ξ + ∇φ_ξ` (`lemma4
   (`Ch09/Sec01/SemigroupRegularityOf.lean`); input Proposition E.1 proved (`propositionE1_holds`; supplied in `Ch09/Sec01/InputsSupplied.lean`). Route: P1 Bounds (space-time L¹ of ∇_yP from
   (E.8)); P2 Identity (averaged semigroup identity, the first equality of (9.29)); P3 Continuity; P4 Gradient
   (`semigroupGradient`, weak gradient); P5a ParH1 (H¹_par on cylinders, Cauchy–Schwarz with (9.9)); P5b Equation
-  (superposition of the time-shifted (E.2) columns, Fubini with (E.4)/(E.8)). No printed proof; no deviation row.
+  (superposition of the time-shifted (E.2) columns, Fubini with (E.4)/(E.8)). No printed proof.
 
 ## Section 9.1: Theorem 9.1 and Lemma 9.5 from their inputs (`Ch09/Sec01/Theorem91Of.lean`, `Ch09/Sec01/Lemma95Of.lean`)
 
@@ -4505,7 +4504,7 @@ For (9.40) the bounds are `integrable_heatKernel_mul_grad_sq` in `Lemma99Step1.l
   for every `G a` by uniqueness, `green_bounds_E1_ns`), the slice gradients of `IsGreenFamily`, and `X = X_σ` below. Of
   `IsParabolicGreenRegular`, which the statement's docstring names, only the slice gradients are used. The docstring's
   "`Λ = 1` (`a = Id`), `X ≡ 1`" is not followed: `Λ = 1` is done by widening.
-  No DEVIATIONS row. The scale: `exists_scale_8_19` (`Ch09/Sec02/GreenConvolutionScale.lean`), the scale `X_σ` of Remark 8.14
+  The scale: `exists_scale_8_19` (`Ch09/Sec02/GreenConvolutionScale.lean`), the scale `X_σ` of Remark 8.14
   (pp. 322–323) from the lattice scales of Theorem 8.7 (`exists_lattice_parabolicLipschitzEstimateAbove theorem_8_7`,
   exponent `(σ + d)/2`), `remark_8_14` and `osBound_theorem820Scale` at `p = 1`, as in `theorem87Scale_of_one_lt`. It is
   jointly measurable, `≥ 1`, 1-Lipschitz, `X(y) ≤ O_σ(C₀)`, and (8.24) holds above it almost surely. Only the Theorem 8.7 component of
@@ -4518,7 +4517,7 @@ For (9.40) the bounds are `integrable_heatKernel_mul_grad_sq` in `Lemma99Step1.l
   Steps 3-4 (pp. 330–332), with Lemma 8.2 and (E.8) in place of (8.52) for `R = r√s < √t` (the filled gap at `R < √t/4`; the same tool at radius `≤ √t`) (as in (8.67),
   Remark 8.18, (9.9)) and the balls `B_{√s/4}(z)` for `s < t`. `greenConvolution_8_19_noScale` is the named input (proved below)
   of Step 1 of Lemma 9.19 on `{t′ < X_σ(y)²}` only; on `{t′ ≥ X_σ(y)²}` Step 1 uses `greenConvolution_8_19`, Lemma 8.19 as printed.
-  Status: proved from Proposition E.1 (filled gap; no DEVIATIONS row).
+  Status: proved from Proposition E.1 (filled gap).
   `lemma_8_19_noScale_of : lemma_8_19_noScale_statement` and
   `greenConvolution_8_19_noScale_of : (∀ d Λ, propositionE1_statement d Λ) → greenConvolution_8_19_noScale`
   (`Ch09/Sec02/GreenConvolutionNoScaleOf.lean`), both from `lemma_8_19_noScale_core` (hypotheses: the Green function, the
@@ -4642,7 +4641,7 @@ For (9.40) the bounds are `integrable_heatKernel_mul_grad_sq` in `Lemma99Step1.l
   range `r ∈ [2, ∞)` (p. 124; the print applies it at `r = √s' ≥ 1`):
   `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument of (4.148) with (4.2)
   (pp. 181–182, `aeOsBound_abs_heatAverage_sub_log`) and from `2` to `√(t - 1)` by (4.147),
-  the filled gap marked in `Lemma915Two`'s route table. Printed step proved; inputs (4.147) (`proposition_4_27_h427`), Proposition E.1, Theorem 9.1, Lemma 9.6, (9.3), Remark 4.28 (all proved).
+  the filled gap marked in the step table of `Lemma915Two`. Printed step proved; inputs (4.147) (`proposition_4_27_h427`), Proposition E.1, Theorem 9.1, Lemma 9.6, (9.3), Remark 4.28 (all proved).
 - `QSH.Lemma914.lemma_9_14_of`: `lemma_9_14_statement` from Proposition E.1
   (`propositionE1_statement`), Theorem 9.1 (`theorem_9_1_statement`), Lemma 9.6
   (`lemma_9_6_statement`), (9.3) (`correctorRepresentation_9_3_statement`), Remark 4.28
@@ -4766,7 +4765,7 @@ Its type agrees with the input `h427` of `Lemma914.lemma_9_14_of_estimate_4_147`
 `Λ > 1` and `s ∈ (0, 2)`, with the constant chosen before the law. Each theorem below without
 the suffix `_of_h427` applies the corresponding composition to `proposition_4_27_h427`.
 Theorem 8.20 uses the printed proof of (6.13) and the flux-corrector family described in
-the DEVIATIONS entry “Lemma 3.17, (3.85)-(3.86) as used downstream”.
+the section “Lemma 3.17, Lemma 6.1 and Proposition 6.2: sublinearity of the correctors”.
 
 - `QSH.lemma_9_14_of_h427`, `QSH.lemma_9_14`: `Lemma914.lemma_9_14_of_estimate_4_147 h427`. Status: proved (composition, no step of the book).
 - `QSH.estimate_9_70_of_h427`, `QSH.estimate_9_70`: `estimate_9_70_of_lemma_9_14 (lemma_9_14_of_h427 h427)`. Status: proved (composition, no step of the book).
@@ -4952,8 +4951,8 @@ the DEVIATIONS entry “Lemma 3.17, (3.85)-(3.86) as used downstream”.
     (`hasWeakGradient_univ_repGrad`). "By (E.3) ... applying E.4 once more, after integrating in y": Lemma E.4 for
     `(x, s) ↦ P(s, x, z)` (`isHalfSpaceParabolicSolution_green_fst`, `lintegral_gradX_le_E4`). Radius bookkeeping:
     `B_r ⊂ B_{3r/2} ⊂ B_{2r}`, `(t - r², t) ⊂ (t - 3r²/2, t) ⊂ (t - 2r², t)`, then (E.7) for
-    `s ∈ (t/2, t)` with the shift of the Gaussian centre (`green_sq_le`). No DEVIATIONS row.
-- Filled gaps (no DEVIATIONS rows):
+    `s ∈ (t/2, t)` with the shift of the Gaussian centre (`green_sq_le`).
+- Filled gaps:
   - `H¹_par` on `ℝ^d × [ε, T]` ("since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)", p. 510) rebuilt by Lemma E.4:
     `IsGreenColumn.columnParH1`, `IsGreenColumn.isCauchySolution`.
   - the continuity of `P` in `(t, x, y)` (p. 500) by the semigroup property and (E.30): `continuousOn_green`.
@@ -5208,7 +5207,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   and `lemma_3_32_uniform`. The formulation of Lemma 3.31 keeps the boundary value
   and upper scale restrictions and allows unbounded domains. The null-boundary argument
   is local. The uniform constant is chosen before the boundary point.
-- **The random scale (D1).** The print takes the scale `X` of Remark 3.13, which controls the interior estimates only. The
+- **The random scale.** The print takes the scale `X` of Remark 3.13, which controls the interior estimates only. The
   proof of Lemma 7.15 uses Theorem 3.26, whose random variable is another one, and for `a(·/ε)` the boundary scale at
   `z ∈ ∂U` depends on `ε` through the translate of `a` by `z/ε`. The printed form `theorem_7_7_statement` is stated with a
   scale `X_ε` controlling both (`IsBoundaryLipschitzScale`), for every `ε ∈ (0, 1/2]` and almost every `a` (the printed
@@ -5216,7 +5215,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   Theorem 3.26 at every boundary point with one constant, `theorem_3_26_uniform_statement`, proved as `theorem_3_26_uniform`
   (`boundaryLipschitzScale_exists_of_uniform`; at fixed `d`, `Λ`: `boundaryLipschitzScaleAt_of_theorem326UniformAt`;
   `Ch07/Sec02/BoundaryLipschitzScale.lean`). Theorem 3.26 (Section 3.5) is
-  `QSH.theorem_3_26`. Filled gap (no printed statement or proof; no DEVIATIONS row): the print states Theorem 3.26 at the boundary point `0` with `C(s, γ, U, d, Λ)` (pp. 106–107), and
+  `QSH.theorem_3_26`. Filled gap (no printed statement or proof): the print states Theorem 3.26 at the boundary point `0` with `C(s, γ, U, d, Λ)` (pp. 106–107), and
   the proof of Lemma 7.15, Step 2 uses it at every boundary point ("using this time Theorem 3.26",
   p. 293). `theorem_3_26_uniform_statement` (`theorem326UniformAt`, `Ch03/Sec05/Theorem326Uniform.lean`)
   gives, for `d ≥ 2`, `Λ ≥ 1` (the scale keeps `1 < Λ`), `s ∈ (0, d)`, `γ ∈ (0, 1]` and a
@@ -5393,7 +5392,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
   `IsBoundaryLipschitzScale`. `Y_ε` does not depend on the scale. `1 < Λ` as in Theorem 7.7. The domain is a bounded
   `C^{1,γ}` domain, entering through the boundary scale only, whose existence (`boundaryLipschitzScale_exists_statement`)
   is proved from Theorem 3.26 with one constant at every boundary point (`boundaryLipschitzScale_exists_of_uniform`;
-  entry "The random scale (D1)" in Section 7.2).
+  entry "The random scale" in Section 7.2).
 - **The stochastic input.** `section_7_3_stochastic_input_statement` is not a statement of the book: Section 7.3 uses
   (6.25) (p. 295, "as explained in Remark 6.5") on a neighbourhood of `U` and (6.47) on the layer of `U` at the exponent
   `p'`, for the same correctors, while the Section 6.3 input gives one choice of correctors per set. It bounds
@@ -5533,7 +5532,7 @@ function with values in `[0, ∞]` (`normalizedLqNorm`), `1_{B_1}|G|²` (`indica
 
 ## Section 8.1: Lemma 8.2 (`Ch08/Sec01/Lemma82.lean`, `Ch08/Sec01/TimeMollification*.lean`, `Ch08/Sec01/SliceGradientEstimate.lean`)
 
-- As printed (DEVIATIONS rows "Lemma 8.2" and
+- As printed (DEVIATIONS row
   "Lemma 8.2, step 1"). The proof is the printed proof (pp. 306–307). It does not use the library slice estimate
   `PDE.Parabolic.slice_estimate`. Step 1 is a marked difference of form: the book obtains `∂ₜu ∈ H¹_par` from difference quotients in time, details left to
   the reader (p. 306); here time derivatives are handled by backward mollification in time,
@@ -5746,7 +5745,7 @@ proof on p. 74 transposed) in place of Proposition 3.2. The chain:
     (the print bounds only `∇u`, p. 74).
   - Filled gap (p. 308), step 4 (`section_8_3_caloric_approximation_of_scale_reduction`): the random scale `X_σ^{1/s} ∨ 2`
     (the print: `∨ 1`) since Theorem 8.3 needs `ε = R⁻¹ ≤ 1/2`, and the rate exponent `α = min β 1 / 2` ((8.13) is linear
-    in the rate). Not an erratum; no DEVIATIONS row.
+    in the rate). Not an erratum.
   - Filled gap (p. 74), the homogenized solution carried back to `Q_{R/2}` (`exists_dilate_back_solution`).
 - **(3.14), the interior parabolic Meyers estimate** (`interior_parabolic_meyers : interior_parabolic_meyers_statement`,
   `InteriorParabolicMeyersForm.lean`, from `interior_parabolic_meyers_divergence` in
@@ -6049,6 +6048,9 @@ erratum 8.5-a.
   exchanged, `‖∇_x G(·, x)‖_{L̲²(B_r(y))} ≤ C|y − x|^{1−d}`, which is what "by symmetry" proves. It is not rewritten as
   `∇_y G(x, ·)`, because `G` of (8.50) is not symmetric in `d = 2`. In (8.57) the print's `B_r(y) × B_{r'}(y)` is read
   as `B_r(x) × B_{r'}(y)`.
+- **Erratum 8.5-d ((8.55)).** The printed proof (pp. 327–328) uses the ball `B_{|x−y|}(x)`, which reaches the pole `y`.
+  `green_gradient_le_of_osc` uses instead (3.17) on `B_{¾|x−y|}(x)`, Caccioppoli from `B_r(x)` to `B_{3r/2}(x)`, and the
+  oscillation (8.59) of `G(·, y)` on the annulus `B_{2|x−y|}(y) \ B_{¼|x−y|}(y)`.
 - **Theorem 8.15, joint measurability.** `DxP` is jointly measurable in `(x', y', τ)` and `DDP t` in `(x', y')` for every `t`
   (`Measurable`, not a.e.: (8.53) is at a single time). The printed proof of (8.53) uses Tonelli on products (p. 326);
   `IsParabolicGreenRegular` fixes both only section-wise, and a modification on a product-non-measurable set with null sections
@@ -7284,7 +7286,7 @@ weak derivatives.
   `QSH.proposition_B_11_cube_statement` (`α ∈ (0, 1)`, `U = cube z s`), `QSH.proposition_B_11_statement` (both).
   No printed proof (pp. 468–469 cite [96, Sect. 6.3.4 / 10.2.2]; not available). (i) is proved as
   `QSH.proposition_B_11_one` (`AppB/GraphSlabPoincare.lean`); standard argument, reconstructed, not compared with
-  [96]; no deviation row. Proof: a Lipschitz shear `y ↦ y + γ(y′) e_i` preserves volume and carries `W^{1,p}`
+  [96]. Proof: a Lipschitz shear `y ↦ y + γ(y′) e_i` preserves volume and carries `W^{1,p}`
   with `|DSᵀ| ≤ (2(1 + dL²))^{1/2}` (`AppB/LipschitzShear.lean`); a graph slab (the preimage under the chart
   rotation of a sheared cube) then carries the convex Sobolev–Poincaré inequality
   (`QSH.hasSobolevPoincare_graphSlab`); the cover: compactness of `Ū`, boundary neighbourhoods on which `U`
@@ -7301,9 +7303,9 @@ weak derivatives.
   `C(d) γ_p D |U|^{−1/d}` in unnormalized norms (`QSH.exists_convexSobolevPoincare_explicit`,
   `γ_p = p(d − 1)/(d − p)`), and `D|U|^{−1/d} = 2|B₁|^{−1/d}` on balls, `= √d` on cubes
   (`QSH.two_mul_mul_volume_ball_rpow`, `QSH.sqrt_mul_mul_volume_cube_rpow`); for fixed `p < d` the factor
-  `(d − p)^{1−1/p}` goes into `C₀`; standard argument, reconstructed, not compared with [96]; no deviation row.
+  `(d − p)^{1−1/p}` goes into `C₀`; standard argument, reconstructed, not compared with [96].
   The case `α < 1` (cubes): `QSH.remark_B_12_cube`; the full remark: `QSH.remark_B_12` (`AppB/RemarkB12Cube.lean`).
-  Proof here: standard argument, reconstructed, not compared with [96]; no deviation row. The
+  Proof here: standard argument, reconstructed, not compared with [96]. The
   α-uniform fractional Sobolev inequality on `ℝ^d` (`QSH.fractionalSobolev_uniform`, `AppB/FracSobolevUniform.lean`)
   from the near-increment lemma (`AppB/FracNearIncrements.lean`), the two-set lemma (`AppB/FracTwoSet.lean`) and the
   isocapacitary inequality (`AppB/FracCapacity.lean`); the uniform `L^p` Poincaré inequality on cubes
@@ -7851,7 +7853,7 @@ side is $O(L^{-2})$.
   nets, with ⟨u, χ(Φ_ρ ∗ G)⟩ = ∫ Σᵢ Gᵢ(x)⟨u, (χΦ_{x,ρ})eᵢ⟩ dx (by Riemann sums on aℤ^d, in W^{m,2}(B_{R+1})); so a set
   bounded in H^{−m}(B_{R+1}) is totally bounded in H^{−γ}(B_R); then (`hMinusLoc_isCompact_closure`) total
   boundedness for the metric of reading R3 by these nets on B_{n+1}, n ⩽ N, and the tail 2^{−N}, and compact closure by
-  completeness (`hMinusLoc_completeSpace`); no deviation row. The continuity part of the embedding,
+  completeness (`hMinusLoc_completeSpace`). The continuity part of the embedding,
   ‖u‖_{H^{−γ}(B_R)} ⩽ ‖u‖_{H^{−m}(B_R)} for m ⩽ γ (`negSobolevBallNorm_anti`), is a step of the same gap.
 - **Theorem 5.32, tightness in `H^{−γ}_loc`** (`rescaledCorrector_outside`, `osBound_chebyshev`,
   `Ch05/Sec05/Theorem532Tight.lean`; `rescaledCorrectorField_tight`, `Ch05/Sec05/Theorem532Compact.lean`): Filled gap:
@@ -7861,7 +7863,7 @@ side is $O(L^{-2})$.
   (`osBound_chebyshev`) is the printed one, in the exponential form of the tail of Lemma A.1 (p. 456).
   Here m = ⌊d/2⌋ + 1 is the printed γ′ ∈ (d/2, γ) taken as an integer, and M = C(1+|e|)/ε; the bound is
   uniform in r > 2.
-- **Erratum E-Wloc-half** (p. 496, the remark on the two definitions of W^{α,p}_loc; minor; no DEVIATIONS row). p. 496: the two
+- **Erratum E-Wloc-half** (p. 496, the remark on the two definitions of W^{α,p}_loc; minor). p. 496: the two
   definitions of W^{−α,p}_loc agree except at α − ⌊α⌋ = 1/p (shown for p = 2, half-integer α); the book uses the second
   (multiplier) form; Lean reads H^{−γ}_loc with integer radii, which implies the second. The example (a log
   cutoff, k = 0, near one boundary point of B_r): g_n = 0 for dist ⩽ n^{−2}, g_n = log(n² dist)/log n for
@@ -7936,7 +7938,7 @@ side is $O(L^{-2})$.
   L(χΦ(ε, · − x))` is in `L²`; the interchange `map_eq_integral_of_apply_eq_integral` with the test weight `f` and with the
   Gaussian weight `Φ(s, y − ·)` (semigroup) gives `∫ u_ε f = L(χ(Φ(ε) ∗ f))` and `Φ(s) ∗ u_t = u_{t+s}`; the endpoint lemma
   `abs_integral_mul_le_heatTimeIntegral_of_norm_le`; then `ε → 0` through the finitely many derivative norms bounding `L`
-  on `𝓓_{B̄₂}` and `|Φ(ε) ∗ φ − φ| ≤ ε sup|Δφ|` (the heat equation). No DEVIATIONS row.
+  on `𝓓_{B̄₂}` and `|Φ(ε) ∗ φ − φ| ≤ ε sup|Δφ|` (the heat equation).
   Step 1, (5.52) ⟹ (5.50), and Step 3, (5.56) ⟹ (5.51): the print cites B.13, which does not cover this case.
   Our route: the first inequality of (D.2) at p = ∞ through the endpoint lemma
   `abs_integral_mul_le_heatTimeIntegral_of_norm_le`. It needs no embedding W^{α,1}(ℝ^d) → W^{α',p'}(ℝ^d).
@@ -8208,11 +8210,11 @@ side is $O(L^{-2})$.
   `QSH.theorem_8_20_of_E1 : (∀ d Λ, propositionE1_statement d Λ) → theorem_8_20_statement` with
   `theorem_8_20_of_scaleInputs`. No route change of its own; inputs: (3.85) from the printed Lemma 3.17 (`exists_corrector_bounds`), (6.13) by the printed
   route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`); for the printed flux construction
-  see the DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used downstream'. The next step supplies `propositionE1_statement`.
+  see the section “Lemma 3.17, Lemma 6.1 and Proposition 6.2: sublinearity of the correctors”. The next step supplies `propositionE1_statement`.
 - **Theorem 8.20 proved** (`Ch08/Sec06/Theorem820Proved.lean`): `QSH.theorem_8_20 : theorem_8_20_statement`
   is `theorem_8_20_of_E1 propositionE1_holds` (Proposition E.1 proved in `AppE/PropositionE1Holds.lean`). No
-  open input; no route change of its own; (3.85) and (6.13) as printed (see above), with the known inputs of the DEVIATIONS row
-  'Lemma 3.17, (3.85)-(3.86) as used downstream'.
+  open input; no route change of its own; (3.85) and (6.13) as printed (see above), with the known inputs described in
+  the section “Lemma 3.17, Lemma 6.1 and Proposition 6.2: sublinearity of the correctors”.
 
 ## Section 8.6: Lemmas 8.24 and 8.25, proofs (`Ch08/Sec06/Lemma824*.lean`, `Ch08/Sec06/Lemma825*.lean`)
 
@@ -8759,7 +8761,7 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `R/(4N)`); the normal derivatives by the equation (`scalarRms_tangentialDeriv_le_of_tangential`); the smooth
   representative (filled gap: Weyl's lemma, `exists_contDiffOn_of_constant`). Filled gap: Morrey (box Sobolev): Morrey's
   inequality for sufficiently large m (p. 109) in the form of the Sobolev inequality on boxes and Cauchy–Schwarz,
-  `m ⩾ d` (no DEVIATIONS row).
+  `m ⩾ d`.
   Status: as printed; filled gap: Morrey (box Sobolev).
 
 ## Section 3.5: Lemma 3.29 (`Ch03/Sec05/Boundary*.lean`, `Ch03/Sec05/Lemma329*.lean`)
@@ -8989,7 +8991,7 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `implication_348_halfSpace` at `r₀ = max(X_I, X_II, X₅₀, H)` (the book's `r₀ = H ∨ X_s`; `H` deterministic for
   the smallness conditions, `exists_scale_rpow_le_three`; `osBound_max`, `osBound_of_le_const`), with
   `δ ⩽ min(δ_I, δ_II, δ₀)`; `(ii)_k` is used for `p ∈ Ā_k⁰ ⊆ Ā_k(H_e)` with its trace clause at `q = p`. The filled gap
-  of the previous row (stated in the docstring); no DEVIATIONS row.
+  of the previous row (stated in the docstring).
 - **Theorem 3.38, the (3.49)-analogue on `H_e` with boundary data** (`Ch03/Sec05/Theorem338Implication349Data.lean`,
   `Theorem338Implication349Replacement.lean`, `Theorem338Implication349Psi.lean`, `Theorem338Implication349.lean`,
   namespace `QSH.HalfSpace349`), pp. 93–94 and
@@ -9000,7 +9002,7 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `exists_fieldReplacement`, `step_ext`, `scalarRms_le_of_ext_trace` (the step of (3.146)⁰ at degree 0, iterated),
   `exists_psi_data` ((3.74) with the data term), `exists_phi_of_psi` ((3.49) as printed, (3.75) with the data
   term; `π_{k+1} q_ψ = 0` on `∂H_e` by `HalfSpace358.eval_homogeneousComponent_trace_eq` at degree `k + 1`).
-  Filled gap: the (3.49)-analogue with boundary data (stated in the docstrings); no DEVIATIONS row.
+  Filled gap: the (3.49)-analogue with boundary data (stated in the docstrings).
 - **Theorem 3.38 with one scale, the per-field pieces** (`Ch03/Sec05/Theorem338UniformScale.lean`, namespace
   `QSH.HalfSpace358`), p. 83 and pp. 85–87 via p. 117: `SIh`, `SIIh` (with the trace clause),
   `SIIIph` (zero data), `SIIIh` (the frozen (3.149) body) above a deterministic `r₀`, as the model's `SI`,
@@ -9017,7 +9019,7 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   `H50_zeroTrace_halfSpace`, `equation_3_52_halfSpace`; `osBound_max`); for a.e. `a` and every `k`: `SIh`, `SIIh`
   and, for `k ⩾ 1`, `SIIIh` above `X`. Key induction `key_halfSpace` with `ii_succ_at_halfSpace`,
   `implication_347_halfSpace`, `implication_348_halfSpace`; `(iii)_k` by `implication_349_halfSpace`; enlargement
-  below `H(k)` (E-T38c-enlarge, as in the previous row). No other DEVIATIONS row.
+  below `H(k)` (E-T38c-enlarge, as in the previous row).
 - **Theorem 3.38, (3.150) on `H_e`, the quotient step** (`Ch03/Sec05/Theorem338Dimension.lean`, namespace
   `QSH.HalfSpace358`), p. 94 via p. 117, as the model `Theorem38DimensionInduction`:
   `DegreeRelHalf` (`u ∈ A_k(H_e)`, `p` the degree-`k` part of some `P ∈ Ā_k`, `R^{−k}‖u − P‖_{L̲²(E_R)} → 0`);
@@ -9045,7 +9047,6 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   3.36), the base case `k = 0` with constant data, the trace of the Step 4 polynomial, the (3.49)-analogue with
   boundary data, and a polynomial vanishing a.e. on a nonempty open set is `0`; departure from the printed proof E-T38c-enlarge
   (constants `C(s, k, d, Λ)`, factors `H^{d/2+k}`, `H^{d/2+k+1}`; DEVIATIONS rows E-T38c-enlarge and Theorem 3.38).
-  No other DEVIATIONS row.
 - **Lemma 3.37** (`Ch03/Sec05/Lemma337.lean`), p. 116: `halfBall_step_sub_poly` (Lemma 3.35 at
   radius `r/2` applied to `w_r − p` with data `g − p`, p. 116), `lemma337_real` (the triangle inequality with
   (3.145) at `t = θr`, `θ = (4M)^{−2/α}`, p. 116; `iteratedHolderSeminorm_mono` passes from `B_{r/2}` to `B_r`),
@@ -9102,7 +9103,7 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
   Theorem 3.26 at U = H_e (pp. 106–107, 114), is not in the library (the library statement has U bounded,
   E-3.26-bounded, whose counterexample needs a non-flat boundary at large scales); it is proved here for H_e with
   constant data by the printed proof of Theorem 3.26 (Lemma 3.31 at H_e and the Lemma 3.32 iteration with the flat
-  decay of Lemma 3.30). No DEVIATIONS row.
+  decay of Lemma 3.30).
   `QSH.HalfSpace338.theorem_3_26_halfSpace`: (3.114) with `g = c`, `ε = 1`: `C(s, d, Λ)`, `C_X` before `e` and the law,
   `X = max(X_{3.31}, H) ⩽ O_s(C_X)` (quantifiers as `statementIIIPrime_zero`); for a.e. `a`, `R ⩾ X`, `a`-harmonic
   `u ∈ H¹(E_R)` with `u = c` on `B_R ∩ ∂H_e`, `r ∈ [X, R]`: `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C R⁻¹ ‖u − c‖_{L̲²(E_R)}`.
@@ -9133,8 +9134,8 @@ at `|z − x| = √T`, `T = t + s`. Notation: `A(z) = Q(t′, z, y) − Q(T, x, 
 - **(3.53) on a family of sets; (3.46) on half balls for homogeneous `q`** (`Ch03/Sec05/Implication346HalfSpaceStep.lean`),
   namespace `QSH.HalfSpace346`: `Family353 E k q D` (the facts on the sets `E_r` used by the
   library proof of (3.53): monotone, `‖q‖_{L̲²(E_{tr})} = t^k ‖q‖_{L̲²(E_r)}`, doubling `‖f‖_{E_r} ⩽ D ‖f‖_{E_{2r}}`,
-  `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: (B1), (B2), (B4) and
-  `bound_353` (pp. 85–86) for such a family, step by step (a generalization of the ball proof, which
+  `q ∈ L²(E_r)`); `Family353.increment_le/correction_small/correction_large/bound_353`: the bound on the increment `w_m`, the
+  correction on the smaller set, the growth of a correction, and `bound_353` (pp. 85–86) for such a family, step by step (a generalization of the ball proof, which
   uses the balls only through these facts; the library `bound_353` keeps its own proof); `family353_halfBall`:
   the half balls `B_r ∩ H_e` are a family with `D = 2^{d/2}` (`H_e` a cone).
   `implication_346_homogeneous_halfSpace`: `implication_346_homogeneous` (pp. 85–87) on half balls,

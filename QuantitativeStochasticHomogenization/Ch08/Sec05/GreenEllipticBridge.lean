@@ -9,7 +9,7 @@ import EllipticRegularity.Parabolic.WeakSlice.Result
 # The elliptic Green function `G = ellipticGreenOf P` and the hypotheses of Theorem 8.16 (`d ≥ 3`)
 
 Armstrong–Kuusi–Mourrat, Section 8.5, (8.49) and the identification `∇G = ∫_0^∞ ∇_x P dt`
-(p. 324). Plan task M10 (part a).
+(p. 324).
 
 For `d ≥ 3`, `G(x, y) = ∫_0^∞ P(t, x, y) dt` and `DG(x, y) = ∫_0^∞ ∇_x P(t, x, y) dt`. The analytic
 input is a weighted space-time bound on annuli `A = B_M(y) \ B_δ(y)` around the pole,

@@ -341,7 +341,7 @@ theorem IsW2p.comp_of_jacobian {p : ℝ≥0∞} (hp : 1 ≤ p) {O V : Set (Vec d
 
 /-! ## `W^{2,2}` under `Ψ` -/
 
-/-- **Transport of `W^{2,2}` by `Ψ = Φ⁻¹`** (H5c): if `u ∈ W^{2,2}(V)` for an open
+/-- **Transport of `W^{2,2}` by `Ψ = Φ⁻¹`** : if `u ∈ W^{2,2}(V)` for an open
 `V ⊆ {(Qx)' ∈ W}`, the slopes of `γ` are bounded by `M` and `L`-Lipschitz on `W`, then
 `u ∘ Ψ ∈ W^{2,2}(Φ(V))` with gradient `DΨᵀ (∇u ∘ Ψ)` and
 `‖u ∘ Ψ‖ ≤ (1 + d²(1+M) + d⁴(1+M)² + d³L) ‖u‖`. -/
@@ -449,7 +449,7 @@ theorem HasWeakGradient.comp_chartFlatten {Q : Mat d}
   rw [e]
   exact h2
 
-/-- **Transport of `W^{2,2}` by the flattening `Φ`** (H5c): if `w ∈ W^{2,2}(O)` for an open
+/-- **Transport of `W^{2,2}` by the flattening `Φ`** : if `w ∈ W^{2,2}(O)` for an open
 `O ⊆ {y' ∈ W}`, the slopes of `γ` are bounded by `M` and `L`-Lipschitz on `W`, then
 `w ∘ Φ ∈ W^{2,2}(Φ⁻¹(O))` with gradient `DΦᵀ (∇w ∘ Φ)` and
 `‖w ∘ Φ‖ ≤ (1 + d²(1+M) + d⁴(1+M)² + d⁴L) ‖w‖`. -/

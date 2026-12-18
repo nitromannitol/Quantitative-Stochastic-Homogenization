@@ -346,7 +346,7 @@ form `∫_U ∇ψ·(a(·/ε)∇u^ε - aBar ∇u) = 0` for every `ψ ∈ H¹(U)`,
 (`neumannTwoScaleX`), `X^S_ε` the layer norm of the flux correctors (`boundaryLayerFluxX`).
 
 Differences with the print: the print gives no proof (Exercise 6.16); the random variable is the
-one of the route of the plan (the field `a^ε ∇w^ε - aBar ∇u - F^ε` is the row divergence of the
+one of the following route (the field `a^ε ∇w^ε - aBar ∇u - F^ε` is the row divergence of the
 skew field `M = ε ∑_k (ζ_ε ∗ ∂_k u) S^ε_{e_k}`, cut off near `∂U` with the cutoff of (6.41)), and
 its bound (6.37) is `theorem_6_15_random_statement`; `X_{ε,p}` on `U` and the factor
 `1 + X_{ε,p}` as in `theorem_6_11_statement`. -/

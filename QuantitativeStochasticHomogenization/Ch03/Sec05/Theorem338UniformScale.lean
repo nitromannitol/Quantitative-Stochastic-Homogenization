@@ -8,8 +8,8 @@ Theorem 3.8"), the pieces of the proof of Theorem 3.8 with one exponent and one 
 (p. 83, model `theorem_3_8_uniform`, Ch03/Sec03/Theorem38UniformScale.lean) on the half
 balls `E_r = B_r ∩ H_e`, for one coefficient field above a deterministic radius `r₀`:
 
-* `SIh`, `SIIh`, `SIIIph`, `SIIIh`: `(i)_k`, `(ii)_k` (with the trace clause of the filled gap
-  G9), `(iii')_k` (zero data, zero-trace corrections, G9) and the frozen `(iii)_k` (3.149) above
+* `SIh`, `SIIh`, `SIIIph`, `SIIIh`: `(i)_k`, `(ii)_k` (with the trace clause of the filled gap),
+  `(iii')_k` (zero data, zero-trace corrections) and the frozen `(iii)_k` (3.149) above
   `r₀`, as the model's `SI`, `SII`, `SIIIp`, `SIII`; the mono lemmas in `r₀` and the constant.
 * `level_zero_halfSpace`: `k = 0`, from the per-field conclusions of
   `HalfSpace338.statementI_zero` and `HalfSpace338.statementIIIPrime_zero` (as the model's
@@ -48,7 +48,7 @@ def SIh (a : CoefficientField (n + 1) Λ) (A : Mat (n + 1)) (e : Vec (n + 1)) (k
       C * R ^ (-δ) * scalarRms volume (ball 0 R ∩ halfSpace e) p
 
 /-- `(ii)_k` on half balls for one coefficient field above a deterministic radius `r₀`, with the
-trace clause of the filled gap G9 (as `HalfStatementII`): the solution has the trace of every
+trace clause of the filled gap (as `HalfStatementII`): the solution has the trace of every
 `q ∈ Ā_k` with `p = q` a.e. on `H_e`. -/
 def SIIh (a : CoefficientField (n + 1) Λ) (A : Mat (n + 1)) (e : Vec (n + 1)) (k : ℕ)
     (r₀ C δ : ℝ) : Prop :=
@@ -59,7 +59,7 @@ def SIIh (a : CoefficientField (n + 1) Λ) (A : Mat (n + 1)) (e : Vec (n + 1)) (
       C * R ^ (-δ) * scalarRms volume (ball 0 R ∩ halfSpace e) p
 
 /-- `(iii')_k` on half balls for one coefficient field above a deterministic radius `r₀`: zero
-data and zero-trace corrections (the body of `HalfStatementIIIPrime`, filled gap G9). -/
+data and zero-trace corrections (the body of `HalfStatementIIIPrime`, filled gap). -/
 def SIIIph (a : CoefficientField (n + 1) Λ) (e : Vec (n + 1)) (k : ℕ) (r₀ C δ : ℝ) : Prop :=
   ∀ R : ℝ, r₀ ≤ R → ∀ w, IsSolutionHalfBall a e R (fun _ => 0) w →
     ∃ φ ∈ halfSpaceGrowthSpace a e k,
@@ -133,7 +133,7 @@ theorem siiih_mono {a : CoefficientField (n + 1) Λ} {e : Vec (n + 1)} {k : ℕ}
 /-- **The base case above `X ⩾ X₀`** (the model's `level_zero`), from the per-field conclusions
 of `HalfSpace338.statementI_zero` (`h1`) and `HalfSpace338.statementIIIPrime_zero` (`h3`, used
 with the data `c = 0` and the correction `φ = 0`); `(ii)₀` as in `halfStatements_zero`: `p = q`
-a.e. on `H_e` with `q ∈ Ā_0` constant (G3), and `u = q`. -/
+a.e. on `H_e` with `q ∈ Ā_0` constant ((3.143)), and `u = q`. -/
 theorem level_zero_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) {A : Mat (n + 1)}
     (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)} (he : euclideanNorm e = 1)
     {a : CoefficientField (n + 1) Λ} {X₀ X C₀ δ : ℝ} (hX : X₀ ≤ X) (hX1 : 1 ≤ X)
@@ -184,9 +184,9 @@ theorem level_zero_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) {A : Mat (n + 1
 deterministic core of `statementII_succ_halfSpace`): `(i)_k`, `(ii)_k` and `(iii')_k` above `r₀`,
 with `C₁ r₀^{-δ} ⩽ ½` and (3.52) for `k + 1` above `r₀`, give `(ii)_{k+1}` above `r₀`; the
 constant is chosen before the coefficient field. Step by step as `statementII_succ_halfSpace`:
-`p = q` a.e. on `H_e` with `q ∈ Ā_{k+1}` (G3), `q` = (part of degree `⩽ k`, by `(ii)_k`) +
+`p = q` a.e. on `H_e` with `q ∈ Ā_{k+1}` ((3.143)), `q` = (part of degree `⩽ k`, by `(ii)_k`) +
 (part of degree `k + 1`, by `implication_346_homogeneous_halfSpace` and `dyadic_bound`), the sum
-by `sum_bound`; the trace of the sum is `q` (G9). -/
+by `sum_bound`; the trace of the sum is `q`. -/
 theorem ii_succ_at_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) (k : ℕ) {δ C₁ C₂ C₃ C₅₂ : ℝ}
     (hδ0 : 0 < δ) (hδ2 : δ ≤ 1 / 2) (hC₁ : 0 ≤ C₁) (hC₂ : 0 ≤ C₂) (hC₃ : 0 ≤ C₃)
     (hC₅₂ : 0 ≤ C₅₂) :

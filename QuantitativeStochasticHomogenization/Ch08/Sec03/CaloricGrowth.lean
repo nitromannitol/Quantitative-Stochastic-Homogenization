@@ -34,7 +34,7 @@ Proved here:
   `β₁ + … + β_d ≤ k`, the parabolic degree.;
 * the caloric polynomials of degree at most `k` lie in the growth space `A_k(Q_∞)` of
   `Ch08/Sec04/Statements.lean` (`caloricPolys_subset_caloricGrowthSpace`): they solve the equation
-  on every cylinder (the input `caloricPolys_weakSolution_statement`, row T3, taken as a
+  on every cylinder (the input `caloricPolys_weakSolution_statement`, taken as a
   hypothesis) and `|p| ≤ C r^k` on `Q_r` for `r ≥ 1` (`abs_evalSpaceTime_le`,
   `tendsto_caloricPolys_growth`).
 -/
@@ -1218,7 +1218,7 @@ theorem tendsto_caloricPolys_growth {A : Mat d} {k : ℕ} {p : Vec d × ℝ → 
 
 /-- **`Ā_k ⊆ A_k(Q_∞)`** for the constant coefficient field `A` (p. 319, (8.31)): a
 caloric polynomial of parabolic degree at most `k` is a weak solution on every cylinder `Q_R`
-(the input `caloricPolys_weakSolution_statement`, row T3) and grows like `r^k`. -/
+(the input `caloricPolys_weakSolution_statement`) and grows like `r^k`. -/
 theorem caloricPolys_subset_caloricGrowthSpace (hT3 : caloricPolys_weakSolution_statement d)
     {Λ : ℝ} (A : Mat d) (hA : A.transpose = A) (hA0 : ∀ ξ, euclideanSq ξ ≤ dot ξ (A.mulVec ξ))
     (hA1 : ∀ ξ, dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) (k : ℕ) :

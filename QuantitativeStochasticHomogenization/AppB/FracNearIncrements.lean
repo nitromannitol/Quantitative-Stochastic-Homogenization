@@ -483,7 +483,7 @@ theorem lintegral_ball_incrementEnergy_le :
 
 /-- **Lemma 2 of the route, in exact form** (polar coordinates):
 `∫_{|h| ≥ ρ} |h|^{−d−σ} = d ω_d ρ^{−σ}/σ` for `ρ, σ > 0`. The route's lower bound
-`c(d) ρ^{−σ}/σ` (route §2), here with `c(d) = d ω_d`, and the tail bound of the route's Lemma 9,
+`c(d) ρ^{−σ}/σ`, here with `c(d) = d ω_d`, and the tail bound of the route's Lemma 9,
 are both this identity: its uses are `.ge` in Lemma 3 (b) (at `σ = αp`, where `1/σ` gives the
 factor `α`) and `.le` in Lemma 9. -/
 theorem lintegral_tail_euclideanNorm_rpow_eq :

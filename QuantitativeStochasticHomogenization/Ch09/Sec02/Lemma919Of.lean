@@ -38,7 +38,7 @@ namespace Lemma919
 replaced by correctors with continuous, jointly measurable potentials (`exists_continuous_transfer`,
 filled gap).
 
-It rests on these route deviations and filled gaps (DEVIATIONS.md, CORRESPONDENCE.md):
+It rests on these departures from the printed proof and filled gaps (DEVIATIONS.md, CORRESPONDENCE.md):
 * erratum L919-S2 (Step 2: the near/far split of the first pointwise display, `B̄` filled gap, the
   `x − y` print slip) in `display_9_102`;
 * erratum L919-tau (the cut-off `τ` for `s ∈ [1, 2)`) in `lemma_9_19_short`;

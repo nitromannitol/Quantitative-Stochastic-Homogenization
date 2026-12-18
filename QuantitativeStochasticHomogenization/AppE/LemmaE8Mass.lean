@@ -16,7 +16,7 @@ Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 509: "We test the equation f
   from the weighted gradient bound of (E.35) (`|∇u_δ| ⩽ ½(ψ²|∇u_δ|² + ψ⁻²)`, and `ψ⁻²` is bounded
   on the layer `R/2 ⩽ |x| < R`).
 
-ROUTE: book Step 4 | the same test (with `ζ_R²`, `R` fixed while `δ → 0`, then `R → ∞`; the book
+Book Step 4 | the same test (with `ζ_R²`, `R` fixed while `δ → 0`, then `R → ∞`; the book
 takes `R = 1/δ`), the gradient term bounded by (E.35) instead of (E.31) for `u_δ` | same idea.
 Filled gap: the book's interchange of the limit `δ → 0` with the test at `R = 1/δ`; here `R` is
 fixed while `δ → 0`, then `R → ∞`, and the flux is bounded by (E.35).

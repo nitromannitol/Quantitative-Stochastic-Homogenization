@@ -21,7 +21,7 @@ Section 7.1, Lemma 7.6, Steps 1 and 2.
 For a scale function `ρ`, a function `u` with weak gradient `g` on `B_1` and `x ∈ B_{7/8}`, the
 function of Step 1 is
 `f(x) = max_{r ∈ [ρ(x) ∧ 1/8, 1/8]} r⁻¹ ‖u - (u)_{B_r(x)}‖_{L̲²(B_r(x))} + ‖∇u‖_{L̲²(B_1)}`
-(`lemma76F`). The ranges are those of the corrected plan: the radii are at most `1/8`, so that
+(`lemma76F`). In the ranges, the radii are at most `1/8`, so that
 `B_r(x) ⊆ B_1` for `x ∈ B_{7/8}`; the radii above `1/8` of the print are covered by the additive
 term `‖∇u‖_{L̲²(B_1)}` in (7.20) and (7.21). The function does not depend on the ball `B_{1/4}(z)`
 on which Lemma 7.2 is applied.

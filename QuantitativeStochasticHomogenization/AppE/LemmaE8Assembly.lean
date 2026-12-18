@@ -28,7 +28,7 @@ namespace E8
 
 variable {d : ℕ}
 
-/-- **Lemma E.8 at the pole `0` with the sequence of Step 1** (R1): the constants `β`, `C`, `C'`
+/-- **Lemma E.8 at the pole `0` with the sequence of Step 1**: the constants `β`, `C`, `C'`
 are chosen before the coefficient field `a`; for each `a`, the sequence `u_{δ_k}` of Step 1
 converges to `u`, and `(u, Du)` satisfies every clause of Lemma E.8 at the pole `0` (the body of
 `lemmaE8_statement` with `y = 0`). -/

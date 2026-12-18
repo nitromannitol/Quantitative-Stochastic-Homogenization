@@ -459,7 +459,7 @@ theorem parabolic_statements_all {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s
     have hI' := parabolicStatementI_succ hΛ hs H50 hI hII'
     exact ⟨hI', hII', parabolicStatementIIIPrime_of hΛ hs H50 hI' hII'⟩
 
-/-- **Theorem 8.12 for every `k`** (per-`k` form, D1 of the plan): under the case `k = 0`, the
+/-- **Theorem 8.12 for every `k`** (per-`k` form): under the case `k = 0`, the
 parabolic (3.50) and (3.52) above a random scale and the deterministic (3.46), the statements
 `(i)_k`, `(ii)_k` and `(iii)_k` (`parabolicStatementI`, `parabolicStatementII`,
 `parabolicStatementIII`) hold for every `k`; `(iii)_k` by (3.49) from the statements for `k + 1`. -/

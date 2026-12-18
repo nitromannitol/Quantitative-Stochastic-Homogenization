@@ -43,7 +43,7 @@ namespace QSH
 
 /-- **Theorem 8.16 for `G = ellipticGreenOf P`, `d ≥ 3`**, (8.55)-(8.57) with `DG = greenGradOf DxP`
 and `DDG = greenMixedOf DDP`: `theorem_8_16` with its `DG`/`DDG` clauses and joint measurability
-discharged by the M10 bridges. The constant is that of `theorem_8_16`. Open inputs (named
+discharged by the bridges of `GreenEllipticBridge.lean` and `GreenEllipticBridgeMixed.lean`. The constant is that of `theorem_8_16`. Open inputs (named
 hypotheses, see the module docstring): the joint measurability of `∇ₓP` and `∇_y∇ₓP`,
 `MixedTimeSq`, `MixedTimeWeighted` and (E.8). -/
 theorem theorem_8_16_ellipticGreenOf (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd : 2 < d) (hΛ : 1 ≤ Λ)

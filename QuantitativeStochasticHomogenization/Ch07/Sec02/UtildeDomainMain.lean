@@ -10,23 +10,23 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.Statements
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 proof of Lemma 7.15, the choice of the domain `Ũ` (p. 291). Filled gap
 (p. 291): the print gives no construction of `Ũ`. This module assembles the
-construction (route §2.4-2.5) and proves `lemma715Domain_exists_statement` (`Statements.lean`).
+construction and proves `lemma715Domain_exists_statement` (`Statements.lean`).
 
-* The push-in `G` of `PushIn.lean` (row U4), with the smooth level set `S`.
-* The cut (row U5, `exists_transversal_sphere`): the unit normal `n = ∇ρ_ε / |∇ρ_ε|` is
+* The push-in `G` of `PushIn.lean`, with the smooth level set `S`.
+* The cut (`exists_transversal_sphere`): the unit normal `n = ∇ρ_ε / |∇ρ_ε|` is
   differentiable near `S` (`differentiableAt_unitNormal`), so there is a centre `c`, `|c| < 1/64`,
   such that the sphere `∂B_{27/32}(c)` meets `S` at an angle `θ₀ > 0` (`exists_sphere`).
 * The angle near `T = S ∩ ∂B_{27/32}(c)`: by compactness, there is `ε₀ > 0` such that every point
   of `Ū ∩ B̄_1` with `|G|, |ψ| < 2ε₀`, `ψ = |x - c|² - (27/32)²`, lies in an open set around `T`
   where the angle bound still holds (`exists_eps`, `AngleNbhd`).
-* The smooth maximum (row U6): `H = smax_η(G, ψ)` with `η = min(1/32, ε₀)` (`Hfun`). Its
+* The smooth maximum: `H = smax_η(G, ψ)` with `η = min(1/32, ε₀)` (`Hfun`). Its
   properties: `{H < 0} ⊆ U ∩ B_{55/64}`, `{H < 0} = U` on `B_{25/32}`, and `∇H ≠ 0` at the boundary
   points of `{H < 0}` (`gradient_Hfun_ne_zero`). The case analysis is that of
   `gradient_smoothMax_ne_zero`, with `∇ψ ≠ 0` needed only where `ψ = 0`
   (`gradient_smoothMax_ne_zero'`, the bridge lemma).
-* The charts (row U7, `exists_levelSet_oneSidedChart`), with `H` `C^{1,γ}` near every point
+* The charts (`exists_levelSet_oneSidedChart`), with `H` `C^{1,γ}` near every point
   (`isCkAlphaOn_one_comp`: a smooth function after a `C^{1,γ}` one).
-* The assembly (row U8, `UtildeDomain.isUtildeDomain_of_level`) and the statement
+* The assembly (`UtildeDomain.isUtildeDomain_of_level`) and the statement
   (`lemma715Domain_exists`). In dimension `0`, `Ũ = U`.
 
 Euclidean balls are `originBall`/`ball`. `Metric.ball` on `Vec d` (a sup-norm cube) appears only
@@ -266,7 +266,7 @@ theorem gradient_G_eq {x : Vec d} (hx : 13 / 16 < euclideanNorm x) :
   funext k
   simp only [gradient, coordinateDerivative, hev.fderiv_eq, fderiv_add_const]
 
-/-- **The cut (row U5).** A centre `c`, `|c| < 1/64`, and an angle `θ₀ > 0` such that at every
+/-- **The cut.** A centre `c`, `|c| < 1/64`, and an angle `θ₀ > 0` such that at every
 point `p` of `S ∩ ∂B_{27/32}(c)`, `∇ρ_ε(p) · (p - c) ≥ -(1 - 2θ₀) (27/32) |∇ρ_ε(p)|`. -/
 theorem exists_sphere : ∃ c : Vec d, euclideanNorm c < 1 / 64 ∧ ∃ θ₀ : ℝ, 0 < θ₀ ∧
     ∀ p ∈ P.S, euclideanSq (p - c) = (27 / 32) ^ 2 →
@@ -306,7 +306,7 @@ def AngleNbhd (c : Vec d) (θ ε₀ : ℝ) : Prop :=
     13 / 16 < euclideanNorm x ∧ 1 / 4 < euclideanNorm (gradient P.ρε x) ∧
       0 < angleFn P.ρε c θ x
 
-/-- **The angle near `T` (route §2.4, by compactness).** The open set `O'` where `|x| > 13/16`,
+/-- **The angle near `T` (by compactness).** The open set `O'` where `|x| > 13/16`,
 `|∇ρ_ε| > 1/4` and the angle function (with `θ ≤ θ₀`) is positive contains
 `T = S ∩ ∂B_{27/32}(c)`, and `T` is the common zero set of `G` and `ψ` in `Ū ∩ B̄_1`. So
 `max(|G|, |ψ|)` has a positive minimum `2ε₀` on the compact `(Ū ∩ B̄_1) \ O'`. -/
@@ -368,7 +368,7 @@ theorem exists_eps {c : Vec d} (hc : euclideanNorm c < 1 / 64) {θ₀ θ : ℝ} 
   have h2 := max_lt hG hψ
   linarith
 
-/-- **The smooth maximum** `H = smax_η(G, ψ)`, `ψ(x) = |x - c|² - (27/32)²` (route §2.5). -/
+/-- **The smooth maximum** `H = smax_η(G, ψ)`, `ψ(x) = |x - c|² - (27/32)²`. -/
 def Hfun (m : ℝ → ℝ) (c : Vec d) (x : Vec d) : ℝ :=
   smoothMax m (P.G x) (psi c (27 / 32) x)
 
@@ -472,7 +472,7 @@ theorem eq_zero_of_mem_frontier {H : Vec d → ℝ} (hH : Continuous H) {x : Vec
   linarith [not_lt.1 h2]
 
 /-- **(v) Charts.** At every boundary point of `{H < 0}` the set has a one-sided `C^{1,γ}` chart,
-by the level-set chart lemma of `LevelSetC1Gamma.lean` (row U7). -/
+by the level-set chart lemma of `LevelSetC1Gamma.lean`. -/
 theorem exists_chart (hm : IsSmoothAbs η m) {c : Vec d} (hc : euclideanNorm c < 1 / 64)
     (hη : 0 < η) {ε₀ θ : ℝ} (hηε : η ≤ ε₀) (hθ0 : 0 < θ) (hθ1 : θ ≤ 1)
     (hε : AngleNbhd P c θ ε₀) {x₀ : Vec d} (hx : x₀ ∈ frontier {y | Hfun P m c y < 0}) :

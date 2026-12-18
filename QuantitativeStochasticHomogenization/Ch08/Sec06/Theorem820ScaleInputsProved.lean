@@ -47,8 +47,9 @@ the second the one of erratum E3 (`corollary821GradientInputsTwo_of_holder`).
 
 Inputs: (3.85) comes from the printed Lemma 3.17 (`exists_corrector_bounds`); (6.13) from the
 printed route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`). Known inputs of both
-still on the high-contrast route: see the DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used
-downstream'. This file adds no route change of its own; it only composes the results above.
+still on the high-contrast route: see
+CORRESPONDENCE.md, section
+'Lemma 3.17, Lemma 6.1 and Proposition 6.2: sublinearity of the correctors'. This file adds no route change of its own; it only composes the results above.
 -/
 
 namespace QSH

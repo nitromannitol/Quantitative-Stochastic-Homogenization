@@ -12,14 +12,15 @@ half of Ch03/Sec03/GrowthIterationHigher.lean (`exists_limit_homogeneousHarmonic
 (GrowthIteration.lean) is used as it is.
 
 * `exists_limit_homogeneousHarmonic_family`: the Cauchy limit (3.70) for `‖·‖_{L̲²(E_1)}`; the
-  coordinates are injective by G10 (`eq_zero_of_mem_harmonicPolys_of_ae_restrict`), since `E_1`
+  coordinates are injective by unique continuation of polynomials
+  (`eq_zero_of_mem_harmonicPolys_of_ae_restrict`), since `E_1`
   contains a nonempty open set.
 * `increment_362`, `step_371`, `exists_homogeneous_growth` on the family;
   `iteration_361_369_data`: the ω(m) iteration with the extra term of the data (below).
 * `halfBall_open_vol`: the half balls satisfy the two extra hypotheses of
   `exists_homogeneous_growth` (`E_1` open and nonempty, `|E_1| > 0`).
 
-Filled gap (G9: the data term of (3.146), GrowthIterationHalfSpace.lean): Steps 1–2
+Filled gap (the data term of (3.146), GrowthIterationHalfSpace.lean): Steps 1–2
 (`steps_12_347`) give (3.64) with the extra term `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`. In Step 3 it is
 put into the input of `iteration_361_369` as an extra growth `y_j = r_j^k` of the degree-`k`
 part: with `x'_k(j) = x_k(j) + r_j^k`, `Σ_i θ^{(k+1+δ)i} r_{j+i}^k = r_j^k (1 − θ^{1+δ})^{−1}`
@@ -320,7 +321,7 @@ theorem step_371 (hE : Family347 E D) {A : Mat d} {θ δ r₁ K Cl L : ℝ} {k :
   have := hT2.trans (add_le_add hT1 le_rfl)
   linarith
 
-/-- **The ω(m) iteration (3.65)–(3.69) with the extra term of the data** (filled gap G9, module
+/-- **The ω(m) iteration (3.65)–(3.69) with the extra term of the data** (filled gap, module
 docstring): `iteration_361_369` with (3.64) carrying the extra term
 `C₁ (1 − θ^{1+δ})^{−1} r_j^{−δ}`, by the augmentation `x'_k(j) = x_k(j) + r_j^k` (which turns
 it into the form (3.64) of `iteration_361_369`, keeps (3.65), and keeps `x' ⩽ (B + 1) r_j^{k+1}`
@@ -418,12 +419,12 @@ theorem iteration_361_369_data {k : ℕ} (hk : 1 ≤ k) {θ δ r₀ C1 C2 B : �
   exact this
 
 /-- **Steps 1–3 of the proof of (3.47) on the family** (as `exists_homogeneous_growth`): for `u`
-with the hypothesis `H50` (with the data term `C₆ r^{k−δ}`, filled gap G9), `k ≥ 1`, there are
+with the hypothesis `H50` (with the data term `C₆ r^{k−δ}`, filled gap), `k ≥ 1`, there are
 `q ∈ Ā_k` homogeneous of degree `k`, a radius `r₁ ≥ r₀` and `M` with
 `‖u - q‖_{L̲²(E_{r_j})} ≤ M r_j^{k-δ}` along `r_j = r₁ θ^{-j}`. With the minimizers `p_j` of
 `E_{k+1}(r_j)` (`exists_eq_familyFlatness`), Steps 1–2 are `steps_12_347`; (3.62) is
 `increment_362`; the ω(m) iteration (3.65)–(3.69) is `iteration_361_369`, applied to the degree-`k`
-parts augmented by `r_j^k` (filled gap G9, module docstring); (3.70)–(3.71) are the Cauchy limit
+parts augmented by `r_j^k` (filled gap, module docstring); (3.70)–(3.71) are the Cauchy limit
 of the parts of degree `k` (`exists_limit_homogeneousHarmonic_family`, `step_371`). -/
 theorem exists_homogeneous_growth (hE : Family347 E D)
     (hE1 : ∃ U, IsOpen U ∧ U.Nonempty ∧ U ⊆ E 1) (hvol : 0 < volume.real (E 1))
@@ -520,7 +521,7 @@ theorem exists_homogeneous_growth (hE : Family347 E D)
     have h1 := scalarRms_le_add_of_sub (U := E (R j)) (hE.memLp (homogeneousComponent h (P j)) _)
       (hE.memLp (homogeneousComponent h (P (j + 1))) _)
     exact h1.trans (add_le_add le_rfl (hDh h hh' j))
-  -- the ω(m) iteration (3.65)–(3.69), with the extra term of the data (filled gap G9)
+  -- the ω(m) iteration (3.65)–(3.69), with the extra term of the data (filled gap)
   have hsmall : ((k : ℝ) + 1) * (θ ^ (-(k : ℝ)) * C1 * C2 * (1 + θ⁻¹) / (1 - θ ^ δ)) *
       r₁ ^ (-δ) ≤ 1 := hS3
   obtain ⟨K, hK, hKb⟩ := iteration_361_369_data hk hθ0 hθ1 hδ0 hδ1 (hX1.trans hXr₁) hC10 hC20

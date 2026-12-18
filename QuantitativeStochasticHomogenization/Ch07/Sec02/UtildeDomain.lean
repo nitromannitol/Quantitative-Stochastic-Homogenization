@@ -27,12 +27,12 @@ Contents:
   * their closures are disjoint (`eq_of_mem_closure_inter`), and they are a positive Euclidean
     distance apart (`exists_gap`).
 * `isUtildeDomain_of_level`: the assembly. For `Ũ = {H < 0}`, the conclusions about `Ũ` follow from
-  the properties that route §2.5 states for the smooth maximum `H`:
+  the following properties of the smooth maximum `H`:
   * `{H < 0} ⊆ U ∩ B_{7/8}`;
   * `{H < 0} = U` on `B_{25/32}`;
   * charts at the boundary points.
 
-  These properties come from the modules U5-U7. Here they are explicit hypotheses.
+  These properties are proved in `UtildeDomainMain.lean`. Here they are explicit hypotheses.
 -/
 
 open Set Filter
@@ -418,13 +418,14 @@ def IsUtildeDomain (γ : ℝ≥0) (U Ũ : Set (Vec d)) : Prop :=
 theorem isOpen_originBall (R : ℝ) : IsOpen (originBall d R) :=
   isOpen_lt C1GammaBall.continuous_euclideanNorm continuous_const
 
-/-- **Assembly** (route §2.5 (i), (ii), (v) and §2.6). For a continuous `H` with
-* `{H < 0} ⊆ U` (route (f)) and `{H < 0} ⊆ B_{7/8}` (route (i)),
-* `H < 0 ⟺ x ∈ U` on `B_{25/32}` (route (ii)),
-* a `C^{1,γ}` chart of `{H < 0}` at every boundary point (route (iv), (v)),
+/-- **Assembly**. For a continuous `H` with
+* `{H < 0} ⊆ U` and `{H < 0} ⊆ B_{7/8}`,
+* `H < 0 ⟺ x ∈ U` on `B_{25/32}`,
+* a `C^{1,γ}` chart of `{H < 0}` at every boundary point,
 
-the set `Ũ = {H < 0}` has the properties of `IsUtildeDomain`. In the construction, `H` is the
-smooth maximum of U6, and the charts come from U7. -/
+the set `Ũ = {H < 0}` has the properties of `IsUtildeDomain`. In the construction
+(`UtildeDomainMain.lean`), `H` is the smooth maximum `Hfun`, and the charts come from
+`exists_levelSet_oneSidedChart`. -/
 theorem isUtildeDomain_of_level (hd : 1 ≤ d) {γ : ℝ≥0} {U : Set (Vec d)} {H : Vec d → ℝ}
     (hHc : Continuous H) (hHU : ∀ x, H x < 0 → x ∈ U)
     (hH78 : ∀ x, H x < 0 → euclideanNorm x < 7 / 8)

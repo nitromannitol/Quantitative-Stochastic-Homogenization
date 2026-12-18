@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIIPrimeOne
 Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (p. 117: "the proof of Theorem 3.38
 follows closely that of Theorem 3.8"), the base case of the induction. The print's
 base case of Theorem 3.8 (p. 84) is Theorem 3.3; on `H_e` the half-space Theorem 3.26 is
-not in the library for unbounded `U` (E-3.26-bounded). Filled gap (G8: the print uses Theorem 3.3;
+not in the library for unbounded `U` (E-3.26-bounded). Filled gap (the print uses Theorem 3.3;
 the half-space Theorem 3.26 needs U bounded, E-3.26-bounded): the base case is obtained from
 Lemma 3.35 at `k = 0` and Lemma 3.31 at `H_e`, by the proof of Lemma 3.37 with the class of
 approximations `{0}` (zero data), as follows.
@@ -88,7 +88,7 @@ theorem eq_const_of_mem_harmonicPolys_zero {d : ℕ} {A : Mat d} {p : Vec d → 
   rw [hPe x, totalDegree_eq_zero_iff_eq_C.1 (Nat.le_zero.1 hP), eval_C]
   simp
 
-/-- **Lemma 3.35 at `k = 0` with zero data, identified** (filled gap G8, module docstring): an
+/-- **Lemma 3.35 at `k = 0` with zero data, identified** (filled gap, module docstring): an
 `ā`-harmonic `w ∈ H¹(E_r)` vanishing on `B_r ∩ ∂H_e` has
 `‖w‖_{L̲²(E_s)} ⩽ C (s/r) ‖w‖_{L̲²(E_r)}` for every `s ∈ (0, r]`, `C = C(d, Λ)`. -/
 theorem scalarRms_zeroTrace_le (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
@@ -169,7 +169,7 @@ theorem tangentialGradientSup_const {d : ℕ} (e : Vec d) (S : Set (Vec d)) (c :
     tangentialGradientSup e S (fun _ => c) = 0 := by
   simp [tangentialGradientSup, gradient_const_eq_zero, dot, euclideanNorm, euclideanSq]
 
-/-- **Liouville for `Ā_0(H_e)`** (filled gap G8): an element of `Ā_0(H_e)` with trace `c` agrees
+/-- **Liouville for `Ā_0(H_e)`** (filled gap): an element of `Ā_0(H_e)` with trace `c` agrees
 with `c` on every `E_R`, by `scalarRms_zeroTrace_le` as `r → ∞` (the growth is `o(r)`). -/
 theorem halfSpaceHarmonicSpace_zero (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {A : Mat (n + 1)}
     (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)} (he : euclideanNorm e = 1)
@@ -246,7 +246,7 @@ theorem const_mem_halfSpaceGrowthSpace {Λ : ℝ} (a : CoefficientField (n + 1) 
       exact lt_irrefl 0 this
     rw [scalarRms_const_of hE0 hEt]
 
-/-- **(ii)₀ on half balls** (filled gap G8): for every coefficient field `a`, every
+/-- **(ii)₀ on half balls** (filled gap): for every coefficient field `a`, every
 `p ∈ Ā_0(H_e)` agrees on every `E_R` with a constant `u ∈ A_0(H_e)` (its trace), so (ii)₀ holds
 with any exponent and constant. -/
 theorem statementII_zero (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {A : Mat (n + 1)}
@@ -337,7 +337,7 @@ private theorem decay_of_step {F : ℝ → ℝ} {θ γ D X R : ℝ} (hθ0 : 0 < 
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hpow (hF0 _)) (by positivity)
     _ = _ := by ring
 
-/-- **(iii')₀ on half balls with constant data, above a random scale** (filled gap G8, module
+/-- **(iii')₀ on half balls with constant data, above a random scale** (filled gap, module
 docstring): for `d ⩾ 2`, `Λ > 1`, `s ∈ (0, d)` there is `δ₁ ∈ (0, ½]` such that for every
 `δ ∈ (0, δ₁]` there are `C(s, δ, d, Λ)` and `CX`, and for every unit `e` a random scale
 `X ⩽ O_s(CX)` with: for a.e. `a`, every `R ⩾ X`, every `a`-harmonic `u ∈ H¹(E_R)` with `u = c`

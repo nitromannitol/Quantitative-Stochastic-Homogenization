@@ -2,7 +2,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricGrowth
 import QuantitativeStochasticHomogenization.Ch08.Sec03.Lemma811
 
 /-!
-# Subtracting a caloric polynomial from a weak solution (row T3 of Lemma 8.11)
+# Subtracting a caloric polynomial from a weak solution (Lemma 8.11)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.3, proof of Lemma 8.11 (p. 319: "The proof is similar to that of Lemma 3.6"),
@@ -327,9 +327,10 @@ theorem isParabolicWeakSolution_subCaloricPolyParH1 {A : Mat d}
   rw [integral_add hint hEint.integrableOn, hzero,
     setIntegral_eq_integral_of_forall_compl_eq_zero hEout, hEzero, add_zero]
 
-/-! ### Row T3 and Lemma 8.11 without the hypothesis -/
+/-! ### `caloricPolys_subWeakSolution` and Lemma 8.11 without the hypothesis -/
 
-/-- **Row T3** (`caloricPolys_subWeakSolution_statement`, pp. 78, 319): for a
+/-- **A weak solution minus a caloric polynomial** (`caloricPolys_subWeakSolution_statement`,
+pp. 78, 319): for a
 weak solution `w` of `∂ₜw - ∇·(A∇w) = 0` in `B_ρ × (-ρ², 0]` and an `A`-caloric polynomial
 `p`, the difference `w - p` is again a weak solution there, for every constant matrix `A`. -/
 theorem caloricPolys_subWeakSolution : caloricPolys_subWeakSolution_statement d := by
@@ -340,13 +341,13 @@ theorem caloricPolys_subWeakSolution : caloricPolys_subWeakSolution_statement d 
   exact ⟨subCaloricPolyParH1 w P, fun z => rfl,
     isParabolicWeakSolution_subCaloricPolyParH1 w hres hw⟩
 
-/-- Lemma 8.11 (p. 319) from (8.33) alone: `lemma_8_11` with row T3 discharged by
+/-- Lemma 8.11 (p. 319) from (8.33) alone: `lemma_8_11` with `caloricPolys_subWeakSolution_statement` discharged by
 `caloricPolys_subWeakSolution`. -/
 theorem lemma_8_11_of_833 {Λ : ℝ} {k : ℕ} (hT6 : caloricPolyApproximation_statement d Λ k)
     (α : ℝ) : lemma_8_11_statement d Λ α k :=
   lemma_8_11 caloricPolys_subWeakSolution hT6 α
 
-/-- The case `α = 0` of Lemma 8.11 from (8.33) alone: `lemma_8_11_zero` with row T3 discharged
+/-- The case `α = 0` of Lemma 8.11 from (8.33) alone: `lemma_8_11_zero` with `caloricPolys_subWeakSolution_statement` discharged
 by `caloricPolys_subWeakSolution`. -/
 theorem lemma_8_11_zero' {Λ : ℝ} {k : ℕ} (hT6 : caloricPolyApproximation_statement d Λ k) :
     lemma_8_11_zero_statement d Λ k :=

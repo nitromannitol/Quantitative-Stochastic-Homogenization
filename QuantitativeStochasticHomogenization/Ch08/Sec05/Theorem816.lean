@@ -14,7 +14,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec01.BallScaling
 (8.55) by the printed proof (pp. 327–328) with the replacement of erratum 8.5-d: the
 `C^{0,1}` estimate (3.17) (`LipschitzEstimateAbove`) on `B_{¾|x-y|}(x)`, Caccioppoli from
 `B_r(x)` to `B_{3r/2}(x)`, and the oscillation (8.59) of `G(·, y)` on
-`B_{2|x-y|}(y) \ B_{¼|x-y|}(y)` (`ellipticGreenOf_osc_annulus_le`, task M7). (8.56) is (8.55)
+`B_{2|x-y|}(y) \ B_{¼|x-y|}(y)` (`ellipticGreenOf_osc_annulus_le`). (8.56) is (8.55)
 with `x` and `y` exchanged (erratum 8.5-a).
 -/
 

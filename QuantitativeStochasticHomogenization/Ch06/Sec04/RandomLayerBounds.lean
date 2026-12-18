@@ -18,7 +18,7 @@ norms `X¹_ε`, `X²_ε` of (6.46) (`boundaryLayerCorrectorX`, `boundaryLayerCor
 layer norm of the flux correctors (`boundaryLayerFluxX`, Neumann case) and the layer norms of every
 width `ρ ≥ R(ε)` behind (6.63) (`layerCorrectorX`, `layerCorrectorGradX`) are bounded by explicit
 measurable majorants which are `O_{2+δ}(C)` for `d ≥ 3`, almost surely for every `p`, `ε`, `ρ` at
-once. The per-cube bounds are the unit-cell norms of R1 (Theorem 4.1 (4.5), (3.87), (6.14)) over
+once. The per-cube bounds are the unit-cell norms (Theorem 4.1 (4.5), (3.87), (6.14)) over
 the `3^d` cells of a cube, plus the heat term of `(φ ∗ Φ_{1/ε})(0)` for `φ` and `S`.
 
 The layer count and Lemma A.4 for the layer sums hold for `ε ≤ 2ρ`, and the layer norms of the

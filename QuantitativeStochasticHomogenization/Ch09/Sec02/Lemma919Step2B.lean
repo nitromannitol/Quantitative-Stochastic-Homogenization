@@ -16,11 +16,11 @@ Using the semigroup property, together with Lemma A.4, we obtain (9.102) after i
   `K − K̄ = A + B − B̄` (`twoScale_sub_terminal_eq`) gives
   `∫|K(t′, z, y) − K̄(z)||P(r, x, z)| dz ≤ ∫|A||P| + c_B ∑_k ∫|φ_{e_k} − (φ_{e_k} ∗ Φ(t′, ·))(y)|w_B
   + c_{B̄} ∑_k ∫|φ_{e_k} − (φ_{e_k} ∗ Φ(T, ·))(y)|w_{B̄}` (deterministic).
-* `integral_B_le` (erratum L919-S2, R4): the printed second display integrated against the
+* `integral_B_le` (erratum L919-S2): the printed second display integrated against the
   Nash–Aronson bound with the semigroup property and Lemma A.4 in `z` (`integral_9_95`).
-* `integral_Bbar_le` (erratum L919-S2, R5, filled gap): the third term `B̄`, which no printed display
+* `integral_Bbar_le` (erratum L919-S2, filled gap): the third term `B̄`, which no printed display
   covers, by (9.94) at time `T` and Lemma A.4 in `z` (`display_9_94`, `aeOsBound_integral_abs_sub_mul`).
-* `step2_pointwise` (erratum L919-S2, R6, the bound (S2-P) at one time): for `1 ≤ t′`,
+* `step2_pointwise` (erratum L919-S2, the bound (S2-P) at one time): for `1 ≤ t′`,
   `0 < r ≤ 2`, `T = t′ + r`, almost surely
   `∫|K(t′, z, y) − K̄(z)||P(r, x, z)| dz ≤ X` with `X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`.
   The `s < 2` branch of L919-tau uses its variant `step2_pointwise_short` (`Lemma919Short.lean`).
@@ -209,7 +209,7 @@ theorem integral_step2_le {A : Mat d} {G : ℝ → Vec d → Vec d → ℝ} {φ 
 
 /-! ## The term `B` -/
 
-/-- **The term `B`** (p. 388; erratum L919-S2, R4: the printed second display with
+/-- **The term `B`** (p. 388; erratum L919-S2: the printed second display with
 "the semigroup property, together with Lemma A.4"): for `t′ ≥ 1`, `r > 0`, almost surely the
 corrector factors of `B` against `Φ(t′/β, z − y)Γ(r/α)(z)` are integrable and
 `∑_k ∫|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)|Φ(t′/β, z − y)Γ(r/α)(z) dz ≤
@@ -256,7 +256,7 @@ theorem integral_B_le
 
 /-! ## The term `B̄` -/
 
-/-- **The term `B̄`** (erratum L919-S2, R5, filled gap: no printed display covers `B̄`, whose factor is
+/-- **The term `B̄`** (erratum L919-S2, filled gap: no printed display covers `B̄`, whose factor is
 `∂_{x_k}Q(T, x, y)`): for `0 < r ≤ 2`, `T ≥ 1`, almost surely the corrector factors of `B̄` against
 `Γ(r/α)` are integrable and
 `∑_k ∫|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(T, ·))(y)|Γ(r/α)(z) dz ≤ O_s(C dimLog(1 + T)(1 + |x − y|/√T))`,
@@ -328,7 +328,7 @@ theorem integral_Bbar_le
 
 /-! ## The bound at one time and one coefficient field (deterministic) -/
 
-/-- **The bound at one time, deterministic part** (erratum L919-S2, R2-R5): with
+/-- **The bound at one time, deterministic part** (erratum L919-S2): with
 `β = (α + Λ⁻¹)/2`, there are `K_A, c₀` such that for every Green function datum, every coefficient
 field `a` (with `m(·, y)` differentiable), continuous `f_k`, `1 ≤ t′`, `0 < r ≤ 2`, `T = t′ + r`, if the
 corrector factors of `B` and `B̄` are integrable, then `(K(t′, ·, y) − K̄)P(r, x, ·)` is integrable and
@@ -487,7 +487,7 @@ theorem step2_det (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} (hΛ :
 
 /-! ## The bound at one time -/
 
-/-- **The bound (S2-P) at one time** (departure from the printed proof (erratum L919-S2), R6): for `1 ≤ t′`,
+/-- **The bound (S2-P) at one time** (departure from the printed proof, erratum L919-S2): for `1 ≤ t′`,
 `0 < r ≤ 2`, `T = t′ + r`, there is `X` with, almost surely (where `m(·, y)` is differentiable),
 `(K(t′, ·, y) − K̄)P(r, x, ·)` integrable and
 `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ X`, and `X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`:

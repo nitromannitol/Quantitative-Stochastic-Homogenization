@@ -12,7 +12,7 @@ import Homogenization.Sobolev.W1p.GlobalMollifierLp
 # Approximation of `H² ∩ H¹₀` on a half-ball by smooth functions vanishing on the plane
 
 Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
-cite Grisvard 3.1.2.1). Plan row K3, step 2 (density), the flat part of the route "flatten, odd
+cite Grisvard 3.1.2.1). Step 2 (density) of the route of `AppB/KadlecInequality.lean`, the flat part of the route "flatten, odd
 reflection, mollify, unflatten": on the half-ball `B⁺ = B_R(z) ∩ {x_i > 0}` (`z_i = 0`), a function
 `w ∈ H²(B⁺) ∩ H¹₀(B⁺)` vanishing outside a compact subset of `B_R(z)` is the limit in `W^{2,2}(B⁺)`
 of smooth functions with compact support in `B_R(z)` that vanish on the plane `{x_i = 0}`.

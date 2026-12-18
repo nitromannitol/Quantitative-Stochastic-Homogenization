@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 * `ofReal_mul_inv_two_pow_rpow`: `(c 2^{-k})^e = c^e (2^{-e})^k`, the form of every scale factor;
 * `tsum_rpow_mul_lintegral_indicator_le`: for `G ≥ 0` measurable, vanishing on the diagonal,

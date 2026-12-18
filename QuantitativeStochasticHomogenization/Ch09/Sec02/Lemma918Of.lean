@@ -12,7 +12,7 @@ Armstrong–Kuusi–Mourrat, Lemma 9.18 (pp. 379–381): printed step proved; in
   `Q`), and the Nash–Aronson estimate (E.7) (`propositionE1_statement` with
   `parabolicGreenFunction_unique_statement`, as in `Theorem912Of.lean`).
 
-## Route table (pp. 379–381)
+## The printed proof step by step (pp. 379–381)
 
 * `τ := d(2 + σ)/4 < d`, `Y_τ(y) ⩽ O_τ(C)` (9.78), continuity (Remark 8.14): `greenScale_8_76`
   at `τ`.

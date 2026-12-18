@@ -15,7 +15,7 @@ Step 4 proves (8.60) with the balls `B_{r√t}(x)` in `Γ_p`. With
 
 * (8.61) at the centre `x` and scale `t`, and Hölder's inequality, give (8.66)
   (`lintegral_heatKernel_mul_le_holder_far` for `p < ∞`, `lintegral_heatKernel_mul_le_sup_far` for
-  `p = ∞`: Hölder with `q = 1`, plan E7);
+  `p = ∞`: Hölder with `q = 1`);
 * a bound `⨍_{B_R(x)} h^q ≤ M ⨍_{B_R(x)} Φ(σ, · - y)` for `R ≥ √t`, (8.62) and the semigroup
   property of `Φ` close the estimate (`lintegral_average_le_heatKernel_far`), "by the same argument
   as in the end of Step 3".
@@ -26,7 +26,7 @@ since `α₁ ≥ β`, so `h ≤ C Φ(s/α, y - z)` pointwise (`lemma819_far_gree
 `lemma819_far_green_top`).
 
 The exponent `p(β - α)/4` that Hölder's inequality gives is replaced by the printed `p(β - α)/8`,
-a weaker bound (plan E7).
+a weaker bound.
 -/
 
 open MeasureTheory Set Filter
@@ -317,7 +317,7 @@ theorem setLIntegral_radial_mul_le_far {p q : ℝ} (hpq : p.HolderConjugate q) (
         ENNReal.lintegral_mul_le_Lp_mul_Lq _ hpq hFm.aemeasurable hGm.aemeasurable
     _ = _ := by simp only [hFp, hGq]; ring
 
-/-- `r^{d+1} e^{-p(β-α)r²/4} ≤ r^{d+1} e^{-p(β-α)r²/8}` for `r ≥ 0` (plan E7: the printed `/8` is
+/-- `r^{d+1} e^{-p(β-α)r²/4} ≤ r^{d+1} e^{-p(β-α)r²/8}` for `r ≥ 0` (the printed `/8` is
 the weaker bound). -/
 theorem radialWeight_four_le_eight_far {a : ℝ} (ha : 0 ≤ a) {r : ℝ} (hr : 0 ≤ r) :
     ENNReal.ofReal (r ^ (d + 1) * Real.exp (-(a * r ^ 2) / 4)) ≤
@@ -393,7 +393,7 @@ theorem lintegral_heatKernel_mul_le_holder_far (hd : 1 ≤ d) {α β : ℝ} (hα
         refine setLIntegral_mono' measurableSet_Ioi fun r hr => mul_le_mul_left ?_ _
         exact radialWeight_four_le_eight_far (by nlinarith [hpq.pos]) (lt_trans one_pos hr).le
 
-/-- **(8.64)/(8.66), `p = ∞`** (Hölder with `q = 1`, plan E7):
+/-- **(8.64)/(8.66), `p = ∞`** (Hölder with `q = 1`):
 `∫ Φ(τ/β, c - z) |g(z)| H(z) dz ≤ C (∫_1^∞ r^{d+1} e^{-αr²/4} ⨍_{B_{r√τ}(c)} H dr)
   sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√τ}(c))}`, `C = C(β, d)`. -/
 theorem lintegral_heatKernel_mul_le_sup_far (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ : α < β) :
@@ -784,7 +784,7 @@ theorem lemma819_far_green_finite (hd : 1 ≤ d) {α β α₁ K p q : ℝ} (hα 
         congr 2
         ring
 
-/-- **The `P` term of Step 4, `p = ∞`** (Hölder with `q = 1`, plan E7):
+/-- **The `P` term of Step 4, `p = ∞`** (Hölder with `q = 1`):
 `∫ Φ(s/β, y - z) |g(z)| |P(t, x, z)| dz ≤ C (t + s)^{-d/2} e^{-α|x-y|²/(4(t+s))}
   sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√t}(x))}`. -/
 theorem lemma819_far_green_top (hd : 1 ≤ d) {α β α₁ K : ℝ} (hα : 0 < α) (hαβ : α < β)

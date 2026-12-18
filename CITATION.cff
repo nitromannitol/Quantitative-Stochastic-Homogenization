@@ -4,9 +4,10 @@ title: "Lean 4 formalization of Quantitative Stochastic Homogenization and Large
 type: software
 repository-code: "https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization"
 abstract: >-
-  A Lean 4 and Mathlib formalization, in progress, of the book Quantitative Stochastic
-  Homogenization and Large-Scale Regularity by Armstrong, Kuusi and Mourrat: one module per section
-  of the book, and a roadmap listing every numbered result with its status.
+  A Lean 4 and Mathlib formalization of the book Quantitative Stochastic Homogenization and
+  Large-Scale Regularity by Armstrong, Kuusi and Mourrat. All 226 numbered results are proved or
+  defined, some in a corrected form or a narrower setting; a roadmap lists every numbered result
+  with its Lean declaration.
 authors:
   - family-names: Bou-Rabee
     given-names: Ahmed

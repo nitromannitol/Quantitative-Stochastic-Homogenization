@@ -563,7 +563,7 @@ theorem le_mul_rpow_of_oscillation_bound {r b ε m Cb B C V X' : ℝ} (hr : 1 �
 for each `s ∈ (0, d)` there is `θ`, chosen before the law, such that for every `H` with the rate
 of `proposition_3_21_printed_rate` there is `X = O_s(θ)`, `X ≥ 1`, with
 `⨍_{B_r} |S_{e,jk} - (S_{e,jk})_r|² ≤ r^{2-β_in(d-s)}` for `r ≥ X`, every unit `e` and every flux
-corrector `S`, `β_in = min(c/2, 1/(4d))`. Parameters: C1 as amended (see the module docstring);
+corrector `S`, `β_in = min(c/2, 1/(4d))`. Parameters: those of the module docstring;
 part (i) at `(s, σ)`, step (b) at `(s', σ)`. -/
 theorem exists_entry_oscillation_rate (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) {c : ℝ} (hc : 0 < c)
     {Cr : ℝ → ℝ} (hCr : ∀ τ : ℝ, 0 < τ → τ < d → 0 < Cr τ) {s : ℝ} (hs : 0 < s)
@@ -579,7 +579,7 @@ theorem exists_entry_oscillation_rate (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) {c :
   set dd : ℝ := (d : ℝ) with hdd
   have hd2 : (2 : ℝ) ≤ dd := by rw [hdd]; exact_mod_cast hd
   have hdpos : 0 < dd := by linarith
-  -- the parameters (C1 as amended)
+  -- the parameters of the module docstring
   set σ : ℝ := (s + dd) / 2 with hσ
   set s' : ℝ := (5 * s + 3 * dd) / 8 with hs'
   set ε : ℝ := 16 * s / (5 * s + 3 * dd) with hε

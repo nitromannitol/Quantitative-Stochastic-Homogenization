@@ -15,12 +15,12 @@ The book obtains (9.3) "formally" from the Duhamel formula; the identity behind 
 equation of `P(·, y, ·)` with the corrector and the corrector equation with `P(t, y, ·)`. Neither
 function is smooth, so the pairings are made through `H¹₀`:
 
-* `slice_sub_eq_of_H01` (R3a): a weak solution `u` of `(∂ₜ - ∇·a∇)u = 0` on `U × [t₁, t₂]`
+* `slice_sub_eq_of_H01`: a weak solution `u` of `(∂ₜ - ∇·a∇)u = 0` on `U × [t₁, t₂]`
   whose end slices are in `L²(U)`, tested against a time-independent `ψ ∈ H¹₀(U)` with gradient
   `h`: `∫_U u(t₂)ψ - ∫_U u(t₁)ψ = -∫_{U × (t₁, t₂]} a∇u · h`. For the smooth approximants of `ψ`
   this is `PDE.Parabolic.weak_slice`; it passes to the limit by the bound
   `|∫ f g| ≤ (s/2)∫ f² + (1/(2s))∫ g²` (`tendsto_zero_of_young`).
-* `setIntegral_flux_dot_eq_zero_of_H01` (R2): the corrector equation `∇·a(e + ∇φ_e) = 0` tested
+* `setIntegral_flux_dot_eq_zero_of_H01`: the corrector equation `∇·a(e + ∇φ_e) = 0` tested
   against `ψ ∈ H¹₀(U)`, `U` of finite measure: `∫_U a(e + ∇φ_e) · ∇ψ = 0`
   (`HasWeakDivergence.setIntegral_dot_eq_zero_of_H01`).
 * `h01_cutoff_mul_cr`: `χ f ∈ H¹₀(U)` for `f ∈ H¹(U)` and a smooth `χ` with compact support in `U`.
@@ -185,7 +185,7 @@ theorem aestronglyMeasurable_of_components {F : X → Vec d}
 
 end Young
 
-/-! ## R3a: a parabolic solution tested against `H¹₀` -/
+/-! ## A parabolic solution tested against `H¹₀` -/
 
 section Slice
 
@@ -195,7 +195,7 @@ theorem gradient_continuous_of_isSpatialTest {U : Set (Vec d)} {v : Vec d → �
     (hv : IsSpatialTest U v) : Continuous (gradient v) :=
   continuous_pi fun i => (isSpatialTest_coordinateDerivative hv i).1.continuous
 
-/-- **A parabolic solution tested against a time-independent `H¹₀` function** (R3a): for a weak
+/-- **A parabolic solution tested against a time-independent `H¹₀` function**: for a weak
 solution `u` of `(∂ₜ - ∇·a∇)u = 0` on `U × [t₁, t₂]` with `u(·, t₁), u(·, t₂) ∈ L²(U)` and
 `ψ ∈ H¹₀(U)` with gradient `h`,
 `∫_U u(t₂)ψ - ∫_U u(t₁)ψ = -∫_{U × (t₁, t₂]} a∇u · h`. -/
@@ -287,13 +287,13 @@ theorem slice_sub_eq_of_H01 (a : CoefficientField d Λ) {U : Set (Vec d)} (hU : 
 
 end Slice
 
-/-! ## R2: the corrector equation tested against `H¹₀` -/
+/-! ## The corrector equation tested against `H¹₀` -/
 
 section Flux
 
 variable {Λ : ℝ}
 
-/-- **The corrector equation tested against `H¹₀`** (R2): if `∇·a(e + g) = 0` weakly in `ℝ^d`,
+/-- **The corrector equation tested against `H¹₀`**: if `∇·a(e + g) = 0` weakly in `ℝ^d`,
 `g ∈ L²(U)` and `U` has finite measure, then `∫_U a(e + g) · h = 0` for every `ψ ∈ H¹₀(U)` with
 gradient `h`. -/
 theorem setIntegral_flux_dot_eq_zero_of_H01 (a : CoefficientField d Λ) (e : Vec d)

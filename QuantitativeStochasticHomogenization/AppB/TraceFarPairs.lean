@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 * `setLIntegral_le_sum_of_cover`: `∫_S F ≤ ∑_j ∫_{T_j} G_j` when every `x ∈ S` lies in some
   `T_j ⊆ S` with `F(x) ≤ G_j(x)` (the sum over the charts);

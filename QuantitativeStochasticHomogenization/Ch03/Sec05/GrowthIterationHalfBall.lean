@@ -16,7 +16,7 @@ Theorem 3.8"), Steps 1–2 of the proof of (3.47) (pp. 87–88) on the half ball
 * `flatness_le_of_3146` and `H50_halfSpace`: the hypothesis `H50` of `steps_12_347` from (3.146)
   at `m = k + 1` (`HalfSpace350.equation_3_50_halfSpace`).
 
-Filled gap (G9: the data term of (3.146)): for `u ∈ A_k(H_e)` with trace `Q` (`deg Q ⩽ k`), the
+Filled gap (the data term of (3.146)): for `u ∈ A_k(H_e)` with trace `Q` (`deg Q ⩽ k`), the
 right side of (3.146) has the data term
 `C r^{k+γ} [∇^k Q]_{C^{0,γ}} + C r^{−δ} (‖u − Q(0)‖_{L̲²(E_r)} + r ‖∇_{e⊥} Q‖_{L^∞(B_r ∩ ∂H_e)})`.
 The print does not say how Steps 1–2 absorb it. Here: `[∇^k Q]_{C^{0,γ}} = 0`
@@ -49,7 +49,7 @@ theorem family347_halfBall {e : Vec (n + 1)} (he : euclideanNorm e = 1) :
     simpa only [mul_one] using h
   ratio r t hr hrt f hf := scalarRms_halfBall_dir_le he hr hrt hf.integrable_sq
 
-/-! ## The data term of (3.146) (filled gap G9) -/
+/-! ## The data term of (3.146) (filled gap) -/
 
 /-- The constant `K'_Q = |Q(0)| + ∑_i ∑_s |coeff_s (∂_i Q)|` of the data term (module
 docstring). -/
@@ -94,7 +94,7 @@ theorem tangentialGradientSup_poly_le {d k : ℕ} {e : Vec d} (he : euclideanNor
     ENNReal.ofReal_le_ofReal (euclideanNorm_gradient_poly_le hQ hr
       (mem_ball_zero_iff'.1 hx.1).le))
 
-/-- **`H50` from (3.146)** (filled gap G9, module docstring): (3.146) at `m = k + 1` for `u` with
+/-- **`H50` from (3.146)** (filled gap, module docstring): (3.146) at `m = k + 1` for `u` with
 trace `Q` of degree at most `k` (`1 ⩽ k`, `r ⩾ 1`) gives
 `E_{k+1}(θr) ⩽ ¼ θ^{k+2−δ/2} E_{k+1}(r) + C r^{−δ} ‖u‖_{L̲²(E_r)} + C K'_Q r^{k−δ}`
 on `E_r = B_r ∩ H_e`. -/
@@ -168,7 +168,7 @@ theorem flatness_le_of_3146 {e : Vec (n + 1)} (he : euclideanNorm e = 1) {A : Ma
   have := mul_le_mul_of_nonneg_left h3 (mul_nonneg hC hrδ)
   linarith
 
-/-- **`H50` of `steps_12_347` on half balls above the random scale** (filled gap G9; (3.146) at
+/-- **`H50` of `steps_12_347` on half balls above the random scale** (filled gap; (3.146) at
 `m = k + 1`, `HalfSpace350.equation_3_50_halfSpace` with `γ = 1`): for `u` `a`-harmonic in
 every `E_R` with trace `Q` of degree at most `k` on `B_R ∩ ∂H_e`, and every `r ⩾ X`,
 `E_{k+1}(θ_k r) ⩽ ¼ θ_k^{k+2−δ/2} E_{k+1}(r) + C_k r^{−δ} ‖u‖_{L̲²(E_r)} + C_k K'_Q r^{k−δ}`. -/

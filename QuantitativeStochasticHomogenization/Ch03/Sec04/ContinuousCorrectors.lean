@@ -178,7 +178,7 @@ def HomogenizationData.withContinuousPotentials (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
   symmetric := H.symmetric
   variational_limit := H.variational_limit
 
-/-- **Continuous, jointly measurable corrector potentials (B1).** Every homogenization data has a
+/-- **Continuous, jointly measurable corrector potentials.** Every homogenization data has a
 version with the same homogenized matrix and the same corrector gradients whose potentials are
 jointly measurable and a.s. continuous; the new potentials differ from the given ones, for
 `P`-a.e. `a`, by a constant, a.e. in `x`. -/

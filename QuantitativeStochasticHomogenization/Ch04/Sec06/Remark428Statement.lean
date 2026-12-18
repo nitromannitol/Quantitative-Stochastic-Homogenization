@@ -30,8 +30,7 @@ exists C( f, s, ) < ∞ such that
 
 To prove (4.169), we argue as in the proof of Proposition 4.27. We use the identity"
 
-The extraction loses the integral sign (`∫_{R²} f = 1`), the `Φ` of `Φ_r` and the `Λ` of
-`C(f, s, Λ)`; restored: `f ∈ H²(ℝ²)`, `∫_{ℝ²} f = 1`, `f_r(x) := r^{−2} f(x/r)`,
+The formulas of this passage are `f ∈ H²(ℝ²)`, `∫_{ℝ²} f = 1`, `f_r(x) := r^{−2} f(x/r)`,
 `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ f_r)(x)| ⩽ O_s(C)`.
 
 Its use in Chapter 9, p. 374, verbatim (proof of Lemma 9.14, `d = 2`):

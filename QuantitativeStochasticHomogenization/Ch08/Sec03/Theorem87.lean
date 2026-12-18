@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.Theorem33
 /-!
 # Theorem 8.7 and Remark 8.8 from the caloric approximation
 
-Reduction: the caloric approximation (plan T8, `section_8_3_caloric_approximation_statement`) is a
+Reduction: the caloric approximation (`section_8_3_caloric_approximation_statement`) is a
 hypothesis.
 
 The book gives no proof of Theorem 8.7 beyond "The proof of Theorem 8.7 requires the following
@@ -41,7 +41,7 @@ theorem memLp_parabolicCylinder_of_parH1 {R : ℝ}
   exact u.memL2
 
 /-- **Theorem 8.7**, (8.22)-(8.24), pp. 314–315, given the caloric approximation.
-Reduction: the caloric approximation (plan T8) is a hypothesis.
+Reduction: the caloric approximation is a hypothesis.
 
 The route of Theorem 3.3 (`theorem_3_3`): the caloric approximation at every scale
 `ρ ∈ [X, R/2]` (restricting `u` to `B_ρ × (-ρ², 0)`) is the hypothesis of
@@ -93,7 +93,7 @@ theorem theorem_8_7_of_caloric (h : section_8_3_caloric_approximation_statement)
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hC4 hR.le) hoscR
 
 /-- **Remark 8.8**, (8.24) and (8.25), pp. 315–316, given Theorem 8.7.
-Reduction: the caloric approximation (plan T8) is a hypothesis, through
+Reduction: the caloric approximation is a hypothesis, through
 `theorem_8_7_of_caloric`.
 
 The scale is that of Theorem 8.7. (8.24) is Theorem 8.7 with the larger constant. (8.25) is the

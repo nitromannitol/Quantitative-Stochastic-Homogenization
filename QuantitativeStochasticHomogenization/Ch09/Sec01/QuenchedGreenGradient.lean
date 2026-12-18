@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.Ch04.Opening
 Armstrong–Kuusi–Mourrat, proof of Lemma 9.10, Step 1 (p. 366). The book takes the
 bound of the integrand of (9.46) from Lemma 8.19, which needs `s ⩾ X_σ(y)²` (p. 328).
 
-Filled gap (route deviation L910-input): deterministic, from (E.7)-(E.8) and (9.9). The named
+Filled gap (departure from the printed proof, L910-input): deterministic, from (E.7)-(E.8) and (9.9). The named
 statement `quenchedGreenGradient_9_10_statement` is proved here from Proposition E.1:
 
 * `|(A − a(y))v · w| ⩽ 2Λ|v||w|` (`abs_dot_sub_mulVec_le`);
@@ -441,7 +441,7 @@ private theorem exp_le_of_mem_ball_qgg {α α₁ s ρ : ℝ} (hα : 0 < α) (h :
 end Gaussian
 
 /-- **The quenched bound of Lemma 9.10, Step 1** (p. 366), deterministic form.
-Filled gap (route deviation L910-input): deterministic, from (E.7)-(E.8) and (9.9). For
+Filled gap (departure from the printed proof, L910-input): deterministic, from (E.7)-(E.8) and (9.9). For
 `α < α₁ := (α + Λ⁻¹)/2 < Λ⁻¹`: the coefficient gives `2Λ`, `∇P̄_A(s, ·)` the Gaussian at the time
 `s` with exponent `α₁` and a constant independent of `A`, (9.9) the local `L²` bound of
 `∇ₓG(t, ·, z)` on the balls `B_{√t/4}` with exponent `α₁`; the Gaussian of `x - y` is moved to the

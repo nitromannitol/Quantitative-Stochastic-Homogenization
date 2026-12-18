@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.FracPoincare
 /-!
 # Proposition B.11 and Remark B.12: statements
 
-Armstrong–Kuusi–Mourrat, p. 469 (verbatim, up to the extraction of the formulas):
+Armstrong–Kuusi–Mourrat, p. 469 (quoted, with the formulas in plain text):
 
 "Proposition B.11 (Sobolev–Poincaré–Wirtinger inequality) Fix a bounded Lipschitz domain
 U ⊆ ℝ^d, α ∈ (0, 1], p ∈ [1, d/α), and let
@@ -37,10 +37,10 @@ Reading choices (one per line):
 * R6. `d` is not restricted (`p < d/α` with `p ≥ 1` forces `d ≥ 2` when `α = 1`).
 * R7. Remark B.12: one constant `C(d, p)` for every `α ∈ (0, 1]` with `p < d/α`, every ball (with
   `α = 1`, the only case of B.11 on balls) and every cube; `C = C(d, p)/(d − αp)^{1−1/p}`.
-  CHECKER NOTE: "has the form" is read as uniform in `α`, the centre and the size (the inequality
+  "Has the form" is read as uniform in `α`, the centre and the size (the inequality
   is invariant under translation and dilation, so the size is free).
 
-## Comparison with main
+## Comparison with other results of the library
 * `proposition_B_11_convex` (AppB/PropositionB11.lean): (i) on bounded open convex `U`, same
   form. (i) ⇒ it (the `example` below, through `isLipschitzDomain_of_isConvexOrC11Domain`;
   `U = ∅` separately, both sides `0`); it does not give (i).

@@ -23,7 +23,7 @@ two): the linear change of variables `A = M Mᵀ`, the parabolic rescaling to th
 unit commutator integral `V = caloricUnitCommutatorIntegral` (equal to the solution almost
 everywhere on `Q_{1/2}`), and `W = V ∘ Ψ` with `Ψ` affine. At every order the input is the unit
 estimate `‖Dᵐ V‖ ≤ C_m ∫_{Q_1} |v|`
-(`exists_norm_iteratedFDeriv_caloricUnitCommutatorIntegral_le`, row T4). Composition with the
+(`exists_norm_iteratedFDeriv_caloricUnitCommutatorIntegral_le`). Composition with the
 affine map `Ψ`, whose linear part sends a spatial direction to a vector of norm at most `ρ⁻¹` and
 the time direction to one of norm at most `ρ⁻²`, multiplies the bound by `ρ^{-w}`
 (`abs_iteratedFDeriv_comp_affine_le`). The full norm of `Dᵐ V` is bounded, so no symmetry of the

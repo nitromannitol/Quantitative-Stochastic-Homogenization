@@ -39,8 +39,9 @@ Inputs: (3.85) comes from `exists_translated_corrector_bounds`, which is proved 
 Lemma 3.17 (`exists_corrector_bounds`, `Ch03/Sec04/Lemma317AllCorrectors.lean`). (6.13) comes
 from the printed route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`, the assembly
 of `proposition_6_2_oscillation`, with the rate of `proposition_3_21_printed_rate_forall`). Known
-inputs of both still on the high-contrast route (Armstrong–Kuusi–Loher): see the DEVIATIONS row
-'Lemma 3.17, (3.85)-(3.86) as used downstream'. This file adds no route change of its own: the
+inputs of both still on the high-contrast route (Armstrong–Kuusi–Loher): see
+CORRESPONDENCE.md, section
+'Lemma 3.17, Lemma 6.1 and Proposition 6.2: sublinearity of the correctors'. This file adds no route change of its own: the
 passage from the lattice points to every centre is the book's (Remark 8.14).
 -/
 

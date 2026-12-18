@@ -502,7 +502,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       _ ≤ Cf * (1 + cσ) * (m8 * (2 : ℝ) ^ ((d : ℝ) / 2) * (2 * (KE + 1)) * Real.sqrt Cg * Cpe *
             T0 * (1 / 2) ^ k) := by gcongr
       _ = Bg * T0 * (1 / 2) ^ k := by rw [hBg]; ring
-  -- the representation `∫ f·∇P̄ = ∫ h` (S2a)
+  -- the representation `∫ f·∇P̄ = ∫ h`
   set I : CoefficientField d Λ → ℝ := fun a => ∫ y, dot ((A - a y).mulVec (Du a t y))
     (gradient (homogenizedHeatKernel A s) (x - y)) with hIdef
   have hIh : ∀ a, I a = ∫ z, h a z := fun a => by

@@ -31,7 +31,9 @@ proves (3.95) by the De Giorgi–Nash estimate (3.2) for `w(x) = e·x + φ_e(x)`
 
 Input: (3.85) comes from `exists_translated_corrector_bounds`, proved from the printed Lemma 3.17
 (`exists_corrector_bounds`); see `Theorem820CorrectorScale.lean`. Known inputs still on the
-high-contrast route: see the DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used downstream'.
+high-contrast route: see
+CORRESPONDENCE.md, section
+'Lemma 3.17, Lemma 6.1 and Proposition 6.2: sublinearity of the correctors'.
 -/
 
 open MeasureTheory Set Filter

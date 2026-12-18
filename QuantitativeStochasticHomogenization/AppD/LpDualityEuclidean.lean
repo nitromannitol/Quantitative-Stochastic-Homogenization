@@ -6,7 +6,7 @@ import PDEFoundation.Analysis.NativeLpInjectedDuality
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1 (p. 492), which uses
-Remark B.6 (p. 467) for `W^{-α,p}(ℝ^d)`. This file is part of the fill F1, whose
+Remark B.6 (p. 467) for `W^{-α,p}(ℝ^d)`. This file is part of the filled gap whose
 statement is `remark_B_6_integer_euclidean` (AppD/RemarkB6Euclidean.lean): here the Hahn–Banach
 theorem and the duality `(L^q)^* = L^p` on `ℝ^d` (`exists_lpDensity_euclidean`).
 
@@ -119,8 +119,8 @@ theorem eLpNorm_dualWeight_mul_eq {r : ℝ} (hr : 0 < r) {G : Vec d → ℝ}
   have hw := dualWeight_pos x
   rw [← mul_assoc, ← Real.rpow_add hw, neg_div, neg_add_cancel, Real.rpow_zero, one_mul]
 
-/-- **Hahn–Banach and `(L^q)^* = L^p` on `ℝ^d`** (part of the fill F1 of Step 1 of the proof of
-Proposition D.1 for `α ∈ ℕ`, p. 492; the statement of F1 is
+/-- **Hahn–Banach and `(L^q)^* = L^p` on `ℝ^d`** (part of the filled gap in Step 1 of the proof of
+Proposition D.1 for `α ∈ ℕ`, p. 492, whose statement is
 `remark_B_6_integer_euclidean`). Let `D : E → (L^q(ℝ^d))^N` be linear and injective up to null
 sets, with `q = p/(p-1)`, and let `L` be a linear functional on `E` with
 `|L e| ≤ M Σ_i ‖D_i e‖_{L^q}`. Then `L e = Σ_i ∫ F_i D_i e` for some `F_i ∈ L^p(ℝ^d)` with

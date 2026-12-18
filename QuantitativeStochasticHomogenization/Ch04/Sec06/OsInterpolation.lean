@@ -16,8 +16,8 @@ the fine bound and the bad event; above, the coarse bound.
 In Step 6, `θ = T^{-1/2}`, `X = |𝕏 − 𝕏̂|`, `Y₁ = |𝕏| + |𝕏̂|`,
 `Y₂ = C|𝕏|(|𝔾 − I| + |P_qq − ā⁻¹|)`, `σ = s₁/2`, and `ς = min(s₁, 2σ_𝒴)` with `σ_𝒴` the exponent
 of the minimal scale. The
-condition `κ s' < ς` is condition N2 of the erratum: `κ s' < s₁` is `κ ≤ s₁/(2s')` in the
-variable `T^{-1}` of the gap file (with `κ` here twice the `κ` there), and `κ s' < 2σ_𝒴` is the
+condition `κ s' < ς` is a condition of the erratum: `κ s' < s₁` is `κ' ≤ s₁/(2s')` for the exponent
+`κ' = κ/2` of the variable `T^{-1}`, and `κ s' < 2σ_𝒴` is the
 minimal-scale condition. For `s₁ = 1.9`, `s' = 1.5`: `δ = 1/4`, `κ = 6/5`.
 -/
 
@@ -182,7 +182,7 @@ If `X ≤ Y₁` with `Y₁ ≤ O_{s₁}(K θ)`, and `X ≤ Y₂` on `E` with `Y�
 `P(Eᶜ) ≤ m exp(-(K₃⁻¹ θ⁻¹)^ς)`, then for `0 < θ ≤ 1`, `X ≤ O_{s'}(8^{1/s'} C θ^{1+δ})`, where
 `C = splitConstant_l262 …` does not depend on `θ`. The exponents satisfy
 `δ s₁ ≤ κ (s₁ − s')` (coarse levels), `κ (s' − σ) ≤ (1 − δ) σ` (fine levels) and `κ s' < ς`
-(the bad event: condition N2 of the erratum). -/
+(the bad event). -/
 theorem osBound_of_split_l262 [IsProbabilityMeasure P] {X Y₁ Y₂ : Ω → ℝ} {E : Set Ω}
     {s₁ σ ς s' δ κ K K₃ m θ : ℝ}
     (hs' : 0 < s') (hs₁ : s' < s₁) (hσ : 0 < σ) (hδ0 : 0 < δ) (hδ1 : δ < 1) (hκ0 : 0 < κ)

@@ -18,7 +18,7 @@ directions `eᵢ = (eᵢ, 0)`, `e_t = (0, 1)` (`spaceTimeBasis`) is bounded on `
 `C_m R^{-w} ‖p‖_{L̲²(Q_R)}`, with `w` the parabolic weight of the directions.
 
 Proof:
-* `p` is a weak solution on `Q_R` (row T3, `isParabolicWeakSolution_subCaloricPolyParH1` applied to
+* `p` is a weak solution on `Q_R` (`isParabolicWeakSolution_subCaloricPolyParH1` applied to
   the zero solution, giving `-p`).
 * At a point `q ∈ Q_{R/2}`, the library's (8.30) (`exists_caloric_cylinder_representative_smooth`)
   is applied on `Q_ρ(q)` with `ρ = R/(2√Λ)`, whose ball `B_{√Λρ}(x_q)` lies in `B_R`.

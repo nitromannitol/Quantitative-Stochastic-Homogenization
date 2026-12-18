@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 * `tsum_indicator_rpow_two_pow_le`: for `r > 0`, `c > 0` and `δ > 0`,
   `∑_{j : δ ≤ c 2^{-j}} (2^r)^j ≤ (1 − 2^{-r})⁻¹ (c/δ)^r`. Summing the scales `j` at which a pair of

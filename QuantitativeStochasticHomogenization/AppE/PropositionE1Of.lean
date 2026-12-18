@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1PoleBound
 the end of the proof). The printed step is proved; its input `lemmaE8_statement` is proved by
 `lemma_E_8_holds`; see `propositionE1_holds` (`AppE/PropositionE1Holds.lean`).
 
-ROUTE TABLE (printed step → Lean; inputs):
+The printed proof step by step (printed step → Lean; inputs):
 
 * Step 1, pp. 509–510: `P(t, x, y) := u_y(x, t)`, `u_y` the solution of Lemma E.8 with
   pole `y` (`PropositionE1.green`). The printed duality argument (integrate `∂_s(u v)`) is the

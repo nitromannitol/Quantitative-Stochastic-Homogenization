@@ -7,8 +7,8 @@ import QuantitativeStochasticHomogenization.AppC.GlobalMeyers
 /-!
 # Lemma 3.31: Theorem C.7 on `B_t ∩ U`, uniform in `t`
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), piece
-`g4` of the boundary Meyers estimate (`BoundaryMeyersStatement`, ROUTE A).
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), an
+input of the boundary Meyers estimate (`BoundaryMeyersStatement`).
 
 `theorem_C_7_of_boundaryDensity_uniform` fixes the radius `R` and the volume `v` before the domain.
 It is applied on `D'_t = t⁻¹(B_t ∩ U) ⊆ B_1`, which has boundary density `(1/64)^d` up to the
@@ -321,7 +321,7 @@ theorem theorem_C_7_ball_inter_of_density (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤
   gcongr
   exact negativeSobolevOneNorm_preimage_smul_le hd0 ht _ D f F
 
-/-- Filled gap (L331-unif): **Theorem C.7 on `B_t ∩ U`, uniform in `t`** (ROUTE A of the
+/-- Filled gap (L331-unif): **Theorem C.7 on `B_t ∩ U`, uniform in `t`** (an input of the
 boundary Meyers estimate). For `d ≥ 2` there are `δ(d, Λ) > 0` and `C(d, Λ)` such that for every
 `C^{1,γ}` domain `U` with `0 ∈ ∂U` there is `T > 0` with: for `t ∈ (0, T]` and `D = B_t ∩ U`,
 (C.15) holds on `D` with these `δ, C`:

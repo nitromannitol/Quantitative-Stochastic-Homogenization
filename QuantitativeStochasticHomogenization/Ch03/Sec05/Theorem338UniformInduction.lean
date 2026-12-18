@@ -19,7 +19,7 @@ The random scale is the maximum of the scales of the inputs, none of which depen
 `δ = γ₅₂ ∧ δ₀⁰ ∧ δ₁` (`δ₁ ⩽ ½` the threshold of the base `(iii')₀`). Above
 `r₀ = X ∨ H(k)` the key induction (3.43) runs the deterministic forms `ii_succ_at_halfSpace`
 ((3.46)), `implication_347_halfSpace` ((3.47)), `implication_348_halfSpace` ((3.48), zero data)
-and `implication_349_halfSpace` ((3.49) with the data term, filled gap G9e), with the thresholds
+and `implication_349_halfSpace` ((3.49) with the data term, filled gap), with the thresholds
 `H(k)` and the constants chosen before the law; below `H(k)` the constants are enlarged
 (`enlarge_poly_halfSpace`, `enlarge_iii_halfSpace`).
 
@@ -212,7 +212,7 @@ private theorem key_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) {δ δ' α s C
 
 /-- **(3.49) on half balls with the data term in the key induction** (the model's `key3`):
 for every `k ⩾ 1` there are `H'(k) ⩾ 1` and `C(k)`, chosen before the law, with the frozen
-`(iii)_k` (3.149) above `X ∨ H'(k)`, by `implication_349_halfSpace` (filled gap G9e) from the
+`(iii)_k` (3.149) above `X ∨ H'(k)`, by `implication_349_halfSpace` (filled gap) from the
 key induction at `k` (`(ii)_k`) and at `k + 1` (`(i)_{k+1}`, `(ii)_{k+1}`, `(iii')_{k+1}` with
 `η = k + 2 − δ/2 ⩾ k + 1`). -/
 private theorem key3_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) {δ δ' α s C31 C₀ : ℝ}
@@ -355,11 +355,11 @@ are H^{d/2+k} ((i), (ii)) and H^{d/2+k+1} ((iii)). The constants are `C(s, k, d,
 constants `C(k)` and `Cγ(k, γ)` for every `k` and `CX`, all chosen before the unit vector `e` and
 the law, and for every unit `e` and every law one random scale `X ⩾ 1` with `X ⩽ O_s(CX)` such
 that for a.e. `a` and every `k`: `(i)_k` (3.148), `(ii)_k` with the trace clause of the filled
-gap G9 (`SIIh`), and for `k ⩾ 1` the frozen `(iii)_k` (3.149) with the data term, above `X`.
+gap (`SIIh`), and for `k ⩾ 1` the frozen `(iii)_k` (3.149) with the data term, above `X`.
 `X` is the maximum of the scales of `statementI_zero`, `statementIIIPrime_zero`,
 `lemma_3_31_half_space`, `H50_halfSpace` (`δ' = 2/(2m+1)`), `H50_zeroTrace_halfSpace` and
 `equation_3_52_halfSpace`; `δ = γ₅₂ ∧ δ₀⁰ ∧ δ₁` (with `δ₁ ⩽ ½`); the key induction is
-`key_halfSpace`, `(iii)_k` is `key3_halfSpace` (`implication_349_halfSpace`, filled gap G9e),
+`key_halfSpace`, `(iii)_k` is `key3_halfSpace` (`implication_349_halfSpace`, filled gap),
 and the constants are enlarged below `H(k)` (`enlarge_poly_halfSpace`,
 `enlarge_iii_halfSpace`). -/
 theorem theorem_3_38_uniform (hd : 2 ≤ n + 1) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)

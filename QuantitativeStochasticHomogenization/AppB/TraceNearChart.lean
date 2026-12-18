@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.15 (Sobolev trace theorem, (B.10) with the Besov norm). No printed proof
 (p. 470: a special case of [82, Chap. VII, Theorem 1], see also [94]; neither source
 available); the proof formalized here is a standard argument, reconstructed, not compared with the
-sources (no deviation row).
+sources.
 
 * `tsum_mul_lintegral_tsum_rpow_le`: the discrete Hardy inequality under an integral;
 * `exists_lintegral_lintegral_near_chart_le`: on the boundary points `Γ = ∂U ∩ B_{ρ/4}(x₀)` of
