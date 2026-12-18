@@ -86,7 +86,7 @@ theorem exists_uniform_commutator_linear_of_fluctuations (hd : 2 ≤ d) (hΛ : 1
   exact ⟨S, fun J hJ hF => h P hP S J hJ.measurable_slice hJ.2.2 hF (hr τ hτ0 hτ2)
     (hE.mono hCE.le (by linarith)) hH⟩
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of
+/-- Departure from the printed proof: in the proof of
 Proposition 4.11, the printed route (Fluc(s, α) (4.85) feeds Lemma 4.21 directly (Step 2: Lemma
 4.17, (4.63)), V_r^δ built at the same α) is replaced by: Fluc(s, α) ⇒ linear estimate at (s,
 α), Lemma 4.21 on `LinearLaw` with the corrected coordinate as Step 2 competitor, V_r^δ built at

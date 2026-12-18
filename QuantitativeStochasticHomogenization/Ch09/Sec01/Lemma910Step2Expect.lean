@@ -8,10 +8,10 @@ import QuantitativeStochasticHomogenization.Ch02.Sec03.HomogenizedInverse
 /-!
 # Lemma 9.10, Step 2: the expectation of the flux pairing
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22760-22800.
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 367–368.
 
-Filled gap (L910 S2d) (check coord-check-L910-S2d, approved lc-coord2 10 Dec 11:22Z): the print
-centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean
+Filled gap: the print
+centres `f`, `f(r)` per point (p. 366) and drops the mean
 `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity. The total of the means is
 `E ∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy = ∫ m(y)·∇P̄(s, x − y) dy`,
 `m(y) = E[(ā − a(y))∇u(t, y)]`, and `m` is only `ℤ^d`-periodic. This file proves:
@@ -275,7 +275,7 @@ theorem measurable_dot_exp {α : Type*} [MeasurableSpace α] {f h : α → Vec d
     ((measurable_pi_apply i).comp hf).mul ((measurable_pi_apply i).comp hh)
 
 set_option maxHeartbeats 1000000 in
-/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the
+/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (p. 366) and drops the
 mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; this bounds the total
 of the means.
 

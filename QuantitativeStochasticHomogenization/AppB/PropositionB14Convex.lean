@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Front.BallBasics
 /-!
 # Proposition B.14 on bounded convex domains: the closure
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28493-28505), the extension theorem,
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470), the extension theorem,
 cited from Stein, Chapter VI. Filled gap: the print gives no proof. Plan row X5, step 2 (the
 closure step of rows X4/X5): Stein's operator `Ext` (`exists_steinExtension`) is bounded from the
 smooth compactly supported functions, with the norm of `H²(U)`, to `H²(ℝ^d)`
@@ -484,7 +484,7 @@ private theorem euclideanNorm_le_sub_add_b14 (x a : Vec d) :
 
 /-! ## The convex case -/
 
-/-- **Proposition B.14 for `H²` on bounded convex domains** (plan row X5, step 2): the conclusion
+/-- **Proposition B.14 for `H²` on bounded convex domains** (second step): the conclusion
 of `proposition_B_14_H2_statement` for a bounded convex open nonempty `U`. `Ext` is Stein's
 operator (`exists_steinExtension`). For `u ∈ H²(U)` take smooth compactly supported `φ_n` with
 `‖φ_n - u‖_{H²(U)} < 2^{-n}` (`exists_contDiff_w2pNorm_sub_lt_of_convex`). The derivatives of

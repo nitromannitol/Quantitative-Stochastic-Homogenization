@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIIPrimeOne
 /-!
 # Theorem 3.38 for `k = 0`: (ii)₀ and (iii')₀ on half balls
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (AKM 7962-7966: "the proof of Theorem 3.38
-follows closely that of Theorem 3.8"), plan row H9, the base case of the induction. The print's
-base case of Theorem 3.8 (AKM 6016-6027) is Theorem 3.3; on `H_e` the half-space Theorem 3.26 is
+Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (p. 117: "the proof of Theorem 3.38
+follows closely that of Theorem 3.8"), the base case of the induction. The print's
+base case of Theorem 3.8 (p. 84) is Theorem 3.3; on `H_e` the half-space Theorem 3.26 is
 not in the library for unbounded `U` (E-3.26-bounded). Filled gap (G8: the print uses Theorem 3.3;
 the half-space Theorem 3.26 needs U bounded, E-3.26-bounded): the base case is obtained from
 Lemma 3.35 at `k = 0` and Lemma 3.31 at `H_e`, by the proof of Lemma 3.37 with the class of

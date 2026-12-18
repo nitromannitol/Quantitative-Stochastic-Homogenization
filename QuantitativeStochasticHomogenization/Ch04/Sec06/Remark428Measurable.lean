@@ -8,8 +8,8 @@ Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28, in `d = 2`, with `g = f_r
 convolutions of (4.169) exist and that their difference is a random variable; these are the
 first conjunct of the statement and the `AEMeasurable` part of `AEOsBound`.
 
-Filled gap (E-4.28-f; lc-chk2 rulings qa-368 Q2 and qa-368d R1): the printed bound on
-t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (AKM 12118-12130, 8250). The piece
+Filled gap (E-4.28-f): the printed bound on
+t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (pp. 124, 189). The piece
 t < 1, ∫ g(φ − φ ∗ Φ(1)), is bounded on unit balls B₁(w):
 - the Gaussian Poincaré inequality at time 2 around (Φ(2) ∗ φ)(w), with Jensen and
   Φ(s) ∗ 1_{B₁(w)} ⩽ CΦ(2, · − w) for s ∈ (0, 1], gives ∫_{B₁(w)}(φ − Φ(s) ∗ φ)² ⩽
@@ -318,8 +318,7 @@ theorem roughKernelConst_pos : 0 < roughKernelConst := by
   exact mul_pos (mul_pos (inv_pos.mpr hV) (Real.sqrt_pos.2 roughConst_pos))
     (add_pos_of_nonneg_of_pos ENNReal.toReal_nonneg one_pos)
 
-/-- **`I₀ = ∫ g (φ_e − F₁)` with a constant chosen before the law and `f`** (filled gap E-4.28-f,
-rulings qa-368 Q2 and qa-368d R1): for `s ∈ (0, 2)` there is `C(s, Λ)` with
+/-- **`I₀ = ∫ g (φ_e − F₁)` with a constant chosen before the law and `f`** (filled gap E-4.28-f): for `s ∈ (0, 2)` there is `C(s, Λ)` with
 `|∫ g (φ_e − φ_e ∗ Φ(1))| ≤ O_s(C (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` for every admissible law, `S`,
 `e ∈ B₁`, `f`, `r ≥ 1` and `x`: `exists_osBound_rough` at `t = 1` and the exponent `max s 1`,
 with (4.4) at radius `√2` (`exists_osBound_sqrt_gaussEnergy`), then `mono_exponent`. -/

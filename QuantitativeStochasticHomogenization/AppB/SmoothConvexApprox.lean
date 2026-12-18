@@ -15,7 +15,7 @@ Nonsmooth Domains*, 3.1.2.1 (via Theorem 3.2.1.2): a bounded convex domain `U` i
 union of smooth convex domains `U_m ⊆ U`, on which the `H²` estimate holds with a constant that
 does not depend on `m` (Kadlec's inequality). This file constructs the domains `U_m`.
 
-Filled gap (proof of the cited Grisvard 3.1.2.1 / Stein VI.5 construction, RULING-B18-B14 §2).
+Filled gap (proof of the cited Grisvard 3.1.2.1 / Stein VI.5 construction).
 
 Fix `c ∈ U` and `r > 0` with `B_r(c) ⊆ U`, and let `g(x) = gauge(U - c)(x - c)` be the gauge of `U`
 centered at `c`: `g` is convex, `r⁻¹`-Lipschitz, and `U = {g < 1}`. Mollify `g` with a normed bump

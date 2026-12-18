@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma825Weighted
 /-!
 # Lemma 8.25, Steps 2–3: (8.88) on `ℝ^d`
 
-Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (AKM.txt 20983–21080). The print
+Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (pp. 338–340). The print
 integrates (8.88) over `ℝ^d` without comment. Filled gap: `w = H - Q - v` of (8.85) is bounded by a
 Gaussian (`exists_ae_abs_greenExpansionRemainder_le`: `P̄` and (8.82) for `H`, (8.47) and the
 Gaussian semigroup for `Q` as in (8.78), Lemma 8.23 for `v`), so every term of (8.88) with the

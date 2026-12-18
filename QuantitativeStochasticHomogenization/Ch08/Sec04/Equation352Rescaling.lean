@@ -5,15 +5,14 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricScaleReduction
 # Theorem 8.12: the rescaling of (3.52), and the Cauchy–Dirichlet problem with a field
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, Step 1 of the proof of (3.46) with cylinders
-(AKM.txt 6054-6064, 19812-19815): "by Theorem 2.18, after appropriate rescaling (`x → x/ε`) ...
+(pp. 85, 320): "by Theorem 2.18, after appropriate rescaling (`x → x/ε`) ...
 Theorem 2.18 applied to `ũ_m := u_m(r_m ·)` for `ε := r_m^{−1}` yields the bound (3.52)".
 
 * `caloric_352_scale_reduction`: the deterministic rescaling `caloric_352_scale_reduction_statement`
   (filled gap, "appropriate rescaling"). For `q ∈ Ā_k` and `R ≥ 1` the data is
   `f(y, τ) = q(2R y, (2R)² τ)` on `B_{1/2} × (-1/4, 0)`:
   - `f` is the dilate `-g`, `g(y, τ) = -q(2R y, (2R)² τ) ∈ Ā_k` (`dilate_mem_caloricPolys`), and
-    `w - g` with `w = 0` is a weak solution of `∂ₜf = ∇·(A∇f)` (row T3,
-    `isParabolicWeakSolution_subCaloricPolyParH1`);
+    `w - g` with `w = 0` is a weak solution of `∂ₜf = ∇·(A∇f)` (`isParabolicWeakSolution_subCaloricPolyParH1`);
   - its `W̲^{1,3}_par` norm: the parabolic (3.7) (`caloricPoly_pointwise_bound` at the scale `1`)
     bounds `f` and `∇f` on `Q_{1/2}` by `C ‖g‖_{L̲²(Q_1)} = C ‖q‖_{L̲²(Q_{2R})}`, and
     `‖q‖_{L̲²(Q_{2R})} ≤ 2^k C ‖q‖_{L̲²(Q_R)}` by (3.27) and the homogeneity of the parts of `q`
@@ -59,7 +58,7 @@ theorem spaceTimeMeanLpNorm_le_of_abs_le {V : Set (Vec d × ℝ)} (hVm : Measura
   rw [Measure.smul_apply, Measure.restrict_apply_univ, smul_eq_mul,
     ENNReal.inv_mul_cancel hV0 hVt, ENNReal.one_rpow, one_mul]
 
-/-- **Doubling on `Ā_k`** (from (3.27) with cylinders, AKM 5612-5616): for `p ∈ Ā_k`,
+/-- **Doubling on `Ā_k`** (from (3.27) with cylinders, p. 77): for `p ∈ Ā_k`,
 `‖p‖_{L̲²(Q_{2r})} ≤ ∑_{m ≤ k} 2^m ‖p_m‖_{L̲²(Q_r)} ≤ 2^k C ‖p‖_{L̲²(Q_r)}`, `p_m` the part of
 parabolic weight `m` (homogeneous of degree `m` under `(x, t) ↦ (λx, λ²t)`). -/
 theorem caloricPoly_scalarRms_two_mul_le (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) :
@@ -101,8 +100,8 @@ theorem caloricPoly_scalarRms_two_mul_le (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) (
 
 /-! ## The rescaling -/
 
-/-- **The deterministic part of (3.52)** (`caloric_352_scale_reduction_statement`; AKM.txt
-6054-6064 with cylinders, filled gap "after appropriate rescaling"); see the module docstring.
+/-- **The deterministic part of (3.52)** (`caloric_352_scale_reduction_statement`;
+(3.52) with cylinders, filled gap "after appropriate rescaling"); see the module docstring.
 The constant is `K_k = (C₀ + d C₁ + Λ d C₁) · C_k`, `C₀, C₁` those of the parabolic (3.7) and
 `C_k` that of `caloricPoly_scalarRms_two_mul_le`. The hypothesis `2 ≤ d` of the statement is not
 used. -/
@@ -329,12 +328,11 @@ theorem caloric_352_scale_reduction : caloric_352_scale_reduction_statement := b
 /-! ## The Cauchy–Dirichlet problem with a coefficient field -/
 
 /-- **The Cauchy–Dirichlet problem with zero data and a source, for the field `a(R ·)`** (missing
-tool, not printed; the field counterpart of the zero-data problem `CauchyDirichletZeroSource` of
-plan row T7): for a bounded open `U`, `t₀ < t₁`, a coefficient field `a`, `R > 0` and
+tool, not printed; the field counterpart of the zero-data problem `CauchyDirichletZeroSource`): for a bounded open `U`, `t₀ < t₁`, a coefficient field `a`, `R > 0` and
 `F ∈ L²(I × U)^d`, there is `w ∈ H¹_par,⊔(I × U)` with `∂ₜw = ∇·(a(R·)∇w + F)` in `I × U`. It is
 Lions' theorem with the source `∇·F` on the tests of `U` (the source generalization of the
-Cauchy–Dirichlet problem on `U` of Appendix E), with zero initial value. Approved as a named open
-input (statement check lc-chk: MATCH, 10 Dec 2026); proved by `cauchy_dirichlet_zero_source_field`
+Cauchy–Dirichlet problem on `U` of Appendix E), with zero initial value. It is a named open
+input, proved by `cauchy_dirichlet_zero_source_field`
 (`Ch08/Sec04/CauchyDirichletFieldSource.lean`). -/
 def cauchy_dirichlet_zero_source_field_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 1 ≤ Λ →
@@ -361,7 +359,7 @@ theorem fluxIntegrand_add_field (M : Mat d) (u w φt : ℝ) (Du Dw G Dφ : Vec d
 (`cauchy_dirichlet_existence_field_statement`) from the problem with zero data and a source: for
 data `f` with `∂ₜf = ∇·G`, `u = f + w` with `w ∈ H¹_par,⊔` solving
 `∂ₜw = ∇·(a(R·)∇w + a(R·)∇f - G)`. Filled gap: the print takes "the solution of the Dirichlet
-problem" as given (AKM.txt 6058-6062). -/
+problem" as given (p. 85). -/
 theorem cauchy_dirichlet_existence_field_of_zero_source
     (h : cauchy_dirichlet_zero_source_field_statement) :
     cauchy_dirichlet_existence_field_statement := by
@@ -406,7 +404,7 @@ theorem cauchy_dirichlet_existence_field_of_zero_source
     refine ⟨hIf.add hIw, ?_⟩
     rw [integral_add hIf hIw, hef, hew, add_zero]
 
-/-- **The parabolic (3.52) above a random scale** (AKM.txt 6054-6064 with cylinders), from
+/-- **The parabolic (3.52) above a random scale** (p. 85 with cylinders), from
 Theorem 8.3 and the Cauchy–Dirichlet problem with zero data and a source for the field `a(R ·)`:
 `parabolicEquation352_of_scale_reduction` with the rescaling `caloric_352_scale_reduction` and
 `cauchy_dirichlet_existence_field_of_zero_source`. -/

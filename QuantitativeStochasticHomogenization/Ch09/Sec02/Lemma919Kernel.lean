@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Coeff
 /-!
 # Lemma 9.19, setup (third part): smoothness of `P̄` in space-time, for `K` in the two-scale class
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23666-23729: the identity (9.84) is
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, pp. 381–382: the identity (9.84) is
 applied to `K` (9.59) and to `K̃`; this needs the coefficients `A = Q − ∑_k (φ_{e_k} ∗ Φ(t′, ·))(y) ∂_{x_k}Q`,
 `B_k = ∂_{x_k}Q` of `K` (`kernelCoeffA`, `kernelCoeffB`) in the class `IsTwoScaleCoefficients` of
-b20, which uses the space-time regularity of `Q` (9.57), hence of `P̄`.
+`duhamelTwoScale_statement`, which uses the space-time regularity of `Q` (9.57), hence of `P̄`.
 
 Contents (first part of this file):
 * `contDiffAt_homogenizedHeatKernel_joint`: `(t, x) ↦ P̄(t, x)` is `C^∞` at positive times;

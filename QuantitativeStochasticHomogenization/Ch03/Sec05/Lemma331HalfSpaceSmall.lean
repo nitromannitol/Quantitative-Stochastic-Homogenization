@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331HalfSpaceMeyers
 /-!
 # Lemma 3.31 at the half space, at small scales
 
-Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688) at `U = H_e`, for `εR ≤ T(e)`.
+Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112) at `U = H_e`, for `εR ≤ T(e)`.
 The printed proof is "almost the same as that of Proposition 3.2", with the global Meyers estimate
 and the Caccioppoli estimate near the boundary. As in the library's proof of the frozen
 `lemma_3_31_statement` (`lemma_3_31_of_class`, Lemma331.lean), at the scale `t = εR`:

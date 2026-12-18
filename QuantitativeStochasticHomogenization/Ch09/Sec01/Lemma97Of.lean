@@ -13,17 +13,17 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.LatticeCellNorms
 /-!
 # Lemma 9.7 from Lemmas 9.2, 9.3 and the regularity of the solution (9.2): library pieces
 
-Armstrong–Kuusi–Mourrat, Section 9.1, proof of Lemma 9.7 (AKM.txt 22172-22366).
+Armstrong–Kuusi–Mourrat, Section 9.1, proof of Lemma 9.7 (pp. 358–361).
 
-* **Stationarity of `u`** (AKM.txt 22207, 22214: "the function y ↦ u(t, y) is ℤ^d-stationary"),
+* **Stationarity of `u`** (p. 358: "the function y ↦ u(t, y) is ℤ^d-stationary"),
   `semigroupSolution_translate`: for `z ∈ ℤ^d` and `P`-almost every `a`,
   `u(T_z a, t, x) = u(a, t, x + z)`. It comes from the translation covariance of the Green
   function (`parabolicGreenFunction_translate`), the stationarity of `g`, uniqueness of weak
   gradients and the translation invariance of the Lebesgue measure in (9.2).
-* **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (AKM.txt 22207),
+* **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (p. 358),
   `integral_semigroupSolution_add_latticeShift`,
   from the stationarity of `u` and of the law.
-* **(9.33)** (AKM.txt 22213-22228), as printed: the equation for `u` is tested with the
+* **(9.33)** (pp. 358–359), as printed: the equation for `u` is tested with the
   time-independent cutoff `ψ_R = R^{-d}ψ(·/R)`, `ψ ∈ C_c^∞(B_1)` of mass one
   (`PDE.harmonicKernelScaled`), in expectation, and `R → ∞`
   (`integral_mul_harmonicKernelScaled_sub_eq`, `setIntegral_cell_expectation_eq`); the cell mean of
@@ -66,7 +66,7 @@ theorem ae_gradY_translate (hD : IsSemigroupDecayData P g G DxG DyG) (a : Coeffi
   filter_upwards [HasWeakGradient.ae_eq isOpen_univ h1 h2] with y hy
   exact hy (mem_univ y)
 
-/-- **`u` is `ℤ^d`-stationary** (AKM.txt 22207, 22214): for `z ∈ ℤ^d` and `P`-almost every `a`,
+/-- **`u` is `ℤ^d`-stationary** (p. 358): for `z ∈ ℤ^d` and `P`-almost every `a`,
 `u(T_z a, t, x) = u(a, t, x + z)` for every `t > 0` and `x`.
 
 Filled gap: the print states the stationarity of `u`; here it is proved from the translation
@@ -89,7 +89,7 @@ theorem semigroupSolution_translate (hD : IsSemigroupDecayData P g G DxG DyG)
         integral_add_right_eq_self (fun y => dot (g a y) (DyG a t (w + x) y)) w
     _ = ∫ y, dot (g a y) (DyG a t (x + w) y) := by rw [add_comm w x]
 
-/-- **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (AKM.txt 22207). -/
+/-- **`y ↦ E[u(t, y)]` is `ℤ^d`-periodic** (p. 358). -/
 theorem integral_semigroupSolution_add_latticeShift (hD : IsSemigroupDecayData P g G DxG DyG)
     (z : LatticeIndex d) {t : ℝ} (ht : 0 < t) (y : Vec d) :
     ∫ a, semigroupSolution g DyG a t (y + latticeShift z) ∂P =
@@ -204,7 +204,7 @@ end CellMean
 
 section CutoffTest
 
-/-! The test function of AKM.txt 22216-22217: `ψ ∈ C_c^∞(B_1)` with mass one and
+/-! The test function of p. 358: `ψ ∈ C_c^∞(B_1)` with mass one and
 `ψ_R = R^{-d} ψ(·/R)`; here `ψ = PDE.harmonicKernel` (smooth, nonnegative, supported in `B_1`, mass
 one) and `ψ_R = PDE.harmonicKernelScaled R`. -/
 
@@ -300,7 +300,7 @@ theorem abs_parSpaceGrad_harmonicKernelScaled_le {L : ℝ} (hL : 0 ≤ L)
     _ ≤ L * (R⁻¹ ^ d * R⁻¹) := by rw [hb, mul_one]; exact hf
 
 /-- **The `ψ_R`-average of a bounded `ℤ^d`-periodic function is its cell mean up to `C/R`.**
-Filled gap: AKM.txt 22215-22226 passes from `∫ E[u(t, ·)] ψ_R` to the cell integral of the
+Filled gap: pp. 358–359 passes from `∫ E[u(t, ·)] ψ_R` to the cell integral of the
 `ℤ^d`-periodic `E[u(t, ·)]` as `R → ∞` without writing it out. Here: unfolding the integral over the
 cells (`hasSum_integral_latticeCell`), periodicity, and the Lipschitz bound of `ψ_R` on each of the
 `≤ (7R)^d` cells that meet `B_R` (a Riemann sum for `∫ ψ_R = 1`). -/
@@ -448,7 +448,7 @@ end CutoffTest
 
 section FluxBound
 
-/-- **The flux term is `O(1/R)`** (AKM.txt 22219-22226): from local `L²` bounds of `D` on balls of
+/-- **The flux term is `O(1/R)`** (pp. 358–359): from local `L²` bounds of `D` on balls of
 radius `ρ`, `|∫ a D · ∇ψ_R| ≤ K/R` for `R ≥ 1`, with `K` depending only on `d, Λ, ρ, Mb`. Filled
 gap: the print states that the limit is zero; the bound is `|∇ψ_R| ≤ L R^{-d-1}` on `B_R` and
 `∫_{B_R} |D| ≤ C R^d` from the local `L²` bound (Gaussian weight of width `R`). -/
@@ -544,7 +544,7 @@ end FluxBound
 
 section WeakForm
 
-/-- **The equation tested with the time-independent cutoff `ψ_R`** (AKM.txt 22215-22226): for a
+/-- **The equation tested with the time-independent cutoff `ψ_R`** (pp. 358–359): for a
 half-space solution `U` with gradient `DU`, bounded by `Cu t^{-1/2}`, and `0 < t₁ < t₂`,
 `∫ U(t₂) ψ_R - ∫ U(t₁) ψ_R = ∫_{t₁}^{t₂} ∫ U ∂ₜψ_R - a∇U · ∇ψ_R`, where `∂ₜψ_R = 0`. This is the
 equation (9.1) integrated in time against a `C¹` test (`slicePairing_sub_eq_of_isParabolicSolution`,
@@ -647,7 +647,7 @@ theorem eq_zero_of_abs_le_div_sqrt {x D : ℝ} (h : ∀ s : ℝ, 1 ≤ s → |x|
     linarith)
   exact abs_nonpos_iff.1 h3
 
-/-- **The cell mean of `E[u(t, ·)]` does not depend on `t > 0`** (AKM.txt 22213-22228), as
+/-- **The cell mean of `E[u(t, ·)]` does not depend on `t > 0`** (pp. 358–359), as
 printed: the equation for `u` tested with the time-independent cutoff `ψ_R = R^{-d}ψ(·/R)`,
 `ψ ∈ C_c^∞(B_1)` of mass one (`integral_mul_harmonicKernelScaled_sub_eq`), in expectation,
 `∫ E[u(t₂)] ψ_R - ∫ E[u(t₁)] ψ_R = -E ∫_{t₁}^{t₂} ∫ a∇u · ∇ψ_R`, and `R → ∞`. The flux term is
@@ -783,7 +783,7 @@ theorem setIntegral_cell_expectation_eq (hΛ : 1 ≤ Λ)
   rw [abs_sub_comm] at hP₂
   linarith
 
-/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for every `t > 0` (AKM.txt 22213-22233): it
+/-- **(9.33)**: the cell mean of `E[u(t, ·)]` vanishes for every `t > 0` (pp. 358–359): it
 does not depend on `t` (`setIntegral_cell_expectation_eq`) and is at most `C t^{-1/2}`
 (Lemma 9.2). -/
 theorem setIntegral_cell_expectation_eq_zero (hΛ : 1 ≤ Λ)
@@ -1016,12 +1016,13 @@ variable {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Ve
   {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
   {DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
 
-/-- **(9.32)** (AKM.txt 22202-22212): `|∫ E[u(t, y)] P̄(s, x - y) dy| ≤ C t^{-1/2} err(√(s/2))`,
+/-- **(9.32)** (p. 358): `|∫ E[u(t, y)] P̄(s, x - y) dy| ≤ C t^{-1/2} err(√(s/2))`,
 where `err` is the periodization error (`≤ C r^{-β}` for every `β`).
 
 Filled gap ("arguing as in Exercise 3.24"): `P̄(s)` is a probability density convolved with
 `Φ(s/2)` (`exists_homogenizedHeatKernel_eq_integral_mul`) and the isotropic periodization error is
-applied to the inner factor; the rate is `err(√(s/2))` in place of the printed `exp(-s/C)`. -/
+applied to the inner factor. The bound `periodizationError_le` then gives the exponential rate
+of (9.32) for `s ≥ 2`. -/
 theorem abs_integral_expectation_mul_homogenizedHeatKernel_le (hΛ : 1 ≤ Λ)
     (hD : IsSemigroupDecayData P g G DxG DyG)
     {Du₀ : CoefficientField d Λ → ℝ → Vec d → Vec d}

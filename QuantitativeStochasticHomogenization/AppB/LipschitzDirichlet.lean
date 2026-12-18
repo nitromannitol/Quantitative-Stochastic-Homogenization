@@ -302,7 +302,7 @@ The proof takes finitely many chart balls `B_{ρ_j}(x_j)` whose balls `B_{ρ_j/8
 (`w_{j+1} = w_j - φ_j w_j`); each is in `H¹₀(U)` by `H01_of_vanishing_off_chart`, and the
 remainder vanishes off the compact set `Ū \ ⋃ B_{ρ_j/8}(x_j) ⊆ U`.
 
-Filled gap (L-H01, ruling 2026-12-10T03:10Z, route accepted 04:55Z). -/
+Filled gap. -/
 theorem H01_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipschitzDomain U)
     (hUb : Bornology.IsBounded U) {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : H1 U u g)
     (hv : HasWeakGradient univ (U.indicator u) (U.indicator g)) : H01 U u g := by
@@ -434,9 +434,9 @@ theorem H01_of_isLipschitzDomain {U : Set (Vec d)} (hU : IsLipschitzDomain U)
     (ae_restrict_of_forall_mem hUo.measurableSet fun y hy => by simp [huE, hy])
     (ae_restrict_of_forall_mem hUo.measurableSet fun y hy => by simp [hgE, hy])
 
-/-- **L-H01: `H¹₀` from the zero extension, on a bounded `C¹` domain.**
+/-- **`H¹₀` from the zero extension, on a bounded `C¹` domain.**
 
-Filled gap (L-H01, ruling 2026-12-10T03:10Z). Standard fact used by AKM (3.114) at large scales:
+Filled gap. Standard fact used by AKM (3.114) at large scales:
 if `U` is a bounded `C^{1,γ}` domain, `u ∈ H¹(U)` with weak gradient `g`, and the zero extension
 `1_U u` has the weak gradient `1_U g` in `ℝ^d` (`VanishesOnFrontierWithin univ U u g`), then
 `u ∈ H¹₀(U)`. A `C^{1,γ}` domain is a Lipschitz domain (`isLipschitzDomain_of_isCkAlphaDomain_one`),
@@ -628,9 +628,9 @@ theorem H01_of_vanishesOnFrontierWithin {U V : Set (Vec d)} (hU : IsLipschitzDom
   rw [e]
   exact locallyIntegrable_indicator hUm (memLp_pi_iff.1 hu.2.1 k)
 
-/-- **L-H01, localized, for a bounded `C^{1,γ}` domain** (the form of Theorem 3.26).
+/-- **`H¹₀` from the zero extension, localized, for a bounded `C^{1,γ}` domain** (the form of Theorem 3.26).
 
-Filled gap (L-H01, ruling 2026-12-10T03:10Z). -/
+Filled gap. -/
 theorem H01_of_isCkAlphaDomain_of_vanishesOnFrontierWithin {U V : Set (Vec d)} {γ : NNReal}
     (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (hVo : IsOpen V)
     (hUV : closure U ⊆ V) {u : Vec d → ℝ} {g : Vec d → Vec d} (hu : H1 (V ∩ U) u g)

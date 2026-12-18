@@ -5,11 +5,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Lemma811
 # Subtracting a caloric polynomial from a weak solution (row T3 of Lemma 8.11)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, proof of Lemma 8.11 (AKM.txt 19762: "The proof is similar to that of Lemma 3.6"),
-the step of the proof of Lemma 3.6 (AKM.txt 5646–5657) that applies (3.24), here (8.33), to
+Section 8.3, proof of Lemma 8.11 (p. 319: "The proof is similar to that of Lemma 3.6"),
+the step of the proof of Lemma 3.6 (p. 78) that applies (3.24), here (8.33), to
 `w_r - p` for `p ∈ Ā_k`: the print uses without comment that `w_r - p` is again a solution.
 
-Filled gap (AKM.txt 5651–5657, 19762): for a constant matrix `A`, a space-time polynomial `P`
+Filled gap (pp. 78, 319): for a constant matrix `A`, a space-time polynomial `P`
 with `∂ₜP - ∑ᵢⱼ Aᵢⱼ ∂ⱼ∂ᵢP = 0` everywhere and a weak solution `w ∈ H¹_par` of
 `∂ₜw - ∇·(A∇w) = 0` in `B_ρ × (a, b]`, the difference `w - P` lies in `H¹_par`
 (`subCaloricPolyParH1`) and is a weak solution (`isParabolicWeakSolution_subCaloricPolyParH1`):
@@ -235,7 +235,7 @@ theorem evalSpaceTime_pderiv_time_eq_sum {A : Mat d}
 /-- **`w - P` is a weak solution** of `∂ₜv - ∇·(A∇v) = 0` in `B_ρ × (a, b]` when `w` is one and
 `P` is an `A`-caloric polynomial, `A` a constant matrix.
 
-Filled gap (AKM.txt 5651–5657, 19762): the print applies (3.24) to `w_r - p` without comment.
+Filled gap (pp. 78, 319): the print applies (3.24) to `w_r - p` without comment.
 The extra term of the weak formulation is `E = P ∂ₜφ - ∑ᵢ (A∇P)ᵢ ∂ᵢφ`; integrating by parts,
 `∫ E = -∫ (∂ₜP - ∑ᵢ ∂ᵢ(A∇P)ᵢ) φ = 0`. -/
 theorem isParabolicWeakSolution_subCaloricPolyParH1 {A : Mat d}
@@ -329,7 +329,7 @@ theorem isParabolicWeakSolution_subCaloricPolyParH1 {A : Mat d}
 
 /-! ### Row T3 and Lemma 8.11 without the hypothesis -/
 
-/-- **Row T3** (`caloricPolys_subWeakSolution_statement`, AKM.txt 5651–5657, 19762): for a
+/-- **Row T3** (`caloricPolys_subWeakSolution_statement`, pp. 78, 319): for a
 weak solution `w` of `∂ₜw - ∇·(A∇w) = 0` in `B_ρ × (-ρ², 0]` and an `A`-caloric polynomial
 `p`, the difference `w - p` is again a weak solution there, for every constant matrix `A`. -/
 theorem caloricPolys_subWeakSolution : caloricPolys_subWeakSolution_statement d := by
@@ -340,7 +340,7 @@ theorem caloricPolys_subWeakSolution : caloricPolys_subWeakSolution_statement d 
   exact ⟨subCaloricPolyParH1 w P, fun z => rfl,
     isParabolicWeakSolution_subCaloricPolyParH1 w hres hw⟩
 
-/-- Lemma 8.11 (AKM.txt 19740–19762) from (8.33) alone: `lemma_8_11` with row T3 discharged by
+/-- Lemma 8.11 (p. 319) from (8.33) alone: `lemma_8_11` with row T3 discharged by
 `caloricPolys_subWeakSolution`. -/
 theorem lemma_8_11_of_833 {Λ : ℝ} {k : ℕ} (hT6 : caloricPolyApproximation_statement d Λ k)
     (α : ℝ) : lemma_8_11_statement d Λ α k :=

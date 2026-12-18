@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Theorem83Random
 # The scale reduction of the caloric approximation, and the caloric approximation
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, the input of the proof of Theorem 8.7 (AKM.txt 19589). Steps 1–3 of the transposed
-proof of Proposition 3.2 (AKM.txt 5434–5457; see `CaloricApproximation.lean`) at a fixed
+Section 8.3, the input of the proof of Theorem 8.7 (p. 316). Steps 1–3 of the transposed
+proof of Proposition 3.2 (p. 74; see `CaloricApproximation.lean`) at a fixed
 coefficient field, `caloric_scale_reduction`:
 
 1. the interior Meyers estimate (3.14), here `interior_parabolic_meyers_statement`, bounds
@@ -132,7 +132,7 @@ private theorem rpow_mul_sq_rpow_one_div {X v ρ e : ℝ} (hX : 0 ≤ X) (hv : 0
 
 /-! ## Steps 1–3 -/
 
-/-- Filled gap (AKM.txt 5434–5457, 19589): top-time extension, dilation to the unit scale, the
+/-- Filled gap (pp. 74, 316): top-time extension, dilation to the unit scale, the
 `L^{2+4/d}` term (`δ = min δ_M (4/d)`) and the flux term.
 **Steps 1–3 of the caloric approximation** (see the module docstring), from the interior
 parabolic Meyers estimate (3.14) and the interior `L^{2+4/d}` bound. -/

@@ -30,8 +30,8 @@ Section 4.3, the end of the proof of Lemma 4.16. For the corrector gradient
 This covers both cases `T ≤ 2r` and `T > 2r` of the book at once. The uniqueness of corrector
 gradients needed by Lemma416Steps is `Corrector.ae_grad_eq`.
 
-`lemma_4_16_of_smoothingDefect` is the approved statement of `lemma_4_16` with the conclusion of
-the approved `lemma_4_15` (at the same `s, α, C_F`) as an additional hypothesis.
+`lemma_4_16_of_smoothingDefect` is the statement of `lemma_4_16` with the conclusion of
+`lemma_4_15` (at the same `s, α, C_F`) as an additional hypothesis.
 -/
 
 open MeasureTheory Filter
@@ -190,13 +190,11 @@ end Deterministic
 
 /-! ## Lemma 4.16 -/
 
--- The approved statement of `lemma_4_16` (docstring included), renamed, with the conclusion of the
--- approved `lemma_4_15` at the same `s, α, C_F` as the additional hypothesis `h415`.
-/-- **Lemma 4.16**: under `Fluc(s, α)`, for every `ξ ∈ B₁`, `x ∈ ℝ^d`, `R ≥ √2` and `r ∈ [1, R/√2]`, the corrector
-gradient `∇φ_ξ` (zero mean; `(S.corrector ξ).grad`) satisfies
-`‖∇φ_ξ ∗ Φ_r‖_{L²(Φ_{x, √(R²−r²)})} = O_s(C r^{-α})`. (`R ≥ √2` follows from `1 ≤ r ≤ R/√2`.) -/
-theorem lemma_4_16_of_smoothingDefect (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
-    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
+/-- **Lemma 4.16** for `α < d/s` (Proposition 4.11 extension), given the conclusion of Lemma 4.15.
+-/
+theorem lemma_4_16_of_smoothingDefect_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 <
+    s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF)
     (h415 : ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
         ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
@@ -210,8 +208,8 @@ theorem lemma_4_16_of_smoothingDefect (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {
   -- `C_F > 0` enters through `h415` only
   have _ := hCF
   obtain ⟨C₁₅, hC₁₅, h415⟩ := h415
-  obtain ⟨C₀, hC₀, h458⟩ := osBound_gaussianSmoothedDefect_corrector hd hΛ hs0 hs2 hα hC₁₅
-  obtain ⟨C₁, hC₁, hmean⟩ := osBound_gaussianSmoothedMean_corrector hd hΛ hs0 hs2 hα0 hα hC₁₅
+  obtain ⟨C₀, hC₀, h458⟩ := osBound_gaussianSmoothedDefect_corrector_ext hd hΛ hs0 hs2 hαs hC₁₅
+  obtain ⟨C₁, hC₁, hmean⟩ := osBound_gaussianSmoothedMean_corrector_ext hd hΛ hs0 hs2 hα0 hαs hC₁₅
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hsd0 : 0 < s * d / 2 := by positivity
   have hsd : s * d / 2 < d := by nlinarith
@@ -335,6 +333,26 @@ theorem lemma_4_16_of_smoothingDefect (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {
   refine hroot.aeOsBound_of_ae_eq (Eventually.of_forall fun a => ?_)
   simp only [euclideanNorm_sq, Real.sqrt_eq_rpow, hTdef]
 
+-- The statement of `lemma_4_16` with the conclusion of
+-- `lemma_4_15` at the same `s, α, C_F` as the additional hypothesis `h415`.
+/-- **Lemma 4.16**: under `Fluc(s, α)`, for every `ξ ∈ B₁`, `x ∈ ℝ^d`, `R ≥ √2` and `r ∈ [1, R/√2]`, the corrector
+gradient `∇φ_ξ` (zero mean; `(S.corrector ξ).grad`) satisfies
+`‖∇φ_ξ ∗ Φ_r‖_{L²(Φ_{x, √(R²−r²)})} = O_s(C r^{-α})`. (`R ≥ √2` follows from `1 ≤ r ≤ R/√2`.) -/
+theorem lemma_4_16_of_smoothingDefect (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
+    (h415 : ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => smoothingDefect a z R r) (s / 2) (C * r ^ (-2 * α))) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ ξ : Vec d, euclideanNorm ξ ≤ 1 → ∀ (x : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => Real.sqrt (∫ y, heatKernel x (Real.sqrt (R ^ 2 - r ^ 2)) y *
+              euclideanNorm (∫ z, heatKernel y r z • (S.corrector ξ).grad a z) ^ 2))
+            s (C * r ^ (-α)) :=
+  lemma_4_16_of_smoothingDefect_ext hd hΛ hs0 hs2 hα0 (lt_div_of_le_half_l411 (by omega) hs0 hs2 hα)
+      hCF h415
+
 /-- **Lemma 4.16**: under `Fluc(s, α)`, for every `ξ ∈ B₁`, `x ∈ ℝ^d`, `R ≥ √2` and `r ∈ [1, R/√2]`, the corrector
 gradient `∇φ_ξ` (zero mean; `(S.corrector ξ).grad`) satisfies
 `‖∇φ_ξ ∗ Φ_r‖_{L²(Φ_{x, √(R²−r²)})} = O_s(C r^{-α})`. (`R ≥ √2` follows from `1 ≤ r ≤ R/√2`.) -/
@@ -347,6 +365,18 @@ theorem lemma_4_16 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0
               euclideanNorm (∫ z, heatKernel y r z • (S.corrector ξ).grad a z) ^ 2))
             s (C * r ^ (-α)) :=
   lemma_4_16_of_smoothingDefect hd hΛ hs0 hs2 hα0 hα hCF (lemma_4_15 hd hΛ hs0 hs2 hα0 hα hCF)
+
+/-- **Lemma 4.16** for `α < d/s` (Proposition 4.11 extension). -/
+theorem lemma_4_16_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ ξ : Vec d, euclideanNorm ξ ≤ 1 → ∀ (x : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => Real.sqrt (∫ y, heatKernel x (Real.sqrt (R ^ 2 - r ^ 2)) y *
+              euclideanNorm (∫ z, heatKernel y r z • (S.corrector ξ).grad a z) ^ 2))
+            s (C * r ^ (-α)) :=
+  lemma_4_16_of_smoothingDefect_ext hd hΛ hs0 hs2 hα0 hαs hCF
+    (lemma_4_15_ext hd hΛ hs0 hs2 hα0 hαs hCF)
 
 end QSH
 

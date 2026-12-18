@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.AppD.RemarkD6Fractional
 /-!
 # Proposition 5.14: white noise is in `W^{-α,∞}_loc(ℝ^d)` in the sense of (B.4)
 
-AKM.txt 12714-12720, (B.4) at 28336, `W_loc` at 30054-30056. Step 2 bounds `W` on tests normed in
+p. 201, (B.4). Step 2 bounds `W` on tests normed in
 `W^{α,1}(ℝ^d)` (`whiteNoise_ballMajorants`); tests in `C_c^∞(B_r)` normed in `W^{α,1}(B_r)` are
-extended by zero, not stated in the print (as Remark D.6, card c52): Hardy at `q = 1`, scaling
+extended by zero, not stated in the print (as in Remark D.6): Hardy at `q = 1`, scaling
 `x ↦ r x`, each `∂^β v` with `|β| = ⌊α⌋`.
 -/
 
@@ -20,20 +20,19 @@ namespace QSH.WhiteNoise
 
 variable {d : ℕ}
 
-/-- **The norm (B.4) of `W^{-α,∞}(U)`** of a distribution (AKM.txt 28336): the supremum of the
+/-- **The norm (B.4) of `W^{-α,∞}(U)`** of a distribution (p. 467): the supremum of the
 pairing `W(v)` over `v ∈ C_c^∞(U)` with `‖v‖_{W^{α,1}(U)} ≤ 1`, the norm (B.3) on `U`
 (`sobolevNormOn`). -/
 def negSobolevInftyNormOn {d : ℕ} (α : ℝ) (U : Set (Vec d)) (W : NoiseSample d) : ℝ≥0∞ :=
   ⨆ v : {v : NoiseTest d // tsupport (v : Vec d → ℝ) ⊆ U ∧ sobolevNormOn α 1 U v ≤ 1},
     ENNReal.ofReal (W v.1)
 
-/-- **`W ∈ W^{-α,∞}_loc(ℝ^d)`** (AKM.txt 30054-30056): `‖W‖_{W^{-α,∞}(B_r)} < ∞` for every
+/-- **`W ∈ W^{-α,∞}_loc(ℝ^d)`** (p. 496): `‖W‖_{W^{-α,∞}(B_r)} < ∞` for every
 `r > 0`. -/
 def IsLocNegSobolevInfty {d : ℕ} (α : ℝ) (W : NoiseSample d) : Prop :=
   ∀ r : ℝ, 0 < r → negSobolevInftyNormOn α (ball 0 r) W ≠ ⊤
 
-/-- **Proposition 5.14, `W ∈ W^{-α,∞}_loc(ℝ^d)` with (5.20) on smooth tests** (AKM.txt
-12714-12720): for `α > d/2` there are `C = C(d, α)` and a law `P` of `(W, M)` with `W` white
+/-- **Proposition 5.14, `W ∈ W^{-α,∞}_loc(ℝ^d)` with (5.20) on smooth tests**: for `α > d/2` there are `C = C(d, α)` and a law `P` of `(W, M)` with `W` white
 noise, `M 0 ≤ O₂(C)`, and almost surely: `|W(f)| ≤ M 0` for every smooth `f` supported in `B₁`
 with `‖f‖_{W^{α,1}(ℝ^d)} ≤ 1` ((5.20)), and `W ∈ W^{-α,∞}_loc(ℝ^d)` in the sense of (B.4). -/
 def WhiteNoiseLocNegSobolev : Prop :=
@@ -361,10 +360,9 @@ theorem isLocNegSobolevInfty_of_ballBounds {α : ℝ≥0} {W : NoiseSample d} {M
   calc |W v| = c * (c⁻¹ * |W v|) := by field_simp
     _ ≤ c * M R := mul_le_mul_of_nonneg_left h1 hc0.le
 
-/-- **Proposition 5.14: `W ∈ W^{-α,∞}_loc(ℝ^d)`, with (5.20)** (AKM.txt 12714-12720, (B.4) at
-28336, `W_loc` at 30054-30056). Filled gap (Proposition 5.14, W^{-α,∞}_loc in the sense of (B.4):
+/-- **Proposition 5.14: `W ∈ W^{-α,∞}_loc(ℝ^d)`, with (5.20)** (p. 201, (B.4)). Filled gap (Proposition 5.14, W^{-α,∞}_loc in the sense of (B.4):
 the zero extension of tests from `B_r` (fractional Hardy inequality, σ < 1, q = 1), not stated in
-the print; as Remark D.6, card c52). `d ≥ 1`: `whiteNoise_ballMajorants`; `d = 0`:
+the print; as in Remark D.6). `d ≥ 1`: `whiteNoise_ballMajorants`; `d = 0`:
 `smoothUnitBallSobolevMajorant_zero` (every test of `ℝ⁰` is supported in `B₁`). -/
 theorem whiteNoiseLocNegSobolev : WhiteNoiseLocNegSobolev := by
   intro d α hα

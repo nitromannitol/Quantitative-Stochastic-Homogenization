@@ -5,12 +5,11 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD5Fractional
 /-!
 # Appendix D, Proposition D.5
 
-Proposition D.5 (AKM.txt 29997-30036) without hypothesis: `propositionD5_integer_of_lifting` and
+Proposition D.5 (pp. 495–496) without hypothesis: `propositionD5_integer_of_lifting` and
 `propositionD5_fractional_of_lifting` with the observation of the proof supplied by
 `liftingObservation`.
 
-Observation (AKM.txt 30018-30020): Filled gap, no printed proof (cited from Triebel [127]);
-FILL ROUTE check lc-chk2 d5l: SOUND.
+Observation (p. 496): Filled gap, no printed proof (cited from Triebel [127]).
 -/
 
 open MeasureTheory Set
@@ -22,7 +21,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Proposition D.5 for `α ∈ ℕ`** (AKM.txt 29997-30036): for `q ∈ (1, ∞)` and `α, k ∈ ℕ` with
+/-- **Proposition D.5 for `α ∈ ℕ`** (pp. 495–496): for `q ∈ (1, ∞)` and `α, k ∈ ℕ` with
 `α < k`, `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C ‖u‖_{L^q(ℝ^d)}
   + C (∫_{ℝ^d} (∫_0^1 (t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|(x))² dt/t)^{q/2} dx)^{1/q}`
 for every `u ∈ W^{α,q}(ℝ^d)` given with its weak derivatives. `propositionD5_integer_of_lifting`
@@ -42,7 +41,7 @@ theorem propositionD5_integer (α : ℕ) {k : ℕ} (hk : α < k) {q : ℝ} (hq :
     exact le_self_add
   · exact (liftingObservation (d := d)).1 q hq k α hα hk
 
-/-- **Proposition D.5 for `α = m + β ∉ ℕ`** (AKM.txt 29997-30036): for `q ∈ (1, ∞)`,
+/-- **Proposition D.5 for `α = m + β ∉ ℕ`** (pp. 495–496): for `q ∈ (1, ∞)`,
 `β ∈ (0, 1)` and `k ∈ ℕ` with `α < k`, `‖u‖_{W^{α,q}(ℝ^d)} ≤ C ‖u‖_{L^q(ℝ^d)}
   + C (∫_0^1 (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q}` for every
 `u ∈ W^{m,q}(ℝ^d)` given with its weak derivatives. `propositionD5_fractional_of_lifting` with

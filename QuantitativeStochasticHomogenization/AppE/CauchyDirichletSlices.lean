@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.AppB.C11FlatteningH01
 /-!
 # The Cauchy–Dirichlet problem on `(s, T) × U`: the slices lie in `H¹₀(U)`
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667). A pair `(u, u₀)` in the closure of the joint graph over the tests of `U`
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1. A pair `(u, u₀)` in the closure of the joint graph over the tests of `U`
 (`CauchyDirichletLions.lean`) has, for almost every time `t`, its value slice in `H¹₀(U)` with
 weak gradient the gradient slice (`domainClosure_ae_sliceH01`). The proof: a sequence of tests of
 `U` converges to `u` in `L²` of the slab together with the spatial gradients; along a subsequence

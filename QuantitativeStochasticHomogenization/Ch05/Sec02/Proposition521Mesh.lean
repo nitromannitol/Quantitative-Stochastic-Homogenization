@@ -4,15 +4,15 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.SpatialGaussianSum
 /-!
 # Proposition 5.21, Step 1: the mesh and the maximum over the mesh
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (AKM 13400-13418):
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (pp. 212–213):
 "We thus deduce that `sup_{x ∈ ℝ^d} |W(χ₄ P_ā(χ Φ(t, · - x)))| ≤
 sup_{x ∈ t^{-d} ℤ^d} |W(χ₄ P_ā(χ Φ(t, · - x)))| + O₂(C)`. Arguing as in Step 2.a of the proof of
 Proposition 5.14, one can check using (5.53) that the supremum on the right-hand side above is
 bounded by `O₂(C t^{-d/4} log^{1/2}(1 + t^{-1}))`."
 
-FORM (checked lc-chk3 2026-12-09T23:34Z): with (5.54) in the `C^N` form (`N = ⌊α⌋ + 2`,
+Difference of form: with (5.54) in the `C^N` form (`N = ⌊α⌋ + 2`,
 `Proposition521Increment`), the mesh is `t^M ℤ^d`, `M = ⌈(d + N + 1)/2⌉`. The printed mesh
-`t^{-d} ℤ^d` (13404) is read `t^d ℤ^d` (erratum E-5.21-mesh, approved lc-coord 04:55Z; spacing
+`t^{-d} ℤ^d` is read `t^d ℤ^d` (erratum E-5.21-mesh; spacing
 `≤ t^{(d+1)/2}`); in the `C^N` form the mesh is `t^M ℤ^d`.
 
 * `exists_abs_cutoffGradientField_cutoffHeat_le_mesh` (the first display): every `x` is within

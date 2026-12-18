@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticSeries
 /-!
 # Lemma 9.7: Step 4 and the assembly
 
-Armstrong–Kuusi–Mourrat, Lemma 9.7, AKM.txt 22172-22366. With `r_k = 2^{k+1} √t`,
+Armstrong–Kuusi–Mourrat, Lemma 9.7, pp. 358–361. With `r_k = 2^{k+1} √t`,
 `V_k = ∫∫ g(z)·∇_z P_{r_k}(t, y, z) P̄(s, x - y) dz dy` and `Ṽ_k = V_k - E[V_k]`, the splitting
 (9.31) reads `∫ u(t, y) P̄(s, x - y) dy = E[...] - Ṽ_0 - ∑_k (Ṽ_{k+1} - Ṽ_k)`; here it is used as
 the inequality `|Y| ≤ |E Y| + |Ṽ_0| + ∑_k |Ṽ_{k+1} - Ṽ_k|` (`abs_le_of_tendsto_telescope`), with

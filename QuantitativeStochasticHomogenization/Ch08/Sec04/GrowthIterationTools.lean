@@ -7,8 +7,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIteration
 # Tools for the parabolic growth iteration: the parts of parabolic weight `i`
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815). The growth iteration in the proof of (3.47)
-(AKM 6157-6287) splits a polynomial into its homogeneous parts. Its parabolic form splits a
+replaced by parabolic cylinders (p. 320). The growth iteration in the proof of (3.47)
+(pp. 87–88) splits a polynomial into its homogeneous parts. Its parabolic form splits a
 space-time polynomial into its parts of parabolic weight `i` (`parabolicPart`,
 `ParabolicPolyGrowth.lean`), which scale like `r^i` under
 `(x, t) ↦ (r x, r² t)`. This file collects the facts the parabolic iteration uses:
@@ -17,8 +17,7 @@ space-time polynomial into its parts of parabolic weight `i` (`parabolicPart`,
   (`exists_parabolicPart_eq_dilates`), so it is linear in `P` (`parabolicPart_sub`) and the parts
   of a caloric polynomial are caloric (`parabolicPart_mem_caloricPolys`). The bound on the parts
   in (3.27) is the printed one, from the parabolic (3.7) (`scalarRms_parabolicPart_le_of_caloric`,
-  `CaloricPartsBound.lean`); the bound of an earlier version of this file, through the dilates
-  without (3.7) (commit `8736f3c3`), is removed;
+  `CaloricPartsBound.lean`);
 * the part of weight `i` is the evaluation of a polynomial of parabolic degree at most `i`
   (`parabolicPartPoly`);
 * `‖f‖_{L̲²(Q_r)} = r^m ‖f‖_{L̲²(Q_1)}` for `f` of parabolic weight `m`

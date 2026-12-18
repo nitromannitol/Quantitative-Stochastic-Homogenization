@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectorHeatCalculus
 # Theorem 5.32, step 2: the form of `∇(φ_e ∗ Φ_{r^η})` and the reduction (5.137) ⇐ (5.138)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32 (AKM 15041-15055).
+proof of Theorem 5.32 (p. 239).
 
 **The form of `∇(φ_e ∗ Φ_ρ)`** (`correctorHeatGradient`): the gradient of `x ↦ ∫ Φ_{x,ρ} φ_e`, the
 object inside the pairing of Lemma 5.36 (`lemma536Pairing_eq_correctorHeatGradient`, by `rfl`), so
@@ -14,7 +14,7 @@ that (5.141)-(5.143) use Lemma 5.36 as it is. Almost surely it is `∫ Φ_{x,ρ}
 (`correctorHeatGradient_eq_integral`, from `HeatCalculusData.gradient_heatAverage`).
 The left side of (5.138) is `smoothedCorrectorFluctuation`.
 
-**The printed identity** (AKM 15051), almost surely, for `F` continuous with compact support:
+**The printed identity** (p. 239), almost surely, for `F` continuous with compact support:
 
 `r^{d/2}∫ F(x)·∇(φ_e ∗ Φ_{r^η})(rx) dx = r^{d/2}∫ (F ∗ Φ_{r^{η-1}})(x)·(∇φ_e)(rx) dx`
 
@@ -220,7 +220,7 @@ theorem integral_dot_heatAverage_eq {F g : Vec d → Vec d} (hFc : Continuous F)
 
 /-! ### The printed identity and the reduction -/
 
-/-- **The printed identity** (AKM 15051, without the `- φ_e`, `- F` terms), almost surely: for `F`
+/-- **The printed identity** (p. 239, without the `- φ_e`, `- F` terms), almost surely: for `F`
 continuous with compact support, `r > 0`,
 `r^{d/2}∫ F(x)·∇(φ_e ∗ Φ_{r^η})(rx) dx = r^{d/2}∫ (F ∗ Φ_{r^{η-1}})(x)·(∇φ_e)(rx) dx`, and the
 right integrand is integrable. -/
@@ -248,7 +248,7 @@ theorem ae_smoothedCorrectorFluctuation_eq (hΛ : 1 ≤ Λ) {P : Measure (Coeffi
   rw [correctorHeatGradient_eq_integral S e hρ a H, integral_heatKernel_smul_eq_comp_smul _ hr hρ,
     hτ]
 
-/-- **The printed identity** (AKM 15051), almost surely:
+/-- **The printed identity** (p. 239), almost surely:
 `r^{d/2}∫ F·∇(φ_e ∗ Φ_{r^η})(r·) - r^{d/2}∫ F·(∇φ_e)(r·) =
 r^{d/2}∫ (F ∗ Φ_{r^{η-1}} - F)·(∇φ_e)(r·)`. -/
 theorem ae_smoothedCorrectorFluctuation_sub_eq (hΛ : 1 ≤ Λ) {P : Measure (CoefficientField d Λ)}
@@ -266,7 +266,7 @@ theorem ae_smoothedCorrectorFluctuation_sub_eq (hΛ : 1 ≤ Λ) {P : Measure (Co
   simp only [dot, Pi.sub_apply, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun j _ => by ring
 
-/-- **The reduction (5.137) ⇐ (5.138)** (AKM 15041-15055): for `F ∈ C_c^∞(ℝ^d; ℝ^d)` and `η < 1`,
+/-- **The reduction (5.137) ⇐ (5.138)** (p. 239): for `F ∈ C_c^∞(ℝ^d; ℝ^d)` and `η < 1`,
 the difference of the left sides of (5.138) and (5.137) tends to `0` in probability; by the printed
 identity and `tendsto_measure_correctorFluctuation_heatSmooth_sub`. -/
 theorem tendsto_measure_smoothedCorrectorFluctuation_sub (hd : 2 ≤ d) (hΛ : 1 < Λ)

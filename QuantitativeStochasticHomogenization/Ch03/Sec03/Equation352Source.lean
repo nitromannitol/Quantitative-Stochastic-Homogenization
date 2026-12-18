@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec05.BallLipschitzDomain
 /-!
 # The estimate (3.52) with the right-hand side of Lemma 3.9
 
-Armstrong–Kuusi–Mourrat, Lemma 3.9 (AKM.txt 6736-6744): "the proof is almost identical to that of
+Armstrong–Kuusi–Mourrat, Lemma 3.9 (p. 95): "the proof is almost identical to that of
 (3.46), except that it requires a version of Theorem 2.18 with (smooth) right-hand sides". Step 1 of
 the proof of (3.46), (3.52), for a polynomial `p` of degree at most `k`: the solution
 `u ∈ p + H¹₀(B_r)` of `-∇·(a∇u) = -∇·(ā∇p)` in `B_r` satisfies

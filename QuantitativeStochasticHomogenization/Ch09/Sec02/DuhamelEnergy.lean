@@ -7,19 +7,18 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Approx
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatSelectedFluxPotential
 
 /-!
-# The Duhamel identity b20: the near-terminal energy bound (piece D5, part 1, of card c80p)
+# The Duhamel identity for the two-scale class: the near-terminal energy bound
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693). The book says only "by an integration by parts" and (AKM.txt 23701–23704) that the
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84). The book says only "by an integration by parts" and (p. 382) that the
 interval near `t′ = t + s` is "tricky".
 
-Step R5 of the plan (tasks/c80.report.md, 'c80p plan'), the integrability of the time integrand
+The integrability of the time integrand
 as `τ = t + s − t′ ↓ 0`. Filled gap: near-terminal integrability by the energy identity for
-`ζ u_k²` (check c80p-nearterm (lc-chk2 SOUND with correction, RULING lc-coord2)), in place of
-De Giorgi + Caccioppoli (coord-check-b20); no De Giorgi or Morrey decay is used, only the
+`ζ u_k²`, in place of
+De Giorgi + Caccioppoli; no De Giorgi or Morrey decay is used, only the
 boundedness of `u_k = x_k + φ_k` on the support of `ζ`, which the continuity of the potentials in
-the statement gives. Here `ζ = χ_R` is the cutoff of b23 with `R > |x| + 1`, so `ζ = 1` on
+the statement gives. Here `ζ = χ_R` is the cutoff with `R > |x| + 1`, so `ζ = 1` on
 `B_1(x)`.
 
 This file:
@@ -31,7 +30,7 @@ This file:
 * the corrector equation tested against `ζ f P(τ)` (`corrector_cutoff_test`);
 * the energy bound: `E(τ) = ∫ ζ P(τ, x, ·) a∇u_k · ∇u_k` is integrable on `(0, s]`
   (`integrableOn_energy`), from the energy identity
-  `2∫∫ ζ P a∇u·∇u = [∫ P ζ u²] − 2∫∫ u P a∇u·∇ζ + ∫∫ u² a∇ζ·∇P` (ruling (iv)).
+  `2∫∫ ζ P a∇u·∇u = [∫ P ζ u²] − 2∫∫ u P a∇u·∇ζ + ∫∫ u² a∇ζ·∇P`.
 -/
 
 open MeasureTheory Set Filter
@@ -409,9 +408,9 @@ theorem energy_pointwise (a : CoefficientField d Λ) (z Du D v : Vec d) (c u G :
   simp only [hadd, hsm, hs]
   ring
 
-/-- **The energy bound** (ruling (iv)): for a corrector `u = e·x + φ` (`∇u = e + g`,
+/-- **The energy bound**: for a corrector `u = e·x + φ` (`∇u = e + g`,
 `∇·a(e + g) = 0`) continuous on `ℝ^d`, `E(τ) = ∫ χ_R P(τ, x, ·) a∇u·∇u` is integrable on
-`(0, s]`, `|x| + 1 < R`. Proof: the cutoff identity (R1) for `ψ = u²` and the corrector equation
+`(0, s]`, `|x| + 1 < R`. Proof: the cutoff identity for `ψ = u²` and the corrector equation
 tested against `χ_R u P(τ)` give `E = −Q/2 + r` with `∫_{τ₁}^{s} −Q/2 = [∫ P χ u²]/2 ≤ U²/2` and
 `|r(τ)| ≤ c₁ τ^{-1/2} + c₂` (the `∇χ` terms live off `B_1(x)`); then monotone convergence. -/
 theorem integrableOn_energy (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)

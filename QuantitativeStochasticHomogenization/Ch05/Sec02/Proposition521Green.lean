@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreen
 /-!
 # Proposition 5.21, Step 3: Green's representation at every order
 
-Armstrong–Kuusi–Mourrat, proof of Proposition 5.21, Step 3 (AKM 13462-13470): "By Green's
+Armstrong–Kuusi–Mourrat, proof of Proposition 5.21, Step 3 (p. 214): "By Green's
 representation formula, for each `k ∈ ℕ`, there exists a constant `C` depending only on `k`, `d`
 and our choice for the function `χ` such that, for every `z ∈ ℝ^d \ B₃` and `t ∈ (0, 1]`,
 `|∇^k(u_{x,t} − u_{y,t})(z)| ≤ C|z|^{−(d+k)} ‖χ[Φ(t, · − x) − Φ(t, · − y)]‖_{L¹}`."
@@ -78,7 +78,7 @@ theorem foldr_coordinateDerivative_constantCoefficientPotential_eq {f : Vec d �
       (fun i => isHomogeneousKernel_foldr (isHomogeneousKernel_greenGradientKernel hd hsym ha i) l)
       hα hf hfc hfR hx k
 
-/-- **Decay of the derivatives of `u` at every order** (AKM 13462-13470, "for each `k ∈ ℕ`"):
+/-- **Decay of the derivatives of `u` at every order** (p. 214, "for each `k ∈ ℕ`"):
 `|∂^l u(x)| ≤ C |x|^{1−d−|l|} ‖f‖₁` for `|x| ≥ 2R` when `f` vanishes outside `{|y| ≤ R}`, with
 `C = C(l, d, ā)`. -/
 theorem exists_abs_foldr_constantCoefficientPotential_le (l : List (Fin d)) :

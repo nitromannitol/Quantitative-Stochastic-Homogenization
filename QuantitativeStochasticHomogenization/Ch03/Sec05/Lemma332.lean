@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.AppB.SobolevSpaces
 import QuantitativeStochasticHomogenization.AppB.TheoremB10
 
 /-!
-# Lemma 3.32: the boundary `C^{0,1}`-type iteration (AKM 7690-7781)
+# Lemma 3.32: the boundary `C^{0,1}`-type iteration (pp. 112–114)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 3.5. The proof of Lemma 3.32 follows the proof of Lemma 3.4: the approximations `w_r` of
@@ -63,32 +63,28 @@ theorem euclideanNorm_add_smul_le (a ν : Vec d) (hν : euclideanNorm ν = 1) {s
   rw [euclideanNorm_smul_abs, hν, mul_one, abs_of_nonneg hs] at h
   exact h
 
-/-- **The Lipschitz chart of `U` at the boundary point `0`.** There are `δ > 0`, `L ≥ 0` and a unit
-vector `ν` (the inner direction of the chart) such that
-* `B_{ρ/(2(L+2))}((ρ/2)ν) ⊆ B_ρ ∩ U` for `0 < ρ ≤ δ`;
-* for `x ∈ U` with `(2L+2)|x| < δ` and `t = (2L+1)|x|`, the three segments `[0, tν]` (but `0`),
-  `[tν, tν + x]` and `[x, x + tν]` lie in `U`. -/
-theorem exists_chart_at_zero {U : Set (Vec d)} {γ : ℝ≥0} (hU : IsCkAlphaDomain 1 γ U)
-    (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ δ L : ℝ, ∃ ν : Vec d, 0 < δ ∧ 0 ≤ L ∧ euclideanNorm ν = 1 ∧
-      (∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U) ∧
-      (∀ x ∈ U, (2 * L + 2) * euclideanNorm x < δ →
-        (∀ s : ℝ, 0 < s → s ≤ (2 * L + 1) * euclideanNorm x → s • ν ∈ U) ∧
-        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * L + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
-        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * L + 1) * euclideanNorm x → x + s • ν ∈ U)) := by
+/-- **The Lipschitz chart of `U` at the boundary point `0`, with its numbers.** For a chart
+`(N, Q, i, ψ)` of `U` at `0` with `ψ` `L`-Lipschitz on a set `W ⊇ (QN)'` and `B_ε ⊆ N`, the
+conclusion of `exists_chart_at_zero` holds with `δ = ε` and this `L`. -/
+theorem exists_chart_at_zero_of_chart {U : Set (Vec d)} (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U) {N : Set (Vec d)} {Q : Mat d} {i : Fin d}
+    {ψ : ({j : Fin d // j ≠ i} → ℝ) → ℝ} {W : Set ({j : Fin d // j ≠ i} → ℝ)} {L : ℝ≥0} {ε : ℝ}
+    (hNo : IsOpen N) (hε : 0 < ε) (hN : ∀ w : Vec d, euclideanNorm w < ε → w ∈ N)
+    (hQ : Q ∈ Matrix.orthogonalGroup (Fin d) ℝ)
+    (hNW : MapsTo (fun y => coordsExcept i (Q *ᵥ y)) N W) (hL : LipschitzOnWith L ψ W)
+    (hUN : U ∩ N = {y ∈ N | ψ (coordsExcept i (Q *ᵥ y)) < (Q *ᵥ y) i}) :
+    ∃ ν : Vec d, euclideanNorm ν = 1 ∧
+      (∀ ρ : ℝ, 0 < ρ → ρ ≤ ε → ball ((ρ / 2) • ν) (ρ / (2 * ((L : ℝ) + 2))) ⊆ ball 0 ρ ∩ U) ∧
+      (∀ x ∈ U, (2 * (L : ℝ) + 2) * euclideanNorm x < ε →
+        (∀ s : ℝ, 0 < s → s ≤ (2 * (L : ℝ) + 1) * euclideanNorm x → s • ν ∈ U) ∧
+        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * (L : ℝ) + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
+        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * (L : ℝ) + 1) * euclideanNorm x → x + s • ν ∈ U)) := by
   have h0U : (0 : Vec d) ∉ U := fun h => by
     have h0' := h0
-    rw [hU.1.frontier_eq] at h0'
+    rw [hUo.frontier_eq] at h0'
     exact h0'.2 h
-  obtain ⟨N, hNo, h0N, Q, hQ, i, ψ, W, hWo, hNW, hψ, hUN⟩ :=
-    (isLipschitzDomain_of_isCkAlphaDomain_one hU).2.2 0 h0
-  obtain ⟨L, hL⟩ := isCkAlphaOn_zero_one_iff.1 hψ
-  obtain ⟨ε, hε, hεN⟩ := Metric.isOpen_iff.1 hNo 0 h0N
-  have hN : ∀ w : Vec d, euclideanNorm w < ε → w ∈ N := fun w hw => by
-    refine hεN ?_
-    rw [Metric.mem_ball, dist_zero_right]
-    exact (norm_le_euclideanNorm w).trans_lt hw
-  have hgraph := frontier_inter_eq_graph_of_continuousOn hU.1 hNo hQ hL.continuousOn hNW hUN
+  have h0N : (0 : Vec d) ∈ N := hN 0 (by simpa [euclideanNorm, euclideanSq, dot] using hε)
+  have hgraph := frontier_inter_eq_graph_of_continuousOn hUo hNo hQ hL.continuousOn hNW hUN
   have hQ0 : Q *ᵥ (0 : Vec d) = 0 := Matrix.mulVec_zero Q
   have e0 : coordsExcept i (0 : Vec d) = 0 := by
     ext j
@@ -125,7 +121,7 @@ theorem exists_chart_at_zero {U : Set (Vec d)} {γ : ℝ≥0} (hU : IsCkAlphaDom
       simpa using hlt
     exact hw'.1
   have hL0 : (0 : ℝ) ≤ L := L.2
-  refine ⟨ε, L, ν, hε, hL0, hν, ?_, ?_⟩
+  refine ⟨ν, hν, ?_, ?_⟩
   · intro ρ hρ hρε
     have hz : (Q *ᵥ (0 : Vec d)) i = ψ (coordsExcept i (Q *ᵥ 0)) := by
       rw [hQ0, e0, hψ0]
@@ -179,6 +175,30 @@ theorem exists_chart_at_zero {U : Set (Vec d)} {γ : ℝ≥0} (hU : IsCkAlphaDom
       rwa [add_comm] at h
     · exact hmem x s ((euclideanNorm_add_smul_le x ν hν hs).trans_lt (by linarith))
         (by linarith)
+
+/-- **The Lipschitz chart of `U` at the boundary point `0`.** There are `δ > 0`, `L ≥ 0` and a unit
+vector `ν` (the inner direction of the chart) such that
+* `B_{ρ/(2(L+2))}((ρ/2)ν) ⊆ B_ρ ∩ U` for `0 < ρ ≤ δ`;
+* for `x ∈ U` with `(2L+2)|x| < δ` and `t = (2L+1)|x|`, the three segments `[0, tν]` (but `0`),
+  `[tν, tν + x]` and `[x, x + tν]` lie in `U`. -/
+theorem exists_chart_at_zero {U : Set (Vec d)} {γ : ℝ≥0} (hU : IsCkAlphaDomain 1 γ U)
+    (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ δ L : ℝ, ∃ ν : Vec d, 0 < δ ∧ 0 ≤ L ∧ euclideanNorm ν = 1 ∧
+      (∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U) ∧
+      (∀ x ∈ U, (2 * L + 2) * euclideanNorm x < δ →
+        (∀ s : ℝ, 0 < s → s ≤ (2 * L + 1) * euclideanNorm x → s • ν ∈ U) ∧
+        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * L + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
+        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * L + 1) * euclideanNorm x → x + s • ν ∈ U)) := by
+  obtain ⟨N, hNo, h0N, Q, hQ, i, ψ, W, hWo, hNW, hψ, hUN⟩ :=
+    (isLipschitzDomain_of_isCkAlphaDomain_one hU).2.2 0 h0
+  obtain ⟨L, hL⟩ := isCkAlphaOn_zero_one_iff.1 hψ
+  obtain ⟨ε, hε, hεN⟩ := Metric.isOpen_iff.1 hNo 0 h0N
+  have hN : ∀ w : Vec d, euclideanNorm w < ε → w ∈ N := fun w hw => by
+    refine hεN ?_
+    rw [Metric.mem_ball, dist_zero_right]
+    exact (norm_le_euclideanNorm w).trans_lt hw
+  obtain ⟨ν, hν, h1, h2⟩ := exists_chart_at_zero_of_chart hU.1 h0 hNo hε hN hQ hNW hL hUN
+  exact ⟨ε, L, ν, hε, L.2, hν, h1, h2⟩
 
 end Chart
 
@@ -838,8 +858,7 @@ end Step
 
 section Iteration
 
-/-- **The discrete iteration of the proof of Lemma 3.32** (the sums and the reabsorption, AKM
-7741-7779): normalized flatnesses `G_j` contracting by `½` up to `a_j D_j + b_j`, slopes `Q_j`
+/-- **The discrete iteration of the proof of Lemma 3.32** (the sums and the reabsorption): normalized flatnesses `G_j` contracting by `½` up to `a_j D_j + b_j`, slopes `Q_j`
 growing by `κ (G_{j+1} + G_j)` from `Q_0 = 0`, and `D_j ≤ G_j + Q_j`; if `Σ a_j` is small, then
 `D_j ≤ 2(1 + 2κ)(2 G_0 + 2 Σ b_j)`. -/
 theorem discrete_iteration {G D Q a b : ℕ → ℝ} {J : ℕ} {κ A B : ℝ} (hκ : 0 ≤ κ)
@@ -1230,7 +1249,7 @@ private theorem sum_aa_le {kk rr : ℕ → ℝ} {J : ℕ} {θ B₁ P a₂ η₀ 
       _ = η₀ / 2 := mul_one _
   linarith
 
-/-- **The iteration of the proof of Lemma 3.32** (AKM 7741-7779) along the radii `τ^j r_t`, from
+/-- **The iteration of the proof of Lemma 3.32** (pp. 113–114) along the radii `τ^j r_t`, from
 the top radius `r_t` down to `r ≥ εX`: the recursion of `step_normalized`, the sums `sum_kk_le` and
 `sum_bb_le`, and `discrete_iteration`, with the comparison `hbot` at a radius `t ∈ [r, m r]`. -/
 theorem iteration {U : Set (Vec d)} {δ L : ℝ} {ν : Vec d} {Λ α K C₂ θ τ B₁ P a₁ a₂ a₃ κs κ η₀ μ η₁
@@ -1566,12 +1585,34 @@ private theorem one_le_mul_sqrt {m c : ℝ} (hm : 1 ≤ m) (hc : 1 ≤ c) :
 There is `C`, depending on `α, K, U, d, Λ` (through Lemma 3.29) and `R₀`, such that (3.137)-(3.138)
 for every `r ∈ [Xε, R/2]`, `R ≤ R₀`, give
 `r⁻¹ ‖u - g(0)‖_{L̲²(B_r ∩ U)} ≤ C R⁻¹ ‖u - g(0)‖_{L̲²(B_R ∩ U)} + C S + C R^γ H` for
-`r ∈ [εX, R]`. -/
-theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0}
-    {U : Set (Vec d)} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K)
-    (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
-    (h0 : (0 : Vec d) ∈ frontier U) (R₀ : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+`r ∈ [εX, R]`. Uniform form: `C` depends on `U` only through the constant `C₂` of Lemma 3.29
+and the numbers `(δ, L)` of the Lipschitz chart at `0` (`exists_chart_at_zero`), given before
+`U`. -/
+theorem lemma_3_32_real_uniform {Λ α K : ℝ} {γ : ℝ≥0} (hα0 : 0 < α) (hK : 1 ≤ K)
+    (hγ0 : 0 < γ) {C₂ δ L : ℝ} (hC₂ : 0 ≤ C₂) (hδ : 0 < δ) (hL : 0 ≤ L) (R₀ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ U : Set (Vec d), IsOpen U → (0 : Vec d) ∈ frontier U →
+    (∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+      ∀ R : ℝ, 0 < R → ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+      ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+        H1 (ball 0 R ∩ U) u G →
+        HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+        VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+          (fun x => G x - gradient g x) →
+        ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 8 →
+          ENNReal.ofReal (⨅ q : Vec d,
+              scalarRms volume (ball 0 (θ * R) ∩ U) (fun x => u x - (g 0 + dot q x))) ≤
+            ENNReal.ofReal (C₂ * θ ^ 2 * ⨅ q : Vec d,
+              scalarRms volume (ball 0 R ∩ U) (fun x => u x - (g 0 + dot q x))) +
+            ENNReal.ofReal (C₂ * θ ^ (-(d : ℝ) / 2) * R ^ (γ : ℝ)) *
+              (ENNReal.ofReal (scalarRms volume (ball 0 R ∩ U) (fun x => u x - g x)) +
+                ENNReal.ofReal R * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g))) →
+    (∃ ν : Vec d, euclideanNorm ν = 1 ∧
+      (∀ ρ : ℝ, 0 < ρ → ρ ≤ δ → ball ((ρ / 2) • ν) (ρ / (2 * (L + 2))) ⊆ ball 0 ρ ∩ U) ∧
+      (∀ x ∈ U, (2 * L + 2) * euclideanNorm x < δ →
+        (∀ s : ℝ, 0 < s → s ≤ (2 * L + 1) * euclideanNorm x → s • ν ∈ U) ∧
+        (∀ μ : ℝ, 0 ≤ μ → μ ≤ 1 → ((2 * L + 1) * euclideanNorm x) • ν + μ • x ∈ U) ∧
+        (∀ s : ℝ, 0 ≤ s → s ≤ (2 * L + 1) * euclideanNorm x → x + s • ν ∈ U))) →
+    ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
     ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → 2 * ε * X ≤ R → R ≤ R₀ →
     ∀ g : Vec d → ℝ, ContDiff ℝ 1 g → ∀ S H : ℝ, 0 ≤ S → 0 ≤ H →
     (∀ y ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g y) ≤ S) →
@@ -1588,9 +1629,6 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
       1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) ≤
         C * (1 / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) + C * S +
           C * (R ^ (γ : ℝ) * H) := by
-  obtain ⟨C₂, hC₂, h29⟩ := h329 d Λ γ U hd hΛ hγ0 hγ1 hU hUb h0
-  obtain ⟨δ, L, ν, hδ, hL, hν, hcork, hpath⟩ := exists_chart_at_zero hU h0
-  have hUo : IsOpen U := hU.1
   -- the constants
   obtain ⟨c₀, hc₀⟩ : ∃ c : ℝ, c = (2 * (L + 2)) ^ d := ⟨_, rfl⟩
   have hc₀0 : 0 < c₀ := by rw [hc₀]; positivity
@@ -1672,7 +1710,8 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
   have hCfa : 0 ≤ Tbot * Φ * 2 * Ttop := mul_nonneg hTΦ hTtop0
   have hCfb : 0 ≤ Tbot * Φ * 2 * (1 + c_S + c_H) := mul_nonneg hTΦ (by linarith)
   have hCf0 : 0 ≤ Cf := by rw [hCf]; linarith
-  refine ⟨Cf, hCf0, ?_⟩
+  refine ⟨Cf, hCf0, fun U hUo h0 h29 hch => ?_⟩
+  obtain ⟨ν, hν, hcork, hpath⟩ := hch
   intro A hsym hA X ε R hX hε hR2 hRR₀ g hg S H hS0 hH0 hS hH u hu hyp r hr1 hr2
   have hεX : 0 < ε * X := by positivity
   have hR : 0 < R := by
@@ -1753,6 +1792,34 @@ theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ�
     hc_S hc_H hΦ hTbot1 hrt0 hrtρs hrtR4 hrtR hrt1 hlarge hbot
   refine hgoal_of _ hfin ?_
   exact final_combine hCf hTΦ hTtop0 hc_S0 hc_H0 hNR hS0 (mul_nonneg hRγ hH0) hD₀
+
+/-- **Lemma 3.32 for radii up to `R₀`, in real numbers** (`lemma_3_32_real_uniform` with Lemma 3.29
+and the Lipschitz chart of `U` at `0`). -/
+theorem lemma_3_32_real (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0}
+    {U : Set (Vec d)} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K)
+    (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
+    (h0 : (0 : Vec d) ∈ frontier U) (R₀ : ℝ) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+    ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → 2 * ε * X ≤ R → R ≤ R₀ →
+    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g → ∀ S H : ℝ, 0 ≤ S → 0 ≤ H →
+    (∀ y ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g y) ≤ S) →
+    holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) ≤ ENNReal.ofReal H →
+    ∀ u : Vec d → ℝ, MemLp u 2 (volume.restrict (ball 0 R ∩ U)) →
+    (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+          (fun x => W x - gradient g x) ∧
+        scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
+          K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S)) →
+    ∀ r : ℝ, ε * X ≤ r → r ≤ R →
+      1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) ≤
+        C * (1 / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) + C * S +
+          C * (R ^ (γ : ℝ) * H) := by
+  obtain ⟨C₂, hC₂, h29⟩ := h329 d Λ γ U hd hΛ hγ0 hγ1 hU hUb h0
+  obtain ⟨δ, L, ν, hδ, hL, hν, hcork, hpath⟩ := exists_chart_at_zero hU h0
+  obtain ⟨C, hC, h⟩ := lemma_3_32_real_uniform (d := d) (Λ := Λ) hα0 hK hγ0 hC₂ hδ hL R₀
+  exact ⟨C, hC, h U hU.1 h0 h29 ⟨ν, hν, hcork, hpath⟩⟩
 
 /-- **From the real form to the form (3.139)**: the `g`-seminorms in `ℝ≥0∞`; if they are finite,
 the real bound with `S = sup |∇g|` and `H = [∇g]_{C^{0,γ}}` gives (3.139) with `C + 1`. -/
@@ -1864,9 +1931,9 @@ theorem ennreal_of_real {α K C X ε R : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} {
 
 /-- **Lemma 3.32 for radii `R ≤ R₀`** ((3.137)-(3.139), the constant `C` depending also on `R₀`),
 from Lemma 3.29. This is the printed proof; the print's last step "From this (3.114) follows easily"
-covers the radii `R` up to a scale of `U` (question qa-272j for `R → ∞`).
+covers the radii `R` up to a scale of `U` (the range `R → ∞` is not covered by this statement).
 
-ROUTE DEVIATION (erratum E-3.29-gnorm, approved 2026-12-09T23:36Z): the seminorms of `∇g` in
+Departure from the printed proof (erratum E-3.29-gnorm): the seminorms of `∇g` in
 (3.139) are taken on `B_R ∩ U`, as in (3.114), not on `∂B_R ∩ U`. -/
 theorem lemma_3_32_le (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0} {U : Set (Vec d)}
     (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K) (hγ0 : 0 < γ) (hγ1 : γ ≤ 1)

@@ -11,8 +11,8 @@ scale `(Nρ)^{η₁}` are independent; each `T_k` is close to the block of the s
 center (`exists_smallCentered_tile`), and the block of the scale `Nρ` is close to
 `N^{-d/2} ∑ₖ T_k` by Lemma 5.29 (ii) on the frames removed by the trimming ((5.113)). This is the
 `BlockDecomposition` of `Proposition525Induction`. In Step 2 the frames are summed by Lemmas A.9
-and A.12 (AKM 14400-14420, `exists_blockDecomposition_comboBlock_frameSum`), in Step 3 as a finite
-sum (AKM 14454ff, `exists_blockDecomposition_comboBlock`).
+and A.12 (p. 229, `exists_blockDecomposition_comboBlock_frameSum`), in Step 3 as a finite
+sum (p. 230ff, `exists_blockDecomposition_comboBlock`).
 -/
 
 open MeasureTheory ProbabilityTheory Filter
@@ -77,7 +77,7 @@ private lemma mul_rpow_neg_half {N ρ : ℝ} (hN : 0 < N) (hρ : 0 < ρ) :
     Real.rpow_neg hN.le]
 
 /-- The normalized sum `N^{-d/2} ∑_j ρ^{-d/2} ∫_{□_ρ(c + ρk(j)) \ □̃_ρ(c + ρk(j))}` of the frames
-removed by the trimming, the left side of the display after (5.113) (AKM 14411-14420). -/
+removed by the trimming, the left side of the display after (5.113) (p. 229). -/
 private def frameSum (P : Measure (CoefficientField d Λ)) (W : LocalizedFamily d Λ δ γ α σ θ C₀)
     (t : ℝ) {n : ℕ} (c : Fin n → ℝ) (p q : Fin n → Vec d) (N : ℕ) (ρ : ℝ) (z : Vec d)
     (a : CoefficientField d Λ) : ℝ :=
@@ -93,9 +93,9 @@ private theorem separatedByUnit_of_translate {U V : Set (Vec d)} (c₀ : Vec d)
   have := h (x - c₀) (by simpa using hx) (y - c₀) (by simpa using hy)
   rwa [sub_sub_sub_cancel_right] at this
 
-/-- **The frame sum of Step 2** (AKM 14400-14420): by (5.113) (Lemma 5.29 (ii)) each frame is
+/-- **The frame sum of Step 2** (p. 229): by (5.113) (Lemma 5.29 (ii)) each frame is
 `O_s(C ρ^{-(1-β_A)/2})` with mean zero, and it is `F` of the `ρ^{1+δ}`-neighborhood of the frame
-measurable (AKM 14410); these neighborhoods lie in the cubes of half-width `ρ` around the points
+measurable (p. 229); these neighborhoods lie in the cubes of half-width `ρ` around the points
 `c + ρk`, so by Lemmas A.9 and A.12 the normalized sum of the `N^d` frames is
 `O_s(C ρ^{-(1-β_A)/2})`, with no factor `N^{d/2}`. -/
 private theorem exists_smallCentered_frameSum {s η : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
@@ -148,7 +148,7 @@ private theorem exists_smallCentered_frameSum {s η : ℝ} (hd : 2 ≤ d) (hΛ :
   -- Lemma A.9: `X j = 𝒪_s(C θ)`
   have hXc : ∀ j, CenteredOsBound P (X j) s (C9 * θA) := fun j =>
     h9 P (X j) θA (hAj j).1 (hAj j).2.1 (hAj j).2.2
-  -- AKM 14410: `X j` is measurable for the σ-algebra of a neighborhood of the frame
+  -- p. 229: `X j` is measurable for the σ-algebra of a neighborhood of the frame
   have hloc : ∀ j, Measurable[localSigma (euclideanThickening R (fr j))] (X j) := fun j =>
     (measurable_comboIntegral_localSigma hΛ0 hσ' hθ' hC₀' W P t c p q
       ((measurableSet_cube _ _).diff (measurableSet_trimmedCube _ _ _))).const_mul _
@@ -308,7 +308,7 @@ private theorem exists_blockDecomposition_comboBlock_of_frameSum {s η : ℝ} (h
     ring
 
 /-- **The decomposition (5.116)-(5.117) of Step 3**, the frames summed as a finite sum
-(AKM 14454ff):
+(p. 230ff):
 with `t = (Nρ)^{η}` and the conditions of `exists_smallCentered_tile`, the block of the scale `Nρ`
 has a `BlockDecomposition` into `N^d` independent blocks close to the blocks of the scale `r₀`,
 with the error `(n + 1) K (N^{d/2} ρ^{-(1-β_A)/2} + ρ^{-(1-β_B)/2} + r₀^{-ε} + (ρ - r₀)/r₀)`. -/
@@ -378,7 +378,7 @@ theorem exists_blockDecomposition_comboBlock {s η : ℝ} (hd : 2 ≤ d) (hΛ : 
   nlinarith
 
 /-- **The decomposition (5.111) of Step 2**, the frames summed by Lemmas A.9 and A.12
-(AKM 14400-14420): with `t = (Nρ)^{η}` and the conditions of `exists_smallCentered_tile`, the block
+(p. 229): with `t = (Nρ)^{η}` and the conditions of `exists_smallCentered_tile`, the block
 of the scale `Nρ` has a `BlockDecomposition` into `N^d` independent blocks close to the blocks of
 the scale `r₀`,
 with the error `(n + 1) K (ρ^{-(1-β_A)/2} + ρ^{-(1-β_B)/2} + r₀^{-ε} + (ρ - r₀)/r₀)`,

@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.HeatScaleSummation
 /-!
 # Section 4.6: the time integrals of the proof of Theorem 4.24, split at `ε²`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 4.24 (AKM 11463-11600), for `p ∈ [2, ∞)` and every
-real `α > 0`; abstract pieces (card A3 of the plan qa-152), stated for the time integrals
+Armstrong–Kuusi–Mourrat, proof of Theorem 4.24 (pp. 178–180), for `p ∈ [2, ∞)` and every
+real `α > 0`; abstract pieces, stated for the time integrals
 themselves, so that they need nothing from the local Remark D.6 for `p ≠ 2`.
 
 * **The printed time integrals.** With `τ = ε²`:

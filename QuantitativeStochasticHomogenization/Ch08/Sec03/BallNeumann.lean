@@ -9,7 +9,7 @@ import PDEFoundation.Measure.BallVolume
 # The Neumann problem on a ball
 
 Armstrong, Kuusi and Mourrat, *Quantitative Stochastic Homogenization and Large-Scale
-Regularity*, Section 8.3, proof of (8.26) (AKM 19563-19583): "let `ψ` be the solution of the
+Regularity*, Section 8.3, proof of (8.26) (p. 316): "let `ψ` be the solution of the
 Neumann problem `−Δψ = |B_R|⁻¹ − ϕ` in `B_R`, `n · ∇ψ = 0` on `∂B_R`, which is solvable since
 `∫_{B_R} (|B_R|⁻¹ − ϕ) = 0`. The solution `ψ` satisfies the estimate
 `‖∇ψ‖²_{L²(B_R)} ≤ C R^{2−d}`."
@@ -54,7 +54,7 @@ theorem volume_ball_ne_top_neumann (y : Vec d) {R : ℝ} (hR : 0 < R) : volume (
   rw [ball_eq_pdeEuclideanBall_neumann y hR]
   exact PDE.volume_euclideanBall_ne_top y hR.le
 
-/-- **The Neumann problem on a ball** (filled gap; AKM 19563-19566: "which is solvable since
+/-- **The Neumann problem on a ball** (filled gap; p. 316: "which is solvable since
 `∫_{B_R} (|B_R|⁻¹ − ϕ) = 0`"). For `g ∈ L²(B_R)` with `∫_{B_R} g = 0` there is `ψ ∈ H¹(B_R)`
 with `∫_{B_R} ∇ψ · ∇v = ∫_{B_R} g v` for every `v ∈ H¹(B_R)`: the weak form of `−Δψ = g` in
 `B_R`, `n · ∇ψ = 0` on `∂B_R`. It is the Riesz representative of `v ↦ ∫ g v` on the mean-zero
@@ -94,7 +94,7 @@ theorem exists_ball_neumann_solution {y : Vec d} {R : ℝ} (hR : 0 < R) {g : Vec
   simp only [mul_sub]
   rw [integral_sub hint2 (hgi.mul_const _), integral_mul_const, hg0, zero_mul, sub_zero]
 
-/-- **The energy estimate of the Neumann solution** (filled gap; AKM 19566-19567: "The solution
+/-- **The energy estimate of the Neumann solution** (filled gap; p. 316: "The solution
 `ψ` satisfies the estimate `‖∇ψ‖²_{L²(B_R)} ≤ C R^{2−d}`"), first for a general right side `g`:
 testing the weak form with `ψ` itself, `∫ |∇ψ|² = ∫ g (ψ − c)` with `c` the mean of `ψ`, and the
 Poincaré inequality on the ball give `‖∇ψ‖²_{L²(B_R)} ≤ (2^d · 2R)² ‖g‖²_{L²(B_R)}`. -/
@@ -165,7 +165,7 @@ theorem integral_euclideanSq_le_of_ball_neumann {y : Vec d} {R : ℝ} (hR : 0 < 
   rw [← hE] at h1
   linarith
 
-/-- The right side `|B_R|⁻¹ − ϕ` of the Neumann problem of (8.26) (AKM 19563): for
+/-- The right side `|B_R|⁻¹ − ϕ` of the Neumann problem of (8.26) (p. 316): for
 `|ϕ| ≤ K R^{−d}` on `B_R` it lies in `L²(B_R)` and
 `‖|B_R|⁻¹ − ϕ‖²_{L²(B_R)} ≤ (ω_d⁻¹ + 2K + K²ω_d) R^{−d}`, with `ω_d = |B_1|`. -/
 theorem integral_sq_inv_volume_sub_le {y : Vec d} {R : ℝ} (hR : 0 < R) {ϕ : Vec d → ℝ}
@@ -218,7 +218,7 @@ theorem integral_sq_inv_volume_sub_le {y : Vec d} {R : ℝ} (hR : 0 < R) {ϕ : V
         field_simp
         ring
 
-/-- **The Neumann problem of (8.26)** (AKM 19563-19567). For `K ≥ 0` there is `C(d, K)` such
+/-- **The Neumann problem of (8.26)** (p. 316). For `K ≥ 0` there is `C(d, K)` such
 that, for every ball `B_R = B_R(y)` and every `ϕ` with `|ϕ| ≤ K R^{−d}` on `B_R` and
 `∫_{B_R} ϕ = 1`, the Neumann problem `−Δψ = |B_R|⁻¹ − ϕ` in `B_R`, `n · ∇ψ = 0` on `∂B_R` has a
 weak solution `ψ ∈ H¹(B_R)` (solvable since `∫_{B_R} (|B_R|⁻¹ − ϕ) = 0`), and

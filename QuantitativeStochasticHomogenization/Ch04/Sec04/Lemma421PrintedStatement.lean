@@ -1,4 +1,3 @@
-import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestRandomFamily
 import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedAssembly
 import QuantitativeStochasticHomogenization.Ch04.Sec04.PilotLocalization
 import QuantitativeStochasticHomogenization.Ch05.Sec04CentralLimitTheoremForJ1
@@ -7,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317
 /-!
 # Lemma 4.21 as printed, (4.91)
 
-Armstrong–Kuusi–Mourrat, Lemma 4.21 (pp. 155-161), in the form of the statement batch qa-289b:
+Armstrong–Kuusi–Mourrat, Lemma 4.21 (pp. 155-161), in the following form:
 under (4.84) and `Fluc(s, α)`, for every localized family with the constants `σ, θ` of Lemma 4.20
 at `k = m` ((4.86)) and the constant `C₀` of (4.87), and every `r ≥ 2`, the left-hand side of
 (4.91) is at most `O_s(C r^{-γ})`.
@@ -18,11 +17,11 @@ The proof follows the book: Step 2 ((4.94), `estimate_4_94`), Step 3 ((4.99) wit
 (`localizationDistance491_le_eventually`), on the event `{Y_{γs} ≤ r}`; off this event the left
 side of (4.91) is at most `2` (`exists_osBound_of_cap`).
 
-Filled gap (ruling qa-249h3): the book's (4.88) is used in a quantitative form, a deterministic
+Filled gap: the book's (4.88) is used in a quantitative form, a deterministic
 lower bound of the frame of the localized basis on `{r ≥ r₀} ∩ {Y_{γs} ≤ r}`.
 CORRESPONDENCE: `Y_{γs}` includes the sublinearity scale of the correctors (Definition 4.5); here
-it is the maximum of the scales of Lemma 4.20 (at `k = m` and `k = 1`), of the corrector family at
-the exponent `γs`, of Definition 4.5, of Lemma 3.17 and the deterministic `r₀`.
+it is the maximum of the scales of Lemma 4.20 (at `k = m` and `k = 1`), of Definition 4.5, of
+Lemma 3.17 at exponent `γs` (both (3.85) and (3.86)) and the deterministic `r₀`.
 -/
 
 open MeasureTheory Filter Set
@@ -71,11 +70,19 @@ theorem h386_of_lemma317 {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField d �
   simp only [HomogenizationData.linearize_grad_unitVector] at h1
   exact (Real.sqrt_le_left hC).1 h1
 
-/-- The exponents of the proof of Lemma 4.21: `ε` of (4.84), with `0 < ε < δ` and
-`ε ≤ (α(1 + δ) + δ − γ)/(1 + α)`, and `m = ⌈d(1 + δ)/ε⌉` of (4.86), with `1 ≤ m`, `d ≤ 2m` and
-`γ < εm`. -/
-theorem exponents_421 {d : ℕ} (hd : 2 ≤ d) {δ α γ : ℝ} (hδ : 0 < δ) (hα : 0 < α)
-    (hαd : α ≤ (d : ℝ) / 2) (hγ1 : γ < α * (1 + δ) + δ) :
+/-- The exponents of the proof of Lemma 4.21, for every `α > 0` (Proposition 4.11 extension):
+`ε` of (4.84) as in `exponents_421`, and `m` with `1 ≤ m`, `d ≤ 2m` and `γ < εm`. Where the
+printed `m = ⌈d(1 + δ)/ε⌉` of (4.86) gives `γ < εm`, it is that `m`; otherwise
+`m := ⌈((d ∨ α)(1+δ) + δ)ε^{−1}⌉ + 1`.
+Filled gap (Proposition 4.11 extension): for α > d the printed "εm/(1+δ) ⩾ d > α"
+(p. 160) fails ("d > α" holds only for α < d), and the printed m of (4.86) need not give
+εm ⩾ α(1+δ−ε); Step 3 is closed by the Lean bookkeeping γ < εm (`eventually_tail_421`), with the
+printed m where it gives γ < εm and m := ⌈((d ∨ α)(1+δ) + δ)ε^{−1}⌉ + 1 otherwise.
+Departure from the printed proof (minor, no print error for α ⩽ d; DEVIATIONS, Lemma 4.21 (4.86)): where the printed
+m does not give γ < εm (only for s < 1), the larger m, so that the Lean bookkeeping
+`eventually_tail_421` (γ < εm) applies; the printed m elsewhere. -/
+theorem exponents_421_ext {d : ℕ} (hd : 2 ≤ d) {δ α γ : ℝ} (hδ : 0 < δ) (hα : 0 < α)
+    (hγ1 : γ < α * (1 + δ) + δ) :
     localizationEpsilon δ α γ ≤ (α * (1 + δ) + δ - γ) / (1 + α) ∧
       0 < localizationEpsilon δ α γ ∧ localizationEpsilon δ α γ < δ ∧
       ∃ m : ℕ, 1 ≤ m ∧ d ≤ 2 * m ∧ γ < localizationEpsilon δ α γ * m := by
@@ -98,10 +105,39 @@ theorem exponents_421 {d : ℕ} (hd : 2 ≤ d) {δ α γ : ℝ} (hδ : 0 < δ) (
   have hdm : d ≤ 2 * m := by
     have : (d : ℝ) ≤ 2 * m := by linarith
     exact_mod_cast this
-  have hγm : γ < ε * m := by
-    have h1 : α * (1 + δ) ≤ (d : ℝ) / 2 * (1 + δ) := mul_le_mul_of_nonneg_right hαd (by linarith)
-    nlinarith
-  exact ⟨hε1, hε0, hεδ, m, hm1, hdm, hγm⟩
+  by_cases hγm : γ < ε * m
+  · exact ⟨hε1, hε0, hεδ, m, hm1, hdm, hγm⟩
+  -- otherwise the larger `m`
+  set X := max (d : ℝ) α * (1 + δ) + δ with hX
+  obtain ⟨m', hm'def⟩ : ∃ m' : ℕ, m' = ⌈X / ε⌉₊ + 1 := ⟨_, rfl⟩
+  have hXm : X < ε * m' := by
+    have h1 : X / ε ≤ (m' : ℝ) - 1 := by
+      rw [hm'def]
+      push_cast
+      linarith [Nat.le_ceil (X / ε)]
+    rw [div_le_iff₀ hε0] at h1
+    linarith
+  have hdX : (d : ℝ) * (1 + δ) ≤ X := by
+    have := mul_le_mul_of_nonneg_right (le_max_left (d : ℝ) α) (by linarith : (0 : ℝ) ≤ 1 + δ)
+    linarith
+  have hmm' : m ≤ m' := by
+    rw [hmdef, hm'def]
+    exact (Nat.ceil_mono (div_le_div_of_nonneg_right hdX hε0.le)).trans (Nat.le_succ _)
+  have hαX : α * (1 + δ) ≤ max (d : ℝ) α * (1 + δ) :=
+    mul_le_mul_of_nonneg_right (le_max_right _ _) (by linarith)
+  exact ⟨hε1, hε0, hεδ, m', by omega, by omega, by linarith⟩
+
+/-- The exponents of the proof of Lemma 4.21: `ε` of (4.84), with `0 < ε < δ` and
+`ε ≤ (α(1 + δ) + δ − γ)/(1 + α)`, and `m = ⌈d(1 + δ)/ε⌉` of (4.86), with `1 ≤ m`, `d ≤ 2m` and
+`γ < εm`. -/
+theorem exponents_421 {d : ℕ} (hd : 2 ≤ d) {δ α γ : ℝ} (hδ : 0 < δ) (hα : 0 < α)
+    (hαd : α ≤ (d : ℝ) / 2) (hγ1 : γ < α * (1 + δ) + δ) :
+    localizationEpsilon δ α γ ≤ (α * (1 + δ) + δ - γ) / (1 + α) ∧
+      0 < localizationEpsilon δ α γ ∧ localizationEpsilon δ α γ < δ ∧
+      ∃ m : ℕ, 1 ≤ m ∧ d ≤ 2 * m ∧ γ < localizationEpsilon δ α γ * m := by
+  -- `hαd` is not needed: `exponents_421_ext` holds for every `α > 0`
+  have _ := hαd
+  exact exponents_421_ext hd hδ hα hγ1
 
 /-- A positive upper bound of a real number. -/
 theorem exists_pos_ge_421 (x : ℝ) : ∃ K : ℝ, 0 < K ∧ x ≤ K :=
@@ -243,11 +279,10 @@ theorem scale_facts_421 {r δ ε α : ℝ} (hr1 : 1 ≤ r) (hε0 : 0 < ε) (hε�
     rw [show (1 : ℝ) - α = 1 + -α by ring, Real.rpow_add hS0, Real.rpow_one]
   exact ⟨hS0, hrS, hST, hp1, hSa⟩
 
-/-- **Lemma 4.21**, (4.91), as printed: under (4.84) and `Fluc(s, α)`, for every localized family
-`W` with the constants `σ, θ` of Lemma 4.20 at `k = m` (4.86) and the constant `C₀` of (4.87), and
-every `r ≥ 2`, the left-hand side of (4.91) is at most `O_s(C r^{-γ})`. -/
-theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (δ s α γ : ℝ)
-    (hδ : 0 < δ) (hs : 0 < s) (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2)
+/-- **Lemma 4.21**, (4.91), by the printed steps, for `α < d/s` (Proposition 4.11 extension)
+(`exponents_421_ext`). -/
+theorem lemma_4_21_ext (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (δ s α γ : ℝ)
+    (hδ : 0 < δ) (hs : 0 < s) (hs2 : s < 2) (hα : 0 < α) (hαs : α < (d : ℝ) / s)
     (hγ : 0 < γ) (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
     ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
       ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
@@ -259,7 +294,7 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
   have hd0 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hdpos : (0 : ℝ) < d := by linarith
   -- the exponents `ε` and `m` of (4.84) and (4.86)
-  obtain ⟨hε1, hε0, hεδ, m, hm1, hdm, hγm⟩ := exponents_421 hd hδ hα hαd hγ1
+  obtain ⟨hε1, hε0, hεδ, m, hm1, hdm, hγm⟩ := exponents_421_ext hd hδ hα hγ1
   set ε := localizationEpsilon δ α γ with hεdef
   have hsγ0 : 0 < γ * s := mul_pos hγ hs
   have hsγd : γ * s < d := (lt_div_iff₀ hs).1 hγ2
@@ -268,28 +303,25 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
   obtain ⟨σ₀1, C201, θ1, -, -, -, -, -, h31⟩ := ae_step3Event hd hΛ 1
   obtain ⟨CIm, δm, CIIIm, CXm, hCIm, hδm, hCIIIm, hCXm, h3m'⟩ := h3m (γ * s) hsγ0 hsγd
   obtain ⟨CI1, δ1, CIII1, CX1, -, -, hCIII1, hCX1, h31'⟩ := h31 (γ * s) hsγ0 hsγd
-  -- the corrector family at the exponent `γs` (Definition 4.5)
-  obtain ⟨βF, CF0, hβF, hCF0, hfam⟩ := exists_ae_sublinearCorrectorFamily hd hΛ
-  obtain ⟨Cτ, hCτ, hfam'⟩ := hfam (γ * s) hsγ0 hsγd
-  have hμ : 0 < βF * ((d : ℝ) - γ * s) := mul_pos hβF (by linarith)
-  have hC₁ : 0 ≤ (1 + (d : ℝ) ^ 2) * CF0 := by positivity
-  -- (3.86), Lemma 3.17
-  obtain ⟨β3, C3, ε3, D3, α3, -, hC3, -, -, -, h317⟩ := lemma_3_17 d hd Λ hΛ
+  -- Use (3.85) and (3.86) on the same scale from Lemma 3.17.
+  obtain ⟨β3, C3, ε3, D3, α3, hβ3, hC3, -, -, -, h317⟩ := lemma_3_17 d hd Λ hΛ
   obtain ⟨δ3, A3, Cα3, Cs3, -, -, -, -, hCs3, h317'⟩ := h317 (γ * s) hsγ0 hsγd
+  have hμ : 0 < β3 * ((d : ℝ) - γ * s) := mul_pos hβ3 (by linarith)
+  have hC₁ : 0 ≤ C3 := hC3.le
   -- the minimal scale (Definition 4.5)
   obtain ⟨δM, μM, CM, -, -, hμM, hCM, hMS⟩ := exists_isMinimalScale hd hΛ hsγ0 hsγd
   -- the constants `σ, θ, C₀` of the statement
   have hRR : 0 ≤ 4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C3 ^ 2)) := by positivity
   refine ⟨σ₀m, θm, max (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C3 ^ 2)))
-    (128 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (1 + (1 + (d : ℝ) ^ 2) * CF0)), hσ₀m, hσ₀m2, hθm,
+    (128 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (1 + C3)), hσ₀m, hσ₀m2, hθm,
     hθm2, lt_max_of_lt_right (by positivity), fun CF hCF => ?_⟩
   set C₀ := max (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C3 ^ 2)))
-    (128 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (1 + (1 + (d : ℝ) ^ 2) * CF0)) with hC₀def
+    (128 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (1 + C3)) with hC₀def
   have hC₀ : 0 < C₀ := lt_max_of_lt_right (by positivity)
   have hσ2 : 2 * σ₀m ^ 2 ≤ 1 := by nlinarith
   have hθ1 : θm ≤ 1 := by linarith
   -- Steps 2-5
-  obtain ⟨Cz, hCz, h494⟩ := estimate_4_94 hd hΛ hs hs2 hα hαd hCF hσ₀m hσ2 hθm
+  obtain ⟨Cz, hCz, h494⟩ := estimate_4_94_ext hd hΛ hs hs2 hα hαs hCF hσ₀m hσ2 hθm
   obtain ⟨Cp, cₑ, K₁, K₀, G₁, G₂, hCp, hcₑ, hK₁, hK₀, hG₁, hG₂, hcol⟩ :=
     printed_column_on_good_event (d := d) hd hΛ.le hσ₀m hθm hθ1 hm1
   obtain ⟨Ct, hCt, htail⟩ := tail_4_102 (d := d) (γ := γ) hεδ
@@ -300,17 +332,17 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
         Real.sqrt (2 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * volume.real (ball (0 : Vec d) 1) * G₂ *
           Ct) * (C₀ + C₀ + 64 * Real.sqrt Λ * Real.sqrt (2 ^ d) * ((d : ℝ) * 2 ^ (d + 2)) *
             (CIII1 + 1) * Real.sqrt ((2 * Cp * (1 + C20m) + 1) / volume.real (ball (0 : Vec d) 1)) *
-              (2 + 2 * ((1 + (d : ℝ) ^ 2) * CF0)))))
+              (2 + 2 * C3))))
   -- the deterministic scale `r₀`
   have hvol : 0 < volume.real (ball (0 : Vec d) 1) := volume_real_ball_pos (0 : Vec d) one_pos
   have ev1 := localizationDistance491_le_eventually (Λ := Λ) hd hΛ.le hσ₀m hθm hθ1 hm1 hdm hε0
-    hεδ hμ ((1 + (d : ℝ) ^ 2) * CF0) C₀ CIm δm CIIIm C20m σ₀m CI1 δ1 CIII1 C201 σ₀1 θ1 hC₁ hC₀.le
+    hεδ hμ C3 C₀ CIm δm CIIIm C20m σ₀m CI1 δ1 CIII1 C201 σ₀1 θ1 hC₁ hC₀.le
     hCIm hδm hCIIIm hC20m.le le_rfl hCIII1
   have ev2 := eventually_tail_421 hε0 hεδ hm1 hγm (A := Cz)
     (R := 4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C3 ^ 2)) + 1) (B := Cz)
     (Ce := K₀ * CIIIm * C₀) hCz.le (by positivity) hCz (by positivity)
   have ev3 := eventually_smallness_421 (d := d) hε0 hεδ hμ hm1 0
-    ((d : ℝ) * 2 ^ (d + 1) * ((1 + (d : ℝ) ^ 2) * CF0)) (Cp * (1 + C20m) * K₁ * (1 + CIm) ^ 2)
+    ((d : ℝ) * 2 ^ (d + 1) * C3) (Cp * (1 + C20m) * K₁ * (1 + CIm) ^ 2)
     (2 * cₑ) (volume.real (ball (0 : Vec d) 1) / 2) 0 0 0 0 0 0 0 0 1 1 (by positivity)
     (by linarith) one_pos one_pos
   have ev4 := eventually_scale_421 (CM := CM) hσ₀m hμM hΛ0 (show 0 < 1 + δ - ε by linarith)
@@ -318,7 +350,7 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
   have hr₁ : 0 < max r₀ 1 := lt_max_of_lt_right one_pos
   -- the constants of the scale and of the printed `ρ`
   obtain ⟨CX, hCXdef⟩ : ∃ CX : ℝ, CX = (2 : ℝ) ^ (γ * s)⁻¹ * max ((2 : ℝ) ^ (γ * s)⁻¹ *
-      max ((2 : ℝ) ^ (γ * s)⁻¹ * max CXm CX1) ((2 : ℝ) ^ (γ * s)⁻¹ * max Cτ CM))
+      max ((2 : ℝ) ^ (γ * s)⁻¹ * max CXm CX1) CM)
       ((2 : ℝ) ^ (γ * s)⁻¹ * max Cs3 (max r₀ 1 / Real.log 2 ^ (γ * s)⁻¹)) := ⟨_, rfl⟩
   have hCX : 0 < CX := by
     rw [hCXdef]
@@ -343,14 +375,13 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
   obtain ⟨H, Y, hY⟩ := hMS P hP
   obtain ⟨Xm, hXmOs, hXm⟩ := h3m' P hP
   obtain ⟨X1, hX1Os, hX1⟩ := h31' P hP
-  obtain ⟨Dm, Rf, -, -, hRfOs, -, hFam⟩ := hfam' P hP
-  obtain ⟨X3, Y3, hX3Os, -, -, h317a⟩ := h317' P hP H
+  obtain ⟨X3, Y3, hX3Os, hX3, -, h317a⟩ := h317' P hP H
   -- the scale `Y_{γs}`
   set Xs : CoefficientField d Λ → ℝ := fun a =>
-    max (max (max (Xm a) (X1 a)) (max (Rf a) (Y a 0))) (max (X3 a) (max r₀ 1)) with hXsdef
+    max (max (max (Xm a) (X1 a)) (Y a 0)) (max (X3 a) (max r₀ 1)) with hXsdef
   have hXsOs : OsBound P Xs (γ * s) CX := by
     rw [hCXdef]
-    exact osBound_max (osBound_max (osBound_max hXmOs hX1Os) (osBound_max hRfOs (hY.osBound 0)))
+    exact osBound_max (osBound_max (osBound_max hXmOs hX1Os) (hY.osBound 0))
       (osBound_max hX3Os (osBound_const_421 hr₁ hsγ0))
   have hXs0 : ∀ a, 0 ≤ Xs a := fun a =>
     hr₁.le.trans ((le_max_right _ _).trans (le_max_right _ _))
@@ -382,14 +413,30 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
       rw [hθS]
       exact osBound_printed_rho_421 hs hc₀0 hK80 hr0 hZ'Os
     · -- the good event
-      filter_upwards [hXm, hX1, hFam, h317a, hY.prop43 0, hY.prop321 0,
+      filter_upwards [hXm, hX1, h317a, hY.prop43 0, hY.prop321 0,
         ae_j1Structure hd hΛ hP H, ae_j1Mask_heatKernel hd hΛ hP H,
         ae_all_iff.2 hZev, ae_all_iff.2 hZZ',
+        ae_all_iff.2 fun i : Fin d => (H.linearize.corrector (unitVector i)).weak_gradient,
+        ae_all_iff.2 fun i : Fin d => (H.linearize.corrector (unitVector i)).locally_square_integrable,
+        ae_all_iff.2 fun i : Fin d => (H.linearize.corrector (unitVector i)).harmonic,
         ae_all_iff.2 fun i : Fin d => (H.corrector (unitVector i)).locally_square_integrable]
-        with a hEm hE1 hFa h317 h43 h321 hJ hMask hev hZZ hloc
+        with a hEm hE1 h317 h43 h321 hJ hMask hev hZZ hw hm hh hloc
       intro hXr
-      obtain ⟨hXmr, hX1r, hRfr, hYr, hX3r⟩ := le_of_max_le_421 hXr
-      obtain ⟨F⟩ := hFa
+      obtain ⟨⟨⟨hXmr, hX1r⟩, hYr⟩, hX3r, -, -⟩ :
+          ((Xm a ≤ r ∧ X1 a ≤ r) ∧ Y a 0 ≤ r) ∧ X3 a ≤ r ∧ r₀ ≤ r ∧ 1 ≤ r := by
+        simpa only [hXsdef, max_le_iff] using hXr
+      have hcoord : Nonempty (SublinearCoordinates a (β3 * ((d : ℝ) - γ * s)) C3 (X3 a)) := by
+        refine ⟨⟨fun i => (H.linearize.corrector (unitVector i)).potential a,
+          fun i => (H.linearize.corrector (unitVector i)).grad a, hw, hm, hh, ?_⟩⟩
+        intro i R hR
+        have hR0 : 0 < R := one_pos.trans_le ((hX3 a).trans hR)
+        have h385 := (h317.2.2.1 R hR (unitVector i) (euclideanNorm_unitVector_421 i)).1
+        have he : ENNReal.ofReal (Real.sqrt
+            (ballOscillation ((H.linearize.corrector (unitVector i)).potential a) R)) ≤
+            ENNReal.ofReal (C3 * R ^ (1 - β3 * ((d : ℝ) - γ * s))) :=
+          (le_self_add.trans le_self_add).trans le_self_add |>.trans h385
+        exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 he
+      obtain ⟨F⟩ := hcoord
       let W' : LocalizedBasis a 0 (r ^ (1 + δ)) (r ^ (1 + δ - ε)) σ₀m θm C₀ := W a 0 r hr2
       have hA := H.homogenizedMatrixBounds hΛ0.le
       have hMaskS := hMask 0 _ hS0
@@ -400,12 +447,12 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
         have h := htail r hr1
         rwa [show r ^ (-2 * γ) = (r ^ (-γ)) ^ 2 by
           rw [sq, ← Real.rpow_add hr0]; congr 1; ring] at h
-      have hsmall : (d : ℝ) * 2 ^ (d + 1) * ((1 + (d : ℝ) ^ 2) * CF0 *
-          (r ^ (1 + δ - ε)) ^ (-(βF * ((d : ℝ) - γ * s)))) ≤ 1 / 2 := by
-        have e : (d : ℝ) * 2 ^ (d + 1) * ((1 + (d : ℝ) ^ 2) * CF0 *
-            (r ^ (1 + δ - ε)) ^ (-(βF * ((d : ℝ) - γ * s)))) =
-            (d : ℝ) * 2 ^ (d + 1) * ((1 + (d : ℝ) ^ 2) * CF0) *
-              (r ^ (1 + δ - ε)) ^ (-(βF * ((d : ℝ) - γ * s))) := by ring
+      have hsmall : (d : ℝ) * 2 ^ (d + 1) * (C3 *
+          (r ^ (1 + δ - ε)) ^ (-(β3 * ((d : ℝ) - γ * s)))) ≤ 1 / 2 := by
+        have e : (d : ℝ) * 2 ^ (d + 1) * (C3 *
+            (r ^ (1 + δ - ε)) ^ (-(β3 * ((d : ℝ) - γ * s)))) =
+            (d : ℝ) * 2 ^ (d + 1) * C3 *
+              (r ^ (1 + δ - ε)) ^ (-(β3 * ((d : ℝ) - γ * s))) := by ring
         rw [e]; exact hsmallA
       -- the printed columns
       have hcolj : ∀ j : Fin d, ∃ u : HarmonicA1 a,
@@ -421,7 +468,7 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
           (fun c hc => hev j _ _ C3 hεJ (h43 _ (hYr.trans hrS)) hε'J (h321 _ (hYr.trans hrS))
             h386 c hc C₀ _ (W'.selected j).1 (le_max_left _ _))
           (le_max_left _ _) (W'.selected j).1 hEm hCIm hδm hCIIIm hC20m.le le_rfl
-          (hXmr.trans hrS) hexpA hE1 hCIII1 hX1r hRfr h2rS hST hT1 hC₁ hsmall hCz hCt
+          (hXmr.trans hrS) hexpA hE1 hCIII1 hX1r hX3r h2rS hST hT1 hC₁ hsmall hCz hCt
           (Real.rpow_nonneg hr0.le _) (Real.rpow_pos_of_pos hS0 _) hp1 hSa
           (scale_sqrt_421 hr1 hα.le hε1) hb hc hc' hKρ
       choose u hu using hcolj
@@ -432,10 +479,26 @@ theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (�
       rw [hK8]
       exact localizationDistance491_le_printed_rho hr0 hKρ0 hc₀0 W' u (fun j => Z j a)
         (fun j => Z' j a) hZZ hu fun ρ hρ0 hρi => hev1 hr0 H a hJ F (homogenizedMatrix P)
-          (homogenizedMatrix P) (Xm a) (X1 a) ρ W' u hEm (hXmr.trans hrS) hE1 hX1r hRfr h487
+          (homogenizedMatrix P) (Xm a) (X1 a) ρ W' u hEm (hXmr.trans hrS) hE1 hX1r hX3r h487
           hρ0 hρi
   -- Step 6 with the cap
   exact exists_osBound_of_cap hr0 hγ hXsOs hXs0 hZfOs
     (fun a => localizationDistance491_le_two (W a 0 r hr2) r) hgood
+
+/-- **Lemma 4.21**, (4.91), as printed: under (4.84) and `Fluc(s, α)`, for every localized family
+`W` with the constants `σ, θ` of Lemma 4.20 at `k = m` (4.86) and the constant `C₀` of (4.87), and
+every `r ≥ 2`, the left-hand side of (4.91) is at most `O_s(C r^{-γ})`. -/
+theorem lemma_4_21_printed (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) (δ s α γ : ℝ)
+    (hδ : 0 < δ) (hs : 0 < s) (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2)
+    (hγ : 0 < γ) (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
+    ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
+      ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
+        ∀ P : Measure (CoefficientField d Λ), FlucLaw s α CF P →
+        ∀ W : LocalizedFamily d Λ δ γ α σ θ C₀, ∀ (r : ℝ) (hr : 2 ≤ r),
+          ∃ Y : CoefficientField d Λ → ℝ, OsBound P Y s (C * r ^ (-γ)) ∧
+            ∀ᵐ a ∂P, localizationDistance491 (W a 0 r hr) r ≤ ENNReal.ofReal (Y a) :=
+  lemma_4_21_ext d hd Λ hΛ δ s α γ hδ hs hs2 hα (lt_div_of_le_half_l411 (by omega) hs hs2 hαd) hγ
+      hγ1
+    hγ2
 
 end QSH

@@ -7,7 +7,7 @@ import EllipticRegularity.Parabolic.Rescale.SpatialRestrict
 /-!
 # Proposition E.3: bridges to the parabolic library
 
-Library lemmas (no book statement) for Proposition E.3 (AKM.txt 30286–30300), whose printed proof
+Library lemmas (no book statement) for Proposition E.3 (pp. 501–502), whose printed proof
 only cites the parabolic De Giorgi–Nash–Moser theory. They connect the tools of the
 `elliptic_regularity` library to arbitrary cylinders `B_ρ(c) × (T₀ - ρ², T₀]`:
 

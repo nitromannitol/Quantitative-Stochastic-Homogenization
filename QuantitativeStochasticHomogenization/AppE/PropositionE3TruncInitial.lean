@@ -5,14 +5,14 @@ import QuantitativeStochasticHomogenization.Ch08.Sec01.ParabolicCutoff
 /-!
 # Proposition E.3: the weak Harnack inequality for the truncations on cylinders crossing `t₀`
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
-proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory (AKM.txt 30288–30289).
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
+proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory (p. 501).
 Its weak Harnack step (`TruncationWeakHarnack`, AppE/PropositionE3Oscillation.lean) was proved in
 AppE/PropositionE3TruncHarnack.lean on the cylinders `B_r(c) × (T - r², T]` with `t₀ ≤ T - r²`.
 Here the cylinders crossing the initial time, `T - r² < t₀ < T`, with `ψ ≤ k` on
 `(B_r(c) ∩ U) × (t₀, T]`: the extension by zero `w = 1_{U × (t₀, t₁)} (u - k)₊` is a weak
 subsolution across `t₀`, since `u = ψ ≤ k` at `t₀` (the initial condition of (E.12),
-AKM.txt 30278):
+p. 501):
 
 * `tendsto_slice_initial`: `∫_U η² (u(τ) - k)₊² → 0` as `τ ↓ t₀`, for a cutoff `η` of `B_r(c)`
   (the Caccioppoli inequality from a time `σ ↓ t₀` with a small slice,
@@ -24,7 +24,7 @@ AKM.txt 30278):
   `TruncationWeakHarnack` on every cylinder with top time `≤ t₁`.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are inputs of the weak Harnack
-inequality behind AKM.txt 30288–30289.
+inequality behind p. 501.
 -/
 
 open MeasureTheory Set Filter

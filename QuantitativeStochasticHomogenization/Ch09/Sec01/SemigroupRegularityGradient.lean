@@ -7,16 +7,16 @@ import QuantitativeStochasticHomogenization.AppC.InteriorMeyers
 /-!
 # The spatial gradient of the solution (9.2)
 
-Library FILL for `semigroupSolution_regular_statement` (batch b16, AKM.txt 21516–21526), piece P4.
+Library filled gap for `semigroupSolution_regular_statement` (p. 347).
 For the solution `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` of (9.1) (`semigroupSolution`):
 
 * `semigroupGradient`: `Du(t, x) := ∫ u(t/2, z) ∇_yP(t/2, z, x) dz`, the gradient in `x` of the
   semigroup identity `u(t, x) = ∫ P(t/2, x, z) u(t/2, z) dz` (the first equality of (9.29),
-  AKM.txt 22050–22060), with `P(t/2, x, z) = P(t/2, z, x)` by (E.3);
+  p. 356), with `P(t/2, x, z) = P(t/2, z, x)` by (E.3);
 * `isSolutionGradient_semigroupGradient`: `Du` is the spatial gradient of `u` in the sense of
   `IsSolutionGradient` (weak gradient of `u(a, t, ·)` at every `t > 0`, measurability in
   `(a, t, x)`), from Proposition E.1 and the semigroup identity, which is the hypothesis `hsg`
-  (piece P2, `semigroupSolution_semigroup`).
+  (`semigroupSolution_semigroup`).
 
 Library pieces: `hasWeakGradient_superposition_local` (weak gradient of a superposition, with
 integrability on compact sets only; Fubini against each test function),
@@ -385,7 +385,7 @@ private theorem one_le_of_coefficientField_pos {Λ : ℝ} (hd : 0 < d) (a : Coef
 
 /-- **`Du` is the spatial gradient of `u`** (`IsSolutionGradient`), from Proposition E.1 and the
 semigroup identity `u(t, x) = ∫ P(t − s, x, z) u(s, z) dz` for `0 < s < t` (hypothesis `hsg`, the
-form of `semigroupSolution_semigroup`, piece P2). -/
+form of `semigroupSolution_semigroup`). -/
 theorem isSolutionGradient_semigroupGradient (hE1 : propositionE1_statement d Λ)
     {P : Measure (CoefficientField d Λ)} {g : CoefficientField d Λ → Vec d → Vec d}
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}

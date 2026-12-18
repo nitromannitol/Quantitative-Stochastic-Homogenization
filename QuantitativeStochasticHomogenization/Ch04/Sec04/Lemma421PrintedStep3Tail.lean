@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
 # Lemma 4.21 by the printed route: Step 3, the remainder of (4.93) for `ũ_j - v_j`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10370-10375).
-Filled gap (audit qa-310): Lemma 4.20 bounds `‖ũ_j - v_j‖_{L²(Ψ_S)}` by the average of
+Section 4.4, proof of Lemma 4.21, Step 3 (p. 160).
+Filled gap: Lemma 4.20 bounds `‖ũ_j - v_j‖_{L²(Ψ_S)}` by the average of
 `|Φ_{σS} ∗ (ũ_j - v_j)|²` without the localization `1_{B_T}` of `I`; the passage to
 `I[ũ_j - v_j]` is (4.93) of Step 1, whose remainder
 `∫_{T/S}^∞ t^{d+1} e^{-t²/c} ‖ũ_j - v_j‖²_{L̲²(B_{tS})} dt` is bounded here by printed tools:
@@ -157,8 +157,8 @@ theorem scalarRms_growth_of_statementI (m : ℕ) :
         exact mul_le_mul_of_nonneg_left hNT (by positivity)
     _ = 2 * Cp * (1 + C) * (R / T) ^ m * scalarRms volume (ball 0 T) f := by ring
 
-/-- **The remainder of (4.93) for `ũ_j - v_j`** (filled gap of Step 3, audit qa-310,
-AKM.txt 10374): under the hypotheses of `scalarRms_growth_of_statementI` for `f = ũ_j - v_j`
+/-- **The remainder of (4.93) for `ũ_j - v_j`** (filled gap of Step 3,
+p. 160): under the hypotheses of `scalarRms_growth_of_statementI` for `f = ũ_j - v_j`
 and `S ≤ T`, `∫_{T/S}^∞ t^{d+1} e^{-t²/c} (tS)^{-d} ∫_{B_{tS}} f² dt
   ≤ K ‖f‖²_{L̲²(B_T)} (S/T)^{2m} e^{-(T/S)²/(2c)}` with `K(d, m, c, C)`. -/
 theorem remainder_4_93_le_of_statementI {c : ℝ} (hc : 0 < c) (m : ℕ) :

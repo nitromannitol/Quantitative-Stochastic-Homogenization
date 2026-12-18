@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38AllK
 /-!
 # Theorem 3.8 with one exponent and one random scale for every `k`
 
-ROUTE DEVIATION (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (AKM 5984-5988) is too
+Departure from the printed proof (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (p. 83) is too
 small because the right-hand sides change scale too; the factors are H^{d/2+k} ((i), (ii)) and
-H^{d/2+k+1} ((iii)). The printed proof gives the constants `C(s, k, d, Λ)` through `H` (AKM 5987),
+H^{d/2+k+1} ((iii)). The printed proof gives the constants `C(s, k, d, Λ)` through `H` (p. 83),
 while the statement prints `C(k, d, Λ)`.
 
 Armstrong–Kuusi–Mourrat, Theorem 3.8, as printed: one exponent `δ(s, d, Λ)` and one random scale
@@ -18,7 +18,7 @@ random form of (3.48); none depends on `k`. The exponent is `δ = γ ∧ δ₀`,
 (3.46)-(3.49) are run by induction on `k` with the deterministic forms
 `implication_346_homogeneous`, `implication_347`, `implication_348_random` and `implication_349`;
 the thresholds `H(k)` and the constants are chosen before the law. Below `H(k)` the constants are
-enlarged (the book, AKM 5984-5988: "if `X_s ≤ H`, we may simply enlarge the constant in each
+enlarged (the book, p. 83: "if `X_s ≤ H`, we may simply enlarge the constant in each
 statement"): by
 `H^{d/2} C H^k` for `(i)_k` and `(ii)_k` (`enlarge_poly`), and by `H^{d/2} H^{k+1}` for `(iii)_k`,
 with `φ = 0` when `R < H` and the estimate at `r' = H` when `r < H ≤ R` (`enlarge_iii`).
@@ -275,12 +275,12 @@ private theorem ii_succ_at (k : ℕ) {δ C₁ C₂ C₃ C₅₂ : ℝ} (hδ0 : 0
         C₂ * (1 + C27) * R ^ (-δ) * scalarRms volume (ball 0 R) p := add_le_add hbq' hbv'
     _ = _ := by ring
 
-/-- ROUTE DEVIATION (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (AKM 5984-5988) is
+/-- Departure from the printed proof (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (p. 83) is
 too small because the right-hand sides change scale too; the factors are H^{d/2+k} ((i), (ii)) and
-H^{d/2+k+1} ((iii)). The printed proof gives `C(s, k, d, Λ)` through `H` (AKM 5987), while the
+H^{d/2+k+1} ((iii)). The printed proof gives `C(s, k, d, Λ)` through `H` (p. 83), while the
 statement prints `C(k, d, Λ)`.
 
-**Enlarging the constant below `H`, for `(i)_k` and `(ii)_k`** (AKM 5984-5988): an estimate
+**Enlarging the constant below `H`, for `(i)_k` and `(ii)_k`** (p. 83): an estimate
 `‖u - p‖_{L̲²(B_R)} ≤ C R^{-δ} ‖p‖_{L̲²(B_R)}` for `R ≥ X ∨ H` holds for `R ≥ X ≥ 1` with the
 constant `C (1 + H^{d/2} C_g H^k)`, `C_g` the constant of `scalarRms_poly_growth`. -/
 private theorem enlarge_poly {A : Mat d} {k : ℕ} {u p : Vec d → ℝ} {X H C δ Cg : ℝ}
@@ -342,12 +342,12 @@ private theorem enlarge_poly {A : Mat d} {k : ℕ} {u p : Vec d → ℝ} {X H C 
           mul_le_mul_of_nonneg_right (by linarith) hM
       _ = _ := by ring
 
-/-- ROUTE DEVIATION (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (AKM 5984-5988) is
+/-- Departure from the printed proof (erratum E-T38c-enlarge): the printed prefactor H^{d/2} (p. 83) is
 too small because the right-hand sides change scale too; the factors are H^{d/2+k} ((i), (ii)) and
-H^{d/2+k+1} ((iii)). The printed proof gives `C(s, k, d, Λ)` through `H` (AKM 5987), while the
+H^{d/2+k+1} ((iii)). The printed proof gives `C(s, k, d, Λ)` through `H` (p. 83), while the
 statement prints `C(k, d, Λ)`.
 
-**Enlarging the constant below `H`, for `(iii)_k`** (AKM 5984-5988): `(iii)_k` above `X ∨ H` gives
+**Enlarging the constant below `H`, for `(iii)_k`** (p. 83): `(iii)_k` above `X ∨ H` gives
 `(iii)_k` above `X ≥ 1` with the constant `(C + 1) H^{d/2} H^{k+1}`: `φ = 0` when `R < H`, and the
 estimate at `r' = H` when `r < H ≤ R`. -/
 private theorem enlarge_iii {a : CoefficientField d Λ} {k : ℕ} {X H C : ℝ} (hX : 1 ≤ X)
@@ -447,7 +447,7 @@ with `X_s ≤ O_s(C(s, d, Λ))` such that, for almost every coefficient field an
 statements `(i)_k`, `(ii)_k` and `(iii)_k` (3.41) hold above `X_s` with the constant
 `C(s, k, d, Λ)`.
 
-`k = 0` is included, stronger than printed (the book's `ℕ` starts at `1`, AKM 927); `(i)`-`(iii)`
+`k = 0` is included, stronger than printed (the book's `ℕ` starts at `1`, p. xxix); `(i)`-`(iii)`
 at `k = 0` is Theorem 3.3 (`theorem_3_8_zero`). -/
 theorem theorem_3_8_uniform (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), (∀ k, 0 ≤ C k) ∧ 0 < CX ∧

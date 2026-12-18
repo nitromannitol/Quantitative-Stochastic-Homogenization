@@ -19,7 +19,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
 # Proposition 6.2, (6.13): the heat Hessian of the flux at the rate of Proposition 3.21
 
 Armstrong, Kuusi and Mourrat, *Quantitative Stochastic Homogenization and Large-Scale
-Regularity*, Proposition 6.2, (6.13) (AKM 15618-15620): "The bound (6.13) is proved by the same
+Regularity*, Proposition 6.2, (6.13) (p. 250): "The bound (6.13) is proved by the same
 argument as Lemma 6.1, except that instead of appealing to Theorem 4.24 we instead use the
 corrector bounds in Proposition 3.21." In Lemma 6.1, Theorem 4.24 enters through (6.11), the bound
 of `∫ g_e(y) ∂_j∂_iΦ(t, x − y) dy`. This file proves the analogue of (6.11) from Proposition 3.21:
@@ -29,7 +29,7 @@ of `∫ g_e(y) ∂_j∂_iΦ(t, x − y) dy`. This file proves the analogue of (6
 almost surely, for every unit slope, every `i, j, k` and all such `t, x` at once, with
 `X' = O_s(C)`.
 
-Filled gap: (approved lc-coord2 9 Dec 19:56Z, checked lc-chk2 19:49Z). The print does not say how
+Filled gap. The print does not say how
 Proposition 3.21, which tests the flux against Gaussians `Φ_{z,r}` one centre at a time, gives the
 Hessian pairing at every `x ∈ B_{√t}`. The argument used here:
 
@@ -1171,7 +1171,7 @@ theorem div_rpow_mul_rpow_le_of_growth {Z r q M A p γ μ : ℝ} (hr1 : 1 ≤ r)
 
 /-- **The analogue of (6.11) from Proposition 3.21 at the points `1 + |x| ≤ 2(√t)^{2A}`**, for one
 exponent `s < τ` and one `A ≥ 1/2`, from the bounds of Proposition 3.21 at the exponent `τ`
-(constant `C₀`, rate `μ₀`). Filled gap (fill (2), rw09d (2)): the same lattice union bound at the
+(constant `C₀`, rate `μ₀`). Filled gap: the same lattice union bound at the
 points `1 + |x| ≤ (√t)^{2A}`; the present theorem is its corollary
 (`heatHessian_correctedFlux_rate_of_gaussianRate`, `A = 1/2`). The scale is
 `X' = √2 max(Z, 1)^{τ/s}` with `Z = sup_m X(m)/(1 + |m|)^γ`, `γ = (1 − s/τ)/(1 + 2A)`; the rate is
@@ -1407,8 +1407,8 @@ theorem heatHessian_correctedFlux_rate_of_gaussianRate (hd : 2 ≤ d) {Λ : ℝ}
 /-- **The analogue of (6.11) from Proposition 3.21, with constants chosen before the law.**
 For every `s ∈ (0, d)` there are `C, μ > 0` and, for every law, a scale `X' ≤ O_s(C')` such that,
 almost surely, for every slope `|e| ≤ 1`, all `i, j, k`, every `t` with `√t ≥ X'` and every
-`|x| ≤ √t`, `|∫ (a(e + ∇φ_e))_k(y) ∂_j∂_iΦ(t, x − y) dy| ≤ C t^{−1−μ/2}`. Filled gap: (approved
-lc-coord2 9 Dec 19:56Z, checked lc-chk2 19:49Z); see the module docstring. -/
+`|x| ≤ √t`, `|∫ (a(e + ∇φ_e))_k(y) ∂_j∂_iΦ(t, x − y) dy| ≤ C t^{−1−μ/2}`. Filled gap; see
+the module docstring. -/
 theorem exists_heatHessian_correctedFlux_rate (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 < Λ) :
     ∃ C μ Cs : ℝ → ℝ, (∀ s : ℝ, 0 < s → s < d → 0 < C s ∧ 0 < μ s ∧ 0 < Cs s) ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∃ S : HomogenizationData P,

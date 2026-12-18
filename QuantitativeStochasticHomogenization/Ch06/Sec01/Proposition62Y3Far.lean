@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41OscillationSteps
 /-!
 # Proposition 6.2, (6.13): the large scales `Y₃` at the far points and below the random scale
 
-Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (AKM 15618-15620): "The bound (6.13) is
+Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (p. 250): "The bound (6.13) is
 proved by the same argument as Lemma 6.1, except that instead of appealing to Theorem 4.24 we
 instead use the corrector bounds in Proposition 3.21." The large-scale term of (4.131),
 
@@ -20,7 +20,7 @@ every `t ∈ [1, R²]`, also below the random scale `X'` of step (b). Step (b) a
 at the points `1 + |y| ≤ 2r⁴` above `X'`, and `∫ Ψ_{2R} |∇S|² ≤ K` (the Y₂-type bound).
 
 Filled gap: route (A) of (6.13) small scales: Lemma 6.1 Step 2 (deterministic) with
-Prop 3.21 / (3.103) in place of (3.87), per AKM 15618-15620 (far points and `t ∈ [1, X'²]` of
+Prop 3.21 / (3.103) in place of (3.87), per p. 250 (far points and `t ∈ [1, X'²]` of
 `Y₃`: Jensen and the deterministic Y₂-type bound above the enlarged scale). The steps:
 
 * `t ∈ [1, X'²]`: Jensen, `|∇S ∗ Φ_{√t}|² ≤ Φ_{√t} ∗ |∇S|²`, and `Ψ_ρ ∗ Φ_t ≤ e² 2^{d/2} Ψ_ρ` for
@@ -380,7 +380,7 @@ and let `g` be measurable with
 Then `Y₃ = ∫_1^{R²} ∫ Ψ_R(y) |g ∗ Φ_{√t}(y)|² dy dt` exists and
 `Y₃ ≤ C (C_b² R^{2−2b}/(1 − b) + K (X'² + R))`, with `C = C(d)`. Filled gap: route (A) of (6.13)
 small scales: Lemma 6.1 Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per
-AKM 15618-15620 (far points and `t ∈ [1, X'²]` of `Y₃`: Jensen and the deterministic Y₂-type bound
+p. 250 (far points and `t ∈ [1, X'²]` of `Y₃`: Jensen and the deterministic Y₂-type bound
 above the enlarged scale); see the module docstring. -/
 theorem integrable_and_integral_largeIntegrand_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (R X' b Cb K : ℝ) (g : Vec d → Vec d), 1 ≤ R → b < 1 →

@@ -32,18 +32,17 @@ open BaseExponent
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **Lemma 4.14**: under `Fluc(s, α)`, `H_r(x) ≤ C ∧ O_s(C r^{-α})` (4.45), and, for every coefficient field,
-every `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹_c(ℝ^d)` with weak gradient `g`,
-`|∫ ∇ψ · ā∇(u ∗ Φ_r)| ≤ ∫ |∇ψ(x)| ‖∇u‖_{L²(Φ_{x,r})} H_r(x) dx` (4.46), the right side being integrable. -/
-theorem lemma_4_14 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
-    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+/-- **Lemma 4.14** for `α < d/s` (Proposition 4.11 extension). -/
+theorem lemma_4_14_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
         (∀ (x : Vec d) (r : ℝ), 1 ≤ r →
           (∀ a : CoefficientField d Λ, 0 ≤ commutatorSup a (homogenizedMatrix P) x r ∧
             commutatorSup a (homogenizedMatrix P) x r ≤ C) ∧
           AEOsBound P (fun a => commutatorSup a (homogenizedMatrix P) x r) s (C * r ^ (-α))) ∧
-        ∀ (a : CoefficientField d Λ) (r : ℝ), 1 ≤ r → ∀ (u : HarmonicA1 a) (ψ : Vec d → ℝ) (g : Vec d → Vec d),
+        ∀ (a : CoefficientField d Λ) (r : ℝ), 1 ≤ r → ∀ (u : HarmonicA1 a) (ψ : Vec d → ℝ)
+          (g : Vec d → Vec d),
           MemLp ψ 2 volume → (∀ i, MemLp (fun x => g x i) 2 volume) →
           HasWeakGradient Set.univ ψ g → HasCompactSupport ψ →
           Integrable (fun x => euclideanNorm (g x) *
@@ -53,7 +52,7 @@ theorem lemma_4_14 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0
               (gradient (fun x' => ∫ y, heatKernel x' r y * u.potential y) x))| ≤
             ∫ x, euclideanNorm (g x) * Real.sqrt (∫ y, heatKernel x r y * euclideanSq (u.grad y)) *
               commutatorSup a (homogenizedMatrix P) x r := by
-  obtain ⟨C₀, hC₀, h413⟩ := lemma_4_13 hd hΛ hs0 hs2 hα0 hα hCF
+  obtain ⟨C₀, hC₀, h413⟩ := lemma_4_13_printed_ext hd hΛ hs0 hα0 hαs hCF
   have hΛ0 : 0 ≤ Λ := by linarith
   have hΛ1 : 1 ≤ Λ := hΛ.le
   refine ⟨max (2 * Λ) C₀, hC₀.trans_le (le_max_right _ _), fun P hP J hJ hF => ?_⟩
@@ -174,6 +173,29 @@ theorem lemma_4_14 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0
   rw [hint, integral_sub hfluxI hdVi, hflux0, zero_sub, abs_neg]
   exact (abs_integral_le_integral_abs).trans
     (integral_mono hdVi.abs hRi fun x => hdV x)
+
+/-- **Lemma 4.14**: under `Fluc(s, α)`, `H_r(x) ≤ C ∧ O_s(C r^{-α})` (4.45), and, for every coefficient field,
+every `r ≥ 1`, `u ∈ A₁` and `ψ ∈ H¹_c(ℝ^d)` with weak gradient `g`,
+`|∫ ∇ψ · ā∇(u ∗ Φ_r)| ≤ ∫ |∇ψ(x)| ‖∇u‖_{L²(Φ_{x,r})} H_r(x) dx` (4.46), the right side being integrable. -/
+theorem lemma_4_14 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        (∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          (∀ a : CoefficientField d Λ, 0 ≤ commutatorSup a (homogenizedMatrix P) x r ∧
+            commutatorSup a (homogenizedMatrix P) x r ≤ C) ∧
+          AEOsBound P (fun a => commutatorSup a (homogenizedMatrix P) x r) s (C * r ^ (-α))) ∧
+        ∀ (a : CoefficientField d Λ) (r : ℝ), 1 ≤ r → ∀ (u : HarmonicA1 a) (ψ : Vec d → ℝ) (g : Vec d → Vec d),
+          MemLp ψ 2 volume → (∀ i, MemLp (fun x => g x i) 2 volume) →
+          HasWeakGradient Set.univ ψ g → HasCompactSupport ψ →
+          Integrable (fun x => euclideanNorm (g x) *
+            Real.sqrt (∫ y, heatKernel x r y * euclideanSq (u.grad y)) *
+            commutatorSup a (homogenizedMatrix P) x r) ∧
+          |∫ x, dot (g x) ((homogenizedMatrix P).mulVec
+              (gradient (fun x' => ∫ y, heatKernel x' r y * u.potential y) x))| ≤
+            ∫ x, euclideanNorm (g x) * Real.sqrt (∫ y, heatKernel x r y * euclideanSq (u.grad y)) *
+              commutatorSup a (homogenizedMatrix P) x r :=
+  lemma_4_14_ext hd hΛ hs0 hα0 (lt_div_of_le_half_l411 (by omega) hs0 hs2 hα) hCF
 
 end QSH
 

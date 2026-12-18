@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 # Derivatives of polynomials
 
 Calculus of polynomial functions on `ℝ^d`, used for the right-hand side `-∇·(ā∇p)` of Lemma 3.9
-(AKM.txt 6736-6744): a polynomial function is smooth with derivatives given by the formal partial
+(p. 95): a polynomial function is smooth with derivatives given by the formal partial
 derivatives (`coordinateDerivative_eval_mvPolynomial`), and on the unit ball its first three
 derivatives are bounded by its `L̲²(B_r)` norm, for polynomials of degree at most `k`
 (`exists_polynomial_derivatives_le`), by the equivalence of norms in finite dimension.

@@ -10,11 +10,11 @@ import QuantitativeStochasticHomogenization.AppC.GehringIntegration
 # Appendix D: Proposition D.1 (`α ∉ ℕ`), the second inequality of (D.2), from (D.25) corrected
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, proof of Proposition D.1, Step 2 (AKM.txt 29967-29991), with (D.25) in the form
-corrected by ERRATUM E-D.25 (lc-chk2): `u = (1 − Δ)^M F`, `‖F‖_{W^{2M−α,p}} ≤ C ‖u‖_{W^{−α,p}}`
+Appendix D, proof of Proposition D.1, Step 2 (p. 495), with (D.25) in the form
+corrected by ERRATUM E-D.25: `u = (1 − Δ)^M F`, `‖F‖_{W^{2M−α,p}} ≤ C ‖u‖_{W^{−α,p}}`
 (the named input `besselLift_statement`).
 
-* `distribHeatFlow_eq_of_besselLift`: the heat flow of the lift (Filled gap d2u F1).
+* `distribHeatFlow_eq_of_besselLift`: the heat flow of the lift (filled gap).
 * `exists_lintegral_kconv_top_le`: the term `j = M`, the printed display ((D.4)).
 * `exists_lintegral_kconv_low_le`: the terms `j < M` added by ERRATUM E-D.25.
 * `propositionD1_fractional_upper_of_besselLift`: the second inequality of (D.2) from
@@ -39,8 +39,8 @@ private theorem kconv_const_mul (K F : Vec d → ℝ) (c : ℝ) (x : Vec d) :
   ring
 
 /-- **The heat flow of the lift.**
-Filled gap (d2u F1, as d1u F2; FILL ROUTE check lc-chk2 d2u: SOUND): the print identifies
-`u ∗ Φ(t, ·)` with the heat flow of the lift without proof (AKM.txt 29980-29982). With the
+Filled gap: the print identifies
+`u ∗ Φ(t, ·)` with the heat flow of the lift without proof (p. 495). With the
 corrected lift of ERRATUM E-D.25, `u = (1 − Δ)^M F`, we prove
 `u ∗ Φ(t, ·) = Σ_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t, ·) ∗ F`: `Δ^j` is expanded into words
 `∂_{w₁}∂_{w₁}⋯∂_{w_j}∂_{w_j}` (`iterLaplacian_eq_sum`), and the pairing with `Φ(t, x − ·)` is
@@ -125,7 +125,7 @@ theorem abs_distribHeatFlow_le_of_besselLift {p : ℝ} (hp : 1 < p) {S : Finset 
   rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, mul_one, Nat.abs_cast]
   exact mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (Nat.cast_nonneg _)
 
-/-- **The term `j = M`** (AKM.txt 29980-29991, (D.4) with `k > n + γ`, `propositionD2_fractional`):
+/-- **The term `j = M`** (p. 495, (D.4) with `k > n + γ`, `propositionD2_fractional`):
 for `F ∈ W^{n+γ,p}(ℝ^d)` and `|l| = k`,
 `∫_0^1 t^{p(k − (n+γ))/2} ‖∂_l Φ(t, ·) ∗ F‖_{L^p}^p dt/t ≤ (C ‖F‖_{W^{n+γ,p}})^p`. -/
 theorem exists_lintegral_kconv_top_le (n : ℕ) {γ : ℝ} (hγ : 0 < γ) (hγ1 : γ < 1) {k : ℕ}
@@ -164,7 +164,7 @@ theorem lintegral_Ioc_zero_one_rpow {ε : ℝ} (hε : 0 < ε) :
     ENNReal.eq_div_iff (by simpa using hε) ENNReal.ofReal_ne_top]
   exact h
 
-/-- **The terms `j < M`.** Lower terms `j < M` of ERRATUM E-D.25 (lc-chk2; not in the print): for
+/-- **The terms `j < M`.** Lower terms `j < M` of ERRATUM E-D.25 (not in the print): for
 `|w| = j` with `2j < α`, `(∫_0^1 (t^{α/2}‖∂_{ww}Φ(t, ·) ∗ F‖_{L^p})^p dt/t)^{1/p} ≤ C ‖F‖_{L^p}`.
 Stated for a word `l` with `|l| < a`: Young's inequality and `‖∂_l Φ(t, ·)‖_{L¹} = c t^{−|l|/2}`
 give the integrand `c^p t^{p(a − |l|)/2 − 1} ‖F‖_{L^p}^p`, integrable on `(0, 1]`. -/
@@ -233,14 +233,14 @@ theorem exists_lintegral_kconv_low_le {p a : ℝ} (hp : 1 < p) (l : List (Fin d)
           ENNReal.ofReal_mul (by positivity)]
         ring
 
-/-- **Proposition D.1, the second inequality of (D.2)** (AKM.txt 29086-29106; proof, Step 2,
-AKM.txt 29967-29991), from the named input `besselLift_statement`.
+/-- **Proposition D.1, the second inequality of (D.2)** (p. 481; proof, Step 2,
+p. 495), from the named input `besselLift_statement`.
 
-ERRATUM E-D.25 (lc-chk2): (D.25) is used in the corrected form `(1 − Δ)^M F = u`,
+ERRATUM E-D.25: (D.25) is used in the corrected form `(1 − Δ)^M F = u`,
 `‖F‖_{W^{2M−α,p}(ℝ^d)} ≤ C ‖u‖_{W^{−α,p}(ℝ^d)}` (`M` is the book's `m`; named input
 `besselLift_statement`, the lifting property of `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ`). Then
-`u ∗ Φ(t, ·) = Σ_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t, ·) ∗ F` (Filled gap d2u F1). The term `j = M`
-is the printed display (AKM.txt 29980-29991: (D.4) with `k = 2M > 2M − α`,
+`u ∗ Φ(t, ·) = Σ_{j ≤ M} (M choose j)(−1)^j Δ^jΦ(t, ·) ∗ F` (filled gap). The term `j = M`
+is the printed display (p. 495: (D.4) with `k = 2M > 2M − α`,
 `propositionD2_fractional`). The terms `j < M` are added by the erratum: with the book's free
 `k > α` taken as `k = m + 1` and `M = ⌊(m + 2)/2⌋`, `2j ≤ m < α`, so
 `t^{α/2}‖Δ^jΦ(t, ·) ∗ F‖_{L^p} ≤ C t^{α/2 − j}‖F‖_{L^p}` (Young, `‖∂^{2j}Φ(t, ·)‖_{L¹} = c t^{−j}`),

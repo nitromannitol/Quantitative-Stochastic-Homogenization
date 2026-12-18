@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 5.2, Lemma 5.16 with Remark 5.17: for `α < d/2` and a law of scalar white noise, the set of
 samples bounded on the unit ball in the dual of `W^{α,∞}` is contained in a measurable null set.
 
-Proof (the book's, with the print errors of ruling R3, item 6, corrected). Fix a nonzero test `φ`
+Proof (the book's, with the print errors corrected). Fix a nonzero test `φ`
 supported in `B_{1/2}`. For `K ≥ 1` let `ε = ρ/K` with `ρ = 1/(2d)`, and `z_j = εj`,
 `j ∈ {0, …, K-1}^d`; the rescaled bumps `φ_{ε,z_j}` are supported in `B_1` with disjoint supports.
 * By (5.23) (`exists_smoothSobolevInftyNorm_sum_scaledNoiseTest_le`), with the signs
@@ -265,7 +265,7 @@ theorem exists_noiseTest_sq_integral_pos (hd : 1 ≤ d) :
     norm_num
 
 /-- `‖φ_{ε,z}‖₂² = ε^{2d} ‖φ‖₂²` (the variance of `W(φ_{ε,z})`; the printed `ε^{-d}` is a print
-error, ruling R3, item 6). -/
+error). -/
 theorem integral_sq_scaledNoiseTest (φ : NoiseTest d) {ε : ℝ} (hε : 0 < ε) (z : Vec d) :
     ∫ y, scaledNoiseTest φ hε.ne' z y ^ 2 = (ε ^ d) ^ 2 * ∫ y, φ y ^ 2 := by
   simp_rw [scaledNoiseTest_apply, mul_pow]
@@ -402,7 +402,7 @@ unit ball is contained in a measurable set of `P`-measure zero. Being in `W^{-α
 `W^{α,∞}` tests with compact support, on every bounded set) implies this bound on `B₁`, so this is
 the book's conclusion.
 
-Proof (the book's, with the print errors of ruling R3, item 6 corrected): `f_{ε,z} = ε^{d/2}
+Proof (the book's, with the print errors corrected): `f_{ε,z} = ε^{d/2}
 f(ε⁻¹(· - z))` for `z` in a lattice `P_ε` of mesh `ε` in a cube inside `B₁`, with
 `‖Σ_z s_z f_{ε,z}‖_{W^{α,∞}} ≤ C ε^{d/2-α}` (5.23) by disjoint supports; the `W(f_{ε,z})` are
 independent with variance `ε^{2d}‖f‖₂²`, so `Σ_z |W(f_{ε,z})| → √(2/π)‖f‖₂` in probability and

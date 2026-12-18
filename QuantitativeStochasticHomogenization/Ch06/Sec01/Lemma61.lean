@@ -12,10 +12,10 @@ noncomputable section
 
 namespace QSH
 
-/-- FORM (checked lc-chk3 9 Dec 20:48Z, ra77-F1): Step 2, near part (AKM 15460-15548), prints
+/-- Difference of form: Step 2, near part (pp. 247–249), prints
 `∇∂_jΦ(t, y − x) = −p.v.∫_{B3} G(y − z)∇∂_jΔΦ(t, z − x) dz = … + R(x, y, t)` with
 `|R| ≤ Ct^{-2}e^{-1/(4t)}`; the library has no principal-value integrals on bounded sets and no
-Green identity with boundary terms, and the print's own proof of (6.12) (AKM 15514-15524) bounds the
+Green identity with boundary terms, and the print's own proof of (6.12) (p. 248) bounds the
 singular integral by the Fourier multiplier on `ℝ^d`. The Lean makes the same representation on
 `ℝ^d` for the time windows (`(6.7)` read through time truncations), so `R ≡ 0`, and bounds both
 printed terms by the Plancherel bound of (6.12) (`eLpNorm_heatHessianWindow_le`); nothing after

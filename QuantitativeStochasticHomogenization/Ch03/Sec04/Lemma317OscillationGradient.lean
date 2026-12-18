@@ -22,13 +22,13 @@ Theorem 3.8 applied to `ℓ_e + φ_e - (φ_e)_{B_r}` gives `p = c + q·x ∈ Ā�
 and then `‖φ_e - (φ_e)_{B_r}‖_{L̲²(B_r)} ≤ C r^{1-δ}`. (3.86): Caccioppoli for
 `ℓ_e + φ_e ∈ A₁` with `‖ℓ_e + φ_e - (φ_e)_{B_{2r}}‖_{L̲²(B_{2r})} ≤ Cr`.
 
-FORM (checked lc-chk3, qa-0r24b): the book defines `φ_e` through the bijection of Lemma 3.16
-(AKM 6937-6946), so there `p = ℓ_e + c` by definition; the library's `Corrector` carries the
+Difference of form: the book defines `φ_e` through the bijection of Lemma 3.16
+(p. 99), so there `p = ℓ_e + c` by definition; the library's `Corrector` carries the
 characterization (membership in `A₁`, sublinearity) instead, and `q = e` is derived by the book's
 uniqueness argument for that bijection (`slope_eq_of_approx`).
 
 The absorption of the constant `c` and the scale `max(X_s, M + 1)`, `M = (2A + 1)^{2/δ}` (so that
-`A r^{-δ} ≤ ½` and `2A r^{-δ/2} ≤ 1`, which costs the exponent `δ/2 ≥ β(d - s)`), are a fill of
+`A r^{-δ} ≤ ½` and `2A r^{-δ/2} ≤ 1`, which costs the exponent `δ/2 ≥ β(d - s)`), are a filled gap in
 the printed step, as the print's `H` in (3.43). -/
 theorem lemma_3_17_oscillation_gradient (d : ℕ) (hd : 2 ≤ d)
     (K : ℝ) (hK : 1 < K) :

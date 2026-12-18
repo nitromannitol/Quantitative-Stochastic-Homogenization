@@ -2,14 +2,14 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Random
 import QuantitativeStochasticHomogenization.Ch08.Sec02.Theorem83Proved
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820LipschitzScale
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Random
-import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientSigma
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientWiden
 
 /-!
 # Section 8.5: the random scale of (8.54)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8: the scale `X_{σd/2}` used in Remark 8.18 (AKM 20279-20332) is the scale of Remark 8.14
-(AKM 19935-20010), built from the scale of Theorem 8.7 (AKM 19483-19499) at the lattice points.
+Chapter 8: the scale `X_{σd/2}` used in Remark 8.18 (p. 328) is the scale of Remark 8.14
+(pp. 322–323), built from the scale of Theorem 8.7 (p. 314) at the lattice points.
 This module proves the hypothesis `Theorem815Random.Theorem87Scale` (`theorem87Scale_holds`):
 * `1 < Λ` (`theorem87Scale_of_one_lt`): Theorem 8.7 (`theorem_8_7`) at every centre above the
   lattice supremum `latticeSupScale Y` (`exists_lattice_parabolicLipschitzEstimateAbove`), and
@@ -18,7 +18,7 @@ This module proves the hypothesis `Theorem815Random.Theorem87Scale` (`theorem87S
   everywhere, jointly measurable, with an `OsBound` (not only almost surely); the scale is
   `max 1 (latticeSupScale Y x)`, which equals `latticeSupScale Y x` where the supremum is finite,
   so almost surely.
-* `Λ = 1`: Filled gap (the print fixes `Λ ≥ 1`, AKM 523, and does not single it out;
+* `Λ = 1`: Filled gap (the print fixes `Λ ≥ 1`, p. xvii, and does not single it out;
   `theorem_8_7_statement` is stated for `1 < Λ`): the fields with `Λ = 1` are fields with `Λ = 2`
   (`coefficientFieldWiden`, same matrix field); the law is carried over (`lawHypotheses_map_widen`),
   the scale for `Λ = 2` is pulled back, and (8.24) for a field does not depend on the ellipticity
@@ -36,74 +36,9 @@ namespace Theorem815RandomScale
 
 variable {d : ℕ}
 
-/-! ## Widening the ellipticity bound -/
-
-/-- A field with ellipticity bound `Λ` is a field with bound `Λ' ≥ Λ` (the same matrix field). -/
-def coefficientFieldWiden {Λ Λ' : ℝ} (h : Λ ≤ Λ') (a : CoefficientField d Λ) :
-    CoefficientField d Λ' where
-  field := a.field
-  locally_integrable := a.locally_integrable
-  symmetric := a.symmetric
-  elliptic := fun x ξ => ⟨(a.elliptic x ξ).1, (a.elliptic x ξ).2.trans
-    (mul_le_mul_of_nonneg_right h
-      (by unfold euclideanSq dot; exact Finset.sum_nonneg fun i _ => mul_self_nonneg _))⟩
-
-/-- The widening is measurable: it does not change the test integrals generating the σ-algebra. -/
-theorem measurable_coefficientFieldWiden {Λ Λ' : ℝ} (h : Λ ≤ Λ') :
-    Measurable (coefficientFieldWiden (d := d) h) := by
-  rw [measurable_iff_comap_le]
-  show MeasurableSpace.comap (coefficientFieldWiden h)
-      (⨆ u : SmoothCompactTest d, ⨆ i : Fin d, ⨆ j : Fin d, MeasurableSpace.comap
-        (fun a : CoefficientField d Λ' => testIntegral a u i j) inferInstance) ≤
-    ⨆ u : SmoothCompactTest d, ⨆ i : Fin d, ⨆ j : Fin d, MeasurableSpace.comap
-        (fun a : CoefficientField d Λ => testIntegral a u i j) inferInstance
-  simp only [MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
-  exact le_rfl
-
-/-- The preimage of a set of `F(U)` under the widening is in `F(U)`. -/
-theorem measurableSet_localSigma_preimage_widen {Λ Λ' : ℝ} (h : Λ ≤ Λ') (U : Set (Vec d))
-    {t : Set (CoefficientField d Λ')} (ht : MeasurableSet[localSigma U] t) :
-    MeasurableSet[localSigma U] (coefficientFieldWiden h ⁻¹' t) := by
-  have hle : MeasurableSpace.comap (coefficientFieldWiden (d := d) h)
-      (localSigma (Λ := Λ') U) ≤ localSigma (Λ := Λ) U := by
-    unfold localSigma
-    simp only [MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
-    exact le_rfl
-  exact hle _ ⟨t, ht, rfl⟩
-
-/-- **Filled gap (the case `Λ = 1`)**: the image law of a law satisfying (0.10)-(0.11) under the
-widening satisfies (0.10)-(0.11): the widening commutes with the translations and pulls `F(U)`
-back into `F(U)`. -/
-theorem lawHypotheses_map_widen {Λ Λ' : ℝ} (h : Λ ≤ Λ') {Pr : Measure (CoefficientField d Λ)}
-    (hPr : LawHypotheses Pr) : LawHypotheses (Pr.map (coefficientFieldWiden h)) := by
-  have hm := measurable_coefficientFieldWiden (d := d) h
-  refine ⟨(Measure.isProbabilityMeasure_map_iff hm.aemeasurable).2 hPr.1, fun z => ?_,
-    fun U W hU hW hsep => ?_⟩
-  · have hc : translate (latticeShift z) ∘ coefficientFieldWiden h =
-        coefficientFieldWiden h ∘ translate (latticeShift z) := rfl
-    rw [Measure.map_map (measurable_translateCoefficient _) hm, hc,
-      ← Measure.map_map hm (measurable_translateCoefficient _), hPr.2.1 z]
-  · have hI := (Indep_iff _ _ _).1 (hPr.2.2 U W hU hW hsep)
-    refine (Indep_iff _ _ _).2 fun t1 t2 ht1 ht2 => ?_
-    have hs1 := localSigma_le_measurableSpace U t1 ht1
-    have hs2 := localSigma_le_measurableSpace W t2 ht2
-    rw [Measure.map_apply hm (hs1.inter hs2), Measure.map_apply hm hs1, Measure.map_apply hm hs2,
-      preimage_inter]
-    exact hI _ _ (measurableSet_localSigma_preimage_widen h U ht1)
-      (measurableSet_localSigma_preimage_widen h W ht2)
-
-/-- An `O_s` bound under an image law gives the bound of the composition. -/
-theorem osBound_comp_of_map {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
-    {T : Ω → Ω'} (hT : Measurable T) {P : Measure Ω} {X : Ω' → ℝ} {s θ : ℝ}
-    (h : OsBound (P.map T) X s θ) : OsBound P (fun ω => X (T ω)) s θ := by
-  obtain ⟨hX, hs, hθ, hint⟩ := h
-  refine ⟨hX.comp hT, hs, hθ, ?_⟩
-  rwa [lintegral_map (f := fun ω' => ENNReal.ofReal (Real.exp ((θ⁻¹ * max (X ω') 0) ^ s)))
-    (ENNReal.measurable_ofReal.comp (measurable_osIntegrand hX s θ)) hT] at hint
-
 /-! ## The scale -/
 
-/-- **The scale of (8.54) for `1 < Λ`** (Remark 8.14 with Theorem 8.7, AKM 19935-20010): with
+/-- **The scale of (8.54) for `1 < Λ`** (Remark 8.14 with Theorem 8.7, pp. 322–323): with
 `σ' = σd/2 ∈ (0, d)`, the lattice family `Y ≥ 1` of Theorem 8.7 scales, `Y(z) ≤ O_{(σ'+d)/2}(C₁)`,
 and `X(x) = max 1 (latticeSupScale Y x)`. Filled gap: the `max 1` makes `X` real, `≥ 1` and
 jointly measurable everywhere; it equals the scale of Remark 8.14 almost surely, so (8.24) holds

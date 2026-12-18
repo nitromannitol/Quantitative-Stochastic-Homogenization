@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Every
 /-!
 # Appendix E: Lemma E.8, Step 3 — (E.31) at every time
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660), Step 3 (AKM.txt 30691-30715).
+Armstrong–Kuusi–Mourrat, Lemma E.8 (pp. 507–508), Step 3 (pp. 508–509).
 
 * `exists_regrad` (filled gap): the gradient `Du` of the limit, a weak gradient of `u(t, ·)` for
   almost every `t`, is changed on the null set of the other times to a weak gradient of `u(t, ·)`
@@ -141,7 +141,7 @@ theorem E31_at_of_ae {u : Vec d × ℝ → ℝ} {Du : Vec d × ℝ → Vec d}
   rw [normalizedLqNorm_eq_ofReal_vectorRms hU0 hmem, ← ENNReal.ofReal_mul hr.le]
   exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left hle hr.le)
 
-/-- **(E.31) at every time** (Step 3, AKM.txt 30691-30715), at the pole `0`: with (E.30) at an
+/-- **(E.31) at every time** (Step 3, pp. 508–509), at the pole `0`: with (E.30) at an
 exponent `α₁ > α` and constant `K`, there is `C`, independent of the coefficient field, such that
 for every `t > 0`, `x` and `r ∈ (0, √t/2]`,
 `r ‖∇u(t, ·)‖_{L̲²(B_r(x))} ⩽ C t^{-d/2} exp(−α|x|²/(4t))`. -/

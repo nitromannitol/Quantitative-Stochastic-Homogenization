@@ -18,7 +18,7 @@ subcube, `E[D] ≤ Λ²τ_n`), `‖∇v‖² ≤ 2J(□_n)`, `‖∇w‖²_{□_
 inequality in expectation (`integral_sqrt_mul_sqrt_le`), `E J(□_{n+1}) ≤ E J(□_n)` (since
 `E[D] = E J(□_n) - E J(□_{n+1}) ≥ 0`), and Young's inequality, then rearranging. The three bounds
 on the norms are applied for each coefficient field before the expectation, since the maximizers
-are chosen field by field (difference of form (ruling coord-check-qa-0r19-form): the
+are chosen field by field (difference of form: the
 per-field bounds by `J` and the defect are applied before the Cauchy–Schwarz inequality in `P`,
 since the norms of the field-wise maximizers carry no measurability in `a`). Since `|ā_n p| ≤ Λ`,
 Lemma 2.15 and the definition of `τ_n` (over `B₁ × B₁`) are used at `(p/Λ, q/Λ)` and scaled:
@@ -42,8 +42,8 @@ theorem dualityDefect_smul_smul [NeZero d] (a : CoefficientField d Λ) {U : Set 
     (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) (t : ℝ)
     (p q : Vec d) :
     dualityDefect a U (t • p) (t • q) = t ^ 2 * dualityDefect a U p q := by
-  rw [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne,
-    dualityDefect_eq_coarseMatrix a hUo hUb hUc hne]
+  rw [dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne,
+    dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne]
   simp only [dot_eq_dotProduct, Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul]
   ring
 
@@ -51,7 +51,7 @@ theorem IsDefectMaximizer.const_mul [NeZero d] {a : CoefficientField d Λ} {U : 
     (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
     {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d} (h : IsDefectMaximizer a U p q v g) (t : ℝ) :
     IsDefectMaximizer a U (t • p) (t • q) (fun x => t * v x) (fun x => t • g x) := by
-  have h2 := h.linearCombination hUo hUb hUc hne h t 0
+  have h2 := h.linearCombination_convex hUo hUb hUc hne h t 0
   simp only [zero_smul, add_zero, zero_mul] at h2
   exact h2
 
@@ -202,7 +202,7 @@ as in the book: `‖g - h‖² ≤ 2·3^d D` by Lemma 2.12 on the centre subcube
 `D = 3^{-d} Σ_z J(z + □_n) - J(□_{n+1})` is the defect whose expectation is at most `Λ²τ_n`;
 `‖g‖² ≤ 2J(□_n)`; and `‖h‖²_{L̲²(□_n)} ≤ 3^d ‖h‖²_{L̲²(□_{n+1})} ≤ 2·3^d J(□_{n+1})`. These
 bounds are taken for each coefficient field before the expectation, because the maximizers are
-chosen field by field (difference of form (ruling coord-check-qa-0r19-form): the per-field bounds
+chosen field by field (difference of form: the per-field bounds
 by `J` and the defect are applied before the Cauchy–Schwarz inequality in `P`, since the norms of
 the field-wise maximizers carry no measurability in `a`).
 The conclusion also records `J(□_n), J(□_{n+1}), D ≥ 0`. -/
@@ -230,7 +230,7 @@ theorem dualityDefect_triadicCube_le_holder [NeZero d] (a : CoefficientField d �
   have hU' : volume (triadicCube d (n + 1)) ≠ ⊤ := volume_triadicCube_ne_top d (n + 1)
   have hU0' : volume (triadicCube d (n + 1)) ≠ 0 := volume_triadicCube_ne_zero d (n + 1)
   have := isFiniteMeasure_restrict.mpr hU
-  obtain ⟨v, g, hv⟩ := exists_isDefectMaximizer a hUo hUb hUc hne p q
+  obtain ⟨v, g, hv⟩ := exists_isDefectMaximizer_convex a hUo hUb hUc hne p q
   have hJ := hv.dualityDefect_eq hUb hU0
   have hJ1 := hw.dualityDefect_eq (isBounded_triadicCube (n + 1)) hU0'
   have hgL : MemLp g 2 (volume.restrict (triadicCube d n)) := hv.1.1.2.1
@@ -241,7 +241,7 @@ theorem dualityDefect_triadicCube_le_holder [NeZero d] (a : CoefficientField d �
   have hhL : MemLp h 2 (volume.restrict (triadicCube d n)) :=
     hhL'.mono_measure (Measure.restrict_mono hsub le_rfl)
   -- Lemma 2.12 and the centre subcube
-  choose wk hk hwk using fun z => exists_isDefectMaximizer a (isOpen_triadicSubcube n z)
+  choose wk hk hwk using fun z => exists_isDefectMaximizer_convex a (isOpen_triadicSubcube n z)
     (isBounded_triadicSubcube n z) (convex_triadicSubcube n z) (triadicSubcube_nonempty n z) p q
   have hS := sum_setAverage_euclideanSq_sub_le a (isBounded_triadicCube (n + 1))
     (isOpen_triadicSubcube n) (pairwise_disjoint_triadicSubcube n) (triadicSubcube_subset n)
@@ -439,7 +439,7 @@ theorem lemma_2_16 [NeZero d] :
       exact Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hdet)
     rw [hq', hq, Matrix.mulVec_smul, Matrix.mulVec_mulVec, hinv, Matrix.one_mulVec, hp', sub_self]
   -- the maximizers on `□_{n+1}`
-  choose w' h' hw' using fun a : CoefficientField d Λ => exists_isDefectMaximizer a
+  choose w' h' hw' using fun a : CoefficientField d Λ => exists_isDefectMaximizer_convex a
     (isOpen_triadicCube' (n + 1)) (isBounded_triadicCube (n + 1)) (convex_triadicCube (n + 1))
     (triadicCube_nonempty (n + 1)) p' q'
   obtain ⟨hFi, hFE⟩ := h15 P hP n p' hpB q' hqB w' h' hw'

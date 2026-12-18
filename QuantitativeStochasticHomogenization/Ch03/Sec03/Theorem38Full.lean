@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38DimensionInducti
 /-!
 # Theorem 3.8 as one theorem
 
-Armstrong–Kuusi–Mourrat, Theorem 3.8 (AKM 5943-5964): the statements `(i)_k`, `(ii)_k`, `(iii)_k`
+Armstrong–Kuusi–Mourrat, Theorem 3.8 (p. 83): the statements `(i)_k`, `(ii)_k`, `(iii)_k`
 with one exponent and one random scale (`theorem_3_8_uniform`), and the dimension formula (3.42)
 (`equation_3_42`), in one statement.
 
-ROUTE DEVIATION (erratum E-T38c-enlarge): the constants are `C(s, k, d, Λ)`, see
+Departure from the printed proof (erratum E-T38c-enlarge): the constants are `C(s, k, d, Λ)`, see
 `theorem_3_8_uniform`.
 -/
 
@@ -20,7 +20,7 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **Theorem 3.8** (Higher regularity theory), AKM 5943-5964:
+/-- **Theorem 3.8** (Higher regularity theory), p. 83:
 "Fix s ∈ (0, d). There exist an exponent δ(s, d, Λ) ∈ (0, 1/2] and a random variable X_s
 satisfying the estimate X_s ⩽ O_s(C(s, d, Λ)) (3.39) such that the following statements hold,
 for every k ∈ ℕ:
@@ -36,14 +36,14 @@ dim(A_k) = dim(Ā_k) = (d+k−1 choose k) + (d+k−2 choose k−1). (3.42)"
 Reading choices:
 * The conjunction of `theorem_3_8_uniform` and `equation_3_42`, in their exact forms; `δ`, `C`,
   `C_X` chosen before the law `P`, as in `theorem_3_8_uniform`; `X_s ≥ 1`.
-* ROUTE DEVIATION (erratum E-T38c-enlarge): constants `C(s, k, d, Λ)` instead of the printed
+* Departure from the printed proof (erratum E-T38c-enlarge): constants `C(s, k, d, Λ)` instead of the printed
   `C(k, d, Λ)` (the printed enlargement H^{d/2} gives H^{d/2+k}, H^{d/2+k+1}; `H` depends on `s`).
 * `‖·‖_{L²(B_R)}` is the normalized `scalarRms` on the Euclidean ball; `A(B_R)` is
   `IsSolutionBall a R`.
 * (3.42): dimensions of the spans modulo almost-everywhere equality (`classSpan`), finiteness
   included.
 * `k = 0` included in `(i)_k`-`(iii)_k` and (3.42), stronger than printed (the book's `ℕ` starts
-  at `1`, AKM 927); `(i)`-`(iii)` at `k = 0` is Theorem 3.3 (`theorem_3_8_zero`), (3.42) at
+  at `1`, p. xxix); `(i)`-`(iii)` at `k = 0` is Theorem 3.3 (`theorem_3_8_zero`), (3.42) at
   `k = 0` has value `1`. -/
 theorem theorem_3_8_full (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s) (hsd : s < d) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ (C : ℕ → ℝ) (CX : ℝ), (∀ k, 0 ≤ C k) ∧ 0 < CX ∧

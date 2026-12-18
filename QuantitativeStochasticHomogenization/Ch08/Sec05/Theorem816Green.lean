@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenEllipticBridgeTwoGra
 
 `theorem_8_16` takes the elliptic Green function through its gradients `DG`, `DDG` and their
 clauses (weak gradient, weak divergence, `L²` off the pole, joint measurability). For `d ≥ 3` the
-bridges of plan task M10 supply them for `G = ∫_0^∞ P dt` (`ellipticGreenOf`, (8.49)) with
-`DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`) and `DDG = ∫_0^∞ ∇_y∇ₓP dt` (`greenMixedOf`), AKM 20070:
+bridges supply them for `G = ∫_0^∞ P dt` (`ellipticGreenOf`, (8.49)) with
+`DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`) and `DDG = ∫_0^∞ ∇_y∇ₓP dt` (`greenMixedOf`), p. 324:
 
 * the `DG` clause: `greenGradOf_theorem_8_16_clause` (from (8.47) and (E.8));
 * the `DDG` clause: `greenMixedOf_clause`;
@@ -17,21 +17,21 @@ bridges of plan task M10 supply them for `G = ∫_0^∞ P dt` (`ellipticGreenOf`
   `aestronglyMeasurable_greenMixedOf_of_joint`.
 
 Open inputs, kept as named hypotheses (properties of the Green function of Proposition E.1 that
-are not yet derived on this base):
+are not derived here):
 * `GreenGradJointMeasurable DxP`, `GreenMixedJointMeasurable DDP`: joint measurability of the
   derivatives of `P` in `(x, y, t)`, by the construction of Proposition E.1;
 * `MixedTimeSq DxP DDP x` and `MixedTimeWeighted DxP x` for a.e. `x`: the space-time bounds of
-  `∂_{x_i}P(·, x, ·)` and `∇_y∂_{x_i}P(·, x, ·)` on annuli around `x` (q30m10b, Q2: they need the
-  identification `∇ₓP(t, x, y) = ∇_yP(t, y, x)` and a Caccioppoli step, not on this base);
+  `∂_{x_i}P(·, x, ·)` and `∇_y∂_{x_i}P(·, x, ·)` on annuli around `x` (they need the
+  identification `∇ₓP(t, x, y) = ∇_yP(t, y, x)` and a Caccioppoli step, not derived here);
 * (E.8) (`GreenGradientEnergyBound`) at some exponent `α₂ > 0`.
 
 `d = 2` (`theorem_8_16_ellipticGreenOf_two`): (8.50) is the renormalised limit
 `G = ∫_0^∞ (P - c) dt` (`ellipticGreenOf_eq_integral_two`), and the `DG` clause is
 `greenGradOf_theorem_8_16_clause_two`, with `DG = ∫_0^∞ ∇ₓP dt` as for `d ≥ 3`. The same open
 inputs, and one more named hypothesis: the oscillation of `P` on backward cylinders
-`NashHolderOscillationPar P γp Kp` (AKM 20222-20229, from (E.3) and (8.47); the parabolic Hölder
-estimate of Nash, not yet derived on this base), with `γp`, `Kp` fixed before the constant.
-Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)): the print does not form
+`NashHolderOscillationPar P γp Kp` (p. 327, from (E.3) and (8.47); the parabolic Hölder
+estimate of Nash), with `γp`, `Kp` fixed before the constant.
+Filled gap: the print does not form
 `DG = ∫_0^∞ ∇ₓP dt` for `d = 2`.
 -/
 

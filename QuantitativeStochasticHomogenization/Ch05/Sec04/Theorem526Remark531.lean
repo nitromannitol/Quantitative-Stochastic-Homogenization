@@ -5,10 +5,10 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526NearGaussianSum
 # Theorem 5.26, step 9: Remark 5.31, uniformly
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Remark 5.31 (AKM 14522-14538): "for each `λ₂ < ∞` and `c > 0`, there exists a sufficiently large
+Remark 5.31 (pp. 230–231): "for each `λ₂ < ∞` and `c > 0`, there exists a sufficiently large
 scale `r₀` such that, for every `r ≥ r₀` and `z ∈ ℝ^d`,
 `r^{-d/2} ∫_{□_r(z)} J₁^{(δ)}(·, r^η) = N(σ², λ₂, c)`", used in the proof of Theorem 5.26
-(AKM 14707-14716) on the trimmed cubes `□̃_{r^κ}(z)` at the inner scale `r^{η₁}`.
+(p. 233) on the trimmed cubes `□̃_{r^κ}(z)` at the inner scale `r^{η₁}`.
 
 Proved here (`remark_5_31_uniform_526`), for the combinations `Σ_b λ_b J̄₁^{(δ)}(·, t, p_b, q_b)`
 of (5.105):
@@ -23,7 +23,7 @@ of (5.105):
   ("from the statement of Proposition 5.25 and ... Lemma 5.29(i)");
 * on any `S` between `□_{R - R^β}(z)` and `□_R(z)`, `β < 1`, by Lemma 5.29 (ii)
   (`exists_smallCentered_comboIntegral_frame`) and Lemma 5.30 (the book: "by stationarity and
-  Lemma 5.29(ii)"; the trimmed cubes of the ruling are such sets).
+  Lemma 5.29(ii)"; the trimmed cubes of `TrimmedBlocks.lean` are such sets).
 
 The variances are bounded on `[-1, 1]^B` (`IsNearGaussian.le_of_centeredOsBound_526`: a centered
 `𝒪_s(θ)` variable that is `N(v, λ₁, c)` has `v ≤ 2c + 2θ²`).
@@ -334,8 +334,8 @@ theorem exists_isNearGaussian_comboBlock_uniform_526 {s η : ℝ} (hd : 2 ≤ d)
     rw [abs_sub_comm] at this
     linarith
 
-/-- ROUTE DEVIATION (erratum E-5.26-S2): Remark 5.31 (AKM 14522-14538) is used in the proof of
-Theorem 5.26 (AKM 14707-14716) for one combination `λ`; with the vector weights of the erratum the
+/-- Departure from the printed proof (erratum E-5.26-S2): Remark 5.31 (pp. 230–231) is used in the proof of
+Theorem 5.26 (p. 233) for one combination `λ`; with the vector weights of the erratum the
 combination `λ = (g_b(z, r))_b` varies with the cell, and the remark is needed uniformly over
 `λ ∈ [-1, 1]^B`: a finite net, Lemma 5.29 (i) for the block of `λ - λ'` and Lemma 5.30
 (`exists_isNearGaussian_comboBlock_uniform_526`).

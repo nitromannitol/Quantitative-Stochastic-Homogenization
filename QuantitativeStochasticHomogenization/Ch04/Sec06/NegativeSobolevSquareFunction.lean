@@ -839,12 +839,8 @@ def fluxVersion {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
 /-- Joint measurability of the version `ã(e + ∇φ_e) - ā e` of the flux in (4.126). -/
 theorem measurable_fluxVersion {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
     (e : Vec d) :
-    Measurable (fun p : CoefficientField d Λ × Vec d => fluxVersion S e p.1 p.2) := by
-  refine Measurable.sub (measurable_pi_iff.mpr fun i => ?_) measurable_const
-  simp only [Matrix.mulVec, dotProduct]
-  refine Finset.measurable_sum _ fun j _ => Measurable.mul ?_ ?_
-  · exact measurable_coefficientVersionEntry i j
-  · exact (measurable_pi_apply j).comp (measurable_const.add (S.corrector e).measurable_grad)
+    Measurable (fun p : CoefficientField d Λ × Vec d => fluxVersion S e p.1 p.2) :=
+  measurable_correctorFlux_sub_const (S.corrector e) (S.homogenized.mulVec e)
 
 /-- For every coefficient field `a`, the version of the flux in (4.126) agrees almost everywhere
 with `a(e + ∇φ_e) - ā e`. -/

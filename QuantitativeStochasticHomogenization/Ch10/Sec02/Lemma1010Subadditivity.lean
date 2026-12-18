@@ -12,8 +12,9 @@ subdomain: the restriction to `Uᵢ` of a field of `L²_pot(U)` (resp. `L²_sol(
 `L²_pot(Uᵢ)` (resp. `L²_sol(Uᵢ)`), and the extension by zero of a field of `L²_pot,0(Uᵢ)` (resp.
 `L²_sol,0(Uᵢ)`) is in `L²_pot,0(U)` (resp. `L²_sol,0(U)`).
 
-The cells are domains of the library, that is, bounded open convex nonempty sets: this is how the
-Lipschitz subdomains of the book are represented here (the cubes of Section 10.3 are such).
+The statement is proved for a set `U` with the Hodge property and cells `Uᵢ` with the Hodge
+property (`lemma_10_10_subadditive_of_isL2HodgeSet`). The version for domains of the library
+(bounded open convex nonempty sets, among them the cubes of Section 10.3) is its special case.
 -/
 
 open MeasureTheory
@@ -135,24 +136,71 @@ theorem IsResponseField.restrict {D Q : Set (Vec d)} {S₁ S₂ : Vec d → Vec 
 
 section Subadditivity
 
-variable (D : _root_.Homogenization.Book.Ch02.Domain d)
-
-private theorem integrable_dot_const_of_memLp (qs : Vec d) {T : Vec d → Vec d}
-    (hT : MemLp T 2 (volume.restrict (D : Set (Vec d)))) :
-    Integrable (fun x => dot qs (T x)) (volume.restrict (D : Set (Vec d))) := by
+private theorem integrable_dot_const_of_memLp {U : Set (Vec d)}
+    [IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U)] (qs : Vec d) {T : Vec d → Vec d}
+    (hT : MemLp T 2 (volume.restrict U)) :
+    Integrable (fun x => dot qs (T x)) (volume.restrict U) := by
   unfold dot
   exact integrable_finsetSum _ fun i _ =>
     ((_root_.Homogenization.memScalarL2_coord_of_memVectorL2 hT i).integrable
       (by norm_num)).const_mul (qs i)
 
-private theorem integrable_responseIntegrand (p q qs ps : Vec d) {S₁ S₂ : Vec d → Vec d}
-    (hS : a.IsResponseField D S₁ S₂) :
+private theorem integrable_responseIntegrand {U : Set (Vec d)}
+    [IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U)]
+    (p q qs ps : Vec d) {S₁ S₂ : Vec d → Vec d} (hS : a.IsResponseField U S₁ S₂) :
     Integrable (fun x => -(1 / 2 : ℝ) * representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
       representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))
-      (volume.restrict (D : Set (Vec d))) :=
+      (volume.restrict U) :=
   (((a.integrable_representativePairing hS.1.1 hS.2.1.1 hS.1.1 hS.2.1.1).const_mul _).sub
     (a.integrable_representativePairing (memLp_const p) (memLp_const q) hS.1.1 hS.2.1.1)).add
-    ((integrable_dot_const_of_memLp D qs hS.1.1).add (integrable_dot_const_of_memLp D ps hS.2.1.1))
+    ((integrable_dot_const_of_memLp qs hS.1.1).add (integrable_dot_const_of_memLp ps hS.2.1.1))
+
+/-- **Lemma 10.10, subadditivity (10.44)**, on sets with the Hodge property: if
+`U₁, …, U_N ⊆ U` are pairwise disjoint with `|U \ ⋃ Uᵢ| = 0`, then
+`J(U, X, X*) ≤ Σᵢ |Uᵢ|/|U| J(Uᵢ, X, X*)`. The proof is that of Lemma 2.2: the maximizer
+`S(·, U, X, X*)` restricts to an element of `S(Uᵢ)`. -/
+theorem lemma_10_10_subadditive_of_isL2HodgeSet {U : Set (Vec d)} (hU : IsL2HodgeSet U)
+    {ι : Type*} [Fintype ι] (Q : ι → Set (Vec d)) (hQ : ∀ k, IsL2HodgeSet (Q k))
+    (hdisj : Pairwise (Function.onFun Disjoint Q)) (hsub : ∀ k, Q k ⊆ U)
+    (hcover : volume (U \ ⋃ k, Q k) = 0) (p q qs ps : Vec d) :
+    a.doubleJ U p q qs ps ≤
+      ∑ k, (volume.real (Q k) / volume.real U) * a.doubleJ (Q k) p q qs ps := by
+  have := hU.isFiniteMeasure
+  obtain ⟨S₁, S₂, hS⟩ := a.exists_isResponseMaximizer_of_isL2HodgeSet hU p q qs ps
+  have hUt : volume U ≠ ⊤ := hU.isBounded.measure_lt_top.ne
+  have hint := a.integrable_responseIntegrand p q qs ps hS.1
+  have hae : U =ᵐ[volume] ⋃ k, Q k := by
+    refine ae_eq_set.mpr ⟨hcover, ?_⟩
+    rw [Set.sdiff_eq_empty.mpr (Set.iUnion_subset hsub), measure_empty]
+  have hsplit : ∫ x in U, (-(1 / 2 : ℝ) *
+      representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
+      representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x))) =
+      ∑ k, ∫ x in Q k, (-(1 / 2 : ℝ) *
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
+        representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x))) := by
+    rw [setIntegral_congr_set hae, integral_iUnion_fintype
+      (fun k => (hQ k).measurableSet) hdisj fun k => IntegrableOn.mono_set hint (hsub k)]
+  rw [a.doubleJ_eq_responseValue_on hS, responseValue, setAverage_eq, smul_eq_mul, hsplit,
+    Finset.mul_sum]
+  refine Finset.sum_le_sum fun k _ => ?_
+  have hQt : volume (Q k) ≠ ⊤ := ne_top_of_le_ne_top hUt (measure_mono (hsub k))
+  have h0 : volume (Q k) ≠ 0 := ((hQ k).isOpen.measure_pos volume (hQ k).nonempty).ne'
+  have hpos : 0 < volume.real (Q k) := ENNReal.toReal_pos h0 hQt
+  obtain ⟨T₁, T₂, hT⟩ := a.exists_isResponseMaximizer_of_isL2HodgeSet (hQ k) p q qs ps
+  have hle := hT.2 S₁ S₂ (hS.1.restrict a hU.isOpen (hQ k).isOpen (hsub k))
+  rw [responseValue, setAverage_eq, smul_eq_mul, ← a.doubleJ_eq_responseValue_on hT] at hle
+  calc (volume.real U)⁻¹ * ∫ x in Q k, (-(1 / 2 : ℝ) *
+        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
+        representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))
+      = (volume.real (Q k) / volume.real U) *
+          ((volume.real (Q k))⁻¹ * ∫ x in Q k, (-(1 / 2 : ℝ) *
+            representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
+            representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))) := by
+        field_simp
+    _ ≤ (volume.real (Q k) / volume.real U) * a.doubleJ (Q k) p q qs ps :=
+        mul_le_mul_of_nonneg_left hle (div_nonneg measureReal_nonneg measureReal_nonneg)
+
+variable (D : _root_.Homogenization.Book.Ch02.Domain d)
 
 /-- **Lemma 10.10, subadditivity (10.44)**: if `U₁, …, U_N ⊆ U` are pairwise disjoint domains with
 `|U \ ⋃ Uᵢ| = 0`, then `J(U, X, X*) ≤ Σᵢ |Uᵢ|/|U| J(Uᵢ, X, X*)`. The cells are domains of the
@@ -165,45 +213,10 @@ theorem lemma_10_10_subadditive {ι : Type*} [Fintype ι]
     (hcover : volume ((D : Set (Vec d)) \ ⋃ k, (Q k : Set (Vec d))) = 0) (p q qs ps : Vec d) :
     a.doubleJ D p q qs ps ≤
       ∑ k, (volume.real (Q k : Set (Vec d)) / volume.real (D : Set (Vec d))) *
-        a.doubleJ (Q k) p q qs ps := by
-  obtain ⟨S₁, S₂, hS⟩ := a.exists_isResponseMaximizer D p q qs ps
-  have hU : volume (D : Set (Vec d)) ≠ ⊤ := by
-    have := _root_.Homogenization.Book.Ch02.Domain.instIsFiniteMeasureVolumeMeasureOn D
-    simpa [_root_.Homogenization.volumeMeasureOn] using
-      measure_ne_top (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) Set.univ
-  have hint := a.integrable_responseIntegrand D p q qs ps hS.1
-  have hae : (D : Set (Vec d)) =ᵐ[volume] ⋃ k, (Q k : Set (Vec d)) := by
-    refine ae_eq_set.mpr ⟨hcover, ?_⟩
-    rw [Set.sdiff_eq_empty.mpr (Set.iUnion_subset hsub), measure_empty]
-  have hsplit : ∫ x in (D : Set (Vec d)), (-(1 / 2 : ℝ) *
-      representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
-      representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x))) =
-      ∑ k, ∫ x in (Q k : Set (Vec d)), (-(1 / 2 : ℝ) *
-        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
-        representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x))) := by
-    rw [setIntegral_congr_set hae, integral_iUnion_fintype
-      (fun k => (Q k).isOpen.measurableSet) hdisj fun k => IntegrableOn.mono_set hint (hsub k)]
-  rw [a.doubleJ_eq_responseValue D hS, responseValue, setAverage_eq, smul_eq_mul, hsplit,
-    Finset.mul_sum]
-  refine Finset.sum_le_sum fun k _ => ?_
-  have hQ : volume (Q k : Set (Vec d)) ≠ ⊤ := ne_top_of_le_ne_top hU (measure_mono (hsub k))
-  have h0 : volume (Q k : Set (Vec d)) ≠ 0 :=
-    ((Q k).isOpen.measure_pos volume (Q k).nonempty).ne'
-  have hpos : 0 < volume.real (Q k : Set (Vec d)) := ENNReal.toReal_pos h0 hQ
-  obtain ⟨T₁, T₂, hT⟩ := a.exists_isResponseMaximizer (Q k) p q qs ps
-  have hle := hT.2 S₁ S₂ (hS.1.restrict a D.isOpen (Q k).isOpen (hsub k))
-  rw [responseValue, setAverage_eq, smul_eq_mul, ← a.doubleJ_eq_responseValue (Q k) hT] at hle
-  calc (volume.real (D : Set (Vec d)))⁻¹ * ∫ x in (Q k : Set (Vec d)), (-(1 / 2 : ℝ) *
-        representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
-        representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))
-      = (volume.real (Q k : Set (Vec d)) / volume.real (D : Set (Vec d))) *
-          ((volume.real (Q k : Set (Vec d)))⁻¹ * ∫ x in (Q k : Set (Vec d)), (-(1 / 2 : ℝ) *
-            representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) -
-            representativePairing (a x) p q (S₁ x) (S₂ x) + (dot qs (S₁ x) + dot ps (S₂ x)))) := by
-        field_simp
-    _ ≤ (volume.real (Q k : Set (Vec d)) / volume.real (D : Set (Vec d))) *
-          a.doubleJ (Q k) p q qs ps :=
-        mul_le_mul_of_nonneg_left hle (div_nonneg measureReal_nonneg measureReal_nonneg)
+        a.doubleJ (Q k) p q qs ps :=
+  a.lemma_10_10_subadditive_of_isL2HodgeSet (isL2HodgeSet_of_domain D)
+    (fun k => (Q k : Set (Vec d))) (fun k => isL2HodgeSet_of_domain (Q k)) hdisj hsub hcover
+    p q qs ps
 
 end Subadditivity
 

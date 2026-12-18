@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819Near
 /-!
 # Lemma 8.19, Step 4: the term with `∇_y P` for `t ≤ 4s`, and the case `p = ∞` of Step 3
 
-Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, (8.60) (AKM.txt 20338-20603).
+Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, (8.60) (pp. 328–332).
 
 * `lintegral_far_of_average_bound_finite`, `lintegral_far_of_average_bound_top`: (8.66)
-  and "the same argument as in the end of Step 3" (AKM 20603) for any `h` with the bound of the
-  last line of (8.67), for `p < ∞` and for `p = ∞` (Hölder with `q = 1`, plan E7).
+  and "the same argument as in the end of Step 3" (p. 332) for any `h` with the bound of the
+  last line of (8.67), for `p < ∞` and for `p = ∞` (Hölder with `q = 1`).
 * `green_slice_dy_ball_fg`: the slice bound on `B_{κ√t/4}(z)` at the time `t` from
   `Q_{κ√t/2}(t, z)` (Lemma 8.2, (E.8) at the centre `z`, exact time).
 * `average_ratio_grad_le_fg`, `average_green_grad_fg`: (8.67) for `t ≤ 4s`, as printed: the first
@@ -18,7 +18,7 @@ Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, (8.60) (AKM.txt 2
   branch for `t ≤ 4s`; the case `t > 4s` is erratum 8.19-g (`Lemma819FarAnnuli.lean`).
 * `lemma819_near_top`: the `B_{r√s}(y)` branch for `p = ∞`, both terms ((8.65) with `q = 1`).
 
-The exponents (plan E9): the print's `β' = ½(Λ⁻¹ + β)` is `β' = ½(α₁ + β)`, used both for the
+The exponents: the print's `β' = ½(Λ⁻¹ + β)` is `β' = ½(α₁ + β)`, used both for the
 Gaussian in the denominator and for the decay of `∇_y P`; the print's `α' = ½(α + β)` is kept.
 -/
 
@@ -61,7 +61,7 @@ theorem ofReal_mul_heatKernel_rpow_fg {c s α q : ℝ} (hc : 0 ≤ c) (hs : 0 < 
 
 section General
 
-/-- **(8.66) and the end of Step 3, `p < ∞`** (AKM 20563-20603): if, for every `r > 1`,
+/-- **(8.66) and the end of Step 3, `p < ∞`** (p. 332): if, for every `r > 1`,
 `⨍_{B_{r√t}(x)} H^q ≤ c₀ s^{-(q-1)d/2} ⨍_{B_{r√t}(x)} Φ(s/(qα), · - y)` (the last line of (8.67)),
 then `∫ Φ(t/β, x - z) |g(z)| H(z) dz ≤ C c₀^{1/q} (t+s)^{-d/2} e^{-α|x-y|²/(4(t+s))}
   ((t+s)/s)^{d/(2p)} (∫_1^∞ r^{d+1} e^{-p(β-α)r²/8} ‖g‖^p_{L̲^p(B_{r√t}(x))} dr)^{1/p}`. -/
@@ -141,7 +141,7 @@ theorem lintegral_far_of_average_bound_finite (hd : 1 ≤ d) {α β p q : ℝ} (
         congr 2
         ring
 
-/-- **(8.66) and the end of Step 3, `p = ∞`** (Hölder with `q = 1`, plan E7): if, for every `r > 1`,
+/-- **(8.66) and the end of Step 3, `p = ∞`** (Hölder with `q = 1`): if, for every `r > 1`,
 `⨍_{B_{r√t}(x)} H ≤ c₀ ⨍_{B_{r√t}(x)} Φ(s/α, · - y)`, then
 `∫ Φ(t/β, x - z) |g(z)| H(z) dz ≤ C c₀ (t+s)^{-d/2} e^{-α|x-y|²/(4(t+s))}
   sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√t}(x))}`. -/
@@ -258,7 +258,7 @@ end Slice
 /-- **The slice bound on `B_{κ√t/4}(z)` at the time `t`**, `0 < κ ≤ 1`, for every `α'' < α₁`:
 `‖∇_y P(t, x, ·)‖_{L̲²(B_{κ√t/4}(z))} ≤ C t^{-d/2-1/2} exp(-α''|x - z|²/(4t))`.
 
-Filled gap: (AKM 20589-20592, ruling `coord-check-q30m9-citation`) the print bounds the slice norm
+Filled gap (p. 332): the print bounds the slice norm
 on `B_{√t/4}(z)` at the time `t` by `‖∇_y P(t, x, ·)‖_{L̲²(Q_{√t/2}(t, z))}` and (E.8) at the centre
 `z`. Here (`κ = 1`): Lemma 8.2 (`lemma_8_2_at`) at `R = κ√t/4` on `Q_{κ√t/2}(τ, z)` and (E.8) with
 `r = κ√t/2 ≤ √τ/2` at `(τ, z)`, for `τ = t + δ`, `δ ≤ εt` (`green_ball_ae_energy_fg`); the exact
@@ -349,7 +349,7 @@ theorem green_slice_dy_ball_fg {Λ α α₁ K κ : ℝ} (hα : 0 < α) (hαα : 
     hα hαα hK hκ hκ1
   exact ⟨C, hC, fun a P DxP DyP _ hP hR => h a P DxP DyP hP hR.1 hR.2.1⟩
 
-/-- **(8.67) on a ball `B_{√t/4}(z)`, for `t ≤ 4s`** (AKM 20584-20600, the first two lines):
+/-- **(8.67) on a ball `B_{√t/4}(z)`, for `t ≤ 4s`** (p. 332, the first two lines):
 for `w ∈ B_{√t/4}(z)`, `Φ(s/α', y - w) ≤ C Φ(s/α, y - z)` and `Φ(t/β, x - w)⁻¹ ≤ C Φ(t/β₂, x - z)⁻¹`
 ((8.63), since `|w - z| ≤ √t/4 ≤ √s/2`); Hölder `L̲^q ≤ L̲²` (`q ≤ 2`); and the slice bound
 `hslice` on `B_{√t/4}(z)` at the time `t` (decay `α₃ ≥ β₂`; `green_slice_dy_ball_fg`). The result is
@@ -480,18 +480,18 @@ theorem average_ratio_grad_le_fg {α α' β β₂ α₃ Cb t s : ℝ} (hα : 0 <
         rw [ENNReal.ofReal_mul hKz0, ENNReal.mul_rpow_of_nonneg _ _ hq.le]
     _ ≤ _ := ENNReal.rpow_le_rpow (ENNReal.ofReal_le_ofReal hfin) hq.le
 
-/-- **(8.67) for the Green function, `t ≤ 4s`** (AKM 20584-20600): for `R ≥ √t` and `q ∈ (0, 2]`,
+/-- **(8.67) for the Green function, `t ≤ 4s`** (p. 332): for `R ≥ √t` and `q ∈ (0, 2]`,
 with `α' = ½(α + β)`,
 `⨍_{B_R(x)} h^q ≤ 2^d ⨍_{z ∈ B_R(x)} (C Φ(s/α, y - z))^q`,
 `h(w) = (β/α')^{d/2} Φ(s/α', y - w) t^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`.
 The first inequality of (8.65) on the balls `B_{√t/4}(z)` (`lintegral_ball_le_average_balls`) and
 `average_ratio_grad_le_fg`.
 
-The print's `β' = ½(Λ⁻¹ + β)` is `β' = ½(α₁ + β)` (plan E9) for the Gaussian in the denominator, and
+The print's `β' = ½(Λ⁻¹ + β)` is `β' = ½(α₁ + β)` for the Gaussian in the denominator, and
 the decay of `∇_y P` on `Q_{√t/2}(t, z)` is taken with the same `β' < α₁`.
-Misprint: `B_R(y)` at AKM 20585 is read `B_R(x)` (the average is over the centres `z ∈ B_R(x)`).
+Misprint: `B_R(y)` on p. 332 is read `B_R(x)` (the average is over the centres `z ∈ B_R(x)`).
 
-Filled gap: (AKM 20589-20592, ruling `coord-check-q30m9-citation`) the slice norm on `B_{√t/4}(z)`
+Filled gap (p. 332): the slice norm on `B_{√t/4}(z)`
 at the time `t` from the cylinder `Q_{√t/2}(t, z)`: Hölder `L̲^q ≤ L̲²`, then Lemma 8.2 at
 `R = √t/4`, (E.8) at the centre `z` and the exact time step (`green_slice_dy_ball_fg`, `κ = 1`). -/
 theorem average_green_grad_fg_of_grad {Λ α β α₁ K : ℝ} (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁)
@@ -575,7 +575,7 @@ end Eq867
 
 section GradTerm
 
-/-- **The `∇_y P` term of Step 4, `p ∈ [2, ∞)`, `t ≤ 4s`** (AKM 20538-20603, as printed for
+/-- **The `∇_y P` term of Step 4, `p ∈ [2, ∞)`, `t ≤ 4s`** (pp. 331–332, as printed for
 `t ≤ 4s`; the case `t > 4s` is erratum 8.19-g): with `q = p/(p - 1)`,
 `∫ Φ(s/β, y - z) |g(z)| t^{1/2} |∇_y P(t, x, z)| dz
   ≤ C ((t+s)/s)^{d/(2p)} (t + s)^{-d/2} e^{-α|x-y|²/(4(t+s))}
@@ -684,7 +684,7 @@ theorem lemma819_far_grad_finite {Λ α β α₁ K p q : ℝ} (hd : 2 ≤ d) (h�
     (K := K) (p := p) (q := q) hd hα hαβ hβα₁ hK hpq hq2
   exact ⟨C, hC, fun a P DxP DyP _ hP hR => h a P DxP DyP hP hR.1 hR.2.1⟩
 
-/-- **The `∇_y P` term of Step 4, `p = ∞`, `t ≤ 4s`** (Hölder with `q = 1`, plan E7):
+/-- **The `∇_y P` term of Step 4, `p = ∞`, `t ≤ 4s`** (Hölder with `q = 1`):
 `∫ Φ(s/β, y - z) |g(z)| t^{1/2} |∇_y P(t, x, z)| dz ≤ C (t + s)^{-d/2} e^{-α|x-y|²/(4(t+s))}
   sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√t}(x))}`. -/
 theorem lemma819_far_grad_top_of_grad {Λ α β α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α)
@@ -784,8 +784,7 @@ end GradTerm
 
 section NearTop
 
-/-- **The `B_{r√s}(y)` branch of (8.60) for `p = ∞`** (AKM 20458-20537 with Hölder at `q = 1`,
-plan E7): for `t > 0`, `s ≥ X(y)²` and measurable `g`,
+/-- **The `B_{r√s}(y)` branch of (8.60) for `p = ∞`** (pp. 330–331 with Hölder at `q = 1`): for `t > 0`, `s ≥ X(y)²` and measurable `g`,
 `(Φ(s/β, ·) ∗ (|g| (|P(t, x, ·)| + t^{1/2} |∇_y P(t, x, ·)|)))(y)
   ≤ C (t + s)^{-d/2} exp(-α|x - y|²/(4(t + s))) sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√s}(y))}`.
 (8.61) at the centre `y` and Hölder with `q = 1` (`lintegral_heatKernel_mul_le_sup_far`);

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 # The corrector representation (9.3): the initial time and the identity `(I_T)`
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
+`correctorRepresentation_9_3_statement` (p. 348).
 
 For a continuous `K` with a Gaussian bound, `P_tK(x) = ∫ P(t, x, y) K(y) dy` has a Gaussian bound
 uniform for `t ∈ (0, T₀]` (`exists_green_mul_gaussBound`) and `P_tK → K` pointwise as `t ↓ 0`
@@ -444,7 +444,7 @@ theorem integral_flux_kernel_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 �
 
 /-! ## `(I_T)` for the corrector -/
 
-/-- **The identity `(I_T)` for the corrector, almost surely** (in the notation of b23): for every
+/-- **The identity `(I_T)` for the corrector, almost surely** (in the notation of `correctorRepresentation_9_3_statement`): for every
 `x`, `s, s' > 0` and `T > 0`, with `K(y) = P̄(s', x - y) - P̄(s, x - y)` and
 `u_e = semigroupSolution (a ·) e`,
 `∫_0^T ∫ u_e(t, y) K(y) dy dt = ∫ φ_e K - ∫ φ_e(z) ∫ P(T, z, y) K(y) dy dz`. -/

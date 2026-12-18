@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Equation37
 /-!
 # (3.27) in the book's setting, by the printed proof
 
-Armstrong–Kuusi–Mourrat, Section 3.2, (3.25)–(3.27), AKM 5585-5616: for `ā` symmetric with
+Armstrong–Kuusi–Mourrat, Section 3.2, (3.25)–(3.27), p. 77: for `ā` symmetric with
 `Id ⩽ ā ⩽ Λ Id`, `p ∈ Ā_k`, a centre `y` and `r > 0`,
 `‖p‖_{L̲²(B_r(y))} ⩽ ∑_{m ⩽ k} ‖(π_{m,y} − π_{m−1,y}) p‖_{L̲²(B_r(y))} ⩽ C_k ‖p‖_{L̲²(B_r(y))}`
 with `C_k = C(k, d, Λ)`.
@@ -109,7 +109,7 @@ theorem pow_mul_frob_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (m : ℕ) :
 end Equation327
 
 open Equation327 in
-/-- **(3.27)** (AKM 5585-5616) in the book's setting: for `ā` symmetric with `Id ⩽ ā ⩽ Λ Id`,
+/-- **(3.27)** (p. 77) in the book's setting: for `ā` symmetric with `Id ⩽ ā ⩽ Λ Id`,
 `p ∈ Ā_k`, a center `y` and `r > 0`, with the Taylor parts
 `(π_{m,y} - π_{m-1,y}) p (x) = (1/m!) ∇^m p(y) (x - y)^{⊗m}`,
 `‖p‖_{L̲²(B_r(y))} ⩽ ∑_{m ⩽ k} ‖(π_{m,y} - π_{m-1,y}) p‖_{L̲²(B_r(y))} ⩽ C ‖p‖_{L̲²(B_r(y))}`, with

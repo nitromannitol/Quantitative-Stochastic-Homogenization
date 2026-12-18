@@ -4,14 +4,14 @@ import QuantitativeStochasticHomogenization.Ch09.HomogenizedKernel
 # The estimate (9.70) from Lemma 9.14 (printed step proved; inputs open)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 9.2, AKM.txt 23257–23266: "Observe that, as a consequence of (9.63), we obtain the
+Section 9.2, p. 375: "Observe that, as a consequence of (9.63), we obtain the
 following deterministic decay estimate for Q: ... (9.70)".
 
 Proved here: `estimate_9_70_of_lemma_9_14 : lemma_9_14_statement → estimate_9_70_statement`.
 The printed step is the product rule on `Q(t, x, y) = P̄(t, x − y) − m(t, y)·∇P̄(t, x − y)`, the
 bound (9.63) `|m| + t|∂ₜm| ≤ Ct^{1/2}`, and the Gaussian bounds of the derivatives of `P̄`.
 
-FILL: the book does not write the derivative bounds on `P̄`. They are the direct computation on
+Filled gap: the book does not write the derivative bounds on `P̄`. They are the direct computation on
 the Gaussian, with the constant depending only on `(α, d, Λ)` (the bounds of
 `Ch09/HomogenizedKernel.lean` hide their constant after the matrix, so the weight bound is
 restated here with its constant), and the third spatial derivatives of `P̄`, which `∇²Q`
@@ -54,7 +54,7 @@ theorem homogenizedMatrix_symm_bounds {Λ : ℝ} {P : Measure (CoefficientField 
 
 /-! ## The Gaussian weight bound with its constant -/
 
-/-- FILL: `(|x|²/t)^m P̄(t, x) ≤ (4π)^{-d/2} (m!/ε^m) t^{-d/2} exp(-α|x|²/(4t))`,
+/-- Filled gap: `(|x|²/t)^m P̄(t, x) ≤ (4π)^{-d/2} (m!/ε^m) t^{-d/2} exp(-α|x|²/(4t))`,
 `ε = (Λ⁻¹ − α)/4`: the bound `exists_pow_mul_homogenizedHeatKernel_le` with its constant. -/
 private theorem hkWeight_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (m : ℕ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹)
@@ -112,7 +112,7 @@ theorem gaussK_nonneg (d : ℕ) {Λ α : ℝ} (hα : α < Λ⁻¹) : 0 ≤ gauss
   unfold gaussK
   positivity
 
-/-- FILL: `P̄(t, x)(1 + (|x|²/t)²) ≤ K t^{-d/2} exp(-α|x|²/(4t))`. -/
+/-- Filled gap: `P̄(t, x)(1 + (|x|²/t)²) ≤ K t^{-d/2} exp(-α|x|²/(4t))`. -/
 theorem hkPoly_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹)
     {t : ℝ} (ht : 0 < t) (x : Vec d) :
@@ -141,7 +141,7 @@ theorem weight_eq (z : Vec d) (s : ℝ) :
   rw [← euclideanNorm_sq_hk z]
   ring
 
-/-! ## Pointwise bounds of the derivatives of `P̄` (FILL: direct computation) -/
+/-! ## Pointwise bounds of the derivatives of `P̄` (filled gap: direct computation) -/
 
 /-- The frame facts of `A` used below. -/
 theorem frame_facts {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
@@ -231,7 +231,7 @@ theorem mulVec_unitVector_apply_hk (B : Mat d) (i j : Fin d) :
     (B *ᵥ unitVector i) j = B j i := by
   simp [unitVector, Matrix.mulVec, dotProduct, Pi.single_apply]
 
-/-- **The third derivatives of `P̄`** (FILL): `∂_i∂_j∂_kP̄ = ∂_iP̄ · (b_jb_k/(4t²) − (A⁻¹)_{jk}/(2t))
+/-- **The third derivatives of `P̄`** (filled gap): `∂_i∂_j∂_kP̄ = ∂_iP̄ · (b_jb_k/(4t²) − (A⁻¹)_{jk}/(2t))
 + P̄ ((A⁻¹)_{ji}b_k + b_j(A⁻¹)_{ki})/(4t²)`, `b = A⁻¹x`. -/
 theorem coordinateDerivative_three_hk {A : Mat d} (hsymm : A.transpose = A) (t : ℝ)
     (x : Vec d) (i j k : Fin d) :
@@ -658,14 +658,14 @@ open Estimate970
 
 /-! ## (9.70) -/
 
-/-- **(9.70) from Lemma 9.14** (printed step proved; inputs open), AKM.txt 23257–23266:
+/-- **(9.70) from Lemma 9.14** (printed step proved; inputs open), p. 375:
 "Observe that, as a consequence of (9.63), we obtain the following deterministic decay estimate for
 Q: ... t|∂t Q| + t|∇x² Q| + √t|∇x Q| + |Q| ⩽ Ct^{−d/2} exp(−α|x − y|²/(4t)). (9.70)"
 
 Only the first part (9.63) of Lemma 9.14 is used. The product rule on
 `Q = P̄(t, x − y) − m(t, y)·∇P̄(t, x − y)` with `|m| ≤ Ct^{1/2}`, `|∂ₜm| ≤ Ct^{-1/2}` and the
 bounds `t^{k/2}|∇^kP̄|`, `t|∂ₜP̄|`, `t^{3/2}|∂ₜ∇P̄| ≤ C(1 + (|z|²/t)²)P̄ ≤ Ct^{-d/2}exp(-α|z|²/(4t))`
-(FILL: direct computation on the Gaussian, including `∇³P̄`). -/
+(filled gap: direct computation on the Gaussian, including `∇³P̄`). -/
 theorem estimate_9_70_of_lemma_9_14 (h914 : lemma_9_14_statement) : estimate_9_70_statement := by
   intro d hd Λ hΛ α hα
   obtain ⟨C₁, hC₁⟩ := (h914 d hd Λ hΛ).1

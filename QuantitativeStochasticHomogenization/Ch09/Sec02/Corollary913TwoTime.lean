@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Corollary913Of
 /-!
 # Corollary 9.13 for `d = 2`: the time integral with the factor `log^{1/2}(1 + t)`
 
-Armstrong–Kuusi–Mourrat, Corollary 9.13, AKM.txt 22937–22948, the case `d = 2`. Integrating the
+Armstrong–Kuusi–Mourrat, Corollary 9.13, p. 370, the case `d = 2`. Integrating the
 bound (9.51) of Theorem 9.12 for `d = 2` in time needs, for `r = |x − y| ⩾ 1`,
 
 `∫_0^∞ log^{1/2}(1 + t) t^{-3/2} exp(−α r²/(4t)) dt ⩽ C r^{-1} log^{1/2}(2 + r)`.

@@ -54,7 +54,7 @@ theorem iIndepFun_of_localSigma {P : Measure (CoefficientField d Λ)} (hP : LawH
 /-- The cube `□_L(z)` with each side moved in by `w`: `□_{L - 2w}(z)`. -/
 def trimmedCube (z : Vec d) (L w : ℝ) : Set (Vec d) := cube z (L - 2 * w)
 
-/-- The trimming `2ρ + 2` of the ruling on (5.112) and (5.125), with `ρ = t^{1+δ}` the
+/-- The trimming `2ρ + 2` on (5.112) and (5.125), with `ρ = t^{1+δ}` the
 localization radius of `J₁^{(δ)}(·, t)`. -/
 noncomputable def trimWidth (δ t : ℝ) : ℝ := 2 * localizationOuterRadius δ t + 2
 
@@ -94,7 +94,7 @@ theorem exists_two_mul_le_abs_sub_of_trimmedCube {c : Vec d} {L w : ℝ} (hL : 0
           exact (abs_add_le _ _).trans (by rw [abs_neg])
   linarith
 
-/-- **The trimming of the ruling separates the blocks**: for `L, ρ ≥ 0` and distinct lattice
+/-- **The trimming separates the blocks**: for `L, ρ ≥ 0` and distinct lattice
 indices, the `ρ`-neighbourhoods of the cubes `□_L(c + Lk)` trimmed by `2ρ + 2` per side are
 separated by a unit (they are `2ρ + 4` apart in one coordinate). The trimming `ρ/2` of (5.112)
 and (5.125) does not give this. -/
@@ -153,7 +153,7 @@ theorem measurable_setIntegral_familyJ1_localSigma (hΛ : 0 ≤ Λ) (hσ : 0 < �
   exact measurable_integral_mul_local hX (hf.indicator hT) fun x hx => Set.indicator_of_notMem hx f
 
 /-- **Independence of the trimmed blocks** (the hypothesis of Lemma 5.28 in (5.114), and the
-independence claimed after (5.125)), with the trimming `2ρ + 2` of the ruling,
+independence claimed after (5.125)), with the trimming `2ρ + 2`,
 `ρ = t^{1+δ}`: under (P1)-(P2), for `t, L ≥ 0`, any center `c` and measurable `f`, `m`, the
 blocks `trimmedBlock W t L c f m p q k`, `k ∈ ℤ^d`, are independent. -/
 theorem iIndepFun_trimmedBlock {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
@@ -179,7 +179,7 @@ theorem measurable_integral_familyJ1 (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < 
     |>.integral_prod_left'.measurable
 
 /-- **Independence of the centered trimmed blocks** `∫_{□̃(c + Lk)} f J̄₁^{(δ)}(·, t, p, q)`,
-with `J̄₁^{(δ)} = J₁^{(δ)} - E[J₁^{(δ)}]` as in (5.86) and the trimming of the ruling. -/
+with `J̄₁^{(δ)} = J₁^{(δ)} - E[J₁^{(δ)}]` as in (5.86) and the trimming `2ρ + 2`. -/
 theorem iIndepFun_centeredTrimmedBlock {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 0 ≤ Λ) (hσ : 0 < σ) (hθ : 0 < θ) (hC₀ : 0 < C₀)
     (W : LocalizedFamily d Λ δ γ α σ θ C₀) {t L : ℝ} (ht : 0 ≤ t) (hL : 0 ≤ L) (c : Vec d)

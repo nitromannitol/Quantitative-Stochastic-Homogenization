@@ -4,18 +4,18 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationPr
 import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 
 /-!
-# Lemma 9.14 with Proposition E.1 and b23 supplied
+# Lemma 9.14 with Proposition E.1 and (9.3) supplied
 
-Armstrong–Kuusi–Mourrat, Lemma 9.14 (AKM.txt 23129–23256). `lemma_9_14_of` takes Proposition E.1
-(`hE1`) and (9.3) in the form of b23 (`hb23`) as hypotheses. Both are proved:
-Proposition E.1 by `propositionE1_holds`, and b23 by `QSH.correctorRepresentation_9_3` (filled gap;
-FILL check lc-chk2: ACCEPT). This module supplies them.
+Armstrong–Kuusi–Mourrat, Lemma 9.14 (pp. 373–375). `lemma_9_14_of` takes Proposition E.1
+(`hE1`) and (9.3) in the form `correctorRepresentation_9_3_statement` (`hb23`) as hypotheses. Both are proved:
+Proposition E.1 by `propositionE1_holds`, and (9.3) by `QSH.correctorRepresentation_9_3` (filled
+gap). This module supplies them.
 
 * `lemma_9_14_of_inputs`: Lemma 9.14 (all `d ≥ 2`; the case `d > 2`, `lemma_9_14_three_le_of`,
-  is used only inside `lemma_9_14_of`), proved from Theorem 9.1, Lemma 9.6, b23b and (4.147)
+  is used only inside `lemma_9_14_of`), proved from Theorem 9.1, Lemma 9.6, Remark 4.28 and (4.147)
   (named inputs).
 * `lemma_9_19_of_open_inputs`: Lemma 9.19 from `lemma_9_19_of_inputs` with Lemma 9.14 supplied
-  by `lemma_9_14_of_inputs`, i.e. from Theorem 9.1, Lemma 9.6, b23b, b20 and (4.147) (named
+  by `lemma_9_14_of_inputs`, i.e. from Theorem 9.1, Lemma 9.6, Remark 4.28, `duhamelTwoScale_statement` and (4.147) (named
   inputs).
 -/
 
@@ -28,8 +28,8 @@ namespace QSH
 
 namespace Lemma914
 
-/-- **Lemma 9.14** (AKM.txt 23129–23256), proved from Theorem 9.1, Lemma 9.6, b23b, (4.147)
-(named inputs); Proposition E.1 and b23 supplied (`propositionE1_holds`,
+/-- **Lemma 9.14** (pp. 373–375), proved from Theorem 9.1, Lemma 9.6, Remark 4.28, (4.147)
+(named inputs); Proposition E.1 and (9.3) supplied (`propositionE1_holds`,
 `QSH.correctorRepresentation_9_3`). The hypothesis `h427` is that of `lemma_9_14_of`. -/
 theorem lemma_9_14_of_inputs (h91 : theorem_9_1_statement) (h96 : lemma_9_6_statement)
     (h428 : remark_4_28_statement)
@@ -51,7 +51,7 @@ end Lemma914
 
 namespace Lemma919
 
-/-- **Lemma 9.19** from Theorem 9.1, Lemma 9.6, b23b, b20 and (4.147) (named inputs):
+/-- **Lemma 9.19** from Theorem 9.1, Lemma 9.6, Remark 4.28, `duhamelTwoScale_statement` and (4.147) (named inputs):
 `lemma_9_19_of_inputs` with Lemma 9.14 supplied by `Lemma914.lemma_9_14_of_inputs`. -/
 theorem lemma_9_19_of_open_inputs (h91 : theorem_9_1_statement) (h96 : lemma_9_6_statement)
     (h428 : remark_4_28_statement) (hb20 : duhamelTwoScale_statement)

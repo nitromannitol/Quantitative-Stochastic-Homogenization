@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Inputs
 /-!
 # Lemma 4.13 by the printed Steps 1-4
 
-Armstrong–Kuusi–Mourrat, Section 4.3, Lemma 4.13, (4.34) (AKM 8828-8991): under `Fluc(s, α)` with
+Armstrong–Kuusi–Mourrat, Section 4.3, Lemma 4.13, (4.34) (pp. 135–138): under `Fluc(s, α)` with
 `s ∈ (0, 2)` and `α ∈ (0, d/2]`, for every `x` and `r ≥ 1`,
 `sup_{w ∈ A₁(x,r)} |∫ Φ_{x,r} (a - ā) ∇w| = O_s(C r^{-α})`.
 
@@ -91,7 +91,7 @@ theorem expected_J_ge_of_scale_l413 [IsProbabilityMeasure P] (hJ : IsBoundedJoin
       _ = (1 / 4) * dot q (A⁻¹.mulVec q) := by field_simp
   linarith [(abs_le.1 h).1]
 
-/-- **Lemma 4.13, Step 1 at an explicit `r₀`** (AKM 8829-8848; the same proof as
+/-- **Lemma 4.13, Step 1 at an explicit `r₀`** (p. 135; the same proof as
 `lemma_4_13_step_1`, with the scale of (4.28) written out): for
 `r ≥ max 1 (max ((56CΛ)^{1/μ}) (8BΛ))` the expected gradient matrix is invertible and (4.36)
 `|a_{z,r} - ā| ≤ C r^{-min(μ, 1)}` holds. -/
@@ -194,16 +194,12 @@ theorem norm_integral_commutator_sub_le_l413 (a : CoefficientField d Λ) {z : Ve
   refine (hMA _).trans ?_
   nlinarith [euclideanNorm_nonneg (∫ x, heatKernel z r x • g x)]
 
-/-- **Lemma 4.13 above `r₀`, for one law** (AKM 8828-8991): with the inputs of Proposition 3.21 at
-the exponent `sα` (constant `C_R`, rate `μ`), Lemma 3.23 (`C_E`), (3.87) (`C₁₇`) and (3.86) at the
-scale of Lemma 3.17 translated to `z` (`∫ Φ_{z,r} |e + ∇φ_e|² ≤ K` for `r ≥ 𝒴`, `𝒴 = O_{sα}(C_Y)`,
-`integral_heatKernel_mul_sq_correctedField_le_l413`), for every `z` and `r ≥ R`,
-`H_r(z) ≤ Z + √d((K₀ + 1)C_E + κ) r^{-α}` almost surely with `Z = O_s(K₃ r^{-α})`. The constants
-are given by explicit formulas in `d, Λ, s, α, C_F, C_R, μ, C_E, C₁₇, K, C_Y`. -/
-theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
-    (hα0 : 0 < α) (hαd : α ≤ d) (hCF : 0 < CF) (hP : LawHypotheses P) (S : HomogenizationData P)
+/-- **Lemma 4.13 above `r₀`, for one law**, with Lemma 3.23 at the rate `r^{-β}`, `α ≤ β`
+(Proposition 4.11 extension; `lemma_4_13_step_4_rate`). -/
+theorem lemma_4_13_at_law_rate_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hα0 : 0 < α) (hCF : 0 < CF) (hP : LawHypotheses P) (S : HomogenizationData P)
     (hJ : IsBoundedJointVersion P J) (hF : FlucEstimateAt P J s α CF)
-    {CE : ℝ} (hCE : 0 < CE) (hE : ExpectedAveragesEstimateAt P S d CE)
+    {CE β : ℝ} (hCE : 0 < CE) (hE : ExpectedAveragesEstimateAt P S β CE) (hαd : α ≤ β)
     {CR μ : ℝ} (hCR : 0 < CR) (hμ : 0 < μ) (hrate : GaussianCorrectorRate P S (s * α) CR μ)
     {C₁₇ : ℝ} (hC₁₇ : 0 < C₁₇)
     (h17 : ∀ x : Vec d, ∃ X : CoefficientField d Λ → ℝ, OsBound P X 1 C₁₇ ∧ (∀ a, 0 ≤ X a) ∧
@@ -238,7 +234,7 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
   have : IsProbabilityMeasure P := hP.1
   have hA := S.homogenizedMatrixBounds hΛ0.le
   have hsym := S.symmetric
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hen := hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S
   have hQ := isQuadraticInLoads_of_lawHypotheses hd hΛ hP S hJ
   -- Proposition 4.3 and its scale
@@ -314,7 +310,7 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
     refine h.trans (le_of_eq ?_)
     rw [hκ, Real.div_rpow hCY0.le hr0.le, Real.rpow_neg hr0.le]
     ring
-  have hMA := lemma_4_13_step_4 S hCE.le hE hαd z hr1 hK₀0.le hκ0 hMr h44
+  have hMA := lemma_4_13_step_4_rate S hCE.le hE hαd z hr1 hK₀0.le hκ0 hMr h44
   -- the conclusion above `R`
   refine ⟨Z, hZ, hZ0, ?_⟩
   filter_upwards [hZw] with a hZa
@@ -324,24 +320,96 @@ theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs
   exact (norm_integral_commutator_sub_le_l413 a hr0 hδ0 hMA w.aemeasurable_grad hint hE1).trans
     (add_le_add (hZa w hint hE1) le_rfl)
 
-/-- **Lemma 4.13**, (4.34), by the printed Steps 1-4 (AKM 8828-8991): under `Fluc(s, α)` (for a
-bounded jointly measurable version `J` of `J₁`, with constant `C_F`), for every `z` and `r ≥ 1`,
-`sup_{u ∈ A₁(z,r)} |∫_{Φ_{z,r}} (a − ā)∇u| = O_s(C r^{-α})`, with `C` chosen before the law. For
-`r ≥ r₀` this is (4.40) and (4.42) (`lemma_4_13_at_law_l413`); for `r ∈ [1, r₀)` it is the
-deterministic bound (4.15) (`commutatorSup_le`) with `r₀ ≤ C`. -/
-theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
-    (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+/-- **Lemma 4.13 above `r₀`, for one law** (pp. 135–138): with the inputs of Proposition 3.21 at
+the exponent `sα` (constant `C_R`, rate `μ`), Lemma 3.23 (`C_E`), (3.87) (`C₁₇`) and (3.86) at the
+scale of Lemma 3.17 translated to `z` (`∫ Φ_{z,r} |e + ∇φ_e|² ≤ K` for `r ≥ 𝒴`, `𝒴 = O_{sα}(C_Y)`,
+`integral_heatKernel_mul_sq_correctedField_le_l413`), for every `z` and `r ≥ R`,
+`H_r(z) ≤ Z + √d((K₀ + 1)C_E + κ) r^{-α}` almost surely with `Z = O_s(K₃ r^{-α})`. The constants
+are given by explicit formulas in `d, Λ, s, α, C_F, C_R, μ, C_E, C₁₇, K, C_Y`. -/
+theorem lemma_4_13_at_law_l413 (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hα0 : 0 < α) (hαd : α ≤ d) (hCF : 0 < CF) (hP : LawHypotheses P) (S : HomogenizationData P)
+    (hJ : IsBoundedJointVersion P J) (hF : FlucEstimateAt P J s α CF)
+    {CE : ℝ} (hCE : 0 < CE) (hE : ExpectedAveragesEstimateAt P S d CE)
+    {CR μ : ℝ} (hCR : 0 < CR) (hμ : 0 < μ) (hrate : GaussianCorrectorRate P S (s * α) CR μ)
+    {C₁₇ : ℝ} (hC₁₇ : 0 < C₁₇)
+    (h17 : ∀ x : Vec d, ∃ X : CoefficientField d Λ → ℝ, OsBound P X 1 C₁₇ ∧ (∀ a, 0 ≤ X a) ∧
+      ∀ᵐ a ∂P, ∀ r : ℝ, 1 ≤ r → ∀ ξ : Vec d,
+        Integrable (fun y => heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ∧
+        Real.sqrt (∫ y, heatKernel x r y * euclideanNorm (correctedField S a ξ y) ^ 2) ≤
+          X a * euclideanNorm ξ)
+    {K₈₆ CY : ℝ} (hK₈₆ : 0 < K₈₆)
+    (h86 : ∀ x : Vec d, ∃ Y : CoefficientField d Λ → ℝ, OsBound P Y (s * α) CY ∧
+      (∀ a, 1 ≤ Y a) ∧ ∀ e : Vec d, euclideanNorm e = 1 → ∀ᵐ a ∂P, ∀ r : ℝ, Y a ≤ r →
+        ∫ y, heatKernel x r y * euclideanNorm (correctedField S a e y) ^ 2 ≤ K₈₆)
+    {CX K₀ K₂ K₃ κ R : ℝ}
+    (hCX : CX = 2 ^ (s * α)⁻¹ * max CR (max 1 ((5 * CR) ^ μ⁻¹) / Real.log 2 ^ (s * α)⁻¹))
+    (hK₀ : K₀ = 24 * d * Λ * (1 + Λ) *
+      (7 * CR + (|Λ| + Λ + 2) * momentConstant (s * α) * CX) + Λ)
+    (hK₂ : K₂ = (2 * (2 : ℝ) ^ s⁻¹) ^ d * (2 * (2 : ℝ) ^ s⁻¹ * (1 + K₀)) *
+      (((2 * (2 : ℝ) ^ (s / 2)⁻¹) ^ d * 8 ^ 2) ^ (1 / 2 : ℝ) * ((2 * (2 : ℝ) ^ s⁻¹) ^ 2 * CF)))
+    (hK₃ : K₃ = 2 * (2 : ℝ) ^ s⁻¹ * (Real.sqrt 2 * Λ * ((2 * (2 : ℝ) ^ s⁻¹) ^ d * K₂) +
+      (Λ + K₀) * CX ^ α))
+    (hκ : κ = Real.sqrt d * (Real.sqrt K₈₆ * (K₃ * osMomentFactor_l413 s) +
+      (Λ + K₀) * (C₁₇ * CY ^ α * osMomentFactor_l413 (1 * (s * α / α) / (1 + s * α / α)))))
+    (hR : R = max (max 1 (max ((56 * CR * Λ) ^ μ⁻¹)
+      (8 * ((|Λ| + Λ + 2) * momentConstant (s * α) * CX) * Λ)))
+      (max ((7 * CR / (1 / (4 * Λ))) ^ μ⁻¹) ((CR / (1 / 4)) ^ μ⁻¹)))
+    (z : Vec d) {r : ℝ} (hr : R ≤ r) :
+    ∃ Z : CoefficientField d Λ → ℝ, OsBound P Z s (K₃ * r ^ (-α)) ∧ (∀ a, 0 ≤ Z a) ∧
+      ∀ᵐ a ∂P, commutatorSup a S.homogenized z r ≤
+        Z a + Real.sqrt d * (((K₀ + 1) * CE + κ) * r ^ (-α)) :=
+  lemma_4_13_at_law_rate_l413 hd hΛ hs0 hα0 hCF hP S hJ hF hCE hE hαd hCR hμ hrate hC₁₇ h17 hK₈₆
+    h86 hCX hK₀ hK₂ hK₃ hκ hR z hr
+
+/-- **The expectations (1) at the rate `r^{-β}`** (Proposition 4.11 extension): from
+`UniformGaussianInputs`, for every `β > 0`, the homogenization data of each law also satisfy
+`ExpectedAveragesEstimateAt` at the rate `r^{-β}`, with a constant chosen before the law, by the
+argument of `uniformGaussianInputs_of_rate_heat` (`periodizationError_le_rpow` at `β`). -/
+theorem UniformGaussianInputs.expectedAverages_rpow (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (hG : UniformGaussianInputs d Λ) {β : ℝ} (hβ : 0 < β) :
+    ∃ (C μ : ℝ → ℝ) (CE : ℝ), 0 < CE ∧ (∀ τ : ℝ, 0 < τ → τ < d → 0 < C τ ∧ 0 < μ τ) ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∃ S : HomogenizationData P,
+        ExpectedAveragesEstimateAt P S β CE ∧
+          ∀ τ : ℝ, 0 < τ → τ < d → GaussianCorrectorRate P S τ (C τ) (μ τ) := by
+  obtain ⟨C, μ, _CE, _Ck, -, hCμ, hG'⟩ := hG
+  have hd0 : 0 < d := by omega
+  have h1d : (1 : ℝ) < d := by exact_mod_cast (show 1 < d by omega)
+  have hΛ0 : 0 ≤ Λ := by linarith
+  obtain ⟨hC1, hμ1⟩ := hCμ 1 one_pos h1d
+  obtain ⟨Cβ, hCβ, hCβb⟩ := periodizationError_le_rpow (d := d) hβ
+  set CN : ℝ := gaussianRateEnergyScale 1 (C 1) Λ with hCN
+  have hCN0 : 0 < CN :=
+    lt_max_of_lt_left (mul_pos (Real.rpow_pos_of_pos two_pos _) (lt_max_of_lt_left hC1))
+  have hc0 : 0 < (cellHeatLower d)⁻¹ := inv_pos.mpr (cellHeatLower_pos d)
+  have hm : 0 ≤ momentConstant (1 / d) * CN ^ (d : ℝ) :=
+    mul_nonneg (momentConstant_pos _).le (Real.rpow_nonneg hCN0.le _)
+  refine ⟨C, μ, ((d : ℝ) + 1) * Cβ * (cellHeatLower d)⁻¹ * (Λ + 1) *
+    (1 + CN * (1 + momentConstant (1 / d) * CN ^ (d : ℝ))), by positivity, hCμ, fun P hP => ?_⟩
+  have := hP.1
+  obtain ⟨S, -, -, hS⟩ := hG' P hP
+  have hA := S.homogenizedMatrixBounds hΛ0
+  have hN := (gaussianEnergyBound_of_rate_at S (fun ξ => (hA ξ).2) one_pos hμ1.le
+    (hS 1 one_pos h1d)).2
+  exact ⟨S, expectedAveragesEstimateAt_of_energy_and_rate hd0 hP S hΛ0 hN hμ1 (hS 1 one_pos h1d)
+    hCβ hCβb, hS⟩
+
+/-- **Lemma 4.13**, (4.34), by the printed Steps 1-4, for `α < d/s` (Proposition 4.11 extension):
+Step 3 needs `sα < d` only; Step 4 takes (4.43) at the rate `r^{-β}`, `β = max(d, α)`
+(`UniformGaussianInputs.expectedAverages_rpow`). -/
+theorem lemma_4_13_printed_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
         ∀ (z : Vec d) (r : ℝ), 1 ≤ r →
           AEOsBound P (fun a => commutatorSup a (homogenizedMatrix P) z r) s (C * r ^ (-α)) := by
-  obtain ⟨Cg, μg, CE, Ck, hCE, hCμ, hG⟩ := uniformGaussianInputs_holds hd hΛ
+  obtain ⟨Cg, μg, CE, hCE, hCμ, hG⟩ := (uniformGaussianInputs_holds hd hΛ).expectedAverages_rpow
+    hd hΛ (β := max (d : ℝ) α) (lt_max_of_lt_right hα0)
   obtain ⟨C₁₇, hC₁₇, h17⟩ := lemma_4_17_corrected_energy hd hΛ (s := 1) one_pos one_lt_two
   have hΛ0 : 0 < Λ := by linarith
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hαd : α ≤ d := by linarith
+  have hαd : α ≤ max (d : ℝ) α := le_max_right _ _
   have hσ0 : 0 < s * α := mul_pos hs0 hα0
-  have hσd : s * α < d := by nlinarith
+  have hσd : s * α < d := (lt_div_iff₀' hs0).mp hαs
   obtain ⟨hCR, hμ⟩ := hCμ (s * α) hσ0 hσd
   obtain ⟨K₈₆, hK₈₆, h86⟩ := integral_heatKernel_mul_sq_correctedField_le_l413 hd hΛ
   obtain ⟨CY, hCY, h86'⟩ := h86 (s * α) hσ0 hσd
@@ -381,9 +449,9 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
     fun P hP J hJ hF z r hr => ?_⟩
   have := hP.1
   have hr0 : 0 < r := zero_lt_one.trans_le hr
-  obtain ⟨S, -, hE, hrate⟩ := hG P hP
+  obtain ⟨S, hE, hrate⟩ := hG P hP
   have hA := S.homogenizedMatrixBounds hΛ0.le
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hen := hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S
   rw [← S.homogenized_eq_homogenizedMatrix hP hΛ0.le]
   have hmeas := aemeasurable_commutatorSup (z := z) S S.symmetric hA hΛ0.le hr0 hspan hen
@@ -409,7 +477,7 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
     exact hcap.trans (le_mul_of_one_le_right (by positivity) h1r)
   · -- the range `r ≥ r₀`: Steps 1-4
     have hRr : R ≤ r := not_lt.mp hlow
-    obtain ⟨Z, hZ, -, hZae⟩ := lemma_4_13_at_law_l413 hd hΛ hs0 hα0 hαd hCF hP S hJ hF hCE hE
+    obtain ⟨Z, hZ, -, hZae⟩ := lemma_4_13_at_law_rate_l413 hd hΛ hs0 hα0 hCF hP S hJ hF hCE hE hαd
       hCR hμ (hrate (s * α) hσ0 hσd) hC₁₇ (h17 P hP S) hK₈₆ (h86' P hP S) hCX hK₀ hK₂ hK₃ hκ hR z
       hRr
     have hc : 0 < δ * r ^ (-α) := by positivity
@@ -430,6 +498,19 @@ theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : �
     show commutatorSup a S.homogenized z r ≤ Z a + δ * r ^ (-α)
     rw [hδ]
     exact ha.trans (le_of_eq (by ring))
+
+/-- **Lemma 4.13**, (4.34), by the printed Steps 1-4 (pp. 135–138): under `Fluc(s, α)` (for a
+bounded jointly measurable version `J` of `J₁`, with constant `C_F`), for every `z` and `r ≥ 1`,
+`sup_{u ∈ A₁(z,r)} |∫_{Φ_{z,r}} (a − ā)∇u| = O_s(C r^{-α})`, with `C` chosen before the law. For
+`r ≥ r₀` this is (4.40) and (4.42) (`lemma_4_13_at_law_l413`); for `r ∈ [1, r₀)` it is the
+deterministic bound (4.15) (`commutatorSup_le`) with `r₀ ≤ C`. -/
+theorem lemma_4_13_printed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (z : Vec d) (r : ℝ), 1 ≤ r →
+          AEOsBound P (fun a => commutatorSup a (homogenizedMatrix P) z r) s (C * r ^ (-α)) :=
+  lemma_4_13_printed_ext hd hΛ hs0 hα0 (lt_div_of_le_half_l411 (by omega) hs0 hs2 hα) hCF
 
 /-- **Lemma 4.13**, (4.34): under `Fluc(s, α)` (for a bounded jointly measurable version of `J₁`,
 with constant `C_F`), for every `z` and `r ≥ 1`,

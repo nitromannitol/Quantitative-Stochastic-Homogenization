@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
 # Lemma 4.21 by the printed route: Step 3, the estimate (4.100)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10319-10327): "Since `w_j ∈ K` and
+Section 4.4, proof of Lemma 4.21, Step 3 (p. 159): "Since `w_j ∈ K` and
 `r ⩾ Y_{γs}`, we have, by Theorem 3.8, that there exists `ũ_j ∈ A_m` such that, for every
 `t ∈ [S, T]`,
 `‖w_j - ũ_j‖_{L̲²(B_t)} ⩽ C (t/T)^{m+1} ‖w_j - (w_j)_{B_T}‖_{L̲²(B_T)} ⩽ C (t/T)^{m+1} T`."  (4.100)
@@ -50,7 +50,7 @@ theorem lintegral_ball_sq_eq_scalarRms {t : ℝ} {f : Vec d → ℝ}
     rw [Measure.restrict_zero_set h0', integral_zero_measure]
   · field_simp
 
-/-- **(4.100)** (AKM.txt 10319-10327), for one coefficient field. If Theorem 3.8 (iii)_m holds
+/-- **(4.100)** (p. 159), for one coefficient field. If Theorem 3.8 (iii)_m holds
 above the scale `X` (hypothesis `hIII`) and `X ≤ S ≤ T`, then for `w ∈ K` (normalized gradient
 `L̲²(B_T)` norm at most `C_w`) there is `ũ ∈ A_m` with
 `∫_{B_t} (w - ũ)² ≤ t^d (K₀ C C_w (t/T)^{m+1} T)²` for every `t ∈ [S, T]`, where `K₀(d)`.

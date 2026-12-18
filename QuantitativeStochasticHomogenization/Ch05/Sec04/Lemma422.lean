@@ -5,13 +5,13 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.PilotLocalization
 # Lemma 4.22
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, Lemma 4.22 (AKM 10496-10500): under `Fluc(s, α)` the localized quantity `J₁^{(δ)}`
+Section 4.4, Lemma 4.22 (p. 162): under `Fluc(s, α)` the localized quantity `J₁^{(δ)}`
 approximates `J₁` with error `O_s(C r^{-γ})`.
 
 `lemma_4_22_of_flucApproximation` derives the statement, with the body of the frozen statement
 `lemma_4_22_statement_l270`, from Lemma 4.21 on the classes `FlucLaw s α CF` (the hypothesis
 `FlucApproximationEstimates d Λ`), by the perturbation of the supremum over `V_r^δ`
-(`localizationEstimateOn_of_approximationOn`), as printed (AKM 10501-10552). `lemma_4_22` is the
+(`localizationEstimateOn_of_approximationOn`), as printed (pp. 162–163). `lemma_4_22` is the
 frozen statement, with `FlucApproximationEstimates d Λ` from (4.91)
 (`flucApproximationEstimates_holds`, `Ch04/Sec04/Lemma421Bridge.lean`).
 -/
@@ -24,11 +24,11 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **Lemma 4.22** (AKM 10496-10500) from Lemma 4.21 on the classes `FlucLaw s α CF`
+/-- **Lemma 4.22** (p. 162) from Lemma 4.21 on the classes `FlucLaw s α CF`
 (`FlucApproximationEstimates d Λ`): under `Fluc(s, α)`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
 `γ ∈ (0, (α(1+δ)+δ) ∧ d/s)`, for every localized family with the chosen constants, `r ≥ 2` and
 `p, q ∈ B₁`, `|J₁(Φ_r, p, q) − J₁^{(δ)}(0, r, p, q)| ≤ O_s(C r^{-γ})`; the proof is the
-perturbation of the supremum over `V_r^δ` (AKM 10501-10552,
+perturbation of the supremum over `V_r^δ` (pp. 162–163,
 `localizationEstimateOn_of_approximationOn`). -/
 theorem lemma_4_22_of_flucApproximation (hΛ : 1 < Λ) (h : FlucApproximationEstimates d Λ)
     {s α δ γ : ℝ} (hs0 : 0 < s) (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2) (hδ : 0 < δ)
@@ -49,7 +49,7 @@ theorem lemma_4_22_of_flucApproximation (hΛ : 1 < Λ) (h : FlucApproximationEst
   exact ⟨C, hC, fun P hP J hJ hF => localizationEstimateOn_of_approximationOn hΛ0
     (fun P hP => hP.1) hσ hθ hC₀ happ P ⟨hP, J, hJ, hF⟩⟩
 
-/-- **Lemma 4.22** (as printed, AKM 10496-10552; construction exponent equal to the Fluc
+/-- **Lemma 4.22** (as printed, pp. 162–163; construction exponent equal to the Fluc
 exponent): under `Fluc(s, α)`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ > 0`,
 `γ ∈ (0, (α(1+δ)+δ) ∧ d/s)`, for every localized family with the chosen constants, `r ≥ 2` and
 `p, q ∈ B₁`, `|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})`; from Lemma 4.21 as

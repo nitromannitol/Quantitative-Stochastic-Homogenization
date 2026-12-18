@@ -3,18 +3,16 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Theorem912Of
 /-!
 # Lemma 9.18 from (8.76), Lemma 9.15, (9.70) and the Nash–Aronson estimate (E.7)
 
-Armstrong–Kuusi–Mourrat, Lemma 9.18 (AKM.txt 23508-23632): printed step proved; inputs open.
+Armstrong–Kuusi–Mourrat, Lemma 9.18 (pp. 379–381): printed step proved; inputs open.
 
 `lemma_9_18_of` proves `lemma_9_18_statement` from
 * `greenScale_8_76`: the bound (8.76) of Theorem 8.20 above the random scale `Y_τ` of Theorem 8.20
-  and Remark 8.14, in the form it takes for the data of Section 9.2 (a hypothesis of this file;
-  by the ruling of lc-team-c, 9 Dec, it is to be derived from `theorem_8_20_statement` in a later
-  card, see its docstring);
+  and Remark 8.14, in the form it takes for the data of Section 9.2 (a hypothesis of this file; it is derived from `theorem_8_20_statement`, see its docstring);
 * `lemma_9_15_statement` (with `(σ + 2)/2` in place of `σ`), `estimate_9_70_statement` (the bound of
   `Q`), and the Nash–Aronson estimate (E.7) (`propositionE1_statement` with
   `parabolicGreenFunction_unique_statement`, as in `Theorem912Of.lean`).
 
-## Route table (AKM.txt 23520-23632)
+## Route table (pp. 379–381)
 
 * `τ := d(2 + σ)/4 < d`, `Y_τ(y) ⩽ O_τ(C)` (9.78), continuity (Remark 8.14): `greenScale_8_76`
   at `τ`.
@@ -28,7 +26,7 @@ Armstrong–Kuusi–Mourrat, Lemma 9.18 (AKM.txt 23508-23632): printed step prov
 * (9.81) triangle inequality, then (9.79) + (9.81) give (9.77): `pointwise_9_18`, one application
   of Lemma A.4 to the sum (`core_A4`), `final_scale`, `scale_J`.
 
-FILL (not written in the book): the Gaussian integral `∫ e_t(z − y) e_s(x − z) dz` (`gauss_prod`),
+Filled gap (not written in the book): the Gaussian integral `∫ e_t(z − y) e_s(x − z) dz` (`gauss_prod`),
 the absorption of `log^{1/2}(1 + t)` (d = 2) into `s^{−δ}` by halving `δ` (`dimLog_le_rpow`), the
 measurability in `(a, z)` of the integrands (`measurable_green_Q_K`), and `Y_τ` replaced by its
 positive part (the `O_τ` bound concerns it only).
@@ -43,13 +41,12 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **(8.76) for the data of Section 9.2** (AKM.txt 20707-20713, with the random scale of
+/-- **(8.76) for the data of Section 9.2** (p. 334, with the random scale of
 Theorem 8.20 and Remark 8.14): the form (8.76) takes for Section 9.2 data; derived from
 `theorem_8_20_statement` by `greenScale_8_76_of` (`Ch09/Sec02/GreenScale876Of.lean`), together
 with Proposition E.1 and uniqueness (the Nash–Aronson constant `CA` of 8.20 is fixed as the E.1
 constant), the existence of homogenization data with a.s. continuous corrector potentials, and, for
-`Λ = 1` (8.20 assumes `1 < Λ`), a separate argument (`a = Id`)
-(ruling lc-team-c, 9 Dec; not a named input). For every `τ ∈ (0, d)` there
+`Λ = 1` (8.20 assumes `1 < Λ`), a separate argument (`a = Id`). For every `τ ∈ (0, d)` there
 is a random field `Y` with `Y(y) ⩽ O_τ(C₀)`, jointly measurable and continuous in `y`, such that,
 for `√t ⩾ Y(x) ∧ Y(y)`,
 `|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−δ(d−τ)} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
@@ -85,7 +82,7 @@ theorem gauss_exponent_identity {t s : ℝ} (ht : 0 < t) (hs : 0 < s) (x y z : V
   field_simp
   ring
 
-/-- FILL: `∫ e_t(z − y) e_s(x − z) dz = e_{t+s}(x − y) (4π(ts/(t + s))/α)^{d/2}`. -/
+/-- Filled gap: `∫ e_t(z − y) e_s(x − z) dz = e_{t+s}(x − y) (4π(ts/(t + s))/α)^{d/2}`. -/
 theorem gauss_prod {α t s : ℝ} (hα : 0 < α) (ht : 0 < t) (hs : 0 < s) (x y : Vec d) :
     Integrable (fun z : Vec d => Real.exp (-α * euclideanSq (z - y) / (4 * t)) *
         Real.exp (-α * euclideanSq (x - z) / (4 * s))) ∧
@@ -140,7 +137,7 @@ theorem one_le_rpow_of_sqrt_lt {Y s p : ℝ} (hs : 0 < s) (hp : 0 < p) (h : Real
   calc (1 : ℝ) = s ^ (-(p / 2)) * s ^ (p / 2) := h2.symm
     _ ≤ s ^ (-(p / 2)) * Y ^ p := by gcongr
 
-/-- FILL: `log^{1/2}(1 + t) ⩽ C s^{ε/2}` for `1 ⩽ t ⩽ s` (the absorption of the logarithm of
+/-- Filled gap: `log^{1/2}(1 + t) ⩽ C s^{ε/2}` for `1 ⩽ t ⩽ s` (the absorption of the logarithm of
 `d = 2` into the power of `s`). -/
 theorem dimLog_le_rpow {ε t s : ℝ} (hε : 0 < ε) (ht : 1 ≤ t) (hts : t ≤ s) :
     dimLog d (1 + t) ≤ max 1 ((2 ^ ε / ε) ^ (1 / 2 : ℝ)) * s ^ (ε / 2) := by
@@ -494,7 +491,7 @@ end Lemma918
 
 open Lemma917 Lemma918 Theorem912
 
-/-- **Lemma 9.18** (AKM.txt 23508-23632): printed step proved; hypotheses: (8.76) of Theorem 8.20
+/-- **Lemma 9.18** (pp. 379–381): printed step proved; hypotheses: (8.76) of Theorem 8.20
 for the data of Section 9.2 (`greenScale_8_76`, derived from Theorem 8.20 by `greenScale_8_76_of`;
 Theorem 8.20 proved, `theorem_8_20`), Lemma 9.15, (9.70) (open), Proposition E.1 and the
 uniqueness of the parabolic Green function (proved). -/
@@ -508,7 +505,7 @@ theorem lemma_9_18_of (h876 : greenScale_8_76) (h915 : lemma_9_15_statement)
   have hσ0 : 0 < σ := hσ.1
   have hσ2 : σ < 2 := hσ.2
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  -- `τ := d(2 + σ)/4 < d` (AKM.txt 23522)
+  -- `τ := d(2 + σ)/4 < d` (p. 379)
   set τ : ℝ := (d : ℝ) * (2 + σ) / 4 with hτ
   have hτ0 : 0 < τ := by rw [hτ]; positivity
   have hτd : τ < d := by

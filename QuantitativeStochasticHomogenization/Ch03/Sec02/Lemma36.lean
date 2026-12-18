@@ -212,9 +212,9 @@ theorem const_mem_harmonicPolys (A : Mat d) (k : ℕ) (c : ℝ) :
 
 /-- **Lemma 3.6 at `α = 0`**: (3.29) with `α = 0`, for `K ≥ 1`.
 
-ROUTE DEVIATION (erratum E-3.6-alpha0): the book chooses `t = θr` with
+Departure from the printed proof (erratum E-3.6-alpha0): the book chooses `t = θr` with
 `θ = (C_k 2^{2+d/2})^{-2/α}`, which is undefined at `α = 0` (and no `θ` makes the first term
-contract then). Replacement, as approved: the printed chain at `θ = 1/4` (`t = r/4`, the end of the
+contract then). Replacement: the printed chain at `θ = 1/4` (`t = r/4`, the end of the
 printed range "`t ∈ (0, r/4]`", with (3.24) on the printed range,
 `exists_harmonicPoly_scalarRms_ball_le_half`), and the first term
 `C_k (2θ)^{k+1} 2^{d/2} inf_p ‖u - p‖_{L̲²(B_r)}` is absorbed into the second by

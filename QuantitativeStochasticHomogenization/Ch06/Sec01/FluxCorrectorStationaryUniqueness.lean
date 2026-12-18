@@ -170,9 +170,9 @@ theorem FluxCorrector.ae_potential_eq_of_stationary {d : ℕ} [NeZero d] (hd : 2
 `S_e` with `E[∫_{□₀} S_e] = 0` exists and is identified uniquely, and `‖S_e‖_{L²(□₀)} ≤ O_{2+δ}(C)`.
 The norm is unsquared (erratum to (6.14), see CORRESPONDENCE.md and DEVIATIONS.md).
 
-Existence follows the printed proof (AKM 15612-15615, "in exactly the same way as (4.5)"):
+Existence follows the printed proof (p. 250, "in exactly the same way as (4.5)"):
 (4.131)-(4.136) for each entry, the large-scale limit `(S_e)_∞` of the heat averages, and the shift to
-`E[∫_{□₀} S_e] = 0` as in AKM 11285-11290 (`exists_stationary_fluxCorrector_cell_bound`). Uniqueness
+`E[∫_{□₀} S_e] = 0` as on pp. 175–176 (`exists_stationary_fluxCorrector_cell_bound`). Uniqueness
 is `FluxCorrector.ae_potential_eq_of_stationary`. -/
 theorem proposition_6_2_stationary (d : ℕ) (hd : 3 ≤ d) (K : ℝ) (hK : 1 < K) :
     ∃ s C : ℝ, 2 < s ∧ 0 < C ∧

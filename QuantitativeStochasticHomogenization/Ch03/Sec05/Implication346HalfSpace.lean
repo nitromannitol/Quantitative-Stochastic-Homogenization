@@ -6,9 +6,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Lemma39Proof
 /-!
 # Solutions on half balls with traces, the algebra of `A_k(H_e)`, and limits of solutions
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (AKM 7962-7966: "the proof of Theorem 3.38
-follows closely that of Theorem 3.8"), plan row H10a: the tools of the proof of (3.46)
-(AKM 6051-6156) on half balls `E_R = B_R ∩ H_e`, with the boundary data carried along.
+Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (p. 117: "the proof of Theorem 3.38
+follows closely that of Theorem 3.8"): the tools of the proof of (3.46)
+(pp. 85–87) on half balls `E_R = B_R ∩ H_e`, with the boundary data carried along.
 
 * `HalfBallSolution a e R q gq u G`: `u ∈ H¹(E_R)` with weak gradient `G`, `−∇·(a G) = 0` in
   `E_R`, and `u = q` on `B_R ∩ ∂H_e` (the zero extension of `u − q` has the weak gradient the zero
@@ -19,7 +19,7 @@ follows closely that of Theorem 3.8"), plan row H10a: the tools of the proof of 
   Implication348.lean, for `A_k`): sums, multiples and differences, `0`, finite sums. The traces
   add (`P + Q`, `C c * P`).
 * `solution_limit_halfSpace`: the half-space analogue of `solution_limit` (Step 2 of the proof of
-  (3.46), AKM 6094-6110: the solution on `ℝ^d` as the limit of the solutions `v_n` on growing
+  (3.46), p. 86: the solution on `ℝ^d` as the limit of the solutions `v_n` on growing
   balls). Filled gap (G9: the print is silent on the boundary condition of the limit): all `v_n`
   have the same trace `q`, so the increments `v_{n+1} − v_n` have zero trace and the boundary
   Caccioppoli estimate `halfBall_caccioppoli` replaces the interior one for the gradients; the
@@ -435,7 +435,7 @@ private theorem memLp_zeroExt {e : Vec d} {R : ℝ} {φ ψ : Vec d → ℝ}
   exact hψ
 
 /-- **Limits of solutions on half balls with geometrically small increments** (the half-space
-analogue of `solution_limit`; Step 2 of the proof of (3.46), AKM 6094-6110). If `v_n` solves
+analogue of `solution_limit`; Step 2 of the proof of (3.46), p. 86). If `v_n` solves
 `−∇·(a∇v_n) = 0` in `E_{2^n r₀}` with gradient `g_n` and trace `q` on `B_{2^n r₀} ∩ ∂H_e`, and
 `‖v_{n+1} − v_n‖_{L̲²(E_{2^j r₀})} ⩽ B_j ε^{n−j}` for `j ⩽ n` with `ε < 1`, then `v_n` converges in
 `L̲²(E_{2^j r₀})` for every `j` to a solution `u` in every `E_R`, with the trace `q`.

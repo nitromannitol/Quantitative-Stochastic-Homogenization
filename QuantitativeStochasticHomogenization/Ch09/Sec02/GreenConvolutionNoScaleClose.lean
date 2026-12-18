@@ -1,11 +1,11 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819Far
 
 /-!
-# (8.60) without the scale: the end of Steps 3 and 4 for a general weight (FILL c95f; batch b26)
+# (8.60) without the scale: the end of Steps 3 and 4 for a general weight
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 8.19, the end of Step 3 (AKM.txt 20458-20537: (8.64),
+Armstrong–Kuusi–Mourrat, proof of Lemma 8.19, the end of Step 3 (pp. 330–331: (8.64),
 (8.61) again and the semigroup property) and of Step 4 ((8.66), "the same argument as in the end
-of Step 3", AKM.txt 20556-20603), written once for a centre `c` and scale `τ` of the balls and the
+of Step 3", p. 332), written once for a centre `c` and scale `τ` of the balls and the
 other time `u`:
 
 if `⨍_{B_{r√τ}(c)} H^q ≤ M u^{-(q-1)d/2} ⨍_{B_{r√τ}(c)} Φ(u/(qα), · - c')` for every `r > 1`
@@ -28,7 +28,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The end of Steps 3 and 4, `p < ∞`** (AKM.txt 20519-20537, 20603), for a weight `H` with the
+/-- **The end of Steps 3 and 4, `p < ∞`** (pp. 331–332), for a weight `H` with the
 averaged bound of (8.65)/(8.67) on the balls `B_{r√τ}(c)`, `r > 1`. -/
 theorem lintegral_heatKernel_mul_le_noScale_finite (hd : 1 ≤ d) {α β p q : ℝ} (hα : 0 < α)
     (hαβ : α < β) (hpq : p.HolderConjugate q) :
@@ -107,7 +107,7 @@ theorem lintegral_heatKernel_mul_le_noScale_finite (hd : 1 ≤ d) {α β p q : �
         congr 2
         ring
 
-/-- **The end of Steps 3 and 4, `p = ∞`** (Hölder with `q = 1`, plan E7), for a weight `H` with
+/-- **The end of Steps 3 and 4, `p = ∞`** (Hölder with `q = 1`), for a weight `H` with
 `⨍_{B_{r√τ}(c)} H ≤ M ⨍_{B_{r√τ}(c)} Φ(u/α, · - c')`, `r > 1`:
 `∫ Φ(τ/β, c - z) |g(z)| H(z) dz ≤ C M (τ + u)^{-d/2} exp(-α|c - c'|²/(4(τ+u)))
   sup_{r ≥ 1} e^{-(β-α)r²/8} ‖g‖_{L^∞(B_{r√τ}(c))}`. -/

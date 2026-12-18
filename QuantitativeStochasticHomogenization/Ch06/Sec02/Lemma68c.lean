@@ -31,7 +31,7 @@ variable {d : ℕ}
 
 /-! ## The case `p = ∞` -/
 
-/-- **Near pairs, `p = ∞`** (AKM 15936-15943 for `p = ∞`): for `x ∈ U` and `|y - x| < ε/2`,
+/-- **Near pairs, `p = ∞`** (p. 255 for `p = ∞`): for `x ∈ U` and `|y - x| < ε/2`,
 `|(ζ_ε ∗ g)(x) - (ζ_ε ∗ g)(y)| ≤ K ε^{α-1} |x - y| [g]_{W^{α,∞}(U + 3ε □₀)}` (the mean value
 inequality, the gradient bound and the Poincaré inequality on the centred cube `x + 3ε □₀`). -/
 theorem exists_ae_abs_mollifierConv_sub_le_top {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -263,7 +263,7 @@ theorem near_integrand_le {θ L β : ℝ} (hL : 0 ≤ L) {p : ℝ≥0∞} (hp : 
       euclideanNorm (q.1 - q.2) < θ} from hlt)]
     exact zero_le
 
-/-- **The near part, `p < ∞`** (AKM 15948-15958): the integral over the near pairs
+/-- **The near part, `p < ∞`** (p. 255): the integral over the near pairs
 `|x - y| < ε/2` is at most `C ε^{p(α-β)} [g]_{W^{α,p}(U + 3ε □₀)}^p`. For `x ∈ U` the integral in
 `y` is the singular integral `∫_{|y - x| < ε/2} |x - y|^{p(1-β) - d} dy` times
 `C ε^{p(α-1) - d} [g]^p_{W^{α,p}(x + 3ε □₀)}`, and the integral in `x` is the Fubini step. -/

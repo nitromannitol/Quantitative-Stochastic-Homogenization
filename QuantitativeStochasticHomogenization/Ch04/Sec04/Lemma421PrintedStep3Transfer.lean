@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectorHeatCalculus
 # Lemma 4.21 by the printed route: Step 3, the transfer by Lemma 4.20 to (4.99)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10365-10377): from
+Section 4.4, proof of Lemma 4.21, Step 3 (p. 160): from
 `I[w_j - ũ_j] ≤ C (S/T)^{2m} S²`
 (`objective_le_of_estimate_4_100`) and (4.94), the triangle inequality bounds `I[ũ_j - v_j]`;
 Lemma 4.20 applies to `ũ_j - v_j ∈ A_m`; the triangle inequality with (4.100) gives (4.99)
@@ -39,7 +39,7 @@ then `‖w - v‖²_{L̲²(B_S)} ≤ C (1 + C₂) (B + K² (S/T)^{2m} S² + E)`,
 Proof as printed: by (4.100) and the layer-cake chain, `I[w - ũ] ≤ C K² (S/T)^{2m} S²`
 (`objective_le_of_estimate_4_100`); the triangle inequality with (4.94) bounds `I[ũ - v]`;
 Lemma 4.20 bounds `‖ũ - v‖_{L²(B_S)}` by the objective of `ũ - v`; the triangle inequality with
-(4.100) at `t = S` gives (4.99). FILL: Lemma 4.20 bounds `‖ũ - v‖_{L²(Ψ_S)}` by the average of
+(4.100) at `t = S` gives (4.99). Filled gap: Lemma 4.20 bounds `‖ũ - v‖_{L²(Ψ_S)}` by the average of
 `|Φ_{σS} ∗ (ũ - v)|²` without the localization `1_{B_T}` of `I`; the passage between the two is
 (4.93) of Step 1 applied to `ũ - v`, whose remainder is the hypothesis `E`. The print writes
 `I[ũ_j - v_j]` for both. -/

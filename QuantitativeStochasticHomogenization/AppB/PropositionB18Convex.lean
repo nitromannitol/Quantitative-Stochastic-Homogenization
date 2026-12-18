@@ -18,8 +18,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletEnergyTests
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Appendix B, Proposition B.18 (global `H²` estimate) on bounded convex domains. The book cites
-Grisvard, *Elliptic Problems in Nonsmooth Domains*, 3.1.2.1; the route is Grisvard's (plan
-`plans/qsh-appB-18-14-plan.md`, "B.18 on convex domains", row K4; ruling `RULING-B18-B14.md`):
+Grisvard, *Elliptic Problems in Nonsmooth Domains*, 3.1.2.1; the route is Grisvard's:
 approximate `U` from inside by smooth convex domains `U_m` (`exists_smoothConvexDomain_approx`),
 solve `-Δu_m = f` in `H¹₀(U_m)`, use `u_m ∈ H²(U_m)` (the `C^{1,1}` case,
 `proposition_B_18_matrix_c11`) and Kadlec's inequality `‖∇²u_m‖_{L²(U_m)} ≤ ‖Δu_m‖_{L²(U_m)}`
@@ -33,13 +32,13 @@ on `U_m`, and pass to the limit:
 * the bound `∫_{U_{m₀}} |∇²u|² ≤ ∫_U f²` passes to the limit (`exists_isW2p_inner_of_kadlec`),
   and the bounds on the `U_m` glue to `u ∈ H²(U)` (`exists_isW2p_of_exhaustion`).
 
-The limit is taken by `H¹` convergence and Lemma B.17 on `u - u_m` (plan row K4) rather than by
+The limit is taken by `H¹` convergence and Lemma B.17 on `u - u_m` rather than by
 a uniform `H²` bound and weak compactness.
 
-Filled gap / cited proof (AKM.txt 28572–28586 cites Grisvard; route per `RULING-B18-B14.md` §2).
+Filled gap: the proof cited on p. 471 (Grisvard).
 
-Kadlec's inequality on smooth convex domains (plan rows K2, K3) is a hypothesis here
-(`KadlecInequality`, in the form of row K3: `∫_V |∇²u|² ≤ ∫_V (Δu)²` for `u ∈ H²(V) ∩ H¹₀(V)`).
+Kadlec's inequality on smooth convex domains is a hypothesis here
+(`KadlecInequality`, in the form `∫_V |∇²u|² ≤ ∫_V (Δu)²` for `u ∈ H²(V) ∩ H¹₀(V)`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -53,7 +52,7 @@ variable {d : ℕ}
 
 /-! ## Kadlec's inequality -/
 
-/-- **Kadlec's inequality on `V`** (Grisvard 3.1.2.1; plan row K3): for every `u ∈ H²(V) ∩ H¹₀(V)`,
+/-- **Kadlec's inequality on `V`** (Grisvard 3.1.2.1): for every `u ∈ H²(V) ∩ H¹₀(V)`,
 `‖∇²u‖_{L²(V)} ≤ ‖Δu‖_{L²(V)}`, written with the squares of the norms. -/
 def KadlecInequality (V : Set (Vec d)) : Prop :=
   ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d), H01 V u Du →
@@ -324,7 +323,7 @@ private theorem k4_exists_solutions (hd : 2 ≤ d) {U : Set (Vec d)} {V : ℕ �
         setIntegral_mono_set hf.integrable_sq (Eventually.of_forall fun x => sq_nonneg _)
           (Eventually.of_forall (hVU m))
 
-/-- **The Hessian bound on an inner domain** (plan row K4). Let `U` be a nonempty bounded convex
+/-- **The Hessian bound on an inner domain**. Let `U` be a nonempty bounded convex
 open set, `d ≥ 2`, and assume Kadlec's inequality on bounded smooth convex domains. If `u ∈ H¹₀(U)`
 solves `-Δu = f` with `f ∈ L²(U)`, then there are smooth convex domains `V_m` exhausting `U` such
 that on each `V_m`, `u ∈ H²(V_m)` with `∫_{V_m} |∇²u|² ≤ ∫_U f²`. -/
@@ -553,7 +552,7 @@ theorem exists_isW2p_of_exhaustion {U : Set (Vec d)} {V : ℕ → Set (Vec d)}
 
 /-! ## Proposition B.18 on convex domains -/
 
-/-- **Proposition B.18, Hessian bound, convex case, from Kadlec's inequality** (plan row K4). For
+/-- **Proposition B.18, Hessian bound, convex case, from Kadlec's inequality**. For
 `d ≥ 2` and a nonempty bounded convex open `U`, assuming Kadlec's inequality on bounded smooth
 convex domains: if `u ∈ H¹₀(U)` solves `-Δu = f` with `f ∈ L²(U)`, then `u ∈ H²(U)` and
 `‖∇²u‖_{L²(U)} ≤ ‖f‖_{L²(U)}`. -/
@@ -588,7 +587,7 @@ private theorem k4_eLpNorm_entry_le {U : Set (Vec d)} {D2u : Fin d → Vec d →
   exact integral_mono ((hD2 k).eval j).integrable_sq (k4_integrable_sum_sq hD2) fun x =>
     k4_sq_le_sum_sum (fun k => D2u k x) k j
 
-/-- **Proposition B.18, convex case, from Kadlec's inequality** (plan row K4), in the form of
+/-- **Proposition B.18, convex case, from Kadlec's inequality**, in the form of
 `proposition_B_18_statement`: `‖u‖_{H²(U)} ≤ C ‖f‖_{L²(U)}` with `C` depending on `U` and `d`;
 the lower-order terms by the energy bound (`exists_w1pNorm_le_of_H01`). -/
 theorem proposition_B_18_convex_of_kadlec (hd : 2 ≤ d) {U : Set (Vec d)} (hUo : IsOpen U)
@@ -630,7 +629,7 @@ theorem proposition_B_18_convex_of_kadlec (hd : 2 ≤ d) {U : Set (Vec d)} (hUo 
   exact add_le_add hw1 hhess
 
 /-- **Proposition B.18 from Kadlec's inequality**: `proposition_B_18_statement` holds once Kadlec's
-inequality holds on bounded smooth convex domains (plan rows K2, K3). The convex case is
+inequality holds on bounded smooth convex domains. The convex case is
 `proposition_B_18_convex_of_kadlec`, the `C^{1,1}` case is `proposition_B_18_matrix_c11` with
 `A = 1`. -/
 theorem proposition_B_18_of_kadlec

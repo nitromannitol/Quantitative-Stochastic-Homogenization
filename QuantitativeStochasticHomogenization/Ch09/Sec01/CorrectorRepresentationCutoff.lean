@@ -2,15 +2,15 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationTa
 import QuantitativeStochasticHomogenization.Ch01.Sec03.DirichletEnergyCorrectorBounds
 
 /-!
-# The representation (9.3) of the corrector: the cutoff identity (library, piece P3 of card c80)
+# The representation (9.3) of the corrector: the cutoff identity (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
-b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probability
-(`TendstoInMeasure`) for every `x, s, s'`; the integrability conjuncts almost surely, as before.
+`correctorRepresentation_9_3_statement` (named input, p. 348), whose statement is the limit
+`T → ∞` in probability (`TendstoInMeasure`) for every `x, s, s'` and the integrability
+conjuncts almost surely.
 With `χ = χ_R` the cutoff of the elliptic regularity library (`Lemma914.cutoff`), the equation of
-`P(·, y, ·)` tested against `χ φ_e` (R3a, `slice_sub_eq_of_H01`) and the corrector equation tested
-against `χ P(t, y, ·)` (R2, `setIntegral_flux_dot_eq_zero_of_H01`) combine, with the symmetry of
+`P(·, y, ·)` tested against `χ φ_e` (`slice_sub_eq_of_H01`) and the corrector equation tested
+against `χ P(t, y, ·)` (`setIntegral_flux_dot_eq_zero_of_H01`) combine, with the symmetry of
 `a`, into
 
 `∫ P(t₂, y, ·) χ φ - ∫ P(t₁, y, ·) χ φ =
@@ -225,7 +225,7 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
     gradient_cutoff_eq_zero_of_notMem hR hx
   obtain ⟨hφU, hgU⟩ := hloc (3 * R) hR3
   obtain ⟨u, hu, hsol⟩ := hG.solves_snd y (3 * R) hR3 t₁ t₂ ht₁ h12
-  -- R3a with `ψ = χ φ`
+  -- the equation of `P` tested with `ψ = χ φ`
   have hψ := h01_cutoff_mul_cr hUo hφU hgU hw (cutoff_smooth R hR) (cutoff_hasCompactSupport R hR)
     (tsupport_cutoff_subset_ball R hR)
   have hslice : ∀ t ∈ Icc t₁ t₂, MemLp (fun x => u.toFun (x, t)) 2 (volume.restrict U) := by
@@ -261,7 +261,7 @@ theorem cutoff_identity_corrector (hE1 : propositionE1_statement d Λ) (hΛ : 1 
       -∫ x in U, dot ((a x).mulVec (D t y x)) (h x) := by
     intro t ht
     have ht0 : 0 < t := ht₁.trans ht.1
-    -- R2 with `ψ = χ P(t, y, ·)`
+    -- the corrector equation tested with `ψ = χ P(t, y, ·)`
     have hDt : MemLp (D t y) 2 (volume.restrict U) :=
       (memLp_gradY hE1 hΛ hG hm hY y ht0).restrict U
     have hGt : MemLp (G t y) 2 (volume.restrict U) :=

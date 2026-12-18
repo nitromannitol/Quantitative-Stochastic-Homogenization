@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532Duality
 # Appendix D: Remark B.6 at order `α` on `ℝ^d`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1 (AKM.txt 29766-29775): every
+Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1 (p. 492): every
 `u ∈ W^{-α,p}(ℝ^d)` is `Σ_{|β|⩽α} ∂^β f_β` with `Σ ‖f_β‖_{L^p} ⩽ C ‖u‖_{W^{-α,p}(ℝ^d)}`
-(`remark_B_6_integer_euclidean`, the fill F1). Here `u = Σ_{l ∈ S} ∂^l f_l` is given as in
+(`remark_B_6_integer_euclidean`, a filled gap). Here `u = Σ_{l ∈ S} ∂^l f_l` is given as in
 `propositionD1_integer_upper_statement`, its norm is (B.4) against the norm (B.1)
 (`negativeIntegerSobolevNormDistrib`), and the derivatives `∂^β` are indexed by the words of length
 `⩽ α` (`ShortWord`), the representation being stated through the pairing with the tests.
@@ -171,9 +171,8 @@ def remarkB6IntegerConst (d α : ℕ) : ℝ :=
   (Fintype.card (ShortWord d α) : ℝ) * Fintype.card (Fin d → Fin (α + 1))
 
 /-- **Remark B.6 at order `α` on `ℝ^d`.**
-Filled gap (d1u F1; FILL ROUTE check lc-chk2 d1u: SOUND): Step 1 of the proof of Proposition D.1
-(AKM.txt 29766-29775) uses Remark B.6 for W^{-α,p}(ℝ^d); the printed Remark B.6 (AKM.txt
-28349-28356) states only W^{-1,p}(U) = ∇·L^p(U), without proof. Filled by Hahn–Banach and the
+Filled gap: Step 1 of the proof of Proposition D.1
+(p. 492) uses Remark B.6 for W^{-α,p}(ℝ^d); the printed Remark B.6 states only W^{-1,p}(U) = ∇·L^p(U), without proof. Filled by Hahn–Banach and the
 duality (L^q)^* = L^p, the latter on ℝ^d through the probability measure Φ(1,·)dx and the isometry
 f ↦ Φ(1,·)^{-1/q} f; derivatives are indexed by words of length ⩽ α (constant C(α, d)).
 

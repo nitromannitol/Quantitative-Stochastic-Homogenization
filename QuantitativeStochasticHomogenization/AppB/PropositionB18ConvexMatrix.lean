@@ -14,17 +14,16 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Appendix B, Proposition B.18 (global `H²` estimate), in the matrix form
 `proposition_B_18_matrix_statement` (one constant `C(U, d, Λ)` for every constant symmetric `A`
 with ellipticity `[1, Λ]`), on bounded convex domains. The book cites Grisvard 3.1.2.1 and states
-B.18 for the Laplacian; the route is plan row K5 of `plans/qsh-appB-18-14-plan.md` (ruling
-`RULING-B18-B14.md`, §1 for the matrix form): the change of variables `x ↦ A^{1/2} x`.
+B.18 for the Laplacian; the route is the change of variables `x ↦ A^{1/2} x`.
 
-Filled gap / cited proof (AKM.txt 28572–28586 cites Grisvard; route per `RULING-B18-B14.md` §2).
+Filled gap: the proof cited on p. 471 (Grisvard).
 
 Let `R = A^{1/2}` (`CFC.sqrt A`, symmetric, `R R = A`) and `W = R⁻¹ U`, a bounded convex open set
 with `R W = U`. For `ψ ∈ H¹₀(U)` with `-∇·(A∇ψ) = h`:
 
 * `v = ψ(R ·) ∈ H¹₀(W)` with gradient `R ∇ψ(R ·)` (`H01.comp_linearImage`), and
   `-Δv = h(R ·)` in `W` (`HasWeakDivergence.comp_linearImage_source`, since `R Rᵀ = A`);
-* the Laplacian case on the convex domain `W` (`exists_isW2p_hessian_le_of_kadlec`, plan row K4)
+* the Laplacian case on the convex domain `W` (`exists_isW2p_hessian_le_of_kadlec`)
   gives `v ∈ H²(W)` with `∫_W |∇²v|² ≤ ∫_W h(R ·)²`;
 * back on `U`, `∇ψ = R⁻¹ ∇v(R⁻¹ ·)`, so `∂_k ψ = ∑_l (R⁻¹)_{kl} (∂_l v)(R⁻¹ ·) ∈ H¹(U)`
   (`IsW1p.comp_linearImage`, `IsW1p.finsetSum`), and the entries of `R⁻¹` are at most `1`
@@ -34,7 +33,7 @@ with `R W = U`. For `ψ ∈ H¹₀(U)` with `-∇·(A∇ψ) = h`:
 
 The constant is uniform in `A` because the Laplacian estimate on convex domains has constant `1`
 (Kadlec's inequality), whatever the convex domain `W`. Kadlec's inequality on bounded smooth convex
-domains (plan rows K2, K3) is a hypothesis, as in `PropositionB18Convex.lean`. With the `C^{1,1}`
+domains is a hypothesis, as in `PropositionB18Convex.lean`. With the `C^{1,1}`
 case (`proposition_B_18_matrix_c11`) this gives `proposition_B_18_matrix_statement`
 (`proposition_B_18_matrix_of_kadlec`).
 -/
@@ -444,7 +443,7 @@ theorem exists_isW2p_entry_le_of_kadlec_matrix (hd : 2 ≤ d) {U : Set (Vec d)} 
 
 /-! ## Proposition B.18 for `-∇·A∇` -/
 
-/-- **Proposition B.18 for `-∇·A∇`, convex case, from Kadlec's inequality** (plan row K5), in the
+/-- **Proposition B.18 for `-∇·A∇`, convex case, from Kadlec's inequality**, in the
 form of `proposition_B_18_matrix_statement`: one constant `C(U, d, Λ)` for every constant symmetric
 `A` with ellipticity `[1, Λ]`; the Hessian by the change of variables `x ↦ A^{1/2} x`
 (`exists_isW2p_entry_le_of_kadlec_matrix`), the lower-order terms by the energy bound
@@ -491,7 +490,7 @@ theorem proposition_B_18_matrix_convex_of_kadlec (hd : 2 ≤ d) (Λ : ℝ) {U : 
   exact add_le_add hw1 hhess
 
 /-- **Proposition B.18 for `-∇·A∇` from Kadlec's inequality**: `proposition_B_18_matrix_statement`
-holds once Kadlec's inequality holds on bounded smooth convex domains (plan rows K2, K3). The
+holds once Kadlec's inequality holds on bounded smooth convex domains. The
 convex case is `proposition_B_18_matrix_convex_of_kadlec`, the `C^{1,1}` case is
 `proposition_B_18_matrix_c11`. -/
 theorem proposition_B_18_matrix_of_kadlec

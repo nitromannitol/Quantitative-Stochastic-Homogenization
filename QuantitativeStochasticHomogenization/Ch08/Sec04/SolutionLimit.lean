@@ -11,11 +11,11 @@ import Mathlib.Topology.Metrizable.ContinuousMap
 /-!
 # Section 8.4: the limit of caloric functions in Step 2 of Theorem 8.12
 
-Armstrong–Kuusi–Mourrat, Theorem 8.12 (AKM 19806-19814: the proof of Theorem 3.8 with balls
-replaced by parabolic cylinders), Step 2 of the proof of (3.46) (AKM 6118-6156). The caloric
+Armstrong–Kuusi–Mourrat, Theorem 8.12 (p. 320: the proof of Theorem 3.8 with balls
+replaced by parabolic cylinders), Step 2 of the proof of (3.46) (pp. 86–87). The caloric
 functions `v_n ∈ A(Q_{r_n})`, bounded on each fixed cylinder, have a subsequence converging to
 a caloric function on every cylinder: "weak compactness in H¹ and Rellich's theorem", with a
-diagonal argument (AKM 6127-6147).
+diagonal argument (p. 86).
 
 * The main result: `caloric_solution_limit`.
 * The diagonal argument: `caloricLimit_diagonal`.
@@ -27,11 +27,11 @@ diagonal argument (AKM 6127-6147).
   `caloricLimit_isParabolicSolution`).
 
 The radii. The limit is caloric on `Q_{σ_j}`, `σ_j = r_j/(4d)/(4d)`. The first factor `1/(4d)` is
-the ruled constant of Rellich's theorem (`CaloricCompactness.lean`). The second comes from the
+the constant of Rellich's theorem (`CaloricCompactness.lean`). The second comes from the
 filled gap below: the Lemma 8.1 slice bound holds on `B_{R/(4d)}`. Both depend only on `d`, and
 `r_j → ∞`, so this is a change of constant only; every `Q_R` is still covered.
 
-Uniqueness of weak limits (AKM 6139-6141). The book extracts the weak and strong limits jointly
+Uniqueness of weak limits (p. 86). The book extracts the weak and strong limits jointly
 and glues `ṽ_j = ṽ_{j+1}` by uniqueness of weak limits. Here the weak gradient limit `G_j` is
 extracted on each `Q_{σ_j}` with the same strong limit `u`, and `G_j(·, t)` is proved to be the
 weak gradient of `u(·, t)` on `B_{σ_j}` for a.e. `t` (`caloricLimit_ae_hasWeakGradient`, used in
@@ -45,8 +45,7 @@ are obtained from Lemma 8.1 applied to the differences `v_n - v_m`, which bounds
 the differences uniformly in time (`caloricLimit_diff_slice_le`); a fast subsequence then
 converges in `L²` of every slice, uniformly in time (`caloricLimit_fast_limit`). The gradient
 bound of Lemma 8.1 on the differences is not used; the gradients are bounded by Lemma 8.1 on each
-`v_n` (the printed Caccioppoli step) and their limit is the weak limit of the print (ruling of
-10 Dec, Q-C1).
+`v_n` (the printed Caccioppoli step) and their limit is the weak limit of the print.
 -/
 
 open MeasureTheory Set Filter Topology
@@ -58,7 +57,7 @@ variable {d : ℕ}
 
 /-! ## The diagonal argument -/
 
-/-- **The diagonal argument** (AKM 6141-6147). If every subsequence of `ℕ` has, for each `j`, a
+/-- **The diagonal argument** (p. 86). If every subsequence of `ℕ` has, for each `j`, a
 further subsequence along which the quantities `D j` are Cauchy, then one subsequence is Cauchy
 for every `j`. -/
 private theorem caloricLimit_diagonal (D : ℕ → ℕ → ℕ → ℝ)
@@ -644,7 +643,7 @@ private theorem inner_toLp_eq_integral {α : Type*} [MeasurableSpace α] {μ : M
   filter_upwards [hk.coeFn_toLp] with a ha
   rw [ha, RCLike.inner_apply, conj_trivial, mul_comm]
 
-/-- **Weak compactness in `L²`** (the step "weak compactness in H¹" of the print, AKM 6127-6131,
+/-- **Weak compactness in `L²`** (the step "weak compactness in H¹" of the print, p. 86,
 for the gradients): a bounded sequence of `L²(μ)` has a weakly convergent subsequence. This is
 the sequential Banach–Alaoglu theorem in the separable Hilbert space `L²(μ)`
 (`WeakDual.isSeqCompact_closedBall`), with the Riesz representation of the limit. -/
@@ -1060,7 +1059,7 @@ private theorem dot_mulVec_add_zero_eq (A : Mat d) (g w : Vec d) :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => by ring
 
-/-- **The equation in the limit** (AKM 6131-6135): if caloric `v_n` on `Q_σ` converge to `u`
+/-- **The equation in the limit** (p. 86): if caloric `v_n` on `Q_σ` converge to `u`
 strongly in `L²(Q_σ)`, with gradients converging weakly to `G`, then any `W ∈ H¹_par(Q_σ)`
 with `W = u`, `∇W = G` is caloric: the term `u ∂ₜφ` passes to the limit strongly, the term
 `a∇u·∇φ = Σ_k ∂_k u (aᵀ∇φ)_k` weakly. -/
@@ -1168,14 +1167,14 @@ private theorem isFiniteMeasure_ball_lim {σ : ℝ} :
   rw [Real.norm_eq_abs]
   linarith [coordinate_abs_le_euclideanNorm x i, le_abs_self σ]
 
-/-- **The limit on `Q_{σ_j}`** (AKM 6127-6135). In the setting of `caloricLimit_strong`, for
+/-- **The limit on `Q_{σ_j}`** (p. 86). In the setting of `caloricLimit_strong`, for
 each `j` the limit `u` is, on `Q_{σ_j}`, `σ_j = r_j/(4d)/(4d)`, the function of a caloric
 element `W ∈ H¹_par(Q_{σ_j})`: its gradient is the weak limit, along a further subsequence,
 of the gradients (weak compactness in `L²`, the gradients being bounded by (a) of
 `CaloricCompactness.lean`), identified on almost every slice; the slice fields come from
 `caloricLimit_slice_fields`; the equation from `caloricLimit_isParabolicSolution`. The
 identification of `G` as the weak gradient of the same `u` is the uniqueness step of the print
-(AKM 6139-6141). -/
+(p. 86). -/
 theorem caloricLimit_witness {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : CoefficientField d Λ)
     {r : ℕ → ℝ} (hr : ∀ n, 0 < r n) (hrm : Monotone r)
     (w : ∀ n, PDE.ParH1Function (ball (0 : Vec d) (r n)) (Ioc (-r n ^ 2) 0))
@@ -1302,8 +1301,8 @@ private theorem scalarRms_congr_ae_lim {V : Set (Vec d × ℝ)} {f g : Vec d × 
   congr 1
   exact average_congr (by filter_upwards [h] with z hz; rw [hz])
 
-/-- **Step 2 of the proof of (3.46)**, parabolic form (Theorem 8.12, AKM 19806-19814, after
-AKM 6118-6156). Caloric `v_n ∈ A(Q_{r_n})`, `r_n = θ^{-n} r₀`, with
+/-- **Step 2 of the proof of (3.46)**, parabolic form (Theorem 8.12, p. 320, after
+pp. 86–87). Caloric `v_n ∈ A(Q_{r_n})`, `r_n = θ^{-n} r₀`, with
 `‖v_n - q‖_{L̲²(Q_{r_j})} ≤ K r_j^{-δ} ‖q‖_{L̲²(Q_{r_j})}` for `j ≤ n` (the first conjunct of
 `caloric_bound_353`), have a limit `u ∈ A(Q_R)` for every `R` with the same bound:
 "by weak compactness in H¹ and Rellich's theorem" (`caloricLimit_strong`,
@@ -1345,7 +1344,7 @@ theorem caloric_solution_limit {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coe
   have hwae : ∀ j n, j ≤ n → ∀ᵐ z ∂(volume.restrict (parabolicCylinder d (r j))),
       (w n).toFun z = v n z := fun j n h =>
     ae_restrict_of_ae_restrict_of_subset (hQ (hr j) (hrm h)) (hwv n)
-  -- the bound on each cylinder (AKM 6121-6124)
+  -- the bound on each cylinder (p. 86)
   set M : ℕ → ℝ := fun j => K * r j ^ (-δ) * scalarRms volume (parabolicCylinder d (r j)) q +
     scalarRms volume (parabolicCylinder d (r j)) q
   have hM : ∀ j n, j ≤ n → scalarRms volume (parabolicCylinder d (r j)) (w n).toFun ≤ M j := by
@@ -1362,7 +1361,7 @@ theorem caloric_solution_limit {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coe
     obtain ⟨W, hWu, hWs⟩ := caloricLimit_witness hΛ hd a hr hrm w hw M hM hφ n (hu n)
     exact ⟨PDE.Parabolic.NashLower.restrictParH1 (hball hn) (hIoc hR hn) W,
       isParabolicSolution_restrict a _ _ hWs, ae_of_all _ fun z => congrFun hWu z⟩
-  · -- the bound passes to the limit (AKM 6133-6137)
+  · -- the bound passes to the limit (p. 86)
     obtain ⟨k0, hk0⟩ := hσtop (r j)
     have hσk0 : 0 < r k0 / (4 * d) / (4 * d) := (hr j).trans_le hk0
     obtain ⟨huL, -, -⟩ := caloricLimit_slice_fields hd hr hrm w hφ k0 (hu k0)

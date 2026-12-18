@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532ZeroMean
 # Theorem 5.32, step 6: the solenoidal part `g` does not see `∇(φ_e ∗ Φ_{r^η})`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 5.5, proof of Theorem 5.32, AKM 15119-15124: "it suffices to verify that
+Section 5.5, proof of Theorem 5.32, p. 240: "it suffices to verify that
 `∫ g·∇(φ_e ∗ Φ_{r^η}) = 0`. This follows from the fact that `g ∈ L²_sol(ℝᵈ)`, (5.140) and
 Theorem 4.1, by arguments similar to those used for (5.133)."
 
@@ -812,8 +812,8 @@ theorem exists_euclideanNorm_helmholtzSolenoidalPart_le (hmean : ∀ i, ∫ y, F
 
 end Helmholtz
 
-/-- **Step 6 of the proof of Theorem 5.32** (AKM 15119-15124): for `F` of mean zero with Gaussian
-tails (`C_c^∞`, and `F_m` of AKM 15134-15137) and
+/-- **Step 6 of the proof of Theorem 5.32** (p. 240): for `F` of mean zero with Gaussian
+tails (`C_c^∞`, and `F_m` of p. 240) and
 `g = F - ā∇h` its solenoidal Helmholtz part (5.139), almost surely
 `r^{d/2} ∫ g(x)·∇(φ_e ∗ Φ_{r^η})(rx) dx = 0`. -/
 theorem theorem_5_32_solenoidal_helmholtz (hd : 2 ≤ d) (hΛ : 1 < Λ)

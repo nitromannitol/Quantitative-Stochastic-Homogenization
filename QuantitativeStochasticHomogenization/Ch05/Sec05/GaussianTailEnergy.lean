@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTailDecay
 # Theorem 5.32: the Helmholtz projection of a field with Gaussian tails
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, (5.139) and (5.144) (AKM 15134-15137). Filled gap: (AKM 15134-15137) the
+proof of Theorem 5.32, (5.139) and (5.144) (p. 240). Filled gap: (p. 240) the
 arguments apply to `F_m` with Gaussian tails.
 
 For `F` with Gaussian tails and `u = u^ā_F`:
@@ -113,7 +113,7 @@ theorem hasWeakDivergence_constantCoefficientPotential_of_hasGaussianTail {F : V
         rw [integral_finsetSum _ fun j _ => hint2 j, Finset.sum_neg_distrib]
     _ = 0 := by simp [hdivJ]
 
-/-- **`∇u_F = P_ā F`** for `F` with Gaussian tails, (5.11). Filled gap: (AKM 15134-15137) the
+/-- **`∇u_F = P_ā F`** for `F` with Gaussian tails, (5.11). Filled gap: (p. 240) the
 arguments apply to `F_m` with Gaussian tails. -/
 theorem isHelmholtzProjection_gradient_constantCoefficientPotential_of_hasGaussianTail
     {F : Vec d → Vec d} (hF : HasGaussianTail F) :
@@ -179,7 +179,7 @@ theorem exists_decay_constantCoefficientPotential_of_hasGaussianTail {F : Vec d 
     exact (hg j).trans ((mul_le_mul_of_nonneg_left e3 hC).trans
       (mul_le_mul_of_nonneg_right (by linarith) hρd))
 
-/-- **(5.47)** for `F` with Gaussian tails: `∫ |∇u_F|² ≤ ∫ |F|²`. Filled gap: (AKM 15134-15137) the
+/-- **(5.47)** for `F` with Gaussian tails: `∫ |∇u_F|² ≤ ∫ |F|²`. Filled gap: (p. 240) the
 arguments apply to `F_m` with Gaussian tails. -/
 theorem integral_euclideanSq_gradient_constantCoefficientPotential_le_of_hasGaussianTail
     {F : Vec d → Vec d} (hF : HasGaussianTail F) :

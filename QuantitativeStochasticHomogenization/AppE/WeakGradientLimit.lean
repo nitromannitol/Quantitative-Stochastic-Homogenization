@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppE.WeakL2CompactnessInterface
 /-!
 # Weak gradients pass to the limit under a local `L²` bound
 
-Library FILL (no book statement), behind the step "a.e. `t` → every `t > 0`" of the assembly of
-Lemma E.8 (AKM.txt 30671–30676): `weakGradient_limit` proves `weakGradient_limit_statement`
+Filled gap (no book statement), behind the step "a.e. `t` → every `t > 0`" of the assembly of
+Lemma E.8 (p. 508): `weakGradient_limit` proves `weakGradient_limit_statement`
 (AppE/LemmaE8Interfaces.lean).
 
 Route: on each ball `B_R` the gradients `G n` are bounded in `L²(B_R; ℝ^d)`, so a subsequence
@@ -126,7 +126,7 @@ theorem coordinateDerivative_eq_zero {φ : Vec d → ℝ} {x : Vec d} (hx : x �
 /-! ### The limit on one ball -/
 
 /-- **A weak limit of the gradients on `B_R` is a weak gradient of the limit in `B_R`.** Filled
-gap for AKM.txt 30671–30676: under the hypotheses of `weakGradient_limit_statement` on one ball
+gap for p. 508: under the hypotheses of `weakGradient_limit_statement` on one ball
 `B_R`, a subsequence of `G n` converges weakly in `L²(B_R; ℝ^d)` to some `H` with
 `∫_{B_R} |H|² ≤ max B 0`, and `∫ g ∂ᵢφ = -∫ Hᵢ φ` for every test `φ` in `B_R`. -/
 theorem exists_limit_on_ball (f : ℕ → Vec d → ℝ) (G : ℕ → Vec d → Vec d) (g : Vec d → ℝ)
@@ -228,7 +228,7 @@ theorem exists_limit_on_ball (f : ℕ → Vec d → ℝ) (G : ℕ → Vec d → 
 
 /-! ### Uniqueness of the weak gradient in a ball -/
 
-/-- **Uniqueness of the weak gradient.** Filled gap for AKM.txt 30671–30676: two fields `H`,
+/-- **Uniqueness of the weak gradient.** Filled gap for p. 508: two fields `H`,
 `H'`, integrable on `B_r`, with `∫ Hᵢ φ = ∫ H'ᵢ φ` for every test `φ` in `B_r`, agree a.e. in
 `B_r`. -/
 theorem ae_eq_of_integral_mul_eq {r : ℝ} {H H' : Vec d → Vec d}
@@ -271,8 +271,7 @@ end WeakGradientLimit
 
 open WeakGradientLimit WeakL2Interface
 
-/-- **Weak gradients pass to the limit under a local `L²` bound.** Library FILL for AKM.txt
-30671–30676 (the assembly of Lemma E.8): proof of `weakGradient_limit_statement`. On each ball
+/-- **Weak gradients pass to the limit under a local `L²` bound.** Filled gap for p. 508 (the assembly of Lemma E.8): proof of `weakGradient_limit_statement`. On each ball
 `B_R`, a weak `L²` limit `H_R` of a subsequence of the gradients is a weak gradient of `g` in
 `B_R` with `∫_{B_R} |H_R|² ≤ M R` (`exists_limit_on_ball`); the limits on the balls `B_{m+1}`
 agree a.e. on their overlaps (`ae_eq_of_integral_mul_eq`), and `Dg(x) = H_{m+1}(x)` with
@@ -364,7 +363,7 @@ theorem weakGradient_limit (d : ℕ) : weakGradient_limit_statement d := by
           · rw [max_eq_left h]
           · rw [max_eq_right h, ENNReal.ofReal_zero, ENNReal.ofReal_of_nonpos h]
 
-/-- The approved statement holds (check). -/
+/-- The statement holds. -/
 example (d : ℕ) : weakGradient_limit_statement d := weakGradient_limit d
 
 end QSH

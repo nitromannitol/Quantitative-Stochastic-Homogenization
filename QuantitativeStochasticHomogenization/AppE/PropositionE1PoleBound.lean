@@ -4,21 +4,21 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Gradient
 /-!
 # Proposition E.1, (E.9) by the printed route
 
-AKM.txt 30800-30810: "For the mixed derivatives we first observe that `wᵢ := ∂_{yᵢ}P(·, ·, y)`
+p. 510: "For the mixed derivatives we first observe that `wᵢ := ∂_{yᵢ}P(·, ·, y)`
 still solves `(∂t − ∇ · a∇)wᵢ = 0`. Therefore, Lemma E.4 yields, for `r ∈ (0, ½√t]`,
 `‖∇x∇yP(·, ·, y)‖_{L²(Q_r(t,x))} ⩽ Cr⁻¹‖∇yP(·, ·, y)‖_{L²(Q_{3r/2}(t,x))}`. On the other hand,
 by (E.3), `∇yP(t, x, y) = ∇xP(t, y, x)`. Thus, applying E.4 once more, after integrating in y,
 gives (E.9)." Here `P(s, z, x) = u_x(z, s)` (`green`), so the print's `wᵢ` is the pole derivative
 `∂_{xᵢ}u_x` as a function of `(z, s)`, and `∇_y∇ₓP = gradYX u`.
 
-Filled gap (c60fix-F1): the print differentiates the equation in the pole without argument
-(AKM 30801-30802); here Lemma E.4 is applied to the difference quotients `wᵢʰ` (`poleQuot`), which
+Filled gap: the print differentiates the equation in the pole without argument
+(p. 510); here Lemma E.4 is applied to the difference quotients `wᵢʰ` (`poleQuot`), which
 solve exactly, on the printed cylinders, and the inequality (integrated over the pole) passes to
 the limit `h → 0` by weak compactness and lower semicontinuity (`exists_poleLimit`); the
 inequality is obtained integrated over the pole, the form used for (E.9). The print leaves the
 final use of (E.7) implicit.
 
-Step 4 with the radius bookkeeping of coord-check-E1-E9, for `r ≤ √t/2`
+Step 4 with the radius bookkeeping, for `r ≤ √t/2`
 (`gradYX_cylinder_le`):
 
 * Lemma E.4 in `(y, s)` for the quotients (`lintegral_gradYX_le`, `ε = σ' = 2/3`, `R = 3r/2`):
@@ -45,7 +45,7 @@ open WeakL2Interface WeakGradientLimit WeakL2Slices
 variable {d : ℕ} {Λ : ℝ} {β : ℝ} {C : ℝ → ℝ} {a : CoefficientField d Λ}
   {u : Vec d → Vec d × ℝ → ℝ} {Du : Vec d → Vec d × ℝ → Vec d}
 
-/-- **The first application of Lemma E.4** (AKM.txt 30801-30803; Filled gap, see
+/-- **The first application of Lemma E.4** (p. 510; Filled gap, see
 `exists_poleLimit`): the bound of Lemma E.4 for the pole difference quotients passes to
 `∇_y∇ₓP`, integrated over the pole. -/
 theorem lintegral_gradYX_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) (i : Fin d)
@@ -202,15 +202,15 @@ def CE9E4 (d : ℕ) (K α₀ α Cα : ℝ) : ℝ :=
   Real.sqrt (2 * 3 ^ d * K / 9) * (Cα * (1 / 2 : ℝ) ^ (-(d : ℝ) / 2)) *
     Real.exp (25 * (α * α₀ / (α - α₀)) / 32)
 
-/-- **(E.9)** by the printed route (AKM.txt 30800-30810: Lemma E.4 for `wᵢ`, then "by (E.3) ...
+/-- **(E.9)** by the printed route (p. 510: Lemma E.4 for `wᵢ`, then "by (E.3) ...
 applying E.4 once more, after integrating in y, gives (E.9)", then (E.7)):
 `r² ‖∇_y∇ₓP‖_{L̲²((B_r(x) × B_r(y)) × (t - r², t))} ≤ CE9E4 t^{-d/2} e^{-α|x - y|²/(4t)}` for
 `r ≤ √t/2`, `α < α' < Λ⁻¹`. `hK₁` and `hK₂` are the two applications of Lemma E.4
 (`lintegral_poleQuotGrad_le`, `lintegral_gradX_le_E4`); the cylinders are those of the module
-docstring (coord-check-E1-E9 radius bookkeeping).
+docstring.
 
 Filled gap: the print differentiates the equation in the pole without argument
-(AKM 30801-30802); here Lemma E.4 is applied to the difference quotients `wᵢʰ`, which solve
+(p. 510); here Lemma E.4 is applied to the difference quotients `wᵢʰ`, which solve
 exactly, on the printed cylinders, and the inequality (integrated over the pole) passes to the
 limit `h → 0` by weak compactness and lower semicontinuity; the inequality is obtained integrated
 over the pole, the form used for (E.9). -/

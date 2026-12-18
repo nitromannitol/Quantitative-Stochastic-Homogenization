@@ -32,10 +32,10 @@ C ‖∇f‖_{L̲^{2+δ}(U)} (r^β + r^{-2-d/2} E'(ε)^{1/2})`, and
 `‖½∇u^ε·a(·/ε)∇u^ε - ½∇u·ā∇u‖_{W̲^{-2,1}(U)} ≤
 C ‖∇f‖²_{L̲^{2+δ}(U)} (r^β + r^{-2-d/2} E'(ε)^{1/2})`.
 
-ROUTE DEVIATION (erratum E-1.62-delta0, approved 2026-12-10T03:54Z): (1.62) (AKM 3083-3086)
-prints the Meyers exponent `δ₀(d, Λ)` citing Theorem C.7, which gives `δ(U, d, Λ)` (AKM 29007);
+Departure from the printed proof (erratum E-1.62-delta0): (1.62) (p. 31)
+prints the Meyers exponent `δ₀(d, Λ)` citing Theorem C.7, which gives `δ(U, d, Λ)` (p. 479);
 so `δ₀ = δ₀(U, d, Λ)` and `β(δ, U, d, Λ)` is chosen after `U` (the print: `β(δ, d, Λ)`,
-AKM 2998). A `U`-independent exponent for constant coefficients is a standard result outside the
+p. 30). A `U`-independent exponent for constant coefficients is a standard result outside the
 book, not formalized; on the class `G_η` the printed order is used for Lemma 3.31. -/
 theorem theorem_1_17_of_isLipschitzDomain (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {U : Set (Vec d)}
     (hUL : IsLipschitzDomain U) (hU : U ⊆ triadicCube d 0) {δ : ℝ} (hδ : 0 < δ) :

@@ -1,11 +1,9 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819Near
 
 /-!
-# (8.60) without the scale, the slice bound below `√t` (FILL c95f; batch b26)
+# (8.60) without the scale, the slice bound below `√t` (filled gap)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 8.19, Step 3, the third inequality of (8.65) (AKM.txt
-20511-20520), and Step 4, (8.67) (AKM.txt 20584-20602). Filled gap (c95f, checked by lc-chk2 in
-coord-check-c95f §1): below `√t` the print uses (8.52), which needs the scale; in its place, as in
+Armstrong–Kuusi–Mourrat, proof of Lemma 8.19, Step 3, the third inequality of (8.65), and Step 4, (8.67) (p. 332). Filled gap: below `√t` the print uses (8.52), which needs the scale; in its place, as in
 (8.67), Remark 8.18 and (9.9), Lemma 8.2 (time slices) and (E.8) on balls of radius `ρ ≤ √t`:
 
 `‖∇_y P(t, x, ·)‖_{L̲²(B_ρ(z))} ≤ C ρ⁻¹ t^{-d/2} exp(-α|x - z|²/(4t))`, `0 < ρ ≤ √t`, `α < α₁`.
@@ -153,7 +151,7 @@ theorem green_slice_radius_energy {C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h82 :
 
 end Green
 
-/-- **The slice bound below `√t`** (Filled gap (c95f); Lemma 8.2 and (E.8) in place of (8.52), as in
+/-- **The slice bound below `√t`** (Filled gap; Lemma 8.2 and (E.8) in place of (8.52), as in
 (8.67), Remark 8.18, (9.9)): for `α < α₁` there is `C` such that for every Green function with the
 weak gradients of its time slices and (E.8), every `x, z`, `t > 0` and `0 < ρ ≤ √t`,
 `‖∇_y P(t, x, ·)‖_{L̲²(B_ρ(z))} ≤ C ρ⁻¹ t^{-d/2} exp(-α|x - z|²/(4t))`, with `∇_y P(t, x, ·)` in

@@ -4,16 +4,16 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimates966970Of
 import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTail
 
 /-!
-# The representation (9.3) of the corrector: weights and growth (library, piece P1 of card c80)
+# The representation (9.3) of the corrector: weights and growth (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595,
-used at AKM.txt 23239–23256). The book writes (9.3) "formally"; its proof by the Duhamel formula
+`correctorRepresentation_9_3_statement` (named input, p. 348,
+used on p. 375). The book writes (9.3) "formally"; its proof by the Duhamel formula
 pairs the corrector `φ_e` with Gaussian functions: the Green function `P(t, y, ·)`, its gradient,
 and the kernel `P̄(s', x − ·) − P̄(s, x − ·)`. This file gathers the integrability facts these
 pairings rest on.
-b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probability
-(`TendstoInMeasure`) for every `x, s, s'`; the integrability conjuncts almost surely, as before.
+The statement is the limit `T → ∞` in probability
+(`TendstoInMeasure`) for every `x, s, s'`, with the integrability conjuncts almost surely.
 
 * `integrable_mul_of_weight`: `u k` is integrable if `w u²` is, for a positive weight `w`, and
   `k²/w` is below an integrable function (`2|uk| ≤ w u² + k²/w`).
@@ -24,7 +24,7 @@ b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probabi
   `s > 0` (the Caccioppoli inequality for `e·x + φ_e`,
   `HarmonicA1.integrable_heatKernel_mul_euclideanSq_grad`).
 * `corrector_ae_integrable_mul_kernelDiff`: almost surely, for every `x` and `s, s' > 0`,
-  `φ_e(y) (P̄(s', x − y) − P̄(s, x − y))` is integrable (the first conjunct of b23).
+  `φ_e(y) (P̄(s', x − y) − P̄(s, x − y))` is integrable (the first conjunct of `correctorRepresentation_9_3_statement`).
 -/
 
 open MeasureTheory Set Filter
@@ -258,7 +258,7 @@ theorem exists_kernelDiff_gaussBound {A : Mat d} (hsymm : A.transpose = A) {Λ :
           (h2.trans (mul_le_mul_of_nonneg_left e2 (by positivity)))
     _ = M * Real.exp (-c * euclideanSq (x - y)) := by rw [hM]; ring
 
-/-- **The first conjunct of b23**: almost surely, for every `x` and `s, s' > 0`,
+/-- **The first conjunct of `correctorRepresentation_9_3_statement`**: almost surely, for every `x` and `s, s' > 0`,
 `y ↦ φ_e(y) (P̄(s', x − y) − P̄(s, x − y))` is integrable, `P̄` the heat kernel of `ā`. -/
 theorem corrector_ae_integrable_mul_kernelDiff {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 1 ≤ Λ) {e : Vec d} (φ : Corrector P e) :

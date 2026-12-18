@@ -7,8 +7,7 @@ import QuantitativeStochasticHomogenization.AppD.LiftingTaylorKernel
 /-!
 # Appendix D, the corrected (D.25): the Bessel kernel and `(1 - Δ)^{-M}`
 
-Part of the filled gap bsl (ERRATUM E-D.25, `besselLift_statement`), piece B3 (step R3 of the
-route). For `M ≥ 1`:
+Part of the filled gap for the corrected (D.25) (ERRATUM E-D.25, `besselLift_statement`). For `M ≥ 1`:
 
 * `besselSmooth M ψ x = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} (Φ(t, ·) ∗ ψ)(x) dt`, the operator
   `(1 - Δ)^{-M}` on tests;
@@ -18,7 +17,7 @@ route). For `M ≥ 1`:
   by parts in `t` (`integral_Ioi_pow_mul_exp_sub_deriv`) and induction on `M`;
 * `besselKernel M = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} Φ(t, ·) dt ∈ L¹` and
   `besselKernel M ∗ ψ = besselSmooth M ψ` (`kconv_besselKernel_eq`); the convolution is smooth and
-  commutes with derivatives (main's general `contDiff_kconv`, `foldr_coordinateDerivative_kconv`
+  commutes with derivatives (the general `contDiff_kconv`, `foldr_coordinateDerivative_kconv`
   with `(integrable_besselKernel M).locallyIntegrable`), and all its
   derivatives are in `L^q` (`memLp_foldr_kconv_besselKernel`).
 -/

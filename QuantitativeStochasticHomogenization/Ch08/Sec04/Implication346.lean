@@ -8,15 +8,15 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.Lemma11
 /-!
 # Section 8.4: the implication (3.46) for Theorem 8.12
 
-Armstrong–Kuusi–Mourrat, Theorem 8.12 (AKM 19806-19814: the proof of Theorem 3.8 with balls
+Armstrong–Kuusi–Mourrat, Theorem 8.12 (p. 320: the proof of Theorem 3.8 with balls
 replaced by parabolic cylinders), the implication (3.46), `(i)_{k-1}`, `(ii)_{k-1}` and
-`(iii')_{k-1}` imply `(ii)_k`, by its printed proof (AKM 6051-6156), on the cylinders
+`(iii')_{k-1}` imply `(ii)_k`, by its printed proof (pp. 85–87), on the cylinders
 `Q_r = B_r × (-r², 0]` and the radii `r_m = θ^{-m} r₀`. Here `(iii')_{k-1}` is the weaker form
-(3.45) of `(iii)_{k-1}` (AKM 5995-6002), with the factor `(r/R)^{(k-1)+1-δ/2}`. That is the form
+(3.45) of `(iii)_{k-1}` (p. 84), with the factor `(r/R)^{(k-1)+1-δ/2}`. That is the form
 that (3.48) at `k - 1` supplies (`caloric_implication_348`), and the form the proof uses
-(AKM 6067-6071).
+(p. 85).
 
-* The reduction to a homogeneous `q` (AKM 6051-6053, "Due to (ii)_{k-1} and (3.27), we may
+* The reduction to a homogeneous `q` (p. 85, "Due to (ii)_{k-1} and (3.27), we may
   assume ... (π_k - π_{k-1}) q = q"): `caloric_implication_346`.
 * Step 1, (3.53): `caloric_bound_353` (`Bound353.lean`). Step 2, the limit:
   `caloric_solution_limit` (`SolutionLimit.lean`). Both on the homogeneous part:
@@ -24,7 +24,7 @@ that (3.48) at `k - 1` supplies (`caloric_implication_348`), and the form the pr
 
 As in `caloric_implication_347`, the statement is deterministic: one coefficient field `a`, the
 order-`(k-1)` statements and (3.52) (Theorem 8.3 in the parabolic proof) are hypotheses above
-`r₀`. The growth of `Ā_{k-1}` used in the display of AKM 6085-6088 comes from (3.27)
+`r₀`. The growth of `Ā_{k-1}` used in the display of pp. 85–86 comes from (3.27)
 (`caloricPolys_scalarRms_growth`).
 -/
 
@@ -48,7 +48,7 @@ theorem caloricGrowthSpace_mono {Λ : ℝ} {a : CoefficientField d Λ} {k l : �
     refine mul_le_mul_of_nonneg_right ?_ (Real.sqrt_nonneg _)
     exact inv_anti₀ (by positivity) (pow_le_pow_right₀ hr (by omega))
 
-/-- **The growth of `Ā_k`** from (3.27) (AKM 5612-5616) and the homogeneity of the parts: for
+/-- **The growth of `Ā_k`** from (3.27) (p. 77) and the homogeneity of the parts: for
 `p ∈ Ā_k`, `t ≥ 1`, `‖p‖_{L̲²(Q_{tρ})} ≤ C t^k ‖p‖_{L̲²(Q_ρ)}`. -/
 theorem caloricPolys_scalarRms_growth (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ' →
@@ -122,10 +122,10 @@ theorem caloric353Constant_nonneg {k : ℕ} {θ δ C₅₂ C₃ C₂₇ : ℝ} (
 
 /-! ## The homogeneous case: Steps 1 and 2 -/
 
-/-- **(3.46) for a homogeneous `q`** (AKM 6054-6156, with cylinders). For `q ∈ Ā_k` with
+/-- **(3.46) for a homogeneous `q`** (pp. 85–87, with cylinders). For `q ∈ Ā_k` with
 `q(l x, l² t) = l^k q(x, t)`: Step 1 takes `u_m ∈ A(Q_{r_m})` with (3.52) (`H52`), `φ_m` by
 `(iii')_{k-1}` for `w_m = u_{m+1} - u_m` (`Hiii`, with the printed factor `(r/R)^{k-δ/2}`,
-(3.45), AKM 6067-6071), `p_m` by `(i)_{k-1}` for `φ_m` (`Hi`), and (3.53) for
+(3.45), p. 85), `p_m` by `(i)_{k-1}` for `φ_m` (`Hi`), and (3.53) for
 `v_n = u_n - Σ_{m<n} φ_m` (`caloric_bound_353`). Step 2 gives the limit `u` of the `v_n`,
 caloric on every cylinder, with the bound on the `r_j` (`caloric_solution_limit`). The bound
 for every `s ≥ r₀` ("for every `r ⩾ R₀`") follows by comparing `Q_s` with `Q_{r_n}`,
@@ -280,11 +280,11 @@ theorem caloric_346_homogeneous {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Co
 
 /-! ## The implication (3.46) -/
 
-/-- **The implication (3.46) for Theorem 8.12, by the print** (AKM 6051-6156, with cylinders):
+/-- **The implication (3.46) for Theorem 8.12, by the print** (pp. 85–87, with cylinders):
 `(i)_{k-1}`, `(ii)_{k-1}` and `(iii')_{k-1}` imply `(ii)_k`. For one coefficient field `a`, with
 (3.52) above `r₀` (`H52`, Theorem 8.3 in the parabolic proof), `(i)_{k-1}`, `(ii)_{k-1}` and
 `(iii')_{k-1}` above `r₀` (`Hi`, `Hii`, `Hiii`; `(iii')_{k-1}` is (3.45), with the printed exponent
-`(k-1) + 1 - δ/2`, AKM 6067-6071) and `C₁ r₀^{-δ} ≤ 1/2` ("If H in (3.43) is
+`(k-1) + 1 - δ/2`, p. 85) and `C₁ r₀^{-δ} ≤ 1/2` ("If H in (3.43) is
 sufficiently large"): every `q ∈ Ā_k` has some `u ∈ A_k(Q_∞)` with
 `‖u - q‖_{L̲²(Q_s)} ≤ C s^{-δ} ‖q‖_{L̲²(Q_s)}` for every `s ≥ r₀`.
 
@@ -400,7 +400,7 @@ theorem caloric_implication_346 (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : �
 /-! ## The named hypothesis of the induction -/
 
 /-- `C₁ r₀^{-δ} ≤ 1/2` for `r₀ ≥ (2 C₁)^{1/δ}` ("If H in (3.43) is sufficiently large, depending
-only on (δ, k, d, Λ), then C r₀^{-δ} ≤ 1/2", AKM 6079-6080). -/
+only on (δ, k, d, Λ), then C r₀^{-δ} ≤ 1/2", p. 85). -/
 theorem caloric346_rpow_small {C₁ δ r₀ : ℝ} (hC₁ : 0 ≤ C₁) (hδ0 : 0 < δ)
     (h : (2 * C₁) ^ (1 / δ) ≤ r₀) : C₁ * r₀ ^ (-δ) ≤ 1 / 2 := by
   rcases hC₁.eq_or_lt with h0 | hpos

@@ -4,9 +4,9 @@ import EllipticRegularity.Parabolic.Sobolev.ParabolicSlices
 /-!
 # Proposition E.3: the De Giorgi `L^∞` bound on backward cylinders
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves it by "the parabolic De Giorgi–Nash–Moser theory, see Nash [110] and Moser [100, 101]"
-(AKM.txt 30288–30289). This file gives the `L^∞` half of that theory in De Giorgi's form: a function
+(p. 501). This file gives the `L^∞` half of that theory in De Giorgi's form: a function
 whose truncations `(w - h)₊` obey the parabolic energy (Caccioppoli) inequality on every pair of
 concentric backward cylinders inside `Q_ρ(t, x)` is bounded on `Q_{ρ/2}(t, x)` by a multiple of its
 normalized `L²` norm on `Q_ρ(t, x)`: `ess sup_{Q_{ρ/2}} w ≤ C ‖w‖_{L̲²(Q_ρ)}`.
@@ -26,7 +26,7 @@ is the Caccioppoli inequality for `(w - h)₊` with a cutoff between `Q_s` and `
 * `E3.deGiorgi_essSup_le`, `E3.deGiorgi_essSupNorm_le`: the normalized bound.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the De Giorgi `L^∞` step of the De
-Giorgi–Nash–Moser theory behind AKM.txt 30288–30289.
+Giorgi–Nash–Moser theory behind p. 501.
 -/
 
 open MeasureTheory Set Filter
@@ -461,7 +461,7 @@ theorem ae_le_of_hasDeGiorgiEnergy (hd : 0 < d) (C₀ : ℝ) (hC₀ : 0 < C₀) 
 /-! ## The normalized bound -/
 
 /-- **The De Giorgi `L^∞` bound** (the `L^∞` half of the De Giorgi–Nash–Moser theory behind
-Proposition E.3, AKM.txt 30288–30289): for every `C₀` there is `C(d, C₀)` such that every `w`
+Proposition E.3, p. 501): for every `C₀` there is `C(d, C₀)` such that every `w`
 satisfying the De Giorgi energy inequalities on `Q_ρ(t, x)` with constant `C₀`
 (`HasDeGiorgiEnergy`, e.g. a nonnegative weak subsolution through its Caccioppoli inequality)
 obeys `ess sup_{Q_{ρ/2}(t, x)} w₊ ≤ C ‖w‖_{L̲²(Q_ρ(t, x))}`. -/

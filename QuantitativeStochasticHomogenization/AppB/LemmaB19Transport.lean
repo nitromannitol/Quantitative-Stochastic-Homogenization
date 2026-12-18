@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec02.DualEnergyTranslation
 /-!
 # Lemma B.19, step P1: translation and scaling
 
-Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (AKM 28603): "By translation and
+Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (p. 471): "By translation and
 scaling, we may assume that □ := (0, 1)^d." For `b ∈ ℝ^d` and `s > 0` the affine map
 `y ↦ b + s y` carries `{y | b + s y ∈ U}` onto `U`, and
 

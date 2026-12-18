@@ -6,7 +6,7 @@ import EllipticRegularity.Meyers.RHBoundaryData
 /-!
 # (8.27): the equation tested with `ϕ(x)θ(t)`
 
-Armstrong–Kuusi–Mourrat, Section 8.3, proof of Remark 8.8, AKM 19540-19560. For
+Armstrong–Kuusi–Mourrat, Section 8.3, proof of Remark 8.8, p. 315. For
 `t₁, t₂ ∈ (-R², 0)` the print computes
 `R⁻¹ |∫_{B_R} ϕ (u(t₂) - u(t₁))| = R⁻¹ |∫_{t₁}^{t₂} ∫_{B_R} ϕ ∂ₜu| = R⁻¹ |∫_{t₁}^{t₂} ∫_{B_R} ∇ϕ·a∇u|`
 `≤ C R⁻¹ ∫_{Q_R} |∇ϕ| |∇u| ≤ C ‖∇u‖_{L̲²(Q_R)}`.
@@ -174,7 +174,7 @@ private theorem integrableOn_parH1_toFun {R : ℝ}
   have := isFiniteMeasure_ball_prod_Ioc (d := d) R
   exact u.memL2.integrable (by norm_num)
 
-/-- **Step 2** (AKM 19545-19550, `∫ ϕ ∂ₜu = ∫ ∇ϕ·a∇u`): the equation tested with `ϕ(x)θ(t)`,
+/-- **Step 2** (p. 315, `∫ ϕ ∂ₜu = ∫ ∇ϕ·a∇u`): the equation tested with `ϕ(x)θ(t)`,
 `∫_{Q_R} u ϕ θ' = ∫_{Q_R} θ ∇ϕ·a∇u`, both sides integrable. -/
 theorem equation827_tested_identity {Λ R : ℝ} (a : CoefficientField d Λ) {ϕ : Vec d → ℝ}
     (hϕ : ContDiff ℝ 1 ϕ) (hϕc : HasCompactSupport ϕ) (hϕR : tsupport ϕ ⊆ ball (0 : Vec d) R)
@@ -270,7 +270,7 @@ private theorem memLp_euclideanNorm_grad {R : ℝ}
       (volume.restrict (ball (0 : Vec d) R ×ˢ Ioc (-(R ^ 2)) 0)) :=
   PDE.MeyersRH.memLp_vecEuclideanNorm_of_coord u.gradMemL2
 
-/-- **Step 3** (AKM 19551-19553, `|∇ϕ·a∇u| ≤ C|∇ϕ||∇u|`, from `|aξ| ≤ Λ|ξ|`): for `|θ| ≤ 1` and
+/-- **Step 3** (p. 315, `|∇ϕ·a∇u| ≤ C|∇ϕ||∇u|`, from `|aξ| ≤ Λ|ξ|`): for `|θ| ≤ 1` and
 `|∇ϕ| ≤ K R^{-(d+1)}`, `|∫_{Q_R} θ ∇ϕ·a∇u| ≤ Λ K R^{-(d+1)} ∫_{Q_R} |∇u|`. -/
 theorem abs_integral_equation827_flux_le {Λ R K : ℝ} (hΛ : 0 ≤ Λ) (a : CoefficientField d Λ)
     {ϕ : Vec d → ℝ} (hϕK : ∀ x, euclideanNorm (gradient ϕ x) ≤ K * R ^ (-((d : ℝ) + 1)))
@@ -307,7 +307,7 @@ theorem abs_integral_equation827_flux_le {Λ R K : ℝ} (hΛ : 0 ≤ Λ) (a : Co
 
 /-! ## Step 4: Cauchy–Schwarz on `Q_R` -/
 
-/-- **Step 4** (AKM 19553, `≤ C ‖∇u‖_{L²(Q_R)}`): `∫_{Q_R} |∇u| ≤ |Q_R| ‖∇u‖_{L̲²(Q_R)}`. -/
+/-- **Step 4** (p. 315, `≤ C ‖∇u‖_{L²(Q_R)}`): `∫_{Q_R} |∇u| ≤ |Q_R| ‖∇u‖_{L̲²(Q_R)}`. -/
 theorem integral_euclideanNorm_le_vectorRms {R : ℝ} (hR : 0 < R)
     (u : PDE.ParH1Function (ball (0 : Vec d) R) (Ioc (-(R ^ 2)) 0)) :
     ∫ z in ball (0 : Vec d) R ×ˢ Ioc (-(R ^ 2)) 0, euclideanNorm (u.grad z) ≤
@@ -375,7 +375,7 @@ private theorem weight_average_close {R : ℝ} {G : ℝ → ℝ} (hG : Continuou
   rw [Real.dist_eq] at h
   exact h.le
 
-/-- **Step 5** (`θ → 1_{[t₁, t₂]}`, AKM 19545 `∫ ϕ (u(t₂) - u(t₁))`): if the tested time
+/-- **Step 5** (`θ → 1_{[t₁, t₂]}`, p. 315 `∫ ϕ (u(t₂) - u(t₁))`): if the tested time
 averages `∫ θ'(t) ∫_{B_R} u(t) ψ dt` are bounded by `B` for all small `ε`, so is the difference of
 the slices at `t₁` and `t₂`, by the weak continuity of `t ↦ ∫_{B_R} u(t) ψ` (`u.weakCont`). -/
 theorem abs_slice_sub_slice_le {R B : ℝ}
@@ -424,7 +424,7 @@ theorem abs_slice_sub_slice_le {R B : ℝ}
   rw [abs_lt]
   constructor <;> linarith
 
-/-- **(8.27)**, AKM 19540-19560, with `C = Λ |B_1|`: by Steps 2-5,
+/-- **(8.27)**, p. 315, with `C = Λ |B_1|`: by Steps 2-5,
 `|∫ ϕ u(t₁) - ∫ ϕ u(t₂)| ≤ Λ K R^{-(d+1)} |Q_R| ‖∇u‖_{L̲²(Q_R)}` and
 `R^{-(d+1)} |Q_R| = R^{-(d+1)} |B_1| R^d R² = |B_1| R`. -/
 theorem equation_8_27 : equation_8_27_statement := by

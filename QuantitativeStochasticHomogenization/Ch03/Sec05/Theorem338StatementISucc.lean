@@ -1,10 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338StepFour
 
 /-!
-# Theorem 3.38, (3.47) on `H_e` above a random scale (plan row H11b)
+# Theorem 3.38, (3.47) on `H_e` above a random scale
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), the implication (3.47) (AKM 6157-6517) on the half balls `E_r = B_r ∩ H_e`,
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), the implication (3.47) (pp. 87–92) on the half balls `E_r = B_r ∩ H_e`,
 above a random scale: `(i)_k` and `(ii)_{k+1}` on half balls give `(i)_{k+1}` on half balls
 (`statementI_succ_halfSpace`, the analogue of `statementI_succ`, step by step).
 

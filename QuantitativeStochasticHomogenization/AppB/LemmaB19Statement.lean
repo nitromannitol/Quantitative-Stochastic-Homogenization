@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppB.W2p
 # Lemma B.19: the statement
 
 Armstrong–Kuusi–Mourrat, Appendix B, Lemma B.19 (Neumann problem in a cube, the `H²` estimate
-(B.16)), as the approved statement `LemmaB19Statement` (qa-363). The proof is `lemma_B_19`.
+(B.16)), as the statement `LemmaB19Statement`. The proof is `lemma_B_19`.
 -/
 
 open MeasureTheory
@@ -12,7 +12,7 @@ open scoped ENNReal
 
 namespace QSH
 
-/-- **Lemma B.19** (AKM 28591-28601), (B.15)-(B.16):
+/-- **Lemma B.19** (p. 471), (B.15)-(B.16):
 
 "There exists C(d) < ∞ such that if □ ⊆ R^d is a cube, f ∈ L²(□) is such that ∫_□ f = 0 and
 w ∈ H¹(□) solves the Neumann problem

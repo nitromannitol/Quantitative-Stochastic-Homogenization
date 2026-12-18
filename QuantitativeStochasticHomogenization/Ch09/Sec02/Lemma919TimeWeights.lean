@@ -3,13 +3,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display101
 /-!
 # Lemma 9.19, Step 1: the time integrals of the weights
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 24035-24037: "integrating over time and
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, p. 387: "integrating over time and
 applying Lemma A.4, we obtain (9.86)". The weights of (9.101), (9.91) and (9.97) in `t′`, with
 `T = t + s`, are `(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}` and `(t′)^{−3/2}`; their integrals over
-`(t, b)`, `b < T`, are at most `6t^{−1/2}` and `2t^{−1/2}` (c95f §3:
-`∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≲ t^{−1/2}`, split at `T/2`).
+`(t, b)`, `b < T`, are at most `6t^{−1/2}` and `2t^{−1/2}` (`∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≲ t^{−1/2}`, split at `T/2`).
 
-Filled gap (b26, c95f §3): the weight `(t′ ∧ (T − t′))^{−1/2}` is that of FILLED GAP b26 (the
+Filled gap: the weight `(t′ ∧ (T − t′))^{−1/2}` is that of the filled gap in `greenConvolution_8_19_noScale` (the
 printed `(T − t′)^{−1/2}` for `t′ ⩾ T − t′`); its time integral is the payment of that fill. The
 `(t′)^{−3/2}` integral is as printed.
 -/
@@ -75,7 +74,7 @@ theorem integral_sub_rpow_neg_half_le {t b T : ℝ} (ht : 0 < t) (htb : t ≤ b)
   linarith
 
 /-- **The time integral of the weight of (9.101)**: `∫_t^b (t′)^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤
-6t^{−1/2}` for `0 < t ≤ b < T` and `t ≤ T` (c95f §3). -/
+6t^{−1/2}` for `0 < t ≤ b < T` and `t ≤ T`. -/
 theorem integral_weight_101_le {t b T : ℝ} (ht : 0 < t) (htb : t ≤ b) (hbT : b < T) :
     ∫ t' in t..b, t'⁻¹ * (Real.sqrt (min (T - t') t'))⁻¹ ≤ 6 * t ^ (-(1 / 2 : ℝ)) := by
   have hT : 0 < T := by linarith

@@ -19,7 +19,7 @@ The proof is the book's. With `G = ε⁻¹ g` and `η = εA + δ`, the good-λ i
 `K = 2 · 8^d (2 (M/2)^{2-q} (2A)^q + 6 η²)` (the factor `2` and thresholds `λ/2` of (7.12) for the
 `ℓ²` combination `E` of erratum E-b, `2A` of (7.13) and `η` of (7.14)). The hypotheses of
 `cz_goodLambda` are (7.6) and (7.7) in the printed form `A (1 + ε) E` and `(εA + δ) E`
-(AKM 17446-17447, 17451-17452), from `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E`. The choice of `M` (large, as
+(p. 280), from `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E`. The choice of `M` (large, as
 `p < q`) and then of `ε` and `δ₀` (small) makes `K (2M)^{p-2} ≤ 1/2`, so that Lemma C.6 bounds
 `Ψ(1/2)`, and the monotone
 convergence theorem removes the truncation `m`. As in the proof of Lemma C.4, the truncated
@@ -113,8 +113,8 @@ theorem cz_gterm {B : Set (Vec d)} {N ε c : ℝ} (hN : 0 ≤ N) (hε : 0 < ε) 
         have hmeas : Measurable fun x => ‖g x‖ₑ ^ (2 + ε) := hgm.enorm.pow_const _
         rw [lintegral_const_mul _ hmeas, ← mul_assoc, ← ENNReal.ofReal_mul hc]
 
-/-- ROUTE DEVIATION (erratum E-c, E-f): the absorbed quantity `Ψ` in place of `‖f_m‖^p_{L^p}`
-(AKM 17317-17361).
+/-- Departure from the printed proof (erratum E-c, E-f): the absorbed quantity `Ψ` in place of `‖f_m‖^p_{L^p}`
+(p. 278).
 
 **The integrated good-λ inequality (7.9) before absorption.** With
 `Ψ(σ) = ∫_{B_{σR}} f² (|f| ∧ m)^ε`, `ε = p - 2`, and
@@ -378,8 +378,7 @@ theorem cz_printed_lambda0_le {R s t : ℝ} (hR : 0 < R) (hst : s < t) (ht2 : 1 
         rw [h128, ← mul_add, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
 
 set_option maxHeartbeats 400000 in
-/-- ROUTE DEVIATION (erratum 7.2-N1): (7.9) and the display before "combining these yields (7.9)" (AKM 17282-17284,
-17374-17382) print the factor `C(t−s)^{−d/2}`; with the printed `λ₀ = 8^d(t−s)^{−d/2}(…)` (17301) the term `λ₀^{p−2}`
+/-- Departure from the printed proof (erratum 7.2-N1): (7.9) and the display before "combining these yields (7.9)" (pp. 277, 279) print the factor `C(t−s)^{−d/2}`; with the printed `λ₀ = 8^d(t−s)^{−d/2}(…)` (p. 278) the term `λ₀^{p−2}`
 carries `(t−s)^{−d(p−2)/2}`, larger for `p > 3` (`p = 4`, `t − s = 1/4`, `f`, `g` constant). Replacement: the factor
 `(t−s)^{−d(p−2)/2}` (here `ξ = d(p−2)/2`), which Lemma C.6 accepts; the statement is unchanged.
 
@@ -759,16 +758,16 @@ theorem ball_subset_ball_two_mul (x : Vec d) {r : ℝ} (hr : 0 < r) :
     rw [sub_self, show euclideanNorm (0 : Vec d) = 0 by simp [euclideanNorm, euclideanSq, dot]]
     linarith)
 
-/-- ROUTE DEVIATION (erratum E-a): the hypotheses (7.6)-(7.7) on every `B_r(x)` with
-`B_{2r}(x) ⊆ B_R` (AKM 17260-17275 assumes them for `x ∈ B_{1/2}` only, while Steps 2-3,
-AKM 17420-17453, use them at centres of `B_s`, `s ∈ [1/2, 1)`); this is the library form, and
+/-- Departure from the printed proof (erratum E-a): the hypotheses (7.6)-(7.7) on every `B_r(x)` with
+`B_{2r}(x) ⊆ B_R` (p. 277 assumes them for `x ∈ B_{1/2}` only, while Steps 2-3,
+pp. 279–280, use them at centres of `B_s`, `s ∈ [1/2, 1)`); this is the library form, and
 `lemma_7_2` is the printed hypotheses with the conclusion on `B_{1/4}`.
-ROUTE DEVIATION (erratum E-c, E-f): the absorbed quantity is `Ψ = ∫ f² (|f| ∧ m)^{p-2}`
-(`cz_step`), not `‖f_m‖^p_{L^p}` (AKM 17317-17361).
-ROUTE DEVIATION (erratum E-b): the printed equality of (7.12) holds for the `ℓ²` combination
+Departure from the printed proof (erratum E-c, E-f): the absorbed quantity is `Ψ = ∫ f² (|f| ∧ m)^{p-2}`
+(`cz_step`), not `‖f_m‖^p_{L^p}` (p. 278).
+Departure from the printed proof (erratum E-b): the printed equality of (7.12) holds for the `ℓ²` combination
 `E = (‖f‖²_{L̲²} + ‖G‖²_{L̲²})^{1/2}`; `E` is defined as such (minimal fix), with the printed
-factor `2` and thresholds `λ/2` (`volume_mul_sq_le_levelSets`, AKM 17436-17441).
-Difference of form (FORCED): for `q = ∞` the hypothesis (7.6) at a finite `q' ∈ (p, ∞)`.
+factor `2` and thresholds `λ/2` (`volume_mul_sq_le_levelSets`, p. 280).
+Difference of form: for `q = ∞` the hypothesis (7.6) at a finite `q' ∈ (p, ∞)`.
 
 **Lemma 7.2** on the balls `B_r(x)` with `r < R/2` and `B_{2r}(x) ⊆ B_R`. For `p ∈ (2, ∞)`,
 `q ∈ (p, ∞]` and `A ≥ 1` there are `δ₀ > 0` and `C < ∞` such that, for every `δ ∈ (0, δ₀]` and `R > 0`, if
@@ -856,8 +855,8 @@ theorem lemma_7_2_ball {p A : ℝ} {q : ℝ≥0∞} (hp : 2 < p) (hpq : ENNReal.
     (ENNReal.rpow_pos (ENNReal.inv_pos.2 (volume_ball_ne_top' 0 _))
       (ENNReal.inv_ne_top.2 (volume_ball_ne_zero' 0 hR2))).ne'
 
-/-- ROUTE DEVIATION (erratum E-a): the conclusion on `B_{1/4}` in place of the printed `B_{1/2}`
-(AKM 17260-17275 against 17420-17453).
+/-- Departure from the printed proof (erratum E-a): the conclusion on `B_{1/4}` in place of the printed `B_{1/2}`
+(p. 277 against pp. 279–280).
 
 **Lemma 7.2** under the hypotheses of the book's statement: for `p ∈ (2, ∞)`, `q ∈ (p, ∞]`
 and `A ≥ 1` there are `δ₀ > 0` and `C < ∞` such that, for every `δ ∈ (0, δ₀]`, if `f ∈ L²(B_1)`,

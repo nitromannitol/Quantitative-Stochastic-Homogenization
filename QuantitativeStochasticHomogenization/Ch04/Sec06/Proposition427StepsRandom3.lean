@@ -5,11 +5,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427StepsRandom
 # Proposition 4.27, Step 2 in the metric of `ā`, random part III: (4.154^ā) for the `H^ā` terms
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, Step 2 (AKM 11759-11798), `d = 2`, for the `H^ā` terms at the scales
+proof of Proposition 4.27, Step 2 (p. 183), `d = 2`, for the `H^ā` terms at the scales
 `r2^k`, `k ≥ 1`, in the coordinates `x = Q y` of the gap erratum E-4.27-S6 (items 2-3) and the
 kernels of E-4.156.
 
-ROUTE DEVIATION (erratum E-4.154-scale): Proposition 4.27, Step 2 (AKM 11768-11798). The printed
+Departure from the printed proof (erratum E-4.154-scale): Proposition 4.27, Step 2 (p. 183). The printed
 reduction "by (4.149) it suffices that `‖η_k∇H‖_{H²(B_r)} ⩽ C r^{−3} exp(−(r2^k)²/(CR²))`" fails
 for k ⩾ 1: `η_k∇H` is supported in `B_{r2^k}`, not `B_r`, and (4.149) at `L = r2^k` turns the
 bound `r^{−3}` into `O_s(C 2^{3k} exp(…))`, which does not give (4.154) or the tail k > k* of
@@ -18,15 +18,16 @@ Step 4. Same steps at the scale `r2^k`: on `A_k`, `|∇^m H| ⩽ C (r2^k)^{−m}
 `(r2^k)^{−(m+1)}`, `‖η_k∇H‖_{H̲²(B_{r2^k})} ⩽ C (r2^k)^{−3} exp(…)`, and (4.154) as printed.
 k = 0 is as printed.
 
-* The middle display (AKM 11777-11787) at the scale `ρ`: for `m ≥ 1` and `|x| ≥ ρ`,
+* The middle display (p. 183) at the scale `ρ`: for `m ≥ 1` and `|x| ≥ ρ`,
   `‖∇^m H(x)‖ ≤ C ρ^{-m} exp(-ρ²/(16R²))` (`p427_norm_iteratedFDeriv_heatPotential_le_scale`),
   and for the kernel class of (4.154^ā), `H^ā = D⁻¹H(Q⁻¹ ·)`
   (`p427_norm_iteratedFDeriv_adaptedHeatPotential_le_scale`).
-* (4.155) at the scale `ρ` and the `H²` bound (AKM 11789-11798): the components of the test field
+* (4.155) at the scale `ρ` and the `H²` bound (p. 183): the components of the test field
   `ā(η_ρ^ā∇H^ā)` have `‖∇^n g_j‖ ≤ C ρ^{-1-n} exp(-aρ²/(16R²))` and
   `‖g_j‖_{H²(B_L)} ≤ C ρ^{-3} exp(-aρ²/(16R²))` for `ρ ≤ L` (`estimate_4_155_scale`).
 * (4.154^ā) for the `H^ā` terms (`p427_step2_heat_term`), by (4.149) at `L = κρ` through the
-  general-field form of Step 2 (`p427_step2_field`).
+  general-field form of Step 2 (`p427_step2_field`, `Proposition427StepsRandom.lean`), and its
+  field-parametric form `p427_step2_heat_term_of_field`.
 
 The estimates `estimate_4_155` and `estimate_4_155_adapted` (the printed `r^{-(m+1)}`) are not
 used here.
@@ -43,7 +44,7 @@ variable {d : ℕ}
 
 /-! ## The middle display at the scale `ρ` -/
 
-/-- ROUTE DEVIATION (erratum E-4.154-scale): Proposition 4.27, Step 2 (AKM 11768-11798). The
+/-- Departure from the printed proof (erratum E-4.154-scale): Proposition 4.27, Step 2 (p. 183). The
 printed reduction "by (4.149) it suffices that `‖η_k∇H‖_{H²(B_r)} ⩽ C r^{−3}
 exp(−(r2^k)²/(CR²))`" fails for k ⩾ 1: `η_k∇H` is supported in `B_{r2^k}`, not `B_r`, and (4.149)
 at `L = r2^k` turns the bound `r^{−3}` into `O_s(C 2^{3k} exp(…))`, which does not give (4.154)
@@ -52,8 +53,8 @@ or the tail k > k* of Step 4. Same steps at the scale `r2^k`: on `A_k`,
 `|x| ⩾ r2^{k−2}` over `(0, ∞)`), hence (4.155) with `(r2^k)^{−(m+1)}`,
 `‖η_k∇H‖_{H̲²(B_{r2^k})} ⩽ C (r2^k)^{−3} exp(…)`, and (4.154) as printed. k = 0 is as printed.
 
-ROUTE DEVIATION (erratum E-4.154-scale): **the middle display of Step 2 at the scale `ρ`**
-(AKM 11777-11787, `d = 2`): for `m ≥ 1`, `0 < r ≤ R`, `ρ > 0` and `|x| ≥ ρ`,
+Departure from the printed proof (erratum E-4.154-scale): **the middle display of Step 2 at the scale `ρ`**
+(p. 183, `d = 2`): for `m ≥ 1`, `0 < r ≤ R`, `ρ > 0` and `|x| ≥ ρ`,
 `‖∇^m H(x)‖ ≤ ∫_{r²}^{R²} ‖∇^mΦ(t, x)‖ dt ≤ C ∫_0^∞ t^{-m/2-1} exp(-ρ²/(16t)) dt · e
 = C ρ^{-m} e`, `e = exp(-ρ²/(16R²))`, by `exp(-|x|²/(8t)) ≤ e · exp(-ρ²/(16t))` for `t ≤ R²`
 and the substitution `t = ρ²u` (`p427_integral_rpow_mul_exp_scale`). -/
@@ -129,7 +130,7 @@ theorem p427_norm_iteratedFDeriv_heatPotential_le_scale (m : ℕ) (hm : 1 ≤ m)
         mul_le_mul_of_nonneg_left hmono (mul_nonneg hC (Real.exp_pos _).le)
     _ = C * K * ρ⁻¹ ^ m * E := by ring
 
-/-- ROUTE DEVIATION (erratum E-4.154-scale): Proposition 4.27, Step 2 (AKM 11768-11798). The
+/-- Departure from the printed proof (erratum E-4.154-scale): Proposition 4.27, Step 2 (p. 183). The
 printed reduction "by (4.149) it suffices that `‖η_k∇H‖_{H²(B_r)} ⩽ C r^{−3}
 exp(−(r2^k)²/(CR²))`" fails for k ⩾ 1: `η_k∇H` is supported in `B_{r2^k}`, not `B_r`, and (4.149)
 at `L = r2^k` turns the bound `r^{−3}` into `O_s(C 2^{3k} exp(…))`, which does not give (4.154)
@@ -138,7 +139,7 @@ or the tail k > k* of Step 4. Same steps at the scale `r2^k`: on `A_k`,
 `|x| ⩾ r2^{k−2}` over `(0, ∞)`), hence (4.155) with `(r2^k)^{−(m+1)}`,
 `‖η_k∇H‖_{H̲²(B_{r2^k})} ⩽ C (r2^k)^{−3} exp(…)`, and (4.154) as printed. k = 0 is as printed.
 
-ROUTE DEVIATION (erratum E-4.154-scale): **the middle display at the scale `ρ` for the kernel
+Departure from the printed proof (erratum E-4.154-scale): **the middle display at the scale `ρ` for the kernel
 class of (4.154^ā)**, `H^ā = D⁻¹H(Q⁻¹ ·)` (constant `ā`, `Q = ā^{1/2}`, `D = det Q`): for `m ≥ 1`
 and `|Q⁻¹x| ≥ ρ`, `‖∇^m H^ā(x)‖ ≤ D⁻¹ C ρ^{-m} exp(-ρ²/(16R²)) ‖Q⁻¹‖^m` (change of variables
 `x = Q y`, `norm_iteratedFDeriv_comp_mulVec_le`). -/
@@ -164,7 +165,7 @@ theorem p427_norm_iteratedFDeriv_adaptedHeatPotential_le_scale (m : ℕ) (hm : 1
 
 /-! ## The general-field test field -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: the `j`-th component of the test field `A F`
+/-- Departure from the printed proof (erratum E-4.27-S6), items 2-3: the `j`-th component of the test field `A F`
 of Step 2 for a general field `F`, `(A F)_j = Σ_i A_{ji} F_i` (here `A = ā`,
 `F = ∇H^ā`); `p427TestField A Ψ` is the case `F = ∇Ψ` (`p427TestField_eq_fieldTest`). -/
 def p427FieldTest (A : Mat d) (F : Vec d → Vec d) (j : Fin d) (x : Vec d) : ℝ :=
@@ -196,7 +197,7 @@ private theorem p427_norm_fieldRowCLM_le {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ)
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: the general-field test field `A F` is smooth
+/-- Departure from the printed proof (erratum E-4.27-S6), items 2-3: the general-field test field `A F` is smooth
 for a smooth `F`, and `‖∇^n (A F)_j‖ ≤ dΛ ‖∇^n F‖` for `|A_{ij}| ≤ Λ`. -/
 theorem p427_fieldTest_props {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hA : ∀ i j, |A i j| ≤ Λ)
     {F : Vec d → Vec d} (hF : ContDiff ℝ ∞ F) (j : Fin d) :
@@ -216,7 +217,7 @@ private theorem p427_euclideanSq_smul_r369h (c : ℝ) (v : Vec d) :
   simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the cutoff of the profile `η̂(v/ρ²)` is the unit cutoff
+/-- Departure from the printed proof (erratum E-4.27-S6): the cutoff of the profile `η̂(v/ρ²)` is the unit cutoff
 (`Q = 1`) composed with `x ↦ ρ⁻¹Q⁻¹x`. -/
 theorem p427Cutoff_scale_eq (Q : Mat d) (η : ℝ → ℝ) {ρ : ℝ} (hρ : 0 < ρ) (x : Vec d) :
     p427Cutoff Q (fun v => η (v / ρ ^ 2)) x = p427Cutoff 1 η ((ρ⁻¹ • Q⁻¹) *ᵥ x) := by
@@ -236,7 +237,7 @@ private theorem p427_hasCompactSupport_cutoff_one {η : ℝ → ℝ} {b : ℝ}
   have := Real.sqrt_le_sqrt (le_of_lt (not_le.mp h))
   linarith
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), (4.152^ā) at the scale `ρ`: for a smooth profile `η̂`
+/-- Departure from the printed proof (erratum E-4.27-S6), (4.152^ā) at the scale `ρ`: for a smooth profile `η̂`
 vanishing on `[b, ∞)` and `‖Q⁻¹‖ ≤ K`, `‖∇^n η̂(|Q⁻¹ ·|²/ρ²)‖ ≤ B (ρ⁻¹(|K| + 1))^n` for
 `n ≤ N`. -/
 theorem p427_norm_iteratedFDeriv_cutoff_le {η : ℝ → ℝ} {b : ℝ} (hη : ContDiff ℝ ∞ η)
@@ -271,7 +272,7 @@ theorem p427_norm_iteratedFDeriv_cutoff_le {η : ℝ → ℝ} {b : ℝ} (hη : C
     (pow_le_pow_left₀ (norm_nonneg _) hAn n) (by positivity)
     (Finset.sum_nonneg fun _ _ => abs_nonneg _))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the support of `η_ρ^ā` for a profile vanishing on
+/-- Departure from the printed proof (erratum E-4.27-S6): the support of `η_ρ^ā` for a profile vanishing on
 `(-∞, a)` and `[b, ∞)` lies in the shell `ρ²a ≤ |Q⁻¹x|² ≤ ρ²b`. -/
 theorem p427_tsupport_cutoff_subset {η : ℝ → ℝ} {a b : ℝ} (h0 : ∀ v, v < a → η v = 0)
     (h1 : ∀ v, b ≤ v → η v = 0) (Q : Mat d) {ρ : ℝ} (hρ : 0 < ρ) :
@@ -288,7 +289,7 @@ theorem p427_tsupport_cutoff_subset {η : ℝ → ℝ} {a b : ℝ} (h0 : ∀ v, 
     have h' : ¬ p427Quad Q x ≤ ρ ^ 2 * b := h
     exact hx (h1 _ (by rw [le_div_iff₀ hρ2]; linarith [not_le.mp h']))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the ellipse `|Q⁻¹z|² ≤ ρ²b` lies in the ball
+/-- Departure from the printed proof (erratum E-4.27-S6): the ellipse `|Q⁻¹z|² ≤ ρ²b` lies in the ball
 `B_{κρ}`, `κ = |K| b^{1/2} + 1`, when `|Qv| ≤ K|v|`. -/
 theorem p427_quad_le_mem_originBall {Q : Mat 2} (hQ : IsUnit Q.det) {K : ℝ}
     (hQK : ∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) {ρ b : ℝ} (hρ : 0 < ρ) {z : Vec 2}
@@ -311,7 +312,7 @@ theorem p427_quad_le_mem_originBall {Q : Mat 2} (hQ : IsUnit Q.det) {K : ℝ}
 
 /-! ## (4.155) at the scale `ρ` -/
 
-/-- ROUTE DEVIATION (erratum E-4.154-scale): **(4.155) at the scale `ρ`** (AKM 11789-11793, in the
+/-- Departure from the printed proof (erratum E-4.154-scale): **(4.155) at the scale `ρ`** (p. 183, in the
 metric of `ā`). For a smooth profile `η̂` vanishing on `(-∞, a)` and `[b, ∞)`, `a > 0`, the
 components of the test field `A(η_ρ^ā ∇H^ā)`, `g_j = η_ρ^ā (A∇H^ā)_j` with
 `η_ρ^ā = η̂(|Q⁻¹ ·|²/ρ²)`, are smooth and, for `n ≤ 2`,
@@ -439,80 +440,9 @@ theorem estimate_4_155_scale {Λ : ℝ} (hΛ : 0 ≤ Λ) {η : ℝ → ℝ} {a b
     _ = (4 * (B * κ₁ ^ 2) * c₀) * e * ρ⁻¹ * ρ⁻¹ ^ n := by ring
     _ ≤ (4 * (B * κ₁ ^ 2) * c₀ + 1) * e * ρ⁻¹ * ρ⁻¹ ^ n := by gcongr; linarith
 
-/-! ## Step 2 for a general test field -/
-
-/-- ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: **Step 2 for a general test field** ("By
-(4.149) it suffices to check" the `H²` bound, AKM 11768-11772, at the scale `L` of the support).
-For `s ∈ (0, 2)` there is `C₀(s, Λ)` such that for every law, datum `S`, `|e| ≤ 1`, `L ≥ 1` and
-every field `g` whose components are test functions in `B_L` with `‖g_j‖_{H²(B_L)} ≤ N`,
-`|∫ g · ∇φ_e| = O_s(C₀ L³ N)` (correctors of `S.doubleHalf`): (4.149) at `L` (`m = 2`,
-`negativeSobolevCorrectorRescaled_holds`), one random factor per component
-(`p427_abs_sum_integral_le_of_rescaled`), transferred to `S` by `Corrector.ae_grad_eq`. -/
-theorem p427_step2_field {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
-    ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
-      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ L : ℝ, 1 ≤ L →
-        ∀ g : Vec 2 → Vec 2, (∀ j, IsSpatialTest (originBall 2 L) (fun x => g x j)) →
-        ∀ N : ℝ, 0 < N →
-        (∀ j, integerSobolevTestNorm 2 (originBall 2 L) (fun x => g x j) ≤ N) →
-          AEOsBound P (fun w => |∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j|) s
-            (C₀ * L ^ 3 * N) := by
-  obtain ⟨C₀, hC₀, h149⟩ :=
-    negativeSobolevCorrectorRescaled_holds 2 le_rfl Λ s hΛ hs0 hs2 2 (by norm_num)
-  set c₂ : ℝ := (2 * (2 : ℝ) ^ s⁻¹) ^ 2 with hc₂
-  refine ⟨c₂ * C₀, by positivity, ?_⟩
-  intro P hP S e he L hL g hg N hN hnorm
-  have : IsProbabilityMeasure P := hP.1
-  have hL0 : 0 < L := one_pos.trans_le hL
-  obtain ⟨S₀, hS₀⟩ := h149 P hP
-  choose Z hZm hZos hZae using fun j : Fin 2 => hS₀ e he L hL j
-  set X : CoefficientField 2 Λ → ℝ := fun w => ∑ j, N * max (Z j w) 0 with hX
-  have hXos : OsBound P X s (c₂ * C₀ * L ^ 3 * N) := by
-    have hpow : L ^ (((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ)) = L ^ 3 := by
-      rw [show ((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    have hj : ∀ j ∈ (Finset.univ : Finset (Fin 2)), OsBound P
-        (fun w => N * max (Z j w) 0) s (N * (C₀ * L ^ 3)) := fun j _ => by
-      have h := (hZos j).max_zero.const_mul hN
-      rwa [hpow] at h
-    have h := osBound_finset_sum_of_pos Finset.univ hs0 (by positivity) hj
-    rw [Finset.card_univ, Fintype.card_fin] at h
-    exact h.mono_scale (le_of_eq (by rw [hc₂]; ring))
-  have hres := p427_abs_sum_integral_le_of_rescaled (S := S₀) (e := e) (L := L) (m := 2) Z hZae
-    g hg hnorm
-  have hcorr := Corrector.ae_grad_eq le_rfl hΛ.le hP (S.doubleHalf.corrector e) (S₀.corrector e)
-  have hle : ∀ᵐ w ∂P, |∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j| ≤ X w := by
-    filter_upwards [hcorr, hres, (S.doubleHalf.corrector e).weak_gradient] with w hw hr hwg
-    have hint : ∀ j, Integrable fun x => g x j * (S.doubleHalf.corrector e).grad w x j :=
-      fun j => by
-        have hloc : LocallyIntegrable fun x => (S.doubleHalf.corrector e).grad w x j := by
-          have := (hwg j).2.1
-          rwa [locallyIntegrableOn_univ] at this
-        refine (hloc.integrable_smul_right_of_hasCompactSupport (hg j).1.continuous
-          (hg j).2.1).congr (Eventually.of_forall fun x => ?_)
-        simp only [smul_eq_mul]
-        ring
-    rw [integral_finsetSum _ fun j _ => hint j]
-    have hsw : ∑ j, ∫ x, g x j * (S.doubleHalf.corrector e).grad w x j =
-        ∑ j, ∫ x, g x j * (S₀.corrector e).grad w x j :=
-      Finset.sum_congr rfl fun j _ => integral_congr_ae (by
-        filter_upwards [hw] with x hx
-        rw [hx])
-    rw [hsw]
-    refine hr.trans (le_of_eq ?_)
-    rw [hX, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  have hYm : Measurable fun w =>
-      |∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j| := by
-    have hF : Measurable fun p : CoefficientField 2 Λ × Vec 2 =>
-        ∑ j, g p.2 j * (S.doubleHalf.corrector e).grad p.1 p.2 j :=
-      Finset.measurable_sum _ fun j _ =>
-        ((hg j).1.continuous.measurable.comp measurable_snd).mul
-          ((measurable_pi_apply j).comp (S.doubleHalf.corrector e).measurable_grad)
-    exact (hF.stronglyMeasurable.integral_prod_right').measurable.abs
-  exact (hXos.aeOsBound_of_ae_eq EventuallyEq.rfl).of_le_ae hYm.aemeasurable hle
-
 /-! ## (4.154^ā) for the `H^ā` terms -/
 
-/-- ROUTE DEVIATION (erratum E-4.154-scale): Proposition 4.27, Step 2 (AKM 11768-11798). The
+/-- Departure from the printed proof (erratum E-4.154-scale): Proposition 4.27, Step 2 (p. 183). The
 printed reduction "by (4.149) it suffices that `‖η_k∇H‖_{H²(B_r)} ⩽ C r^{−3}
 exp(−(r2^k)²/(CR²))`" fails for k ⩾ 1: `η_k∇H` is supported in `B_{r2^k}`, not `B_r`, and (4.149)
 at `L = r2^k` turns the bound `r^{−3}` into `O_s(C 2^{3k} exp(…))`, which does not give (4.154)
@@ -521,7 +451,7 @@ or the tail k > k* of Step 4. Same steps at the scale `r2^k`: on `A_k`,
 `|x| ⩾ r2^{k−2}` over `(0, ∞)`), hence (4.155) with `(r2^k)^{−(m+1)}`,
 `‖η_k∇H‖_{H̲²(B_{r2^k})} ⩽ C (r2^k)^{−3} exp(…)`, and (4.154) as printed. k = 0 is as printed.
 
-ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: **(4.154^ā) for the `H^ā` terms**, in the metric
+Departure from the printed proof (erratum E-4.27-S6), items 2-3: **(4.154^ā) for the `H^ā` terms**, in the metric
 of `ā`. Let `s ∈ (0, 2)` and `η̂` a smooth profile vanishing on `(-∞, a)` and `[b, ∞)`, `a > 0`
 (the annular pieces `η_k`, `k ≥ 1`, at `ρ = r2^k`). There are `θ, c > 0` such that for every law,
 datum `S`, `|e| ≤ 1`, `Q` with `|det Q| ≥ 1`, `|Qv| ≤ K|v|`, `‖Q⁻¹‖ ≤ K`, `0 < r ≤ R` and real
@@ -530,19 +460,27 @@ Proof: the test field `ā(η_ρ^ā∇H^ā)` is supported in `B_{κρ}`, `κ = |K
 (`p427_quad_le_mem_originBall`), its components have
 `‖g_j‖_{H²(B_{κρ})} ≤ C ρ^{-3} exp(-c(ρ/R)²)` ((4.155) at the scale `ρ`, `estimate_4_155_scale`,
 and `p427_integerSobolevTestNorm_le`), and (4.149) at `L = κρ` (`p427_step2_field`) gives
-`O_s(C₀ L³ · C ρ^{-3} exp(-c(ρ/R)²))`. -/
-theorem p427_step2_heat_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+`O_s(C₀ L³ · C ρ^{-3} exp(-c(ρ/R)²))`.
+
+Field-parametric form (for (6.16)): the correctors of `S.doubleHalf` are replaced by a
+random field `F` with the conclusion of `p427_step2_field` (constant `C₀`) as hypothesis;
+`p427_step2_heat_term` is the case `F = ∇φ_e`. -/
+theorem p427_step2_heat_term_of_field {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ}
     {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
-    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) {C₀ : ℝ} (hC₀ : 0 < C₀) :
     ∃ θ c : ℝ, 0 < θ ∧ 0 < c ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
-      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2),
+      ∀ (S : HomogenizationData P) (F : CoefficientField 2 Λ → Vec 2 → Vec 2),
+        (∀ L : ℝ, 1 ≤ L → ∀ g : Vec 2 → Vec 2,
+          (∀ j, IsSpatialTest (originBall 2 L) (fun x => g x j)) → ∀ N : ℝ, 0 < N →
+          (∀ j, integerSobolevTestNorm 2 (originBall 2 L) (fun x => g x j) ≤ N) →
+          AEOsBound P (fun w => |∫ x, ∑ j, g x j * F w x j|) s (C₀ * L ^ 3 * N)) →
+        ∀ (Q : Mat 2),
         IsUnit Q.det → 1 ≤ |Q.det| → (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) →
         ‖p427MulVecCLM Q⁻¹‖ ≤ K → ∀ r R : ℝ, 0 < r → r ≤ R → ∀ ρ : ℝ, 1 ≤ ρ →
           AEOsBound P (fun w => |∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
             dot (S.homogenized *ᵥ gradient (p427AdaptedHeatPotential Q r R) x)
-              ((S.doubleHalf.corrector e).grad w x)|) s
+              (F w x)|) s
             (θ * Real.exp (-c * (ρ / R) ^ 2)) := by
-  obtain ⟨C₀, hC₀, hF⟩ := p427_step2_field hΛ hs0 hs2
   have hΛ0 : 0 < Λ := by linarith
   obtain ⟨c, hc, h155⟩ := estimate_4_155_scale hΛ0.le ha hη h0 h1 K
   set κ : ℝ := |K| * Real.sqrt b + 1 with hκ
@@ -551,7 +489,7 @@ theorem p427_step2_heat_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
     linarith
   have hT0 := p427TestConst_nonneg 2 2
   refine ⟨C₀ * κ ^ 3 * (p427TestConst 2 2 * c + 1), a / 16, by positivity, by positivity, ?_⟩
-  intro P hP S e he Q hQ hQ1 hQK hQiK r R hr hrR ρ hρ
+  intro P hP S Fw hFw Q hQ hQ1 hQK hQiK r R hr hrR ρ hρ
   have : IsProbabilityMeasure P := hP.1
   have hρ0 : 0 < ρ := one_pos.trans_le hρ
   set L : ℝ := κ * ρ with hL
@@ -586,20 +524,39 @@ theorem p427_step2_heat_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
     calc p427TestConst 2 2 * (c * E * ρ⁻¹) * ρ⁻¹ ^ 2
         = (p427TestConst 2 2 * c) * E * ρ⁻¹ ^ 3 := by ring
       _ ≤ N := by rw [hN]; gcongr; linarith
-  have hmain := hF P hP S e he L hL1 g htest N hN0 hnorm
+  have hmain := hFw L hL1 g htest N hN0 hnorm
   have hθ : C₀ * L ^ 3 * N = C₀ * κ ^ 3 * (p427TestConst 2 2 * c + 1) * E := by
     rw [hL, hN]
     field_simp
   rw [hθ] at hmain
   have hpt : ∀ w, (∫ x, p427Cutoff Q ηρ x *
       dot (S.homogenized *ᵥ gradient (p427AdaptedHeatPotential Q r R) x)
-        ((S.doubleHalf.corrector e).grad w x)) =
-      ∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j := fun w =>
+        (Fw w x)) =
+      ∫ x, ∑ j, g x j * Fw w x j := fun w =>
     integral_congr_ae (Eventually.of_forall fun x => by
       simp only [hg, p427FieldTest, dot, Matrix.mulVec, dotProduct, Finset.mul_sum,
         Finset.sum_mul]
       exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring)
   simp only [hpt]
   exact hmain
+
+/-- Departure from the printed proof (erratum E-4.154-scale; erratum E-4.27-S6, items 2-3): (4.154^ā) for the `H^ā`
+terms:
+`p427_step2_heat_term_of_field` for the correctors of `S.doubleHalf` (the hypothesis on the field
+from `p427_step2_field`). -/
+theorem p427_step2_heat_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    ∃ θ c : ℝ, 0 < θ ∧ 0 < c ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2),
+        IsUnit Q.det → 1 ≤ |Q.det| → (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) →
+        ‖p427MulVecCLM Q⁻¹‖ ≤ K → ∀ r R : ℝ, 0 < r → r ≤ R → ∀ ρ : ℝ, 1 ≤ ρ →
+          AEOsBound P (fun w => |∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
+            dot (S.homogenized *ᵥ gradient (p427AdaptedHeatPotential Q r R) x)
+              ((S.doubleHalf.corrector e).grad w x)|) s
+            (θ * Real.exp (-c * (ρ / R) ^ 2)) := by
+  obtain ⟨C₀, hC₀, hF⟩ := p427_step2_field hΛ hs0 hs2
+  obtain ⟨θ, c, hθ, hc, h⟩ := p427_step2_heat_term_of_field hΛ ha hη h0 h1 K hC₀
+  exact ⟨θ, c, hθ, hc, fun P hP S e he => h P hP S _ (hF P hP S e he)⟩
 
 end QSH

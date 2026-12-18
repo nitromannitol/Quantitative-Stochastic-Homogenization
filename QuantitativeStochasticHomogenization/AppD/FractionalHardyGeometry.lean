@@ -2,9 +2,9 @@ import QuantitativeStochasticHomogenization.AppD.FractionalZeroExtension
 import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 
 /-!
-# The zero extension from `B₁`, step c52b: the volume of a cone piece of a spherical shell
+# The zero extension from `B₁`: the volume of a cone piece of a spherical shell
 
-FILL (library, D6-frac repair (i), card c52b), for the fractional Hardy inequality on `B₁` with
+Filled gap (D6-frac repair (i)), for the fractional Hardy inequality on `B₁` with
 `βq < 1` (AppD/FractionalZeroExtension.lean, module docstring). The averaging argument of that
 inequality needs the volume of the points of a thin shell `a ≤ |x| < b` near a direction `u`:
 `|{x : a ≤ |x| < b, |x - |x| u| ≤ η |x|}| ≤ (b^d - a^d) 2^d η^{d-1} |B₁|` (`volume_hardyCone_shell_le`).

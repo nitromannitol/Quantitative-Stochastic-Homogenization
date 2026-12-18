@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.AppB.C11Flattening
 import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
+import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryChartNormal
 
 /-!
 # Small boundary balls of a `C¹` domain are star-shaped with respect to a ball
@@ -21,6 +22,11 @@ The estimate along the segment `x_t = (1 - t)w + ty`: with `G = F - ⟨m, ·⟩`
 `F(x_t) ≥ t F(y) + (1 - t)(⟨m, w⟩ - 3ηρ) ≥ (1 - t)(3/8 - 3/16)ρ|m| > 0` for `t < 1`. The
 computation is done in `EuclideanSpace ℝ (Fin d)` (`center`, `pos_of_mem_segment`) and
 transported to `Vec d`, whose `ball` is the Euclidean ball.
+
+The radius is that of a chart ball `(Q, i, ψ)` at `0` (`IsC1HolderChartBall`) and of a ball `B_η`
+of horizontal coordinates on which `|∇ψ − ∇ψ(0)| ≤ 1/16` (`exists_linearApprox_of_chartBall`,
+`starShaped_ball_inter_of_chartBall`); for a `C^{1,γ}` chart with Hölder constant `H`, for
+`γ > 0`, it depends only on the radii of the chart ball, `H` and `γ`.
 -/
 
 open Set Filter Topology
@@ -166,144 +172,141 @@ open BoundaryStarShaped
 
 variable {d : ℕ}
 
-/-- **Small boundary balls are star-shaped with respect to a ball.** Let `U` be a `C^{1,γ}`
-domain with `0 ∈ ∂U`. There is `ρ₀ > 0` such that for every `ρ ∈ (0, ρ₀]` there is a point `p`
-with `B_{ρ/8}(p) ⊆ B_ρ ∩ U` and `[w, y] ⊆ B_ρ ∩ U` for all `w ∈ B_{ρ/8}(p)` and `y ∈ B_ρ ∩ U`.
-
-This is the standard fill behind (3.115) and (3.136) (the test function `(u - g)φ²`). -/
-theorem exists_starShaped_ball_inter {U : Set (Vec d)} {γ : NNReal}
-    (hU : IsCkAlphaDomain 1 γ U) (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ ρ₀ : ℝ, 0 < ρ₀ ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ ρ₀ → ∃ p : Vec d,
-      ball p (ρ / 8) ⊆ ball 0 ρ ∩ U ∧
-      ∀ y ∈ ball 0 ρ ∩ U, ∀ w ∈ ball p (ρ / 8), segment ℝ w y ⊆ ball 0 ρ ∩ U := by
-  obtain ⟨N, hNo, h0N, Q, hQ, i, ψ, W, hWo, hNW, hψ, hUN⟩ := hU.2.2 0 h0
-  -- the chart function `F(y) = (Qy)_i - ψ((Qy)')` and its transport `F̃ = F ∘ toE⁻¹`
+open BoundaryChartNormal in
+/-- **The chart function of a chart ball is approximated by its differential at `0`.** For a
+chart ball `(Q, i, ψ)` at `0 ∈ ∂U` (`IsC1HolderChartBall`) and `η` with `|∇ψ − ∇ψ(0)| ≤ 1/16` on
+the ball `B_η` of horizontal coordinates, the function `F(v) = (Qy)_i − ψ((Qy)')`, `y = toE⁻¹ v`,
+satisfies `U ∩ B_ρc = {F > 0}`, and with `m = ∇F(0)` (`|m| ≥ 1`) it is approximated by `⟨m, ·⟩`
+up to `(|m|/16) |x − y|` on every ball `B_ρ`, `ρ ≤ min ρc η`. -/
+theorem exists_linearApprox_of_chartBall {U : Set (Vec d)} {γ : NNReal} {H ρc ε η : ℝ}
+    {Q : Mat d} {i : Fin d} {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+    (hch : IsC1HolderChartBall U γ H 0 ρc Q i ψ ε) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U)
+    (hslope : ∀ a ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) η,
+      ‖fderiv ℝ ψ a - fderiv ℝ ψ 0‖ ≤ 1 / 16) :
+    ∃ (F : EuclideanSpace ℝ (Fin d) → ℝ) (m : EuclideanSpace ℝ (Fin d)), m ≠ 0 ∧
+      (∀ y ∈ ball (0 : Vec d) ρc, (y ∈ U ↔ 0 < F (toE d y))) ∧
+      ∀ ρ : ℝ, 0 < ρ → ρ ≤ min ρc η → IsLinearApprox F m (‖m‖ / 16) ρ := by
+  have hz0 : coordsExcept i (Q *ᵥ (0 : Vec d)) = 0 := by rw [Matrix.mulVec_zero]; rfl
+  have hψ0 : ψ 0 = 0 := by
+    have h := hch.apply_eq hUo h0
+    rwa [hz0, Matrix.mulVec_zero, Pi.zero_apply] at h
+  obtain ⟨-, hQ, hmaps, hψC, -, hset⟩ := hch
+  rw [hz0] at hmaps hψC
   set A : Vec d →L[ℝ] Vec d := (Matrix.toLin' Q).toContinuousLinearMap with hAdef
   have hA : ∀ y, A y = Q *ᵥ y := fun y => rfl
-  set Fv : Vec d → ℝ := fun y => (Q *ᵥ y) i - ψ (coordsExcept i (Q *ᵥ y)) with hFv
-  have hUNF : ∀ y ∈ N, (y ∈ U ↔ 0 < Fv y) := by
-    intro y hy
-    constructor
-    · intro hyU
-      have := (hUN.subset ⟨hyU, hy⟩).2
-      simp only [hFv]
-      linarith
-    · intro hpos
-      refine (hUN.superset ⟨hy, ?_⟩).1
-      simp only [hFv] at hpos
-      linarith
-  -- `Fv` is `C¹` on `N`
-  have hψC : ContDiffOn ℝ 1 ψ W := hψ.1
-  have hcx : ContDiff ℝ 1 fun y : Vec d => coordsExcept i (Q *ᵥ y) :=
-    ((coordsExceptCLM i).comp A).contDiff
-  have hci : ContDiff ℝ 1 fun y : Vec d => (Q *ᵥ y) i :=
-    ((ContinuousLinearMap.proj i).comp A).contDiff
-  have hFvC : ContDiffOn ℝ 1 Fv N :=
-    hci.contDiffOn.sub (hψC.comp hcx.contDiffOn hNW)
-  set F : EuclideanSpace ℝ (Fin d) → ℝ := fun v => Fv ((toE d).symm v) with hFdef
-  set O : Set (EuclideanSpace ℝ (Fin d)) := (toE d).symm ⁻¹' N with hOdef
-  have hOo : IsOpen O := hNo.preimage (toE d).symm.continuous
-  have h0O : (0 : EuclideanSpace ℝ (Fin d)) ∈ O := by simpa [hOdef] using h0N
-  have hFC : ContDiffOn ℝ 1 F O :=
-    hFvC.comp (toE d).symm.contDiff.contDiffOn (fun v hv => hv)
-  have hFd : DifferentiableOn ℝ F O := hFC.differentiableOn one_ne_zero
-  -- `F(0) = 0`
+  set ℓ2 : Vec d →L[ℝ] ({j : Fin d // j ≠ i} → ℝ) := (coordsExceptCLM i).comp A with hℓ2
+  set ℓ1 : Vec d →L[ℝ] ℝ := (ContinuousLinearMap.proj i).comp A with hℓ1
+  have hℓ2v : ∀ y, ℓ2 y = coordsExcept i (Q *ᵥ y) := fun y => by
+    rw [hℓ2, ContinuousLinearMap.comp_apply, coordsExceptCLM_apply, hA]
+  have hℓ1v : ∀ y, ℓ1 y = (Q *ᵥ y) i := fun y => rfl
+  have hℓ2n : ∀ v : EuclideanSpace ℝ (Fin d), ‖ℓ2 ((toE d).symm v)‖ ≤ ‖v‖ := fun v => by
+    rw [hℓ2v]
+    refine (norm_coordsExcept_le i _).trans (le_of_eq ?_)
+    rw [euclideanNorm_mulVec hQ, ← norm_toE, (toE d).apply_symm_apply]
+  have hball : ∀ v : EuclideanSpace ℝ (Fin d), ‖v‖ < ρc → (toE d).symm v ∈ ball (0 : Vec d) ρc :=
+    fun v hv => by
+      show euclideanNorm ((toE d).symm v - 0) < ρc
+      rw [sub_zero, ← norm_toE, (toE d).apply_symm_apply]
+      exact hv
+  -- the chart function `F` and its derivative `D`
+  set F : EuclideanSpace ℝ (Fin d) → ℝ :=
+    fun v => ℓ1 ((toE d).symm v) - ψ (ℓ2 ((toE d).symm v)) with hFdef
+  set D : EuclideanSpace ℝ (Fin d) → (EuclideanSpace ℝ (Fin d) →L[ℝ] ℝ) := fun v =>
+    (ℓ1 - (fderiv ℝ ψ (ℓ2 ((toE d).symm v))).comp ℓ2).comp
+      ((toE d).symm : EuclideanSpace ℝ (Fin d) →L[ℝ] Vec d) with hDdef
+  have hFd : ∀ v : EuclideanSpace ℝ (Fin d), ‖v‖ < ρc → HasFDerivAt F (D v) v := fun v hv => by
+    have hw : ℓ2 ((toE d).symm v) ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) ε := by
+      rw [hℓ2v]; exact hmaps (hball v hv)
+    have hψd : HasFDerivAt ψ (fderiv ℝ ψ (ℓ2 ((toE d).symm v))) (ℓ2 ((toE d).symm v)) :=
+      ((hψC.1.differentiableOn one_ne_zero).differentiableAt
+        (Metric.isOpen_ball.mem_nhds hw)).hasFDerivAt
+    exact (ℓ1.hasFDerivAt.sub (hψd.comp ((toE d).symm v) ℓ2.hasFDerivAt)).comp v
+      (toE d).symm.hasFDerivAt
   have hF0 : F 0 = 0 := by
-    have hFv0 : Fv 0 = 0 := by
-      have hnot : (0 : Vec d) ∉ U := by
-        intro h
-        have := h0.2
-        rw [hU.1.interior_eq] at this
-        exact this h
-      have hle : Fv 0 ≤ 0 := not_lt.1 fun h => hnot ((hUNF 0 h0N).2 h)
-      refine le_antisymm hle (not_lt.1 fun hneg => ?_)
-      have hcont : ContinuousAt Fv 0 := hFvC.continuousOn.continuousAt (hNo.mem_nhds h0N)
-      have hev : ∀ᶠ y in 𝓝 (0 : Vec d), y ∈ N ∧ Fv y < 0 :=
-        (hNo.eventually_mem h0N).and (hcont.eventually (gt_mem_nhds hneg))
-      obtain ⟨y, ⟨hyN, hyneg⟩, hyU⟩ :=
-        (mem_closure_iff_nhds.1 (frontier_subset_closure h0) _ hev)
-      exact absurd ((hUNF y hyN).1 hyU) (not_lt.2 hyneg.le)
-    simpa [hFdef] using hFv0
-  -- the derivative at `0` is nonzero: it is `1` in the direction `toE (Qᵀ e_i)`
-  set L := fderiv ℝ F 0 with hLdef
-  have hL1 : L (toE d (Qᵀ *ᵥ Pi.single i 1)) = 1 := by
-    have hQQ : Q * Qᵀ = 1 := (Matrix.mem_orthogonalGroup_iff (Fin d) ℝ).1 hQ
-    have hv : Q *ᵥ (Qᵀ *ᵥ Pi.single i 1) = Pi.single i 1 := by
-      rw [Matrix.mulVec_mulVec, hQQ, Matrix.one_mulVec]
-    set c0 := coordsExcept i (Q *ᵥ (0 : Vec d)) with hc0
-    have hc0W : c0 ∈ W := hNW h0N
-    have hψd : HasFDerivAt ψ (fderiv ℝ ψ c0) c0 :=
-      (((hψC.differentiableOn one_ne_zero) c0 hc0W).differentiableAt
-        (hWo.mem_nhds hc0W)).hasFDerivAt
-    set ℓ2 : Vec d →L[ℝ] ({j : Fin d // j ≠ i} → ℝ) := (coordsExceptCLM i).comp A with hℓ2
-    set ℓ1 : Vec d →L[ℝ] ℝ := (ContinuousLinearMap.proj i).comp A with hℓ1
-    have hFv' : HasFDerivAt Fv (ℓ1 - (fderiv ℝ ψ c0).comp ℓ2) ((toE d).symm 0) := by
-      rw [map_zero]
-      exact ℓ1.hasFDerivAt.sub (hψd.comp (0 : Vec d) ℓ2.hasFDerivAt)
-    have hF' : HasFDerivAt F
-        ((ℓ1 - (fderiv ℝ ψ c0).comp ℓ2).comp
-          ((toE d).symm : EuclideanSpace ℝ (Fin d) →L[ℝ] Vec d)) 0 :=
-      hFv'.comp (0 : EuclideanSpace ℝ (Fin d)) (toE d).symm.hasFDerivAt
-    have e1 : (ContinuousLinearMap.proj i : Vec d →L[ℝ] ℝ) (A (Qᵀ *ᵥ Pi.single i 1)) = 1 := by
-      rw [hA, hv]
-      simp
-    have e2 : ℓ2 (Qᵀ *ᵥ Pi.single i 1) = 0 := by
-      rw [hℓ2, ContinuousLinearMap.comp_apply, hA, hv, coordsExceptCLM_apply,
-        coordsExcept_single_self]
-    rw [hLdef, hF'.fderiv, ContinuousLinearMap.comp_apply]
-    change (ℓ1 - (fderiv ℝ ψ c0).comp ℓ2) ((toE d).symm (toE d (Qᵀ *ᵥ Pi.single i 1))) = 1
-    rw [(toE d).symm_apply_apply, sub_apply, ContinuousLinearMap.comp_apply,
-      e1, ContinuousLinearMap.comp_apply, e2, map_zero, sub_zero]
-  set m : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ _).symm L with hmdef
-  have hmL : ∀ v, ⟪m, v⟫ = L v := fun v => by
+    show ℓ1 ((toE d).symm 0) - ψ (ℓ2 ((toE d).symm 0)) = 0
+    simp only [map_zero, hψ0, sub_self]
+  -- `m = ∇F(0)`, with `|m| ≥ 1` (its value in the direction `toE (Qᵀ e_i)` is `1`)
+  set w : Vec d := Qᵀ *ᵥ Pi.single i 1 with hwdef
+  have hQw : Q *ᵥ w = Pi.single i 1 := mulVec_transpose_mulVec_of_mem_orthogonalGroup hQ _
+  have hD01 : D 0 (toE d w) = 1 := by
+    have e1 : ℓ1 w = 1 := by rw [hℓ1v, hQw]; simp
+    have e2 : ℓ2 w = 0 := by rw [hℓ2v, hQw, coordsExcept_single_self]
+    show (ℓ1 - (fderiv ℝ ψ (ℓ2 ((toE d).symm 0))).comp ℓ2) ((toE d).symm (toE d w)) = 1
+    rw [(toE d).symm_apply_apply, sub_apply]
+    show ℓ1 w - fderiv ℝ ψ (ℓ2 ((toE d).symm 0)) (ℓ2 w) = 1
+    rw [e1, e2, map_zero, sub_zero]
+  set m : EuclideanSpace ℝ (Fin d) := (InnerProductSpace.toDual ℝ _).symm (D 0) with hmdef
+  have hmL : ∀ v, ⟪m, v⟫ = D 0 v := fun v => by
     rw [hmdef, InnerProductSpace.toDual_symm_apply]
-  have hm : m ≠ 0 := by
-    intro hm0
-    have := hmL (toE d (Qᵀ *ᵥ Pi.single i 1))
-    rw [hm0, inner_zero_left, hL1] at this
-    exact zero_ne_one this
-  have hm0 : 0 < ‖m‖ := norm_pos_iff.2 hm
-  -- a ball where `|∇F - L| ≤ |m|/16`
-  have hcontL : ContinuousAt (fderiv ℝ F) 0 :=
-    (hFC.continuousOn_fderiv_of_isOpen hOo (by exact_mod_cast le_rfl)).continuousAt
-      (hOo.mem_nhds h0O)
-  have hev : ∀ᶠ v in 𝓝 (0 : EuclideanSpace ℝ (Fin d)),
-      v ∈ O ∧ ‖fderiv ℝ F v - L‖ < ‖m‖ / 16 := by
-    refine (hOo.eventually_mem h0O).and ?_
-    have := hcontL.sub (continuousAt_const (y := L))
-    simp only [hLdef] at this
-    exact this.norm.eventually (by simpa using gt_mem_nhds (by positivity : (0 : ℝ) < ‖m‖ / 16))
-  obtain ⟨ρ₀, hρ₀, hball⟩ := Metric.mem_nhds_iff.1 hev
-  refine ⟨ρ₀, hρ₀, fun ρ hρ hρρ₀ => ?_⟩
-  have hBsub : Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ ⊆ Metric.ball 0 ρ₀ :=
-    Metric.ball_subset_ball hρρ₀
-  -- the linear approximation on `B_ρ`
-  have happrox : IsLinearApprox F m (‖m‖ / 16) ρ := by
-    refine ⟨hF0, fun x hx y hy => ?_⟩
-    set G : EuclideanSpace ℝ (Fin d) → ℝ := fun v => F v - L v with hGdef
+  have hw1 : ‖toE d w‖ = 1 := by
+    rw [norm_toE, ← euclideanNorm_mulVec hQ, hQw]
+    simp [euclideanNorm, euclideanSq, dot, Pi.single_apply]
+  have hm1 : 1 ≤ ‖m‖ := by
+    have h := real_inner_le_norm m (toE d w)
+    rwa [hmL, hD01, hw1, mul_one] at h
+  have hm : m ≠ 0 := fun h => by
+    rw [h, norm_zero] at hm1
+    norm_num at hm1
+  -- `|∇F − m| ≤ |m|/16` on `B_{min ρc η}`
+  have hD : ∀ v : EuclideanSpace ℝ (Fin d), ‖v‖ < min ρc η → ‖D v - D 0‖ ≤ ‖m‖ / 16 :=
+    fun v hv => by
+      have h1 : ‖fderiv ℝ ψ 0 - fderiv ℝ ψ (ℓ2 ((toE d).symm v))‖ ≤ 1 / 16 := by
+        rw [norm_sub_rev]
+        exact hslope _ (mem_ball_zero_iff.2 ((hℓ2n v).trans_lt (hv.trans_le (min_le_right _ _))))
+      refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u => ?_
+      have e : (D v - D 0) u =
+          (fderiv ℝ ψ 0 - fderiv ℝ ψ (ℓ2 ((toE d).symm v))) (ℓ2 ((toE d).symm u)) := by
+        simp only [hDdef, sub_apply, ContinuousLinearMap.comp_apply,
+          ContinuousLinearEquiv.coe_coe, map_zero]
+        ring
+      rw [e]
+      refine ((ContinuousLinearMap.le_opNorm _ _).trans (mul_le_mul h1 (hℓ2n u) (norm_nonneg _)
+        (by norm_num))).trans (mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg u))
+  refine ⟨F, m, hm, fun y hy => ?_, fun ρ hρ hρm => ⟨hF0, fun x hx y hy => ?_⟩⟩
+  · have hFy : F (toE d y) = (Q *ᵥ y) i - ψ (coordsExcept i (Q *ᵥ y)) := by
+      show ℓ1 ((toE d).symm (toE d y)) - ψ (ℓ2 ((toE d).symm (toE d y))) = _
+      rw [(toE d).symm_apply_apply, hℓ1v, hℓ2v]
+    rw [hFy, sub_pos]
+    have hUy := Set.ext_iff.1 hset y
+    simp only [mem_inter_iff] at hUy
+    exact ⟨fun h => (hUy.1 ⟨h, hy⟩).2, fun h => (hUy.2 ⟨hy, h⟩).1⟩
+  · -- the mean value inequality for `F - ⟨m, ·⟩` on `B_ρ`
+    set G : EuclideanSpace ℝ (Fin d) → ℝ := fun v => F v - D 0 v with hGdef
+    have hsub : ∀ v ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ, ‖v‖ < min ρc η :=
+      fun v hv => (mem_ball_zero_iff.1 hv).trans_le hρm
     have hGd : ∀ v ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ,
-        HasFDerivWithinAt G (fderiv ℝ F v - L) (Metric.ball 0 ρ) v := by
-      intro v hv
-      have hvO := (hball (hBsub hv)).1
-      exact (((hFd v hvO).differentiableAt (hOo.mem_nhds hvO)).hasFDerivAt.sub
-        L.hasFDerivAt).hasFDerivWithinAt
-    have hGb : ∀ v ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ,
-        ‖fderiv ℝ F v - L‖ ≤ ‖m‖ / 16 := fun v hv => (hball (hBsub hv)).2.le
+        HasFDerivWithinAt G (D v - D 0) (Metric.ball 0 ρ) v := fun v hv =>
+      ((hFd v ((hsub v hv).trans_le (min_le_left _ _))).sub
+        (D 0).hasFDerivAt).hasFDerivWithinAt
     have hmv :=
       (convex_ball (0 : EuclideanSpace ℝ (Fin d)) ρ).norm_image_sub_le_of_norm_hasFDerivWithin_le
-        hGd hGb hy hx
+        hGd (fun v hv => hD v (hsub v hv)) hy hx
     rw [Real.norm_eq_abs] at hmv
     simpa only [hGdef, hmL] using hmv
+
+/-- **Small boundary balls are star-shaped with respect to a ball, in a chart ball.** For a chart
+ball `(Q, i, ψ)` of radius `ρc` at `0 ∈ ∂U` and `η` with `|∇ψ − ∇ψ(0)| ≤ 1/16` on `B_η`: for
+every `ρ ∈ (0, min ρc η]` there is a point `p` with `B_{ρ/8}(p) ⊆ B_ρ ∩ U` and
+`[w, y] ⊆ B_ρ ∩ U` for all `w ∈ B_{ρ/8}(p)` and `y ∈ B_ρ ∩ U`. -/
+theorem starShaped_ball_inter_of_chartBall {U : Set (Vec d)} {γ : NNReal} {H ρc ε η : ℝ}
+    {Q : Mat d} {i : Fin d} {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+    (hch : IsC1HolderChartBall U γ H 0 ρc Q i ψ ε) (hUo : IsOpen U)
+    (h0 : (0 : Vec d) ∈ frontier U)
+    (hslope : ∀ a ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) η,
+      ‖fderiv ℝ ψ a - fderiv ℝ ψ 0‖ ≤ 1 / 16) :
+    ∀ ρ : ℝ, 0 < ρ → ρ ≤ min ρc η → ∃ p : Vec d,
+      ball p (ρ / 8) ⊆ ball 0 ρ ∩ U ∧
+      ∀ y ∈ ball 0 ρ ∩ U, ∀ w ∈ ball p (ρ / 8), segment ℝ w y ⊆ ball 0 ρ ∩ U := by
+  obtain ⟨F, m, hm, hUF, happ⟩ := exists_linearApprox_of_chartBall hch hUo h0 hslope
+  intro ρ hρ hρm
+  have happrox := happ ρ hρ hρm
   have hη0 : (0 : ℝ) ≤ ‖m‖ / 16 := by positivity
   have hη : 16 * (‖m‖ / 16) ≤ ‖m‖ := by linarith
-  -- `B_ρ ⊆ N`, so on `B_ρ`, `U = {F > 0}`
-  have hBN : ∀ y : Vec d, y ∈ ball 0 ρ → y ∈ N := fun y hy => by
-    have h1 : toE d y ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ := by
-      simpa using (mem_ball_iff_toE (z := 0)).1 hy
-    have h2 : (toE d).symm (toE d y) ∈ N := (hball (hBsub h1)).1
-    rwa [(toE d).symm_apply_apply] at h2
-  have hFeq : ∀ y : Vec d, F (toE d y) = Fv y := fun y => by
-    simp only [hFdef, (toE d).symm_apply_apply]
+  have hUNF : ∀ y ∈ ball (0 : Vec d) ρ, (y ∈ U ↔ 0 < F (toE d y)) := fun y hy => by
+    refine hUF y ?_
+    have h : euclideanNorm (y - 0) < ρ := hy
+    exact h.trans_le (hρm.trans (min_le_left _ _))
   refine ⟨(toE d).symm (center m ρ), ?_, ?_⟩
   · intro w hw
     have hw' : toE d w ∈ Metric.ball (center m ρ) (ρ / 8) := by
@@ -311,17 +314,14 @@ theorem exists_starShaped_ball_inter {U : Set (Vec d)} {γ : NNReal}
     have hw0 : w ∈ ball 0 ρ := by
       rw [mem_ball_iff_toE]
       simpa using mem_ball_zero_of_mem_ball_center hm hρ hw'
-    refine ⟨hw0, (hUNF w (hBN w hw0)).2 ?_⟩
-    rw [← hFeq]
+    refine ⟨hw0, (hUNF w hw0).2 ?_⟩
     exact pos_of_mem_ball_center happrox hm hρ hη0 hη hw'
   · rintro y ⟨hy, hyU⟩ w hw z ⟨a, b, ha, hb, hab, rfl⟩
     have hw' : toE d w ∈ Metric.ball (center m ρ) (ρ / 8) := by
       simpa using (mem_ball_iff_toE).1 hw
     have hy' : toE d y ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin d)) ρ := by
       simpa using (mem_ball_iff_toE (z := 0)).1 hy
-    have hFy : 0 ≤ F (toE d y) := by
-      rw [hFeq]
-      exact ((hUNF y (hBN y hy)).1 hyU).le
+    have hFy : 0 ≤ F (toE d y) := ((hUNF y hy).1 hyU).le
     rcases eq_or_lt_of_le (show b ≤ 1 by linarith) with hb2 | hb2
     · subst hb2
       have : a = 0 := by linarith
@@ -335,8 +335,25 @@ theorem exists_starShaped_ball_inter {U : Set (Vec d)} {γ : NNReal}
     have hz0 : (1 - b) • w + b • y ∈ ball 0 ρ := by
       rw [mem_ball_iff_toE, hmap]
       simpa using hzB
-    refine ⟨hz0, (hUNF _ (hBN _ hz0)).2 ?_⟩
-    rw [← hFeq, hmap]
+    refine ⟨hz0, (hUNF _ hz0).2 ?_⟩
+    rw [hmap]
     exact hzF
+
+/-- **Small boundary balls are star-shaped with respect to a ball.** Let `U` be a `C^{1,γ}`
+domain with `0 ∈ ∂U`. There is `ρ₀ > 0` such that for every `ρ ∈ (0, ρ₀]` there is a point `p`
+with `B_{ρ/8}(p) ⊆ B_ρ ∩ U` and `[w, y] ⊆ B_ρ ∩ U` for all `w ∈ B_{ρ/8}(p)` and `y ∈ B_ρ ∩ U`.
+
+This is the standard fill behind (3.115) and (3.136) (the test function `(u - g)φ²`). The
+radius `ρ₀ = min ρc η` is that of a chart ball `B_ρc` at `0` and of the continuity of `∇ψ` at
+`0` (`starShaped_ball_inter_of_chartBall`). -/
+theorem exists_starShaped_ball_inter {U : Set (Vec d)} {γ : NNReal}
+    (hU : IsCkAlphaDomain 1 γ U) (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ ρ₀ : ℝ, 0 < ρ₀ ∧ ∀ ρ : ℝ, 0 < ρ → ρ ≤ ρ₀ → ∃ p : Vec d,
+      ball p (ρ / 8) ⊆ ball 0 ρ ∩ U ∧
+      ∀ y ∈ ball 0 ρ ∩ U, ∀ w ∈ ball p (ρ / 8), segment ℝ w y ⊆ ball 0 ρ ∩ U := by
+  obtain ⟨H, ρc, ε, Q, i, ψ, -, hch⟩ := exists_c1HolderChartBall hU h0
+  obtain ⟨-, η, hη, hηc⟩ := hch.exists_slope_radius (c := 1 / 16) (by norm_num)
+  exact ⟨min ρc η, lt_min hch.1 hη,
+    starShaped_ball_inter_of_chartBall hch hU.1 h0 fun a ha => (hηc a ha).le⟩
 
 end QSH

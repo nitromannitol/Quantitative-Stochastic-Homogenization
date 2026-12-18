@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Oscillation
 /-!
 # Proposition E.3: the weak Harnack inequality for the truncations, up to the top time `t₁`
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory. Its weak Harnack step
 (`TruncationWeakHarnack`, AppE/PropositionE3Oscillation.lean) is proved here on the cylinders
 `B_r(c) × (T - r², T]` with `t₀ ≤ T - r²` and `T < t₁`, in its two cases:
@@ -25,7 +25,7 @@ with `ae_upperWindow_of_weakHarnack` (the library inequality read on `v = m - f`
   AppE/PropositionE3TruncInitial.lean.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are inputs of the weak Harnack
-inequality behind AKM.txt 30288–30289.
+inequality behind p. 501.
 -/
 
 open MeasureTheory Set Filter

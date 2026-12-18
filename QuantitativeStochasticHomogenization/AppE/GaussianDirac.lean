@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HeatKernelMass
 /-!
 # Lemma E.8, Step 5: Gaussian bounds and Lebesgue points
 
-Library piece for Step 5 of the proof of Lemma E.8 (AKM.txt 30730-30750): a nonnegative `u` with
+Library piece for Step 5 of the proof of Lemma E.8 (p. 509): a nonnegative `u` with
 `∫ u(t, ·) = 1` (E.29) and the Gaussian bound (E.30) concentrates at the pole `y`, tested against
 an integrable `f` for which `y` is a Lebesgue point:
 `∫ u(t, x) f(x) dx → f(y)` as `t → 0` (E.33).
@@ -248,7 +248,7 @@ theorem tendsto_rpow_mul_exp_neg {c : ℝ} (hc : 0 < c) :
   · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
     exact rpow_mul_exp_neg_le hc ht
 
-/-- **(E.33) from (E.29) and (E.30)** (AKM.txt 30730-30750, Step 5): if `u ⩾ 0`,
+/-- **(E.33) from (E.29) and (E.30)** (p. 509, Step 5): if `u ⩾ 0`,
 `∫ u(t, ·) = 1` and `|u(t, x)| ⩽ C₀ t^{-d/2} exp(-α|x - y|²/(4t))`, then
 `∫ u(t, x) f(x) dx → f(y)` as `t → 0⁺` for every integrable `f` with `⨍_{B_h(y)} |f - f(y)| → 0`.
 The layer cake of the book is discrete here (dyadic shells, `inner_lintegral_le`). -/

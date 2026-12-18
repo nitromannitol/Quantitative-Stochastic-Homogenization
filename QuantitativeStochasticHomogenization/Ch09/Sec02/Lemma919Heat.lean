@@ -3,12 +3,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Slice
 /-!
 # Lemma 9.19, Step 1: the heat equation of `Q` in (9.87)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23755-23771: the second term on the
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383: the second term on the
 right of (9.87) is `∫ ∇_z · ā∇²P̄(t′, z − y)m(t′, y) P(t + s − t′, x, z) dz`; it comes from the heat
 equation of `P̄` and `Q = P̄ − m · ∇P̄` (9.57):
 `∇·ā∇Q(t′, ·, y)(z) = ∂ₜP̄(t′, z − y) − ∇·ā∇²P̄(t′, z − y)m(t′, y)`.
 
-Filled gap (c95j): this identity is among the "computations omitted for brevity" before (9.87). It is
+Filled gap: this identity is among the "computations omitted for brevity" before (9.87). It is
 proved here (`divMulVecGrad_firstMoment`) from the heat equation (8.46) of `P̄`
 (`hasDerivAt_homogenizedHeatKernel_heat`) and the linearity of `∇·ā∇`; the book's
 `∇·ā∇²P̄ m` is `heatW` (`∇²P̄ m = ∇(m · ∇P̄)`), and `∂ₜP̄(t′, z − y)` is `heatT`. Both are bounded at a
@@ -110,7 +110,7 @@ theorem heatT_eq {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (z - y)).deriv
 
 /-- **The heat equation of `Q`** (9.57), behind the second term of (9.87):
-`∇·ā∇Q(t′, ·, y)(z) = ∂ₜP̄(t′, z − y) − ∇·ā∇²P̄(t′, z − y)m(t′, y)`. Filled gap (c95j). -/
+`∇·ā∇Q(t′, ·, y)(z) = ∂ₜP̄(t′, z − y) − ∇·ā∇²P̄(t′, z − y)m(t′, y)`. Filled gap. -/
 theorem divMulVecGrad_firstMoment {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (G : ℝ → Vec d → Vec d → ℝ) {t' : ℝ} (ht' : 0 < t')
     (y z : Vec d) :
@@ -177,7 +177,7 @@ theorem divMulVecGrad_firstMoment_bounded {A : Mat d} (hsymm : A.transpose = A) 
 
 /-- **(9.87) at one time slice, with the heat equation of `Q` built in**: `abs_integral_le_9_87_slice`
 with `hheat`, the time derivative `∂ₜP̄(t′, z − y)` (`heatT`) and the book's `∇·ā∇²P̄ m` (`heatW`)
-against `P(r, x, ·)` discharged. Filled gap (c95j). -/
+against `P(r, x, ·)` discharged. Filled gap. -/
 theorem abs_integral_le_9_87_heat {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ)
     {A : Mat d} (hsymm : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ)
     (a : CoefficientField d Λ) {G : ℝ → Vec d → Vec d → ℝ}

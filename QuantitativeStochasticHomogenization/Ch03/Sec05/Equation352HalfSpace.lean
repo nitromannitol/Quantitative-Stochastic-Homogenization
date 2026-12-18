@@ -12,10 +12,10 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.Lemma1112Meyers
 import QuantitativeStochasticHomogenization.Ch07.Sec02.DefiningFunction
 
 /-!
-# The estimate (3.52) on half balls (plan gap G7)
+# The estimate (3.52) on half balls
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (AKM 7962-7966): the proof of Theorem 3.38
-"follows closely that of Theorem 3.8". Its Step 1 of the proof of (3.46) (AKM 6054-6067) is the
+Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (p. 117): the proof of Theorem 3.38
+"follows closely that of Theorem 3.8". Its Step 1 of the proof of (3.46) (p. 85) is the
 estimate (3.52): for `q ∈ Ā_k` the solution `u` of the Dirichlet problem with the values of `q`
 satisfies `‖u - q‖_{L̲²(B_r)} ≤ C r^{-δ} ‖q‖_{L̲²(B_r)}`, by Theorem 2.18 after the dilation
 `x ↦ x/ε`. This file proves the analogue on the half balls `E_r = B_r ∩ H_e` used for the half-space
@@ -565,7 +565,7 @@ every `r ≥ X` and every `q ∈ Ā_k`, there is a weak solution `u ∈ H¹(E_r)
 `‖u - q‖_{L̲²(E_r)} ≤ C_k r^{-α(d-s)} ‖q‖_{L̲²(E_r)}`. The exponent, the constants and the scale do
 not depend on `e`.
 
-Filled gap (G7, AKM 6054-6067 and 7962-7966): the print uses (3.52) (Step 1 of the proof of (3.46),
+Filled gap (G7, p. 85 and 7962-7966): the print uses (3.52) (Step 1 of the proof of (3.46),
 "Theorem 2.18 applied to `u_m(r_m ·)`") on balls; the half-space version needed by Exercise 3.39 is
 not printed. It is proved by the same steps as `dirichletApproximation`/`equation_3_52_exponent`
 (Meyers for `ā`, the Dirichlet problem with the values of `q`, Theorem 2.18 after the dilation, the

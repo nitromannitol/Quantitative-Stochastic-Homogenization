@@ -9,14 +9,14 @@ Reduction: the caloric approximation (plan T8, `section_8_3_caloric_approximatio
 hypothesis.
 
 The book gives no proof of Theorem 8.7 beyond "The proof of Theorem 8.7 requires the following
-parabolic version of Lemma 3.4" (AKM 19589); the route is that of Theorem 3.3 ("a consequence of
-Proposition 3.2 and the following lemma", AKM 5529, `theorem_3_3`), with the caloric approximation
+parabolic version of Lemma 3.4" (p. 316); the route is that of Theorem 3.3 ("a consequence of
+Proposition 3.2 and the following lemma", p. 76, `theorem_3_3`), with the caloric approximation
 in place of Proposition 3.2 and Lemma 8.9 (`lemma_8_9_halfCylinder`) in place of Lemma 3.4. As in
 `theorem_3_3`, the random scale is `2 X`, `X` that of the caloric approximation, so that `2X ≤ R`
 holds above the scale. The exponent of Lemma 8.9 is `α(d - s) > 0`, the constant `max C 1`.
 
 Remark 8.8 is Theorem 8.7 followed by the deterministic step `remark_8_8_of_estimate` (AKM
-19517-19588), applied to the restriction to `B_R × (-R², 0)` of a solution on `B_R × (-R², 0]`.
+pp. 315–316), applied to the restriction to `B_R × (-R², 0)` of a solution on `B_R × (-R², 0]`.
 -/
 
 open MeasureTheory Set Filter
@@ -40,7 +40,7 @@ theorem memLp_parabolicCylinder_of_parH1 {R : ℝ}
   rw [← hmeas]
   exact u.memL2
 
-/-- **Theorem 8.7**, (8.22)-(8.24), AKM 19483-19500, given the caloric approximation.
+/-- **Theorem 8.7**, (8.22)-(8.24), pp. 314–315, given the caloric approximation.
 Reduction: the caloric approximation (plan T8) is a hypothesis.
 
 The route of Theorem 3.3 (`theorem_3_3`): the caloric approximation at every scale
@@ -92,12 +92,12 @@ theorem theorem_8_7_of_caloric (h : section_8_3_caloric_approximation_statement)
       (fun z => u.toFun z - ⨍ y in parabolicCylinder d R, u.toFun y) := Real.sqrt_nonneg _
   exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hC4 hR.le) hoscR
 
-/-- **Remark 8.8**, (8.24) and (8.25), AKM 19502-19588, given Theorem 8.7.
+/-- **Remark 8.8**, (8.24) and (8.25), pp. 315–316, given Theorem 8.7.
 Reduction: the caloric approximation (plan T8) is a hypothesis, through
 `theorem_8_7_of_caloric`.
 
 The scale is that of Theorem 8.7. (8.24) is Theorem 8.7 with the larger constant. (8.25) is the
-deterministic step `remark_8_8_of_estimate` (AKM 19517-19588), whose hypothesis (8.24) for a
+deterministic step `remark_8_8_of_estimate` (pp. 315–316), whose hypothesis (8.24) for a
 solution on `B_R × (-R², 0]` is Theorem 8.7 for its restriction to `B_R × (-R², 0)` (same
 function). -/
 theorem remark_8_8_of_theorem_8_7 (h : theorem_8_7_statement) : remark_8_8_statement := by

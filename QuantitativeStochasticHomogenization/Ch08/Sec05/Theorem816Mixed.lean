@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem816
 /-!
 # Theorem 8.16, (8.57): the mixed derivative of the elliptic Green function
 
-Filled gap (AKM 20258-20278: "We prove only (8.55)"): (8.57) on the pattern of the proof of
-(8.53) (AKM 20134-20181). For a.e. `x' ∈ B_r(x)` and each `i`, the function
+Filled gap (pp. 327–328: "We prove only (8.55)"): (8.57) on the pattern of the proof of
+(8.53) (pp. 325–326). For a.e. `x' ∈ B_r(x)` and each `i`, the function
 `y' ↦ ∂_{x_i} G(x', y')` solves the equation off the pole `x'`; (3.17) and Caccioppoli in `y'`
 bound its gradient on `B_{r'}(y)` by its `L²` norm on `B_{3|x-y|/8}(y)`; integrating over
 `x' ∈ B_r(x)` and exchanging the integrals (Tonelli), (8.55) at the poles `y''` bounds the result.
@@ -265,7 +265,7 @@ variable {Λ : ℝ}
 /-- **(8.57) for one pair of balls**, from (8.55) at the poles `y''` (input `h855`): for
 `X(x) ≤ r ≤ ¼|x - y|` and `X(y) ≤ r' ≤ ¼|x - y|`,
 `‖∇_x∇_y G‖_{L̲²(B_r(x) × B_{r'}(y))} ≤ 256 √(4Λ(3/2)^d) CL C₅ (5/8)^{1-d} |x - y|^{-d}`.
-Filled gap (AKM 20258-20278, on the pattern of 20134-20181): for a.e. `x' ∈ B_r(x)`,
+Filled gap (pp. 327–328): for a.e. `x' ∈ B_r(x)`,
 `mixed_section_le` on `B_{3|x-y|/8}(y)`; integration over `x'`, Tonelli, and (8.55) on `B_r(x)`
 at each pole `y'' ∈ B_{3|x-y|/8}(y)` (`|x - y''| ≥ 5|x-y|/8`). The joint measurability of `DDG`
 and of `DG` is used for Tonelli. -/
@@ -497,7 +497,7 @@ theorem mixed_le_of_gradient (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (a : CoefficientFie
 end Mixed
 
 /-- **Theorem 8.16, (8.57)** with the range `r, r' ≤ ¼|x - y|` and the joint measurability of
-`DDG` (ruling 01:30Z) and of `DG` (both proposed in the report; the printed range `½|x - y|`
+`DDG` and of `DG` (the printed range `½|x - y|`
 lets the balls touch, where `∇_x∇_y G ∉ L²`). The constant is
 `256 √(4Λ(3/2)^d) CL C₅ (5/8)^{1-d}`, with `C₅` the constant of (8.55). -/
 theorem theorem_8_16_mixed (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)

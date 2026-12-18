@@ -7,13 +7,13 @@ import QuantitativeStochasticHomogenization.AppE.GreenUniqueness
 # Corollary 9.13 from Theorem 9.12, the case `d > 2`, and lemmas shared with `d = 2`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Corollary 9.13, AKM.txt 22937–22948. The book prints no proof; its only words are (22937–22938):
+Corollary 9.13, p. 370. The book prints no proof; its only words are:
 
 "In view of (8.49) and (8.50), Theorem 9.12 implies the following quantitative homogenization
 result for the elliptic Green function G."
 
 For `d > 2`, (8.49) is `G(x, y) = ∫_0^∞ P(t, x, y) dt` (`ellipticGreenOf`). Write `r = |x − y| ≥ 1`
-and fix `α = 1/(2Λ) ∈ (0, Λ⁻¹)`. Library FILL of the implication:
+and fix `α = 1/(2Λ) ∈ (0, Λ⁻¹)`. Library filled gap of the implication:
 * the Gaussian bound (E.7) of Proposition E.1 for `P` (through the uniqueness of the Green function)
   and the Gaussian bound of `P̄` (uniform in `ā`, from `1 ≤ ā ≤ Λ`) make both time integrals
   finite, so `G(x, y) − Ḡ(x − y) = ∫_0^∞ (P − P̄)(t, x, y) dt`;
@@ -38,7 +38,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **The `d > 2` branch of Corollary 9.13** (9.52), AKM.txt 22939–22948, stated for `3 ≤ d`
+/-- **The `d > 2` branch of Corollary 9.13** (9.52), p. 370, stated for `3 ≤ d`
 (the branch `if 2 < d` of `corollary_9_13_statement`). -/
 def corollary_9_13_three_le_statement : Prop :=
   ∀ d : ℕ, 3 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ C : ℝ,
@@ -382,7 +382,7 @@ open Corollary913
 /-! ## The case `d > 2` -/
 
 /-- **Corollary 9.13 for `d > 2`**, from Theorem 9.12, Proposition E.1 and the uniqueness of the
-parabolic Green function (library FILL of AKM.txt 22937–22938, see the module docstring). -/
+parabolic Green function (library filled gap of p. 370, see the module docstring). -/
 theorem corollary_9_13_three_le_of_unique (h912 : theorem_9_12_statement)
     (hE1 : ∀ d : ℕ, 3 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → propositionE1_statement d Λ)
     (huniq : ∀ (d : ℕ) (Λ : ℝ), parabolicGreenFunction_unique_statement d Λ) :
@@ -528,7 +528,7 @@ theorem corollary_9_13_three_le_of_unique (h912 : theorem_9_12_statement)
     _ = _ := by ring
 
 /-- **Corollary 9.13 for `d > 2` from Theorem 9.12** (and Proposition E.1, for the Gaussian
-bound (E.7) of the Green function at small times), AKM.txt 22937–22948; the uniqueness of the
+bound (E.7) of the Green function at small times), p. 370; the uniqueness of the
 parabolic Green function is `parabolicGreenFunction_unique`. -/
 theorem corollary_9_13_of_three_le (h912 : theorem_9_12_statement)
     (hE1 : ∀ d : ℕ, 3 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → propositionE1_statement d Λ) :

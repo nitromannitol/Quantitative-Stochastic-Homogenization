@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec01.Lemma22
 # (2.43): the mean gradient of the maximizer of `J(U, p, q)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, (2.43) before its expectation: for a bounded open convex nonempty `U` and every
+Section 2.2, (2.43) before its expectation: for a bounded Lipschitz domain `U` and every
 maximizer `v(·, U, p, q)` of (2.9), `⨍_U ∇v(·, U, p, q) = a*⁻¹(U) q - p`
 (`IsDefectMaximizer.setAverage_grad_eq`). As in the book, `(p, q) ↦ v(·, U, p, q)` is linear
 (`IsDefectMaximizer.linearCombination`), `⨍_U ∇v(·, U, 0, q) = a*⁻¹(U) q` by (2.14), and
@@ -23,23 +23,22 @@ variable {d : ℕ} {Λ : ℝ}
 open BaseExponent
 
 /-- **(2.43)**: `⨍_U ∇v(·, U, p, q) = a*⁻¹(U) q - p` for every maximizer `v(·, U, p, q)` of (2.9). -/
-theorem IsDefectMaximizer.setAverage_grad_eq [NeZero d] {a : CoefficientField d Λ}
-    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-    (hne : U.Nonempty) {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+theorem IsDefectMaximizer.setAverage_grad_eq_of_isLipschitzDomain [NeZero d] {a : CoefficientField d Λ}
+    {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hmax : IsDefectMaximizer a U p q v g) :
     (fun i => ⨍ x in U, g x i) = (coarseDualInvMatrix a U).mulVec q - p := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
   have hV : volume.real U ≠ 0 := (ENNReal.toReal_pos hU0 hU).ne'
   -- the maximizer for `(0, q)`
-  obtain ⟨v₀, g₀, h₀⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 q
-  have e₀ := coarseDualInvMatrix_mulVec_eq a hUo hUb hUc hne h₀
+  obtain ⟨v₀, g₀, h₀⟩ := exists_isDefectMaximizer a hUL hUb 0 q
+  have e₀ := coarseDualInvMatrix_mulVec_eq a hUL hUb h₀
   -- the maximizer for `(p, 0)`
   obtain ⟨u, gD, hD⟩ := exists_isDirichletMinimizer a hUb hU0 p
-  have h₁ := (lemma_2_1 a hUo hUb hUc hne p 0).2.2 _ _ u gD
-    (isDualMaximizer_zero a hUo hUb hne) hD
-  have hsum := h₁.linearCombination hUo hUb hUc hne h₀ 1 1
+  have h₁ := (lemma_2_1 a hUL hUb p 0).2.2 _ _ u gD
+    (isDualMaximizer_zero a hUL.1 hUb hUL.2.1.nonempty) hD
+  have hsum := h₁.linearCombination hUL hUb h₀ 1 1
   have hpq : (1 : ℝ) • p + (1 : ℝ) • (0 : Vec d) = p := by simp
   have hqq : (1 : ℝ) • (0 : Vec d) + (1 : ℝ) • q = q := by simp
   rw [hpq, hqq] at hsum
@@ -64,5 +63,13 @@ theorem IsDefectMaximizer.setAverage_grad_eq [NeZero d] {a : CoefficientField d 
     smul_eq_mul, measureReal_restrict_apply_univ]
   field_simp
   ring
+
+/-- The same average identity for a bounded open convex nonempty set. -/
+theorem IsDefectMaximizer.setAverage_grad_eq [NeZero d] {a : CoefficientField d Λ}
+    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
+    (hne : U.Nonempty) {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+    (hmax : IsDefectMaximizer a U p q v g) :
+    (fun i => ⨍ x in U, g x i) = (coarseDualInvMatrix a U).mulVec q - p :=
+  hmax.setAverage_grad_eq_of_isLipschitzDomain (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb
 
 end QSH

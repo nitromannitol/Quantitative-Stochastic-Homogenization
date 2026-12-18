@@ -4,21 +4,21 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.GreenInputs
 /-!
 # Lemma 8.25, (8.87): Steps 2 and 3 from the integrated energy inequality (8.88)
 
-Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.25 (AKM.txt 20973–21117). With
+Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.25 (pp. 338–340). With
 `w = H - Q - v` (8.85), `F`, `f` of Lemma 8.24 and `ψ` a weight:
 
-* Step 1 (20983–21032), (8.88):
+* Step 1, (8.88):
   `½∂ₜ(w²ψ²) + (ε/2)ψ²a∇w·∇w ≤ -∇·(wψ²(a∇w + F)) + w²(|∇ψ|²/(1 - 2ε) + ψ∂ₜψ + εψ²/t)
     + (2/ε)ψ²(|F|² + t|f|²)`.
   Its integral over `ℝ^d × (s, t)`, with `w(s, ·) = 0` (8.86), is the hypothesis
   `IsIntegratedRemainderEnergy` below: `∫ w(t)²ψ(t)² ≤ ∫_s^t ∫ (2w²[ψ] + (4/ε)ψ²(|F|² + τ|f|²))`,
   where `[ψ] = Λ|∇ψ|²/(1 - 2ε) + ψ∂ₜψ + εψ²/τ` (`energyBracket`; the factor `Λ` comes from
   `a∇ψ·∇ψ ≤ Λ|∇ψ|²` in the first Young inequality of the print).
-* Step 2 (21033–21067), (8.89): with `ψ = 1`, `ρ(t) = ∫ w²(t)` satisfies
+* Step 2, (8.89): with `ψ = 1`, `ρ(t) = ∫ w²(t)` satisfies
   `ρ(t) ≤ ∫_s^t (2ε/τ) ρ + (4/ε) ∫_s^t ∫ (|F|² + τ|f|²)`; (8.84) bounds the last term by
   `C s^{-d/2-θ}`, and Grönwall's inequality gives `ρ(t) ≤ C s^{-d/2-θ} (t/s)^{2ε}`
   (`remainder_sq_integral_le`, with `le_mul_div_rpow_of_le_add_integral`).
-* Step 3 (21068–21117): with `ψ = exp(α|x - y|²/(4t))`, the bracket is
+* Step 3: with `ψ = exp(α|x - y|²/(4t))`, the bracket is
   `(ψ²/t)((Λα²/(1 - 2ε) - α)|x - y|²/(4t) + ε) ≤ C/t` for `ε ≤ (1 - Λα)/4`
   (`energyBracket_remainderWeight`, `energyBracket_remainderWeight_le`); integrating in time with
   (8.84) and (8.89) gives (8.87) (`remainder_weighted_sq_integral_le`).
@@ -26,12 +26,12 @@ Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.25 (AKM.txt 20973–21117). Wi
 The factor `2` of `½∂ₜ` is kept: `ψ = 1` gives the rate `2ε/t` (the print writes `ε/t`), hence the
 bound `(t/s)^{2ε}` for `ρ = ‖w‖²`, that is `(t/s)^ε` for `‖w‖`, as in (8.89).
 
-Filled gap (ruling E9): Step 3 needs `ε ≤ ε₀ = (1 - Λα)/4`; for `ε ∈ (ε₀, 1/2]`, (8.87) follows
+Filled gap: Step 3 needs `ε ≤ ε₀ = (1 - Λα)/4`; for `ε ∈ (ε₀, 1/2]`, (8.87) follows
 from the case `ε₁ = min ε ε₀` because `(t/s)^{ε₁} ≤ (t/s)^ε` for `t > s`
 (`remainder_bound_of_energy`).
 
 `lemma_8_25_of_energy` is (8.87) for `w` from two inputs taken as hypotheses:
-* (8.84), in the form of the second part of `lemma_8_24_statement` (task G7, not merged);
+* (8.84), in the form of the second part of `lemma_8_24_statement`;
 * the integrated (8.88) for `w` with `ψ = 1` and with the Gaussian weight, together with the
   continuity of `t ↦ ‖w(t)‖²_{L²}` on `(s, ∞)` (next step: the weak equation (8.86) for `w` and
   the energy inequality on `ℝ^d`, module `Lemma825Energy`).
@@ -103,7 +103,7 @@ theorem integral_div_rpow_div_le {s t κ : ℝ} (hs : 0 < s) (hst : s ≤ t) (h�
 
 /-! ## Grönwall's inequality in integral form -/
 
-/-- **Grönwall's inequality** with the kernel `κ/τ` (Step 2 of Lemma 8.25, AKM 21063–21067): if
+/-- **Grönwall's inequality** with the kernel `κ/τ` (Step 2 of Lemma 8.25, p. 340): if
 `ρ(t) ≤ B + ∫_s^t (κ/τ) ρ(τ) dτ` for every `t > s`, then `ρ(t) ≤ B (t/s)^κ`. -/
 theorem le_mul_div_rpow_of_le_add_integral {ρ : ℝ → ℝ} {s κ B : ℝ} (hs : 0 < s) (hκ : 0 ≤ κ)
     (hρc : ContinuousOn ρ (Ioi s)) (hρi : ∀ t, s < t → IntervalIntegrable ρ volume s t)
@@ -220,7 +220,7 @@ theorem hasDerivAt_remainderWeight_time (β : ℝ) (y x : Vec d) {t : ℝ} (ht :
   rw [show β * euclideanSq (x - y) / (4 * t) = β * euclideanSq (x - y) / 4 * t⁻¹ by ring]
   ring
 
-/-- **The bracket for the Gaussian weight** (Step 3, AKM 21072–21076, "by a direct
+/-- **The bracket for the Gaussian weight** (Step 3, p. 340, "by a direct
 computation"): `[ψ] = (ψ²/t)((Λβ²/(1 - 2ε) - β)|x - y|²/(4t) + ε)`. -/
 theorem energyBracket_remainderWeight (Λ ε β : ℝ) (y : Vec d) {t : ℝ} (ht : 0 < t)
     (x : Vec d) :
@@ -234,7 +234,7 @@ theorem energyBracket_remainderWeight (Λ ε β : ℝ) (y : Vec d) {t : ℝ} (ht
   rw [hg, (hasDerivAt_remainderWeight_time β y x ht.ne').deriv]
   ring
 
-/-- **The bracket of Step 3 is at most `M/t`** (AKM 21070–21076; ruling E9): for `0 ≤ α`,
+/-- **The bracket of Step 3 is at most `M/t`** (p. 340): for `0 ≤ α`,
 `0 ≤ Λ` and `0 < ε ≤ (1 - Λα)/4` (so `Λα < 1`), the coefficient of `|x - y|²/(4t)` is at most
 `-α(1 - Λα)/(1 + Λα) ≤ 0`, and `[ψ] ≤ M/t` with `M = ε exp(2ε(1 + Λα)/(1 - Λα))`. -/
 theorem energyBracket_remainderWeight_le {Λ α ε : ℝ} (hΛ : 0 ≤ Λ) (hα : 0 ≤ α)
@@ -302,7 +302,7 @@ def energyRate (Λ ε : ℝ) (W G ψ : ℝ → Vec d → ℝ) (τ : ℝ) (x : Ve
   2 * (W τ x ^ 2 * energyBracket Λ ε ψ τ x) + 4 / ε * (ψ τ x ^ 2 * G τ x)
 
 /-- **The integrated (8.88)** for `W` on `(s, ∞) × ℝ^d` with `W(s, ·) = 0` and the weight `ψ`
-(AKM 20983–20994, twice (8.88) integrated over `ℝ^d × (s, t)`; the divergence integrates to `0`
+(p. 338, twice (8.88) integrated over `ℝ^d × (s, t)`; the divergence integrates to `0`
 and `(ε/2)ψ²a∇w·∇w ≥ 0` is dropped), with the existence of every integral:
 `∫ W(t)²ψ(t)² ≤ ∫_s^t ∫ (2W²[ψ] + (4/ε)ψ²G)`. -/
 def IsIntegratedRemainderEnergy (Λ ε : ℝ) (W G ψ : ℝ → Vec d → ℝ) (s : ℝ) : Prop :=
@@ -321,7 +321,7 @@ private theorem integrable_sq_of_energy_zero {Λ ε s : ℝ} {W G : ℝ → Vec 
 
 /-! ## Step 2: the diagonal estimate (8.89) -/
 
-/-- **Step 2 of Lemma 8.25**, (8.89) squared (AKM 21033–21067): with `ψ = 1` in the integrated
+/-- **Step 2 of Lemma 8.25**, (8.89) squared (pp. 339–340): with `ψ = 1` in the integrated
 (8.88), `∫ G(τ) ≤ A τ^{-d/2-1-θ}` (from (8.84)) and Grönwall's inequality,
 `∫ W(t)² ≤ (4/ε) A (s^{-p}/p) (t/s)^{2ε}` with `p = d/2 + θ`. -/
 theorem remainder_sq_integral_le {Λ ε θ A s : ℝ} (hε0 : 0 < ε) (hθ : 0 < θ) (hA : 0 ≤ A)
@@ -385,7 +385,7 @@ theorem remainder_sq_integral_le {Λ ε θ A s : ℝ} (hε0 : 0 < ε) (hθ : 0 <
 
 /-! ## Step 3: the off-diagonal estimate -/
 
-/-- **Step 3 of Lemma 8.25** (AKM 21068–21117): with the Gaussian weight `ψ` in the integrated
+/-- **Step 3 of Lemma 8.25** (p. 340): with the Gaussian weight `ψ` in the integrated
 (8.88), the bracket bound `[ψ] ≤ M/τ`, (8.89) in the form `∫ W(τ)² ≤ B (τ/s)^{2ε}` and (8.84) in
 the form `∫ ψ²G ≤ A τ^{-d/2-1-θ}`,
 `∫ W(t)²ψ(t)² ≤ 2MB (t/s)^{2ε}/(2ε) + (4/ε) A s^{-p}/p`. -/
@@ -476,12 +476,12 @@ private theorem eLpNorm_le_ofReal_of_integral_sq_le_l825 {f : Vec d → ℝ} (hf
     _ = B := by rw [show (2 : ℝ)⁻¹ = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow, Real.sqrt_sq hB]
 
 /-- **(8.87) from the integrated (8.88)** (Steps 2 and 3 of Lemma 8.25, with the monotonicity in
-`ε` of ruling E9). For `Λ > 0`, `α ∈ [0, Λ⁻¹)`, `ε > 0`, `θ > 0` and `A ≥ 0` there is `C` such
+`ε`). For `Λ > 0`, `α ∈ [0, Λ⁻¹)`, `ε > 0`, `θ > 0` and `A ≥ 0` there is `C` such
 that, for `W`, `G ≥ 0` with `∫ ψ_α²G(τ) ≤ A τ^{-d/2-1-θ}` for `τ > s`, `τ ↦ ∫ W(τ)²` continuous
 on `(s, ∞)`, and the integrated (8.88) for every `ε' ∈ (0, 1/2)` with `ψ = 1` and `ψ = ψ_α`:
 `‖W(t) ψ_α(t)‖_{L²} ≤ C s^{-d/4-θ/2} (t/s)^ε` for `t > s`.
 
-Filled gap (ruling E9): Steps 2 and 3 are applied with `ε₁ = min ε ((1 - Λα)/4)`, and
+Filled gap: Steps 2 and 3 are applied with `ε₁ = min ε ((1 - Λα)/4)`, and
 `(t/s)^{ε₁} ≤ (t/s)^ε` for `t > s`. -/
 theorem remainder_bound_of_energy {Λ α ε θ A : ℝ} (hΛ : 0 < Λ) (hα0 : 0 ≤ α) (hαΛ : α < Λ⁻¹)
     (hε0 : 0 < ε) (hθ : 0 < θ) (hA : 0 ≤ A) :
@@ -655,7 +655,7 @@ theorem integral_weight_sq_mul_greenSourceEnergy_le {Λ : ℝ} {a : CoefficientF
   simp only [hg, remainderWeight, greenSourceEnergy]
   exact sq_mul_add_le_l825 (EnergyE4.euclideanSq_nonneg' _) ht.le
 
-/-- **Lemma 8.25, (8.87), from (8.84) and the integrated (8.88)** (AKM 20973–21117). For
+/-- **Lemma 8.25, (8.87), from (8.84) and the integrated (8.88)** (pp. 338–340). For
 `θ > 0`, `α ∈ [0, Λ⁻¹)`, `ε > 0` and the constant `C₈₄ > 0` of (8.84) there is `C` such that,
 for `a`, `aBar`, `cd`, `P`, `y`, a scale `X ≥ 1` above which (8.84) holds with `C₈₄` (the second
 part of `lemma_8_24_statement`), `s ≥ X²`, if `w = greenExpansionRemainder` satisfies the

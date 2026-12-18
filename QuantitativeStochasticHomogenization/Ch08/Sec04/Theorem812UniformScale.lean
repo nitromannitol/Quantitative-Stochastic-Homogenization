@@ -3,13 +3,13 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Theorem83Proved
 /-!
 # Theorem 8.12 with one exponent and one random scale for every `k`
 
-ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 8.12): the printed prefactor
-`H^{d/2}` of the proof of Theorem 3.8 (AKM 5984-5988), whose proof Theorem 8.12 repeats with
-cylinders (AKM 19812-19814), is too small because the right-hand sides change scale too; with
+Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 8.12): the printed prefactor
+`H^{d/2}` of the proof of Theorem 3.8 (p. 83), whose proof Theorem 8.12 repeats with
+cylinders (p. 320), is too small because the right-hand sides change scale too; with
 cylinders `|Q_r| ∝ r^{d+2}`, and the factors are `H^{(d+2)/2+k}` for `(i)_k`, `(ii)_k` and
-`H^{(d+2)/2+k+1}` for `(iii)_k`. The constants are `C(s, k, d, Λ)` (erratum qa-145).
+`H^{(d+2)/2+k+1}` for `(iii)_k`. The constants are `C(s, k, d, Λ)`.
 
-Armstrong–Kuusi–Mourrat, Theorem 8.12 (AKM 19785-19814), as printed: one exponent `δ(s, d, Λ)`
+Armstrong–Kuusi–Mourrat, Theorem 8.12 (pp. 319–320), as printed: one exponent `δ(s, d, Λ)`
 and one random scale `X_s ≤ O_s(C(s, d, Λ))` for every `k` (`theorem_8_12`).
 
 The proof is the book's (that of Theorem 3.8 with cylinders, as in `theorem_3_8_uniform`). The
@@ -19,7 +19,7 @@ random scale `X_s` is the maximum of the scales of Theorem 8.7 (the base case), 
 `r₀ = H(k) ∨ X_s`, (3.43), the implications (3.46)-(3.49) are run by induction on `k` with the
 deterministic forms `caloricImplication346_holds`, `caloric_implication_347`,
 `caloric_implication_348` and `caloric_implication_349`; the thresholds `H(k)` and the constants
-are chosen before the law. Below `H(k)` the constants are enlarged (AKM 5984-5988: "if `X_s ≤ H`,
+are chosen before the law. Below `H(k)` the constants are enlarged (p. 83: "if `X_s ≤ H`,
 we may simply enlarge the constant in each statement"): by `H^{(d+2)/2} C_g H^k` for `(i)_k` and
 `(ii)_k` (`enlarge_poly_cyl`), and by `H^{(d+2)/2} H^{k+1}` for `(iii)_k`, with `φ = 0` when
 `R < H` and the estimate at `r' = H` when `r < H ≤ R` (`enlarge_iii_cyl`).
@@ -103,8 +103,8 @@ private theorem level_zero_cyl {a : CoefficientField d Λ} (A : Mat d) {X₀ X C
   have h0 : 0 ≤ X₀ := by linarith
   exact ⟨ci_mono h1 h0 hX le_rfl, cii_mono h2 h0 hX le_rfl, ciiip_mono h3 h0 hX le_rfl⟩
 
-/-- ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 8.12): the printed prefactor
-`H^{d/2}` (AKM 5984-5988) is too small because the right-hand sides change scale too; with
+/-- Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 8.12): the printed prefactor
+`H^{d/2}` (p. 83) is too small because the right-hand sides change scale too; with
 cylinders the factors are `H^{(d+2)/2+k}` for `(i)` and `(ii)` and `H^{(d+2)/2+k+1}` for `(iii)`.
 
 **Enlarging the constant below `H`, for `(i)_k` and `(ii)_k`**, with cylinders: an estimate
@@ -177,8 +177,8 @@ private theorem enlarge_poly_cyl {k : ℕ} {u p : Vec d × ℝ → ℝ} {X H C �
           mul_le_mul_of_nonneg_right (by linarith) hM
       _ = _ := by ring
 
-/-- ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 8.12): the printed prefactor
-`H^{d/2}` (AKM 5984-5988) is too small because the right-hand sides change scale too; with
+/-- Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 8.12): the printed prefactor
+`H^{d/2}` (p. 83) is too small because the right-hand sides change scale too; with
 cylinders the factors are `H^{(d+2)/2+k}` for `(i)` and `(ii)` and `H^{(d+2)/2+k+1}` for `(iii)`.
 
 **Enlarging the constant below `H`, for `(iii)_k`**, with cylinders: `(iii)_k` above `X ∨ H` gives
@@ -418,8 +418,8 @@ private theorem key3_t812 (hd0 : 0 < d) (hΛ : 1 < Λ) {C₀ δ γ : ℝ} {θ C5
     (ciiip_mono hIII hm0 hm le_rfl) (ci_mono hI hm0 hm le_rfl) (cii_mono hII hm0 hm le_rfl)
     R hR u hu
 
-/-- **Theorem 8.12 with one exponent and one random scale** (AKM 19785-19814), the printed form
-`theorem_8_12_statement` (erratum qa-145: the constants depend on `s`): for `d ≥ 2`, `Λ > 1` and
+/-- **Theorem 8.12 with one exponent and one random scale** (pp. 319–320), the printed form
+`theorem_8_12_statement` (erratum E-T38c-enlarge: the constants depend on `s`): for `d ≥ 2`, `Λ > 1` and
 `s ∈ (0, d)` there are `δ(s, d, Λ) ∈ (0, ½]`, constants `C(s, k, d, Λ)` for every `k` and
 `C(s, d, Λ)`, all chosen before the law, and, for every law satisfying the assumptions, one random
 scale `X_s ≥ 1` with `X_s ≤ O_s(C(s, d, Λ))` such that, almost surely, `(i)_k`, `(ii)_k` and

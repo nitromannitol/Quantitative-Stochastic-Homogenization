@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.ResidualRepresentative
 /-!
 # Section 8.2: the triangle inequality of the residual norm
 
-Armstrong–Kuusi–Mourrat, Section 8.2, proof of Lemma 8.5, the time derivative (AKM 19346-19351):
+Armstrong–Kuusi–Mourrat, Section 8.2, proof of Lemma 8.5, the time derivative (p. 312):
 `‖∂ₜz‖ ≤ ‖(∂ₜ - ∇·a^ε∇)z‖ + ‖∇·a^ε∇z‖` in `L²(I; H⁻¹(U))`, and
 `‖(∂ₜ - ∇·a^ε∇)z‖ = ‖(∂ₜ - ∇·a^ε∇)w^ε‖` for `z = u^ε - w^ε` by the equation of `u^ε`.
 
@@ -186,7 +186,7 @@ theorem timeNegativeSobolevNorm_add_le {I : Set ℝ} {U : Set (Vec d)} {X F : Ve
         exact add_le_add hth le_rfl
 
 /-- Filled gap (the triangle inequality of the norm of `L²(I; H⁻¹(U))`, used without comment at
-AKM 19349). **The triangle inequality of the residual norm**:
+p. 312). **The triangle inequality of the residual norm**:
 `‖∂ₜv - ∇·Φ‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖∇·X‖_{L̲²(I; H̲⁻¹(U))} + ‖∂ₜv - ∇·(Φ + X)‖_{L̲²(I; H̲⁻¹(U))}`,
 with a measurable bound `h(t)` of `‖∇·X(·, t)‖_{H̲⁻¹(U)}`: a field `F` admissible for `(v, Φ + X)`
 gives the field `X + F` admissible for `(v, Φ)` (admissible fields add), and
@@ -214,7 +214,7 @@ theorem parabolicResidualNorm_le_add_timeMeanL2 {U : Set (Vec d)} {I : Set ℝ}
   rw [ENNReal.add_iInf]
   exact le_iInf (key F)
 
-/-- Filled gap (AKM 19349). **The triangle inequality of the residual norm with `X ∈ L²`**:
+/-- Filled gap (p. 312). **The triangle inequality of the residual norm with `X ∈ L²`**:
 `‖∂ₜv - ∇·Φ‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖X‖_{L̲²(U × I)} + ‖∂ₜv - ∇·(Φ + X)‖_{L̲²(I; H̲⁻¹(U))}`, from
 `parabolicResidualNorm_le_add_timeMeanL2` with the bound
 `‖∇·X(·, t)‖_{H̲⁻¹(U)} ≤ ‖X(·, t)‖_{L̲²(U)}` at almost every time (`negativeSobolevOneNorm_two_zero_le`) and Fubini
@@ -288,7 +288,7 @@ private theorem parabolicResidualNorm_sub_le {U : Set (Vec d)} {I : Set ℝ}
   rw [e] at h
   exact (parabolicResidualNorm_le h).trans (timeNegativeSobolevNorm_neg I U F).le
 
-/-- Filled gap (AKM 19349-19350, "the residual of `z` is minus that of `w^ε`"). **The residual
+/-- Filled gap (p. 312, "the residual of `z` is minus that of `w^ε`"). **The residual
 of a difference**: if `∂ₜu = ∇·G` weakly in `I × U`, then
 `‖∂ₜ(u - w) - ∇·(G - Ψ)‖_{L̲²(I; H̲⁻¹(U))} = ‖∂ₜw - ∇·Ψ‖_{L̲²(I; H̲⁻¹(U))}`: an admissible field of
 either side, negated, is admissible for the other (`hasTimeDerivativeDivergence_sub`), with the

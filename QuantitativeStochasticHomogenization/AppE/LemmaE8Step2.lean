@@ -3,12 +3,12 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Region
 /-!
 # Appendix E: Lemma E.8, Step 2 — the bound (E.30)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, Step 2 (AKM.txt 30677-30690): "By (E.35) and the
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, Step 2 (p. 508): "By (E.35) and the
 pointwise convergence, we obtain (E.36) ... Replacing α with α' := ½(α + Λ⁻¹) above, we can find a
 small enough ε(α, Λ) > 0 such that ‖u‖_{L²((t−εt,t)×B_{(εt)^{1/2}})} ⩽ C t^{-d/2} exp(−α|x−y|²/4t).
 Now, the L^∞–L² estimate provided by Proposition E.3 implies (E.30)."
 
-FORM (forced by `propositionE3_balls_statement`): the print applies the interior
+Difference of form (`propositionE3_balls_statement`): the print applies the interior
 L∞–L² estimate of E.3 to the limit u (ψ = cutoff·u); the Lean ball form admits only smooth data
 supported in the ball, so the same estimate is applied to u_δ (data vanishing on Q_2r), uniformly
 in δ² ≤ ηt, and passed to the pointwise limit.
@@ -28,7 +28,7 @@ namespace E8
 
 variable {d : ℕ}
 
-/-- **Convexity** (AKM.txt 30710-30713): if `X ⩽ p + q` (all `⩾ 0`) and `0 < a < 1`, then
+/-- **Convexity** (p. 509): if `X ⩽ p + q` (all `⩾ 0`) and `0 < a < 1`, then
 `a X² ⩽ p² + a/(1 − a) q²`. -/
 theorem sq_le_convex {p q X a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) (hX : 0 ≤ X) (h : X ≤ p + q) :
     a * X ^ 2 ≤ p ^ 2 + a / (1 - a) * q ^ 2 := by
@@ -171,7 +171,7 @@ theorem slice_le_E30 {δ α α' C' η η' t τ r : ℝ} (hα : 0 < α) (hα' : 0
         · rw [ENNReal.ofReal_of_nonpos (not_le.1 hC).le]
           simp
 
-/-- **(E.30) for `u_δ`, uniformly in `δ² ⩽ ηt`** (AKM.txt 30681-30690; difference of form, see the
+/-- **(E.30) for `u_δ`, uniformly in `δ² ⩽ ηt`** (p. 508; difference of form, see the
 module docstring): `|u_δ(t, x)| ⩽ K t^{-d/2} exp(−α|x|²/(4t))` for the continuous representative, with
 `K, η` depending on `d, Λ, α, α'` and the constants of Proposition E.3 and (E.35) only. -/
 theorem uDelta_E30 {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_balls_inner d Λ γ₃ CE)
@@ -353,8 +353,8 @@ theorem uDelta_E30 {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_
   rw [hkey] at hsq
   exact (pow_le_pow_iff_left₀ (abs_nonneg _) (by positivity) two_ne_zero).1 hsq
 
-/-- **(E.30) passes to the limit** (AKM.txt 30681-30690).
-FORM (forced by `propositionE3_balls_statement`): the print applies the interior
+/-- **(E.30) passes to the limit** (p. 508).
+Difference of form (`propositionE3_balls_statement`): the print applies the interior
 L∞–L² estimate of E.3 to the limit u (ψ = cutoff·u); the Lean ball form admits only smooth data
 supported in the ball, so the same estimate is applied to u_δ (data vanishing on Q_2r), uniformly
 in δ² ≤ ηt, and passed to the pointwise limit. -/
@@ -526,7 +526,7 @@ theorem uDelta_rep_nonneg {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ�
     (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hs2) hpos hzW
 
 /-- **(E.27) `u ⩾ 0`** for the locally uniform limit of the representatives of `u_δ ⩾ 0`
-(AKM.txt 30603-30660: the book gets `u ⩾ 0` from `u_δ ⩾ 0` in the limit). -/
+(pp. 507–508: the book gets `u ⩾ 0` from `u_δ ⩾ 0` in the limit). -/
 theorem limit_nonneg {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ₃)
     (hC : propositionE3_balls_inner d Λ γ₃ CE) {α C : ℝ} (hα : 0 < α) (δs : ℕ → ℝ)
     (hδs : ∀ k, 0 < δs k) (hlim : Tendsto δs atTop (𝓝 0)) (a : CoefficientField d Λ)

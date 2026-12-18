@@ -99,14 +99,13 @@ end GeneralCoefficientField
 
 /-- **The block matrix of (10.19)**: for a matrix `a` with invertible symmetric part, the block
 pairing `(p', q')·A (p, q)` with `A = [[s - m s⁻¹ m, m s⁻¹], [-s⁻¹ m, s⁻¹]]` (the library's
-`blockMatrixField`, written with `k = m` and `kᵀ = -m`) is `representativePairing a p' q' p q`. -/
-theorem blockVecDot_blockMatrixField {D : _root_.Homogenization.Book.Ch02.Domain d}
-    (a : GeneralCoefficientField d Λ) (x p' q' p q : Vec d) :
+`blockMatrixOfCoeff`, written with `k = m` and `kᵀ = -m`) is `representativePairing a p' q' p q`. -/
+theorem blockVecDot_blockMatrixOfCoeff (a : GeneralCoefficientField d Λ) (x p' q' p q : Vec d) :
     _root_.Homogenization.blockVecDot (p', q')
         (_root_.Homogenization.blockMatVecMul
-          (_root_.Homogenization.Book.Ch02.blockMatrixField (a.toCGCoeffOn D) x) (p, q)) =
+          (_root_.Homogenization.blockMatrixOfCoeff (a x)) (p, q)) =
       representativePairing (a x) p' q' p q := by
-  simp only [_root_.Homogenization.Book.Ch02.blockMatrixField, a.toCGCoeffOn_apply,
+  simp only [_root_.Homogenization.blockMatrixOfCoeff,
     GeneralCoefficientField.symmPart_eq, GeneralCoefficientField.skewPart_eq,
     _root_.Homogenization.blockVecDot, _root_.Homogenization.blockMatVecMul,
     representativePairing]
@@ -138,5 +137,15 @@ theorem blockVecDot_blockMatrixField {D : _root_.Homogenization.Book.Ch02.Domain
     rw [htr, hmT, Matrix.neg_mulVec, dotProduct_neg]
   rw [h1, h2]
   ring
+
+/-- The block pairing of the library's `blockMatrixField` on a domain `D` (a special case of
+`blockVecDot_blockMatrixOfCoeff`). -/
+theorem blockVecDot_blockMatrixField {D : _root_.Homogenization.Book.Ch02.Domain d}
+    (a : GeneralCoefficientField d Λ) (x p' q' p q : Vec d) :
+    _root_.Homogenization.blockVecDot (p', q')
+        (_root_.Homogenization.blockMatVecMul
+          (_root_.Homogenization.Book.Ch02.blockMatrixField (a.toCGCoeffOn D) x) (p, q)) =
+      representativePairing (a x) p' q' p q :=
+  blockVecDot_blockMatrixOfCoeff a x p' q' p q
 
 end QSH

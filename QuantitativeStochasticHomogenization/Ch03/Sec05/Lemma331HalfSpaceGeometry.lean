@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma330
 # Lemma 3.31 at the half space: the geometry of `H_e`
 
 Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 at `U = H_e` (`lemma_3_31_half_space_statement`,
-AKM 7650-7688 with `U = H_e`, AKM 7815). Elementary facts on `H_e = {x · e > 0}` for a unit
+pp. 111–112 with `U = H_e`, p. 114). Elementary facts on `H_e = {x · e > 0}` for a unit
 vector `e`: it is open and convex, `∂H_e = {x · e = 0}` contains `0`, it is invariant under
 `x ↦ t x` (`t > 0`), and it is a `C^{1,1}` domain in the sense of Definition B.1
 (`IsCkAlphaDomain`), with one chart: the rotation of `exists_householder_of_unit` and the graph

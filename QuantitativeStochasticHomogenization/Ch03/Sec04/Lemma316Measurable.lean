@@ -4,10 +4,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 # Lemma 3.16: the jointly measurable version of the correctors
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Definitions 3.14-3.15 and Lemma 3.16 (AKM 6900-6969).
+Definitions 3.14-3.15 and Lemma 3.16 (pp. 98–100).
 
-FILL (joint measurability, lc-chk3 qa-228 item 1). Filled gap: B × F-measurability of
-Definition 3.14, asserted in Lemma 3.16 (AKM 6929-6933), not proved in the print.
+Filled gap: B × F-measurability of
+Definition 3.14, asserted in Lemma 3.16 (p. 99), not proved in the print.
 
 The printed corrector of slope `e` is fixed, for each coefficient field `a`, by step S3 of the proof
 of Lemma 3.16: `e + ∇φ_e` is the gradient of the element of `A₁` whose difference with `e·x` is
@@ -49,7 +49,7 @@ def HarmonicA1.SublinearFrom {Λ : ℝ} {a : CoefficientField d Λ} (w : Harmoni
   Tendsto (fun R : ℝ => R⁻¹ * Real.sqrt (⨍ x in ball 0 R, (w.potential x - dot e x) ^ 2))
     atTop (𝓝 0)
 
-/-- (fill) An analytic set in a Polish Borel space is null measurable for every finite measure:
+/-- An analytic set in a Polish Borel space is null measurable for every finite measure:
 its indicator has analytic strict upper level sets
 (`aestronglyMeasurable_of_analyticSet_upperCuts`). -/
 theorem nullMeasurableSet_of_analyticSet_lemma316 {X : Type*} [TopologicalSpace X]
@@ -100,7 +100,7 @@ theorem nullMeasurableSet_of_analyticSet_lemma316 {X : Type*} [TopologicalSpace 
   rw [← hpre]
   exact hJm.aemeasurable.nullMeasurableSet_preimage measurableSet_Ioi
 
-/-- **Step S3 of the proof of Lemma 3.16** (AKM 6939-6947) for one coefficient field: `g` is the
+/-- **Step S3 of the proof of Lemma 3.16** (p. 99) for one coefficient field: `g` is the
 gradient of the element of `A₁(a)` with sublinear difference to `e·x`, and that element exists and
 its gradient is unique. -/
 def IsS3CorrectorGradient {Λ : ℝ} (e : Vec d) (a : CoefficientField d Λ) (g : Vec d → Vec d) :
@@ -108,8 +108,8 @@ def IsS3CorrectorGradient {Λ : ℝ} (e : Vec d) (a : CoefficientField d Λ) (g 
   (∃ w : HarmonicA1 a, (∀ᵐ x ∂volume, w.grad x = g x) ∧ w.SublinearFrom e) ∧
     ∀ w : HarmonicA1 a, w.SublinearFrom e → ∀ᵐ x ∂volume, w.grad x = g x
 
-/-- FILL (joint measurability, lc-chk3 qa-228 item 1). Filled gap: B × F-measurability of
-Definition 3.14, asserted in Lemma 3.16 (AKM 6929-6933), not proved in the print.
+/-- Filled gap: B × F-measurability of
+Definition 3.14, asserted in Lemma 3.16 (p. 99), not proved in the print.
 
 **The S3 corrector gradients have a jointly measurable version**: if, for almost every `a`,
 `g a = e + ∇φ_e(a)` is fixed by step S3 (membership in `A₁` and sublinearity, with existence and

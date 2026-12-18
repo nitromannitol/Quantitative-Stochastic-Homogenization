@@ -1,32 +1,30 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec02.DuhamelEnergy
 
 /-!
-# The Duhamel identity b20: integrability up to the terminal time (piece D5, part 2, of c80p)
+# The Duhamel identity for the two-scale class: integrability up to the terminal time
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693). The book says only "by an integration by parts" and (AKM.txt 23701–23704) that the
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84). The book says only "by an integration by parts" and (p. 382) that the
 interval near `t′ = t + s` is "tricky".
 
-Step R5 of the plan (tasks/c80.report.md, 'c80p plan'): the time integrand
+The time integrand
 `h(t′) = ∫ (∂ₜW P + a∇W · ∇_zP)(t′, z) dz`, `P = P(T − t′, x, ·)`, is integrable on `[t₀, T]`.
-Filled gap: near-terminal integrability by the energy identity for `ζ u_k²` (check
-c80p-nearterm (lc-chk2 SOUND with correction, RULING lc-coord2)), in place of De Giorgi +
-Caccioppoli (coord-check-b20); no De Giorgi or Morrey decay is used. With `ζ = χ_R`,
+Filled gap: near-terminal integrability by the energy identity for `ζ u_k²`; no De Giorgi,
+Caccioppoli or Morrey decay is used. With `ζ = χ_R`,
 `R = |x| + 2`, `τ = T − t′ ∈ (0, s]`:
-* the `φ_k`-weighted terms `B′_k φ_k P`, `φ_k a∇B_k · ∇P` and `a∇A · ∇P` go by the ζ-split of
-  the ruling's correction: bounded weights on `B_1(x)` (the potentials are continuous), the
+* the `φ_k`-weighted terms `B′_k φ_k P`, `φ_k a∇B_k · ∇P` and `a∇A · ∇P` go by the ζ-split:
+  bounded weights on `B_1(x)` (the potentials are continuous), the
   Gaussian-weighted `L²` bounds of the class away from `x` (`integral_abs_mul_gradY_le`,
   `integral_abs_mul_green_le`), giving `C (1 + τ^{-1/2})`;
-* `B_k a∇φ_k · ∇P` (ruling (iii)): the corrector equation, tested against `χ_R B_k P(τ)` with
+* `B_k a∇φ_k · ∇P`: the corrector equation, tested against `χ_R B_k P(τ)` with
   `R → ∞` (`integral_corrector_test_eq_zero`: `corrector_cutoff_test` and
   `tendsto_flux_cutoff_general`), gives `∫ a(e_k + ∇φ_k) · (B_k ∇P + P ∇B_k) = 0`, so the term
   becomes `−∫ B_k a e_k · ∇P − ∫ P a(e_k + ∇φ_k) · ∇B_k`; the first goes by the ζ-split, and
   the second is split by ζ: `ζ P a(e_k + ∇φ_k) · ∇B_k ≤ C (ζ P + ζ P a∇u_k · ∇u_k)` by Young
   (`∇B_k` bounded on `supp ζ`), `(1 − ζ) P a(e_k + ∇φ_k) · ∇B_k` lives off `B_1(x)`.
-* `E_k(τ) = ∫ ζ P(τ) a∇u_k · ∇u_k ∈ L¹(0, s]` (`integrableOn_energy`, ruling (iv)).
+* `E_k(τ) = ∫ ζ P(τ) a∇u_k · ∇u_k ∈ L¹(0, s]` (`integrableOn_energy`).
 So `|h(t′)| ≤ c₀ + c₁ τ^{-1/2} + c₂ Σ_k E_k(τ)`, integrable on `[t₀, T]`; the measurability of
-`h` comes from piece D3 on `[t₀, T − δ]`.
+`h` holds on `[t₀, T − δ]`.
 -/
 
 open MeasureTheory Set Filter
@@ -88,7 +86,7 @@ theorem integrable_duhamel_space (hE1 : propositionE1_statement d Λ) (hΛ : 1 �
     (gauss_vec_of_norm_le hsl.2.2 (fun z => (hb t' hr z).2.2) hww hγ)
     ((hMD _ ⟨le_rfl, le_rfl⟩).trans (ENNReal.ofReal_le_ofReal (le_max_left _ _)))).1
 
-/-- **The corrector equation tested against `f p`** (ruling (iii)): for continuous `f`, `p`
+/-- **The corrector equation tested against `f p`**: for continuous `f`, `p`
 with weak gradients in `L²_loc` and `(f ∇p + p ∇f)`, `f p` integrable against `|e + g|`,
 `∫ a(e + g) · (f ∇p + p ∇f) = 0`: the tests against `χ_R f p` (`corrector_cutoff_test`) vanish
 and converge as `R → ∞` (`tendsto_flux_cutoff_general`). -/
@@ -112,7 +110,7 @@ theorem integral_corrector_test_eq_zero (hΛ0 : 0 ≤ Λ) (a : CoefficientField 
   refine tendsto_nhds_unique h (tendsto_const_nhds.congr fun n => ?_)
   exact (corrector_cutoff_test a e hdiv hgloc hf hp hfw hpw hDf hDp _ _).symm
 
-/-- **The pointwise bound of the integrand minus the corrector tests** (ruling (iii) and the
+/-- **The pointwise bound of the integrand minus the corrector tests** (the corrector tests and the
 ζ-split (a), (b)): at a point `z`, with `χ = χ_R(z) ∈ [0, 1]`, `G = P(τ, x, z) ≥ 0`,
 `g_k = e_k + ∇φ_k`, the integrand `∂ₜW G + a∇W · ∇P` minus `∑_k a g_k · (B_k ∇P + G ∇B_k)` is
 `∂ₜW G + a∇A · ∇P + ∑_k (φ_k a∇B_k · ∇P − B_k a e_k · ∇P − G a g_k · ∇B_k)`, bounded by

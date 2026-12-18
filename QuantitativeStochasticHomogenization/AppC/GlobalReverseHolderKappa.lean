@@ -101,7 +101,7 @@ theorem vectorRms_indicator_eq {B U : Set (Vec d)} (hU : MeasurableSet U) (hB : 
   rw [hsq, setAverage_indicator_eq hU hB, Real.sqrt_mul (div_nonneg measureReal_nonneg
     measureReal_nonneg)]
 
-/-- ROUTE DEVIATION (erratum E-C.9): printed step AKM Appendix C, proof of Corollary C.9
+/-- Departure from the printed proof (erratum E-C.9): printed step AKM Appendix C, proof of Corollary C.9
 (after (C.19)): "If `B_r(z) ⊄ U`, then we can find a point `z' ∈ ∂U ∩ B_r(z)`, which implies that
 `B_r(z) ⊆ B_{2r}(z')`. We may then apply the result of Lemma C.8 in the ball `B_{4r}(z')` and
 follow the rest of the proof" (there "of Corollary C.9" means Corollary C.3); this fails because

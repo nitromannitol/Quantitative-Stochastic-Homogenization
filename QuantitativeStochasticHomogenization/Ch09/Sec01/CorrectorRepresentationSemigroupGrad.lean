@@ -1,13 +1,12 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSemigroup
 
 /-!
-# The representation (9.3) of the corrector: the gradient of `P(T)φ_e` (library, piece E3 of P4)
+# The representation (9.3) of the corrector: the gradient of `P(T)φ_e` (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c):
-`∫ φ_e P_TK = ∫ v_T K = −∫ F · ∇v_T` with `v_T = P(T)φ_e` (`correctorSemigroup`, piece E2) and
-`K = ∇·F` (`kernelFlux`, piece E1).
+`correctorRepresentation_9_3_statement` (p. 348). By the route:
+`∫ φ_e P_TK = ∫ v_T K = −∫ F · ∇v_T` with `v_T = P(T)φ_e` (`correctorSemigroup`) and
+`K = ∇·F` (`kernelFlux`).
 
 * `exists_lintegral_gauss_gradY_le`: `∫ e^{-c|y − x|²} |∇_yP(T, z, y)| dy ≤ C e^{-c₁|z − x|²}`, from
   the ball bound (9.9) (`exists_greenGradient_ball_bound`) averaged over the centres
@@ -15,7 +14,7 @@ form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c):
 * `hasWeakGradient_correctorSemigroup`: `∇v_T(y) = ∫ ∇_yP(T, z, y) φ(z) dz` weakly
   (`hasWeakGradient_superposition_local`).
 * `integrable_norm_gradSemigroup_mul_gauss`: `|∇v_T|` times every Gaussian is integrable.
-* `pairing_eq_neg_integral_kernelFlux_dot`: `∫ φ P_TK = −∫ F · ∇v_T` (piece E1 for `v_T`).
+* `pairing_eq_neg_integral_kernelFlux_dot`: `∫ φ P_TK = −∫ F · ∇v_T` (the kernel identity for `v_T`).
 -/
 
 open MeasureTheory Set Filter
@@ -155,7 +154,7 @@ section Green
 variable {a : CoefficientField d Λ} {G : ℝ → Vec d → Vec d → ℝ}
   {DxG D : ℝ → Vec d → Vec d → Vec d}
 
-/-- **The Green gradient against a Gaussian** (from (9.9), AKM.txt 21667–21675): for `T > 0`,
+/-- **The Green gradient against a Gaussian** (from (9.9), p. 350): for `T > 0`,
 `x` and `c > 0` there are `C`, `c₁ > 0` with
 `∫ e^{-c|y − x|²} |∇_yP(T, z, y)| dy ≤ C e^{-c₁|z − x|²}` for every `z`. -/
 theorem exists_lintegral_gauss_gradY_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
@@ -483,7 +482,7 @@ theorem integrable_norm_gradSemigroup_mul_gauss (hE1 : propositionE1_statement d
         exact lintegral_congr fun z => lintegral_const_mul' _ _ enorm_ne_top
 
 /-- **`∫ φ P_TK = −∫ F · ∇v_T`** for `K = P̄(s', x − ·) − P̄(s, x − ·)` and its flux `F`
-(`kernelFlux`): pieces E1 (`integral_mul_kernelDiff_eq`) and E2 for `v_T = P(T)φ`. -/
+(`kernelFlux`): parts E1 (`integral_mul_kernelDiff_eq`) and E2 for `v_T = P(T)φ`. -/
 theorem pairing_eq_neg_integral_kernelFlux_dot {A : Mat d} (hsymm : A.transpose = A)
     (hA : HomogenizedMatrixBounds A Λ) (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
     (hG : IsParabolicGreenFunction a G DxG D)

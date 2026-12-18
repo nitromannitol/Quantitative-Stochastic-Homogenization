@@ -414,10 +414,10 @@ private theorem eLpNorm_le_of_energy_identity (a : CoefficientField d Λ) {ε : 
 
 /-! ## Theorem 6.15, the energy step -/
 
-/-- ROUTE DEVIATION (erratum E-a): Theorem 6.15 has no printed proof (Exercise 6.16, AKM 16647);
+/-- Departure from the printed proof (erratum E-a): Theorem 6.15 has no printed proof (Exercise 6.16, p. 266);
 its energy step follows Step 2 of the proof of Theorem 6.11, which bounds the pairing
 `∫_U ∇z^ε·a^ε∇w^ε − ∫_U ∇z^ε·ā∇u` by `C ‖∇z^ε‖_{L²(U)} ‖∇·a^ε∇w^ε − ∇·ā∇u‖_{H⁻¹(B₁)}`
-(AKM 16591–16596). That needs `z^ε`, extended by `0`, in `H¹₀(B₁)`, that is `U ⊆ B₁` (and here
+(p. 265). That needs `z^ε`, extended by `0`, in `H¹₀(B₁)`, that is `U ⊆ B₁` (and here
 `z^ε = u^ε − w^ε` is not even `0` on `∂U`). Replacement: the pairing is `∫_U ∇z^ε·F^ε` plus the pairing
 with `rowDiv M` by (6.30), and `F^ε` is bounded in `L²(U)`: `‖|F^ε|‖_{L²(U)}` on the right side.
 

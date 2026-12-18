@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1PoleSlices
 /-!
 # Proposition E.1, (E.9): the limit `h → 0` of the pole difference quotients
 
-Filled gap for AKM.txt 30801-30803 (coord-check-c60fix-F1, condition 1). The print differentiates
+Filled gap for p. 510. The print differentiates
 the equation in the pole without argument; here the difference quotients `∇_z wᵢʰ` are bounded
 in `L²` of the cylinder `S = (B_ρ(x₀) × B_{ρ_z}(c)) × (t₀, T)` (by Lemma E.4 integrated over the
 pole, `lintegral_poleQuotGrad_le`), a subsequence converges weakly to some `G` with the same
@@ -117,7 +117,7 @@ theorem exists_green_le_of_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {t₀
     linarith)
 
 /-- **The weak limit of the pole difference quotients and its identification** (Filled gap for
-AKM.txt 30801-30803; coord-check-c60fix-F1, condition 1). If `∇_z wᵢʰ` is bounded by `M` in
+p. 510). If `∇_z wᵢʰ` is bounded by `M` in
 `L²(S)`, `S = (B_ρ(x₀) × B_{ρ_z}(c)) × (t₀, T)`, for `0 < |h| ≤ δ`, then there is a measurable `G`
 with `∫_S |G|² ≤ M` and, for tests `φ` in `B_{ρ_z}(c)` and `ψ` in `B_ρ(x₀) × (t₀, T)`,
 `∫ Gⱼ φ(z) ψ(x, s) = -∫ ∂_{x_i}P(s, x, z) ∂ⱼφ(z) ψ(x, s)`. -/

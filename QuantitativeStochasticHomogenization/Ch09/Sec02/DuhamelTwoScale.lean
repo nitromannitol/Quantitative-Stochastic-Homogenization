@@ -3,27 +3,26 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Theorem820Supplied
 
 /-!
-# The Duhamel identity b20 (piece D7 of c80p)
+# The Duhamel identity for the two-scale class
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693). The book says only "by an integration by parts" and (AKM.txt 23701–23704) that the
-interval near `t′ = t + s` is "tricky". FILL check lc-chk2 c80pfill: ACCEPT.
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84). The book says only "by an integration by parts" and (p. 382) that the
+interval near `t′ = t + s` is "tricky".
 
-The assembly (end of R5, piece D7; tasks/c80.report.md, 'c80p plan'): almost surely the
+The assembly: almost surely the
 correctors are admissible potentials (`corrector_ae_classPotentials`) and solve the corrector
 equation (`Corrector.harmonic`); `∇_yP` is replaced by its measurable version
 (`gradYVersion_data`, `integrand_ae_eq_gradYVersion`); then, with `T = t + s`,
 * the space integrand is integrable for `t′ < T` (`integrable_duhamel_space`);
-* the time integrand is integrable on `[t, T]` (`intervalIntegrable_duhamel_integrand`, D5);
-* for `t < t₂ < T`, `∫ W(t₂) P(T − t₂) − ∫ W(t) P(s) = ∫_t^{t₂} h` (piece D3,
-  `class_green_sub_eq_integral`); as `t₂ → T`, the left side tends to `W(T, x) − ∫ W(t) P(s)`
-  (piece D4, `tendsto_class_green_terminal`) and the right side to `∫_t^T h` (continuity of the
+* the time integrand is integrable on `[t, T]` (`intervalIntegrable_duhamel_integrand`);
+* for `t < t₂ < T`, `∫ W(t₂) P(T − t₂) − ∫ W(t) P(s) = ∫_t^{t₂} h`
+  (`class_green_sub_eq_integral`); as `t₂ → T`, the left side tends to `W(T, x) − ∫ W(t) P(s)`
+  (`tendsto_class_green_terminal`) and the right side to `∫_t^T h` (continuity of the
   primitive of an integrable function).
 Proposition E.1 is `propositionE1_holds`.
 
-Composition: `Lemma919.lemma_9_19_of_remaining_inputs`, Lemma 9.19 proved from b23b and (4.147)
-(named inputs), `lemma_9_19_of_proved_inputs` with b20 supplied.
+Composition: `Lemma919.lemma_9_19_of_remaining_inputs`, Lemma 9.19 proved from Remark 4.28 and (4.147)
+(named inputs), `lemma_9_19_of_proved_inputs` with the Duhamel identity supplied.
 -/
 
 open MeasureTheory Set Filter
@@ -34,8 +33,7 @@ noncomputable section
 namespace QSH
 
 open Duhamel CorrectorRepresentation in
-/-- **The Duhamel identity for the two-scale class** (b20, (9.84)), proved (FILL check lc-chk2
-c80pfill: ACCEPT). -/
+/-- **The Duhamel identity for the two-scale class** ((9.84)), proved. -/
 theorem duhamelTwoScale : duhamelTwoScale_statement := by
   intro d _ Λ hΛ P G DxG DyG φ hGd
   have hE1 := propositionE1_holds d Λ
@@ -92,8 +90,8 @@ theorem duhamelTwoScale : duhamelTwoScale_statement := by
 
 namespace Lemma919
 
-/-- **Lemma 9.19** proved from b23b and (4.147) (named inputs): `lemma_9_19_of_proved_inputs`
-with b20 supplied (`duhamelTwoScale`). -/
+/-- **Lemma 9.19** proved from Remark 4.28 and (4.147) (named inputs): `lemma_9_19_of_proved_inputs`
+with the Duhamel identity supplied (`duhamelTwoScale`). -/
 theorem lemma_9_19_of_remaining_inputs (h428 : remark_4_28_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →

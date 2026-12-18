@@ -15,7 +15,7 @@ import QuantitativeStochasticHomogenization.AppB.TheoremB10
 /-!
 # Lemma 3.31: steps of the boundary Meyers estimate
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688), the
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), the
 assembly `g5` of `BoundaryMeyersStatement` (`Lemma331BoundaryMeyers.lean`). This file has:
 * `exists_ball_cutoff_annulus`: a smooth cut-off between two concentric Euclidean balls;
 * the normalized norm facts used in the assembly, and the equation of the cut-off solution

@@ -35,7 +35,7 @@ Deterministic part (the Gaussian energies `∫ Φ_{x,ρ} |g|²` finite for every
 
 Probabilistic part, for the corrector gradient `∇φ_ξ = (S.corrector ξ).grad a`, `|ξ| ≤ 1`, with the
 conclusion of Lemma 4.15 at the centre `x` as a hypothesis (`AEOsBound` of `smoothingDefect`, as in
-the approved statement of `lemma_4_15`), and the uniqueness of corrector gradients `hU` (proved in
+the statement of `lemma_4_15`), and the uniqueness of corrector gradients `hU` (proved in
 the repository as `Corrector.ae_grad_eq`, in Chapter 6; it identifies `ξ + ∇φ_ξ` with the corrected
 field `G_ξ` of the homogenization datum of the minimal scale):
 * `osBound_gaussianSmoothedDefect_corrector`, (4.58): `‖∇φ_ξ ∗ Φ_r - ξ_x(r)‖_{L²(Φ_{x,2r})} ≤ O_s(C r^{-α})`.
@@ -647,16 +647,18 @@ theorem ae_corrector_gaussianEnergy (hΛ : 0 ≤ Λ) (hP : LawHypotheses P)
   simp only [Pi.add_apply]
   linarith
 
-/-- **(4.58)** at the centre `x`: under the conclusion of Lemma 4.15 at `(x, R, r)` with
-`R = √5 r` (`√(R² - r²) = 2r`), `X ≤ O_{s/2}(C₁₅ r^{-2α})`, the corrector gradient satisfies
-`‖∇φ_ξ ∗ Φ_r - ξ_x(r)‖_{L²(Φ_{x,2r})} ≤ O_s(C r^{-α})` for `|ξ| ≤ 1` and `r ≥ 1`. The proof: the
-pathwise bound `‖·‖ ≤ max(1, ‖G_ξ‖_{L²(Φ_{x,R})}) X^{1/2}`, the energy bound
-`‖G_ξ‖_{L²(Φ_{x,R})} ≤ (Λ + 2C_Y)^{1/2} (1 + (𝒴(x)/r)^{d/2})` with `𝒴 = 𝒴_{sd/2}` (Definition 4.5),
-`X ≤ 1`, and `(𝒴_{sd/2}(x)/r)^{d/2} ≤ O_s(C r^{-d/2}) ≤ O_s(C r^{-α})` (`α ≤ d/2`, `r ≥ 1`).
-`hU` is the uniqueness of corrector gradients (`Corrector.ae_grad_eq`). The constant depends on
-`d, Λ, s` and `C₁₅`. -/
-theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
-    (hs0 : 0 < s) (hs2 : s < 2) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+/-- `α ≤ d/2` and `s < 2` give `α < d/s`: the range `α ∈ (0, d/2]` of (4.32) lies in the range
+`α < d/s` of the Proposition 4.11 extension. -/
+theorem lt_div_of_le_half_l411 {s α : ℝ} (hd : 0 < d) (hs0 : 0 < s) (hs2 : s < 2)
+    (hα : α ≤ (d : ℝ) / 2) : α < (d : ℝ) / s :=
+  hα.trans_lt (div_lt_div_of_pos_left (by exact_mod_cast hd) hs0 hs2)
+
+/-- **(4.58)** at the centre `x`, for `α < d/s` (Proposition 4.11 extension): as
+`osBound_gaussianSmoothedDefect_corrector`, normalized with the minimal scale at the exponent
+`t = s·max(α, d/2)` (at `α ≤ d/2`, `t = sd/2`): `(max(𝒴, R)/R)^d ≤ 1 + (𝒴/r)^{2m}`,
+`m = max(α, d/2)`, and `(𝒴_t/r)^m ≤ O_s(C r^{-α})` by (4.24) at `(t, m)`. -/
+theorem osBound_gaussianSmoothedDefect_corrector_ext (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hαs : α < (d : ℝ) / s) (hC₁₅ : 0 < C₁₅) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
       ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
@@ -666,13 +668,20 @@ theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {
           OsBound P (fun a => gaussianSmoothedDefect ((S.corrector ξ).grad a) x r) s
             (C * r ^ (-α)) := by
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
-  have hsd0 : 0 < s * d / 2 := by positivity
-  have hsd : s * d / 2 < d := by nlinarith
+  -- the minimal scale at `t = s m`, `m = max(α, d/2)` (at `α ≤ d/2`, `t = sd/2`)
+  set m := max α ((d : ℝ) / 2) with hm
+  have hm0 : 0 < m := lt_max_of_lt_right (by positivity)
+  have hαm : α ≤ m := le_max_left _ _
+  have hdm : (d : ℝ) ≤ 2 * m := by linarith [le_max_right α ((d : ℝ) / 2)]
+  have hsd0 : 0 < s * m := by positivity
+  have hsd : s * m < d := by
+    rw [hm, mul_max_of_nonneg _ _ hs0.le]
+    exact max_lt ((lt_div_iff₀' hs0).mp hαs) (by nlinarith)
   obtain ⟨δ, μ, CY, -, -, hμ, hCY, hex⟩ := exists_isMinimalScale hd hΛ hsd0 hsd
   set K := Λ + 2 * CY with hK
   have hK0 : 0 < K := by rw [hK]; linarith
   refine ⟨2 * (2 : ℝ) ^ s⁻¹ * ((1 + Real.sqrt K) * Real.sqrt C₁₅ +
-    Real.sqrt K * CY ^ ((d : ℝ) / 2)), by positivity, ?_⟩
+    Real.sqrt K * CY ^ m), by positivity, ?_⟩
   intro P hP hU S ξ hξ x r hr h415
   have : IsProbabilityMeasure P := hP.1
   have hr0 : 0 < r := by linarith
@@ -693,12 +702,10 @@ theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {
       congr 2
       ring
     rwa [e1, e2] at h
-  -- `(𝒴/r)^{d/2} ≤ O_s(C_Y^{d/2} r^{-α})`
-  have h2 : OsBound P (fun a => (Y a x / r) ^ ((d : ℝ) / 2)) s
-      (CY ^ ((d : ℝ) / 2) * r ^ (-α)) := by
-    have h := osBound_rpow_div (hY.osBound x) (fun a => zero_le_one.trans (hY.one_le a x)) hr0
-      (by positivity : (0 : ℝ) < (d : ℝ) / 2)
-    rw [show s * d / 2 / ((d : ℝ) / 2) = s by field_simp] at h
+  -- `(𝒴/r)^m ≤ O_s(C_Y^m r^{-α})`, `𝒴 = 𝒴_{sm}`
+  have h2 : OsBound P (fun a => (Y a x / r) ^ m) s (CY ^ m * r ^ (-α)) := by
+    have h := osBound_rpow_div (hY.osBound x) (fun a => zero_le_one.trans (hY.one_le a x)) hr0 hm0
+    rw [show s * m / m = s by field_simp] at h
     refine h.mono_scale ?_
     rw [Real.div_rpow hCY.le hr0.le, div_eq_mul_inv, ← Real.rpow_neg hr0.le]
     exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hr (by linarith))
@@ -731,20 +738,20 @@ theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {
     rw [← euclideanNorm_sq]
     exact pow_le_one₀ (Real.sqrt_nonneg _) hξ
   have hY0 : 0 ≤ Y a x := zero_le_one.trans (hY.one_le a x)
-  set T := (Y a x / r) ^ ((d : ℝ) / 2) with hTdef
+  set T := (Y a x / r) ^ m with hTdef
   have hT0 : 0 ≤ T := Real.rpow_nonneg (div_nonneg hY0 hr0.le) _
-  have hmax : (max (Y a x) R / R) ^ d ≤ 1 + (Y a x / R) ^ d := by
-    have hp := pow_nonneg (div_nonneg hY0 hR.le) d
+  have hmax : (max (Y a x) R / R) ^ d ≤ 1 + T ^ 2 := by
     rcases le_total (Y a x) R with h | h
     · rw [max_eq_right h, div_self hR.ne', one_pow]
-      linarith
+      exact le_add_of_nonneg_right (sq_nonneg T)
     · rw [max_eq_left h]
-      linarith
-  have hsqrtd : Real.sqrt ((Y a x / R) ^ d) ≤ T := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_natCast, ← Real.rpow_mul (div_nonneg hY0 hR.le),
-      show (d : ℝ) * (1 / 2) = (d : ℝ) / 2 by ring]
-    exact Real.rpow_le_rpow (div_nonneg hY0 hR.le) (div_le_div_of_nonneg_left hY0 hr0 hrR.le)
-      (by positivity)
+      have h1 : 1 ≤ Y a x / R := (one_le_div hR).mpr h
+      have h2 : Y a x / R ≤ Y a x / r := div_le_div_of_nonneg_left hY0 hr0 hrR.le
+      calc (Y a x / R) ^ d = (Y a x / R) ^ (d : ℝ) := (Real.rpow_natCast _ _).symm
+        _ ≤ (Y a x / r) ^ (d : ℝ) := Real.rpow_le_rpow (by positivity) h2 (by positivity)
+        _ ≤ (Y a x / r) ^ (m * 2) := Real.rpow_le_rpow_of_exponent_le (h1.trans h2) (by linarith)
+        _ = T ^ 2 := by rw [hTdef, Real.rpow_mul (div_nonneg hY0 hr0.le), Real.rpow_two]
+        _ ≤ 1 + T ^ 2 := le_add_of_nonneg_left zero_le_one
   have hN : Real.sqrt (∫ z, heatKernel x R z * euclideanSq (ξ + (S.corrector ξ).grad a z)) ≤
       Real.sqrt K + Real.sqrt K * T := by
     rw [hNE]
@@ -752,24 +759,20 @@ theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {
       rw [hK]
       nlinarith [euclideanSq_nonneg_l416 ξ]
     have hI : ∫ z, heatKernel x R z * euclideanSq (correctedField S' a ξ z) ≤
-        K * (1 + (Y a x / R) ^ d) := by
+        K * (1 + T ^ 2) := by
       refine hE.trans ?_
       calc (max (Y a x) R / R) ^ d * ((Λ + 2 * CY) * euclideanSq ξ)
-          ≤ (1 + (Y a x / R) ^ d) * K :=
+          ≤ (1 + T ^ 2) * K :=
             mul_le_mul hmax hK' (mul_nonneg (by linarith) (euclideanSq_nonneg_l416 ξ))
               (by positivity)
         _ = _ := by ring
-    have ht0 : 0 ≤ (Y a x / R) ^ d := pow_nonneg (div_nonneg hY0 hR.le) d
-    have hu : 1 + (Y a x / R) ^ d ≤ (1 + Real.sqrt ((Y a x / R) ^ d)) ^ 2 := by
-      nlinarith [Real.sq_sqrt ht0, Real.sqrt_nonneg ((Y a x / R) ^ d)]
-    calc _ ≤ Real.sqrt (K * (1 + (Y a x / R) ^ d)) := Real.sqrt_le_sqrt hI
-      _ = Real.sqrt K * Real.sqrt (1 + (Y a x / R) ^ d) := Real.sqrt_mul hK0.le _
+    have hu : 1 + T ^ 2 ≤ (1 + T) ^ 2 := by nlinarith
+    calc _ ≤ Real.sqrt (K * (1 + T ^ 2)) := Real.sqrt_le_sqrt hI
+      _ = Real.sqrt K * Real.sqrt (1 + T ^ 2) := Real.sqrt_mul hK0.le _
       _ ≤ Real.sqrt K * (1 + T) := by
           refine mul_le_mul_of_nonneg_left ?_ (Real.sqrt_nonneg _)
-          calc Real.sqrt (1 + (Y a x / R) ^ d)
-              ≤ Real.sqrt ((1 + Real.sqrt ((Y a x / R) ^ d)) ^ 2) := Real.sqrt_le_sqrt hu
-            _ = 1 + Real.sqrt ((Y a x / R) ^ d) := Real.sqrt_sq (by positivity)
-            _ ≤ 1 + T := by linarith
+          calc Real.sqrt (1 + T ^ 2) ≤ Real.sqrt ((1 + T) ^ 2) := Real.sqrt_le_sqrt hu
+            _ = 1 + T := Real.sqrt_sq (by positivity)
       _ = _ := by ring
   have hM : max 1 (Real.sqrt (∫ z, heatKernel x R z *
       euclideanSq (ξ + (S.corrector ξ).grad a z))) ≤ 1 + Real.sqrt K + Real.sqrt K * T :=
@@ -788,12 +791,30 @@ theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {
     _ ≤ (1 + Real.sqrt K) * Real.sqrt (smoothingDefect a x R r) + Real.sqrt K * T := by
         nlinarith [hKT]
 
-/-- **The Cauchy step** at the centre `x`: under the conclusion of Lemma 4.15
-at `(x, √5 r, r)` and `(x, √5·2r, 2r)`, `|ξ_x(r) - ξ_x(2r)| ≤ O_s(C r^{-α})` for `|ξ| ≤ 1`, `r ≥ 1`.
-Pathwise `|ξ_x(r) - ξ_x(2r)| ≤ D(r) + 2^d D(2r)` (`euclideanNorm_gaussianSmoothedMean_sub_le`), and
-(4.58) at `r` and `2r`. -/
-theorem osBound_gaussianSmoothedMean_sub_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
-    (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+/-- **(4.58)** at the centre `x`: under the conclusion of Lemma 4.15 at `(x, R, r)` with
+`R = √5 r` (`√(R² - r²) = 2r`), `X ≤ O_{s/2}(C₁₅ r^{-2α})`, the corrector gradient satisfies
+`‖∇φ_ξ ∗ Φ_r - ξ_x(r)‖_{L²(Φ_{x,2r})} ≤ O_s(C r^{-α})` for `|ξ| ≤ 1` and `r ≥ 1`. The proof: the
+pathwise bound `‖·‖ ≤ max(1, ‖G_ξ‖_{L²(Φ_{x,R})}) X^{1/2}`, the energy bound
+`‖G_ξ‖_{L²(Φ_{x,R})} ≤ (Λ + 2C_Y)^{1/2} (1 + (𝒴(x)/r)^{d/2})` with `𝒴 = 𝒴_{sd/2}` (Definition 4.5),
+`X ≤ 1`, and `(𝒴_{sd/2}(x)/r)^{d/2} ≤ O_s(C r^{-d/2}) ≤ O_s(C r^{-α})` (`α ≤ d/2`, `r ≥ 1`).
+`hU` is the uniqueness of corrector gradients (`Corrector.ae_grad_eq`). The constant depends on
+`d, Λ, s` and `C₁₅`. -/
+theorem osBound_gaussianSmoothedDefect_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
+      ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * r) r) (s / 2)
+            (C₁₅ * r ^ (-2 * α)) →
+          OsBound P (fun a => gaussianSmoothedDefect ((S.corrector ξ).grad a) x r) s
+            (C * r ^ (-α)) :=
+  osBound_gaussianSmoothedDefect_corrector_ext hd hΛ hs0 hs2 (lt_div_of_le_half_l411 (by omega) hs0
+      hs2 hα) hC₁₅
+
+/-- The Cauchy step at the centre `x`, for `α < d/s` (Proposition 4.11 extension). -/
+theorem osBound_gaussianSmoothedMean_sub_corrector_ext (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hC₁₅ : 0 < C₁₅) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
       ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
@@ -804,7 +825,7 @@ theorem osBound_gaussianSmoothedMean_sub_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ)
             (C₁₅ * (2 * r) ^ (-2 * α)) →
           OsBound P (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r -
             gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 * r))) s (C * r ^ (-α)) := by
-  obtain ⟨C₀, hC₀, h458⟩ := osBound_gaussianSmoothedDefect_corrector hd hΛ hs0 hs2 hα hC₁₅
+  obtain ⟨C₀, hC₀, h458⟩ := osBound_gaussianSmoothedDefect_corrector_ext hd hΛ hs0 hs2 hαs hC₁₅
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hsd0 : 0 < s * d / 2 := by positivity
   have hsd : s * d / 2 < d := by nlinarith
@@ -835,13 +856,28 @@ theorem osBound_gaussianSmoothedMean_sub_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ)
       (measurable_const.prodMk measurable_id)).aestronglyMeasurable
   exact euclideanNorm_gaussianSmoothedMean_sub_le hgm hgood.2.2 hr0
 
-/-- **`|ξ_x(r)| ≤ O_s(C r^{-α})`** at the centre `x` (with `ξ(∞) = 0` from
-Proposition 3.21): under the conclusion of Lemma 4.15 at `(x, √5 ρ, ρ)` for every `ρ ≥ 1`, for
-`|ξ| ≤ 1` and `r ≥ 1`. The increments `|ξ_x(2ⁿ r) - ξ_x(2ⁿ⁺¹ r)| ≤ O_s(C (2ⁿ r)^{-α})` are summed by
-Lemma A.4 on `ℕ` (`osBound_tsum_nat`), and `ξ_x(2ᴺ r) = ∫ Φ_{x,√5 2ᴺ r} G_ξ - ξ` tends to `0` almost
-surely by (3.101) at the centre `x` (`|·| ≤ C_Y (√5 2ᴺ r)^{-μ}` once `√5 2ᴺ r ≥ 𝒴(x)`). -/
-theorem osBound_gaussianSmoothedMean_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+/-- **The Cauchy step** at the centre `x`: under the conclusion of Lemma 4.15
+at `(x, √5 r, r)` and `(x, √5·2r, 2r)`, `|ξ_x(r) - ξ_x(2r)| ≤ O_s(C r^{-α})` for `|ξ| ≤ 1`, `r ≥ 1`.
+Pathwise `|ξ_x(r) - ξ_x(2r)| ≤ D(r) + 2^d D(2r)` (`euclideanNorm_gaussianSmoothedMean_sub_le`), and
+(4.58) at `r` and `2r`. -/
+theorem osBound_gaussianSmoothedMean_sub_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
     (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
+      ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * r) r) (s / 2)
+            (C₁₅ * r ^ (-2 * α)) →
+          AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * (2 * r)) (2 * r)) (s / 2)
+            (C₁₅ * (2 * r) ^ (-2 * α)) →
+          OsBound P (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r -
+            gaussianSmoothedMean ((S.corrector ξ).grad a) x (2 * r))) s (C * r ^ (-α)) :=
+  osBound_gaussianSmoothedMean_sub_corrector_ext hd hΛ hs0 hs2 hα0 (lt_div_of_le_half_l411 (by
+      omega) hs0 hs2 hα) hC₁₅
+
+/-- `|ξ_x(r)| ≤ O_s(C r^{-α})` at the centre `x`, for `α < d/s` (Proposition 4.11 extension). -/
+theorem osBound_gaussianSmoothedMean_corrector_ext (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hC₁₅ : 0 < C₁₅) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
       ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
@@ -850,7 +886,8 @@ theorem osBound_gaussianSmoothedMean_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s 
             (C₁₅ * ρ ^ (-2 * α))) →
           OsBound P (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r)) s
             (C * r ^ (-α)) := by
-  obtain ⟨C₁, hC₁, hcau⟩ := osBound_gaussianSmoothedMean_sub_corrector hd hΛ hs0 hs2 hα0 hα hC₁₅
+  obtain ⟨C₁, hC₁, hcau⟩ := osBound_gaussianSmoothedMean_sub_corrector_ext hd hΛ hs0 hs2 hα0 hαs
+      hC₁₅
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
   have hsd0 : 0 < s * d / 2 := by positivity
   have hsd : s * d / 2 < d := by nlinarith
@@ -959,6 +996,24 @@ theorem osBound_gaussianSmoothedMean_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s 
     simp only [hm, pow_zero, one_mul]
   rw [← h0r]
   exact ge_of_tendsto hlim ((hρlim.eventually_ge_atTop (Y a x)).mono fun N hN => hbound N hN)
+
+/-- **`|ξ_x(r)| ≤ O_s(C r^{-α})`** at the centre `x` (with `ξ(∞) = 0` from
+Proposition 3.21): under the conclusion of Lemma 4.15 at `(x, √5 ρ, ρ)` for every `ρ ≥ 1`, for
+`|ξ| ≤ 1` and `r ≥ 1`. The increments `|ξ_x(2ⁿ r) - ξ_x(2ⁿ⁺¹ r)| ≤ O_s(C (2ⁿ r)^{-α})` are summed by
+Lemma A.4 on `ℕ` (`osBound_tsum_nat`), and `ξ_x(2ᴺ r) = ∫ Φ_{x,√5 2ᴺ r} G_ξ - ξ` tends to `0` almost
+surely by (3.101) at the centre `x` (`|·| ≤ C_Y (√5 2ᴺ r)^{-μ}` once `√5 2ᴺ r ≥ 𝒴(x)`). -/
+theorem osBound_gaussianSmoothedMean_corrector (hd : 2 ≤ d) (hΛ : 1 < Λ) {s α C₁₅ : ℝ}
+    (hs0 : 0 < s) (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hC₁₅ : 0 < C₁₅) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      (∀ (e : Vec d) (φ ψ : Corrector P e), ∀ᵐ a ∂P, φ.grad a =ᵐ[volume] ψ.grad a) →
+      ∀ (S : HomogenizationData P) (ξ : Vec d), euclideanNorm ξ ≤ 1 →
+        ∀ (x : Vec d) (r : ℝ), 1 ≤ r →
+          (∀ ρ : ℝ, 1 ≤ ρ → AEOsBound P (fun a => smoothingDefect a x (Real.sqrt 5 * ρ) ρ) (s / 2)
+            (C₁₅ * ρ ^ (-2 * α))) →
+          OsBound P (fun a => euclideanNorm (gaussianSmoothedMean ((S.corrector ξ).grad a) x r)) s
+            (C * r ^ (-α)) :=
+  osBound_gaussianSmoothedMean_corrector_ext hd hΛ hs0 hs2 hα0 (lt_div_of_le_half_l411 (by omega)
+      hs0 hs2 hα) hC₁₅
 
 end Random
 

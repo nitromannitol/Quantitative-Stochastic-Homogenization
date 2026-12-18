@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricAffineImprovement
 /-!
 # Theorem 8.20, (8.71), Step 3: the corrected affine approximation of `P(·, ·, y)`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21266-21432), for one realization
-of the coefficient field (plan row G10, part 1). The print:
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (pp. 343–345), for one realization
+of the coefficient field. The print:
 
 * (8.92): the Nash–Aronson bound on `Q_{√t/2}(t, x)`;
 * (8.93): the parabolic `C^{1,1}` estimate (Theorem 8.12, `(iii)_1`) for `P(·, ·, y)` at `(t, x)`
@@ -19,10 +19,10 @@ of the coefficient field (plan row G10, part 1). The print:
 
 Here the `C^{1,1}` estimate is the named hypothesis `CaloricC11At` (Theorem 8.12 `(iii)_1` at the
 centre `(t₀, x)`, with the element of `A_1(Q_∞)` in its time-independent form `c + ℓ_ξ + φ_ξ`,
-`correctedAffine`; plan rows N13 and V6 discharge it). Lemmas 8.1 and 8.2 at the centre
+`correctedAffine`). Lemmas 8.1 and 8.2 at the centre
 (`CentredLemma81`, `CentredLemma82`) are applied at the centre `(t + δ, x)`, and the slice at the
 exact time `t` is `slice_vectorRms_le_of_ae` (continuity of `P` and a weak gradient of `P(τ, ·, y)`
-at every time; as `green_slice_le_of_ae`, without `IsParabolicGreenRegular`: the fill of
+at every time; as `green_slice_le_of_ae`, without `IsParabolicGreenRegular`: the filled gap of
 erratum 8.5-c (i)).
 -/
 
@@ -37,7 +37,7 @@ variable {d : ℕ}
 
 /-! ## The `C^{1,1}` hypothesis at a centre -/
 
-/-- **Theorem 8.12 `(iii)_1` at the centre `(t₀, x)`** (the hypothesis of Step 3, AKM 21290-21300,
+/-- **Theorem 8.12 `(iii)_1` at the centre `(t₀, x)`** (the hypothesis of Step 3, p. 343,
 (8.93)), above the scale `X`, with the constant `C`: for every `R ≥ X` and every solution `u` of
 `∂ₜu - ∇·(a∇u) = 0` in `B_R(x) × (t₀ - R², t₀]` there are `ξ ∈ ℝ^d` and `c ∈ ℝ` such that the
 element `ψ = c + ℓ_ξ + φ_ξ` of `A_1(Q_∞)` (time independent, `correctedAffine`) is a solution in the
@@ -110,7 +110,7 @@ theorem continuous_correctedAffine {Λ : ℝ} {Pr : Measure (CoefficientField d 
 
 /-! ## (8.92): the Nash–Aronson envelope on `Q_{√t/2}(t + δ, x)` -/
 
-/-- **The Nash–Aronson bound used in (8.93)** (the `P` part of (8.92), AKM 21270-21281): on
+/-- **The Nash–Aronson bound used in (8.93)** (the `P` part of (8.92), p. 343): on
 `B_{√t/2}(x) × (t + δ - t/4, t + δ]` with
 `0 ≤ δ ≤ εt`, `|P(τ, x', y)| ≤ CA(α₁) c(d, α, ε) t^{-d/2} exp(-α|x - y|²/(4t))`, for
 `α(1 + ε)² ≤ α₁ < Λ⁻¹`. -/
@@ -144,7 +144,7 @@ theorem green_abs_le_on_cylinder {Λ : ℝ} {P : ℝ → Vec d → Vec d → ℝ
 
 /-! ## (8.93) and (8.94) -/
 
-/-- **(8.93) and (8.94)** (AKM 21283-21309) for one realization, at the centre `(t + δ, x)` with
+/-- **(8.93) and (8.94)** (p. 343) for one realization, at the centre `(t + δ, x)` with
 `0 < δ ≤ min(εt, X²)`: the `C^{1,1}` hypothesis on `Q_{√t/2}(t + δ, x)` with the envelope (8.92)
 gives `ξ, c` such that, for every `r ∈ [X, √t/8]`,
 `‖P(·, ·, y) - (c + ℓ_ξ + φ_ξ)‖_{L̲²(Q_r(t+δ,x))} ≤ C₁ (2r/√t)² M` and, by Lemma 8.1 on
@@ -415,7 +415,7 @@ theorem mul_euclideanNorm_le_of_affine_eq_add {r : ℝ} (hr : 0 < r) {x : Vec d}
   refine h1.trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
   linarith [scalarRms_add_le_of_memLp hf hgm, scalarRms_le_of_abs_le (μ := volume) hM hg]
 
-/-- **The comparison of `∇P̄` with `ξ`** (AKM 21310-21340): on `Q_r(t₀, x)`, the function
+/-- **The comparison of `∇P̄` with `ξ`** (p. 343): on `Q_r(t₀, x)`, the function
 `P̄(t, x - y) + q · (z - x) - (c + ℓ_ξ + φ_ξ - ∑ₖ ξₖ (φ_{e_k})_{B_r(x)})` is the sum of the
 `L²` part `P - (c + ℓ_ξ + φ_ξ) + (φ_ξ - ∑ₖ ξₖ (φ_{e_k})_{B_r(x)})` (bounded in `L̲²` by (8.93) and
 the `L²` oscillation (3.85) of the correctors, `‖φ_{e_k} - (φ_{e_k})_{B_r(x)}‖_{L̲²(B_r(x))} ≤ O`)
@@ -480,7 +480,7 @@ theorem mul_euclideanNorm_slope_sub_le {Λ : ℝ} {Pr : Measure (CoefficientFiel
       ring)
   exact h.trans (mul_le_mul_of_nonneg_left (by linarith) (by positivity))
 
-/-- **(8.93), (8.94) and the comparison of `∇P̄` with `ξ`** (AKM 21283-21340), for one
+/-- **(8.93), (8.94) and the comparison of `∇P̄` with `ξ`** (p. 343), for one
 realization: under the hypotheses of `green_corrected_slice`, the `L²` oscillation (3.85) of the
 correctors at `x` above `X` (`CorrectorL2Above`, Lemma 3.17), a Taylor bound
 `|P̄(t, x - y) + q · (z - x) - P̄(s, z - y)| ≤ T r²` on `Q_r(t + δ, x)` and a bound

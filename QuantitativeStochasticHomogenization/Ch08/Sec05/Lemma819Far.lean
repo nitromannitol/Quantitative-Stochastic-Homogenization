@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanSqNonneg
 # Lemma 8.19, Step 4: the `B_{r√t}(x)` branch
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.5, Lemma 8.19, (8.60), Step 4 of the proof (AKM.txt 20538-20603), plan row M9b.
+Section 8.5, Lemma 8.19, (8.60), Step 4 of the proof (pp. 331–332).
 
 Step 4 proves (8.60) with the balls `B_{r√t}(x)` in `Γ_p`. With
 `g̃(z) = exp(-(β - α)|z - y|²/(4s)) |g(z)|` and `h(z) = Φ(s/α, y - z) F(z) / Φ(t/β, x - z)`, where
@@ -20,7 +20,7 @@ Step 4 proves (8.60) with the balls `B_{r√t}(x)` in `Γ_p`. With
   property of `Φ` close the estimate (`lintegral_average_le_heatKernel_far`), "by the same argument
   as in the end of Step 3".
 
-For the term with `P(t, x, ·)`, the print says (AKM 20461-20462, Step 3) that it has the same
+For the term with `P(t, x, ·)`, the print says (p. 330, Step 3) that it has the same
 estimate "using directly the Nash–Aronson bound": `|P(t, x, z)| ≤ K (4π/β)^{d/2} Φ(t/β, x - z)`
 since `α₁ ≥ β`, so `h ≤ C Φ(s/α, y - z)` pointwise (`lemma819_far_green_finite`,
 `lemma819_far_green_top`).
@@ -120,7 +120,7 @@ theorem lintegral_euclideanHeatKernel_mul_far {a b : ℝ} (ha : 0 < a) (hb : 0 <
   exact lintegral_congr fun w => (ENNReal.ofReal_mul (euclideanHeatKernel_nonneg ha.le _)).symm
 
 /-- `Φ(s/β, v) = (β/α)^{d/2} exp(-(β - α)|v|²/(4s)) Φ(s/α, v)`: the factorization of Step 4
-(AKM 20556-20562). -/
+(p. 332). -/
 theorem euclideanHeatKernel_div_eq_far {α β s : ℝ} (hα : 0 < α) (hβ : 0 < β) (hs : 0 < s)
     (v : Vec d) :
     euclideanHeatKernel (s / β) v =
@@ -483,8 +483,8 @@ end Holder
 
 section Closing
 
-/-- **The closing step** ("using once more (8.61) and the semigroup property", AKM 20519-20537;
-"the same argument as in the end of Step 3", AKM 20603): if, on every ball `B_{r√t}(x)` with
+/-- **The closing step** ("using once more (8.61) and the semigroup property", p. 331;
+"the same argument as in the end of Step 3", p. 332): if, on every ball `B_{r√t}(x)` with
 `r > 1`, `⨍ F ≤ M ⨍ Φ(σ, · - y)`, then
 `∫_1^∞ r^{d+1} e^{-γr²/4} ⨍_{B_{r√t}(x)} F dr ≤ C M Φ(t/γ + σ, x - y)`, `C = C(γ, d)`: by (8.62)
 the right side with `F = Φ(σ, · - y)` and `r ∈ (0, ∞)` is `C (Φ(t/γ, ·) ∗ Φ(σ, ·))(x - y)`. -/
@@ -608,7 +608,7 @@ theorem exponent_nonpos_far {α β s : ℝ} (hαβ : α < β) (hs : 0 < s) (v : 
   div_nonpos_of_nonpos_of_nonneg
     (neg_nonpos.2 (mul_nonneg (by linarith) (euclideanSq_nonneg v))) (by positivity)
 
-/-- **The factorization of Step 4** (AKM 20556-20562):
+/-- **The factorization of Step 4** (p. 332):
 `Φ(s/β, y - z) |g(z)| F = Φ(t/β, x - z) g̃(z) h(z)` with
 `g̃(z) = exp(-(β - α)|z - y|²/(4s)) g(z)` and
 `h(z) = (β/α)^{d/2} Φ(s/α, y - z) F / Φ(t/β, x - z)`. -/
@@ -629,7 +629,7 @@ theorem heatKernel_mul_eq_far {α β s t : ℝ} (hα : 0 < α) (hβ : 0 < β) (h
   field_simp
 
 /-- **The `P` term of Step 4, `p ∈ [2, ∞)`** ("the term involving `P(t, x, ·)` has the same estimate
-using directly the Nash–Aronson bound", AKM 20461-20462): with `q = p/(p - 1)`,
+using directly the Nash–Aronson bound", p. 330): with `q = p/(p - 1)`,
 `∫ Φ(s/β, y - z) |g(z)| |P(t, x, z)| dz ≤ C ((t+s)/s)^{d/(2p)} (t + s)^{-d/2} e^{-α|x-y|²/(4(t+s))}
   (∫_1^∞ r^{d+1} e^{-p(β-α)r²/8} ‖g‖^p_{L̲^p(B_{r√t}(x))} dr)^{1/p}`.
 The Nash–Aronson bound with `α₁ ≥ β` gives `h ≤ C Φ(s/α, y - ·)` pointwise, so that

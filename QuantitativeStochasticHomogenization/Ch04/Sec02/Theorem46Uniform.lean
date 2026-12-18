@@ -189,7 +189,7 @@ def UniformLocalizationEstimates (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## The bootstrap -/
 
-/-- ROUTE DEVIATION (erratum E-4.6-S1): Step 1 of the printed proof of Theorem 4.6 is stated for
+/-- Departure from the printed proof (erratum E-4.6-S1): Step 1 of the printed proof of Theorem 4.6 is stated for
 `s ∈ (0, 2)` but applies Proposition 4.12, which needs `s ∈ (1, 2]`. Replacement: Steps 1–3 are
 run at `u := s` if `s > 1` and at `u := 3/2` otherwise, and `Fluc(u, d/2)` is lowered to
 `Fluc(s, d/2)` by `O_u ⊂ O_s` on a probability space (`FlucEstimateAt.mono_exponent_sharp`;

@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GradientSmall
 /-!
 # Theorem 8.20, (8.71), Step 3: the small radii with the rate `t^{-κ}`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21266-21420), for one realization:
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (pp. 343–345), for one realization:
 the bookkeeping of the five terms of `green_gradient_small_radius_le` with the print's radius
-`ρ = t^{1/2-κ₀}` (the print: `r ⩽ t^{1/2-δ(d-σ)/2}`, AKM 21420), the choice of the exponents
+`ρ = t^{1/2-κ₀}` (the print: `r ⩽ t^{1/2-δ(d-σ)/2}`, p. 345), the choice of the exponents
 ("after shrinking δ"), and the bounded times.
 
 * `small_radius_rates_le`: with `ρ = t^{1/2-κ₀}`, `r₀ = ½ t^{(1-θ)/2}` and `t ≥ 1`, the five terms
@@ -36,7 +36,7 @@ variable {d : ℕ}
 private theorem rpow_neg_le_g10 {t a κ : ℝ} (ht : 1 ≤ t) (h : κ ≤ a) : t ^ (-a) ≤ t ^ (-κ) :=
   Real.rpow_le_rpow_of_exponent_le ht (by linarith)
 
-/-- **The five rates of Step 3** (AKM 21364-21420): for `t ≥ 1`, `ρ = t^{1/2-κ₀}`,
+/-- **The five rates of Step 3** (pp. 344–345): for `t ≥ 1`, `ρ = t^{1/2-κ₀}`,
 `r₀ = ½ t^{(1-θ)/2}` and `κ ≤ κ₀, θ/2, δ'D - θ/2, γ(1-θ)/2, γ'/2`,
 `K₁ ρ/√t + K₂ r₀/√t + K₃ (t/2)^{-δ'D} √t/r₀ + K₄ r₀^{-γ} + K₅ (√t)^{-γ'}
   ≤ (K₁ + K₂ + 2^{1+δ'D} K₃ + 2^γ K₄ + K₅) t^{-κ}`. -/
@@ -268,7 +268,7 @@ private theorem le_rpow_of_threshold_g10 {c a t : ℝ} (hc : 0 < c) (ha : 0 < a)
   calc c = (c ^ a⁻¹) ^ a := (Real.rpow_inv_rpow hc.le ha.ne').symm
     _ ≤ t ^ a := Real.rpow_le_rpow (Real.rpow_nonneg hc.le _) ht ha.le
 
-/-- **(8.71) for the small radii, with the rate** (AKM 21266-21420), for one realization: with
+/-- **(8.71) for the small radii, with the rate** (pp. 343–345), for one realization: with
 the scale `X ≥ 1` of the corrector bounds ((3.85) at `x` with exponent `γ`, (3.94) at `y` with
 exponent `γ'`), of the `C^{1,1}` estimate (Theorem 8.12, `CaloricC11At`), of (8.52)
 (`GreenGradientDecayAbove`) and of the corrector gradients (`‖∇φ_{e_k}‖_{L̲²(B_r(x))} ≤ L` for
@@ -283,8 +283,8 @@ radius `t^{1/2-κ₀}` and a rate `κ ≥ 0` at most `κ₀`, `θ/2`, `δ'(d-σ)
 For `t` above an explicit threshold `T₀` (where `X(x) ≤ ½ t^{(1-θ)/2} ≤ √t/8`, `ρ ≤ √t/8` and
 the absorption of `|ξ|` hold) this is `green_gradient_small_radius_le` and
 `small_radius_rates_le`; below `T₀` it is `green_gradient_crude_le` (Filled gap).
-Filled gap (lead-approved, ra194 Note 2): (8.70) is used on `Q_r(t, x)` at times below `t`
-(AKM 21324), so the hypothesis is `Y(y) ≤ √(t/2)`; the scale of (8.71) is `√2 Y` (with the
+Filled gap: (8.70) is used on `Q_r(t, x)` at times below `t`
+(p. 343), so the hypothesis is `Y(y) ≤ √(t/2)`; the scale of (8.71) is `√2 Y` (with the
 envelope scale, `theorem820GradientAbove_of_envelope`), so that `√t ⩾` the scale gives it. -/
 theorem green_gradient_small_radius_rate {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ}

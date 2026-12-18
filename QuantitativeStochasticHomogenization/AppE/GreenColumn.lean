@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.AppE.GreenSemigroup
 /-!
 # Columns of a parabolic Green function
 
-Proof of Proposition E.1 from Lemma E.8 (AKM.txt 30754-30810), first piece. The printed proof
+Proof of Proposition E.1 from Lemma E.8 (pp. 509–510), first piece. The printed proof
 defines `P(t, x, y) := u(t, x)`, `u` the solution of Lemma E.8 with pole `y`, and obtains the
-symmetry (E.3) by duality (AKM.txt 30763-30789). Here a *column* with pole `y` is a function
+symmetry (E.3) by duality (p. 510). Here a *column* with pole `y` is a function
 `v(x, t)` with the properties that Lemma E.8 gives for its `u` (`IsGreenColumn`): continuous and
 nonnegative at positive times, a weak solution in `(0, ∞) × ℝ^d`, initial value `δ_y`, mass `1`,
 bounded for `t ≥ τ₀ > 0`.
@@ -13,10 +13,10 @@ bounded for `t ≥ τ₀ > 0`.
 * `IsGreenColumn.columnParH1`, `IsGreenColumn.isCauchySolution`: on `ℝ^d × [ε, T]` a column is an
   energy solution of the Cauchy problem (Step B of AppE/GreenUniquenessSteps.lean, for a column:
   the energy bound by Lemma E.4, the slices, the weak formulation on balls). Filled gap: the print
-  uses "since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)" (AKM 30770-30772) without argument;
+  uses "since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)" (p. 510) without argument;
   `lemmaE8_statement` reads (E.28) locally, so the membership on `ℝ^d × [ε, T]` is rebuilt by
   Lemma E.4 (`exists_column_energy_bound`).
-* `IsGreenColumn.symm`: the duality of AKM.txt 30763-30789, `v_y(x, t) = v_x(y, t)` (E.3), from
+* `IsGreenColumn.symm`: the duality of p. 510, `v_y(x, t) = v_x(y, t)` (E.3), from
   the duality of the two Cauchy solutions on `[ε, t]` and the initial traces as `ε ↓ 0`.
 * `IsGreenColumn.semigroup`: `v_x(z, s + t) = ∫ v_x(y, t) v_z(y, s) dy`.
 -/
@@ -514,7 +514,7 @@ private theorem ae_hasWeakGradientOn_column (hv : IsGreenColumn a v Dv y) {ε T 
 namespace IsGreenColumn
 
 /-- **A column on `ℝ^d × [ε, T]` as a function of `H¹_par`.** Filled gap: the print uses
-"since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)" (AKM 30770-30772); `lemmaE8_statement` reads (E.28) locally,
+"since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)" (p. 510); `lemmaE8_statement` reads (E.28) locally,
 so the membership on `ℝ^d × [ε, T]` is rebuilt by Lemma E.4 (`exists_column_energy_bound`). -/
 def columnParH1 (hv : IsGreenColumn a v Dv y) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T) :
     PDE.ParH1Function (univ : Set (Vec d)) (Icc ε T) where
@@ -560,7 +560,7 @@ def columnParH1 (hv : IsGreenColumn a v Dv y) {ε T : ℝ} (hε : 0 < ε) (hεT 
 
 /-- **A column solves the Cauchy problem on `ℝ^d × [ε, T]` with datum `v(ε, ·)`**: a test
 function is supported in some `B_{n+1} × (ε, T)`, where the piece of (E.27) is a weak solution.
-Filled gap: the print uses "since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)" (AKM 30770-30772); the
+Filled gap: the print uses "since u, v ∈ H¹_par((t₁, t₂) × ℝ^d)" (p. 510); the
 membership is `columnParH1`, rebuilt by Lemma E.4. -/
 theorem isCauchySolution (hv : IsGreenColumn a v Dv y) {ε T : ℝ} (hε : 0 < ε) (hεT : ε < T) :
     PDE.IsCauchySolution (fun z : Vec d × ℝ => a z.1) ε T (fun x => v (x, ε))
@@ -606,7 +606,7 @@ variable {Λ : ℝ} {a : CoefficientField d Λ} {v w : Vec d × ℝ → ℝ} {Dv
 
 namespace IsGreenColumn
 
-/-- **The symmetry (E.3) of two columns** (AKM.txt 30763-30789): for a column `v` with pole `y`
+/-- **The symmetry (E.3) of two columns** (p. 510): for a column `v` with pole `y`
 and a column `w` with pole `x`, `w(y, t) = v(x, t)`. The duality of the Cauchy solutions `v` and
 `w` on `[ε, t]` gives `∫ w(z, ε) v(z, t) dz = ∫ v(z, ε) w(z, t) dz`, and as `ε ↓ 0` the initial
 traces `δ_x`, `δ_y` give `v(x, t)` and `w(y, t)`. -/
@@ -642,7 +642,7 @@ theorem symm {x y : Vec d} (hv : IsGreenColumn a v Dv y) (hw : IsGreenColumn a w
 
 /-- **The semigroup property of columns**: for a column `v` with pole `z` and a column `w` (any
 pole), `w(z, s + t) = ∫ w(y, t) v(y, s) dy` for `s, t > 0`. Filled gap: the book states the
-semigroup property (AKM 30171-30173) without proof; here it is proved from the duality, and it
+semigroup property (p. 500) without proof; here it is proved from the duality, and it
 gives the continuity of `P` (`PropositionE1.continuousOn_green`). The duality on `[ε, s + ε]` of `v`
 (datum `v(ε, ·)`) and of the time translate of `w` (datum `w(t, ·)`) gives
 `∫ w(y, t) v(y, s + ε) dy = ∫ v(y, ε) w(y, s + t) dy`; as `ε ↓ 0` the left side tends to

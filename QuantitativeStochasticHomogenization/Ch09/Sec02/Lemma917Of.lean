@@ -85,8 +85,8 @@ theorem differentiable_coordinateDerivative {f : Vec d → ℝ} (hf : ContDiff �
 
 /-- Taylor's theorem with remainder at order two, in the form used: the remainder is bounded by
 a bound of the second derivative on `[0, 1]` (two applications of the mean value theorem).
-FILL: the book writes the remainder as `∫₀¹∫₀¹ θ₁ ∇²P̄(s, y − x + θ₁θ₂(z − y)) dθ₁ dθ₂ (z − y)^{⊗2}`
-(AKM.txt 23405-23407) and bounds it by the size of `∇²P̄` on the segment; this is that bound. -/
+Filled gap: the book writes the remainder as `∫₀¹∫₀¹ θ₁ ∇²P̄(s, y − x + θ₁θ₂(z − y)) dθ₁ dθ₂ (z − y)^{⊗2}`
+(p. 378) and bounds it by the size of `∇²P̄` on the segment; this is that bound. -/
 theorem abs_taylor_two_le {g k k2 : ℝ → ℝ} {M : ℝ}
     (hg : ∀ τ, HasDerivAt g (k τ) τ) (hk : ∀ τ, HasDerivAt k (k2 τ) τ)
     (hM : ∀ τ ∈ Icc (0 : ℝ) 1, |k2 τ| ≤ M) : |g 1 - g 0 - k 0| ≤ M := by
@@ -169,7 +169,7 @@ theorem abs_hess_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ
 
 
 /-- **The remainder of Taylor's theorem for `P̄(s, · − x)` at `y`**, first display of the estimate
-(AKM.txt 23410-23418), with `β ∈ (0, Λ⁻¹)` in place of `(α + Λ⁻¹)/2`. -/
+(p. 378), with `β ∈ (0, Λ⁻¹)` in place of `(α + Λ⁻¹)/2`. -/
 theorem taylor_remainder_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ)
     (hΛ : 0 < Λ) {β : ℝ} (hβ : 0 < β) (hβΛ : β < Λ⁻¹) {s : ℝ} (hs : 0 < s) (x y z : Vec d) :
     |homogenizedHeatKernel A s (z - x) - homogenizedHeatKernel A s (y - x) -
@@ -290,7 +290,7 @@ theorem taylor_remainder_le (hsymm : A.transpose = A) (hA : HomogenizedMatrixBou
   rw [e1, e0, ek] at hT
   exact hT
 
-/-- **The estimate of the Taylor remainder used in Lemma 9.17**, AKM.txt 23401-23440: for
+/-- **The estimate of the Taylor remainder used in Lemma 9.17**, pp. 377–378: for
 `s ⩾ M₀ t`, the remainder of `P̄(s, · − x)` at `y` is at most
 `C (t/s)^{1/2} t^{1/2} (t + s)^{−1/2−d/2} exp(−α|x − y|²/(4(t + s))) exp((α/2)|y − z|²/(4t))`;
 `C` and `M₀` depend only on `(α, d, Λ)`. -/
@@ -480,12 +480,12 @@ theorem integral_exp_neg_euclideanSq_sub {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (
   rw [integral_const_mul, integral_sub_right_eq_self (fun z => euclideanHeatKernel (t / a) z) y,
     integral_euclideanHeatKernel hτ, mul_one]
 
-/-- **The deterministic estimate of the proof of Lemma 9.17** (AKM.txt 23396-23465), for one
+/-- **The deterministic estimate of the proof of Lemma 9.17** (pp. 377–379), for one
 coefficient field: by (9.76) the integral of `(P − Q)(t, ·, y) P̄(s, x − ·)` equals the integral of
 `(P − Q)(t, ·, y)` against the remainder `R` of Taylor's theorem for `P̄(s, · − x)` at `y`; a bound
 `|R(z)| ⩽ c exp((α/2)|y − z|²/(4t))` then gives the bound by `c ∫ X` for any integrable `X` above
 `|P − Q|(t, z, y) exp((α/2)|y − z|²/(4t))`.
-FILL: the integrability of `(P − Q)(t, ·, y)` and of its first moments (from that of `X`), needed to
+Filled gap: the integrability of `(P − Q)(t, ·, y)` and of its first moments (from that of `X`), needed to
 split the integral, is not written in the book. -/
 theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpose = A)
     (hAb : HomogenizedMatrixBounds A Λ) (hΛ0 : 0 < Λ) {a : CoefficientField d Λ}
@@ -674,9 +674,9 @@ theorem abs_integral_sub_mul_kernel_le {Λ : ℝ} {A : Mat d} (hsymm : A.transpo
           _ ≤ c * X z := mul_le_mul_of_nonneg_left (hFX z) hc0
     _ = c * ∫ z, X z := integral_const_mul c _
 
-/-- FILL: the joint measurability in `(a, z)` of `P(t, z, y)`, `Q(t, z, y)` and `K(t, z, y)`, not
+/-- Filled gap: the joint measurability in `(a, z)` of `P(t, z, y)`, `Q(t, z, y)` and `K(t, z, y)`, not
 discussed in the book, from the measurability hypotheses on `G` and on the correctors; used by
-Lemma A.4 (AKM.txt 23466-23468) and for the measurability of the conclusion. -/
+Lemma A.4 (p. 379) and for the measurability of the conclusion. -/
 theorem measurable_green_Q_K {Λ : ℝ} {P : Measure (CoefficientField d Λ)} (A : Mat d)
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
     (hG : Measurable
@@ -722,7 +722,7 @@ theorem measurable_green_Q_K {Λ : ℝ} {P : Measure (CoefficientField d Λ)} (A
   exact hQm.add (Finset.measurable_sum _ fun k _ =>
     ((hφ k).sub ((hav k).comp measurable_fst)).mul (measurable_coordinateDerivative_of hQm hQd k))
 
-/-- **The choice of `M`** (AKM.txt 23503-23505): if `s ⩾ ((4B)² + 1) t`, then `B (t/s)^{1/2} ⩽ 1/4`,
+/-- **The choice of `M`** (p. 379): if `s ⩾ ((4B)² + 1) t`, then `B (t/s)^{1/2} ⩽ 1/4`,
 and the bound of the previous display is at most `(1/4) C L E`. -/
 theorem choice_of_M_le {CR cA cS cG C₁ Cs L E t s B r : ℝ}
     (hB : B = (CR + 1) * cA * cS * cG * (1 + |C₁|)) (hCR : 0 ≤ CR) (hcA : 0 < cA)
@@ -753,12 +753,12 @@ theorem choice_of_M_le {CR cA cS cG C₁ Cs L E t s B r : ℝ}
 end Lemma917
 
 open Lemma917 in
-/-- **Lemma 9.15 implies Lemma 9.17** (AKM.txt 23375-23507): printed step proved; inputs open
+/-- **Lemma 9.15 implies Lemma 9.17** (pp. 377–379): printed step proved; inputs open
 (Lemma 9.15). The printed proof, in its order: (9.76) and Taylor's theorem for `P̄(s, · − x)` at `y`
 with the estimate of the remainder (`exists_taylor_remainder_le`, `abs_integral_sub_mul_kernel_le`);
 Lemmas 9.15 and A.4 with `S(T, C, σ, α)` (`osBound_integral`, `osBound_integral_of_lt_one`, the
 triangle inequality `AEOsBound.add_le_sum`); `M` enlarged so that `C (t/s)^{1/2} ⩽ 1/4`
-(`choice_of_M_le`). FILL: the measurability in `(a, z)` (`measurable_green_Q_K`). -/
+(`choice_of_M_le`). Filled gap: the measurability in `(a, z)` (`measurable_green_Q_K`). -/
 theorem lemma_9_17_of (h915 : lemma_9_15_statement) : lemma_9_17_statement := by
   intro d hd Λ hΛ σ hσ α hα
   obtain ⟨C₁, h915'⟩ := h915 d hd Λ hΛ σ hσ α hα

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338Statements
 /-!
 # Lemma 3.35
 
-`lemma_3_35`: the approved `Lemma335Statement`, by the printed proof (AKM lines 7849-7876) with
+`lemma_3_35`: `Lemma335Statement`, by the printed proof (p. 115) with
 the erratum E-3.35-q: the polynomial `q ∈ Ā_k` matching the Taylor polynomial of `g` on `∂H_e`
 cannot be subtracted "without loss of generality", since `‖q‖_{L̲²(E_r)}` is not controlled by
 the right side; it is bounded by duality (`traceBound`) by `‖u‖_{L̲²(E_r)}` plus the error of the
@@ -47,8 +47,7 @@ theorem replacementConst_nonneg {k : ℕ} {Λ : ℝ} (hΛ : 0 ≤ Λ) : 0 ≤ re
 mixed-degree form of Exercise 3.39). For `q ∈ Ā_m` with `q = T_k g − P₀` on `∂H_e` and the
 replacement `w` of `u − q` with data `E = (g − T_k g) ∘ π_e`
 (`exists_comparison`): `w` vanishes on `B_r ∩ ∂H_e`,
-`‖u − q − w‖_{L̲²(E_r)} ⩽ √(5C) r^{k+γ} [∇^k g]`, and (ROUTE DEVIATION, erratum E-3.35-q, fill
-(b)) `sup_{B_r} |q| ⩽ C (‖u‖_{L̲²(E_r)} + ‖u − q − w‖_{L̲²(E_r)})` by `traceBound`. -/
+`‖u − q − w‖_{L̲²(E_r)} ⩽ √(5C) r^{k+γ} [∇^k g]`, and (departure from the printed proof, erratum E-3.35-q) `sup_{B_r} |q| ⩽ C (‖u‖_{L̲²(E_r)} + ‖u − q − w‖_{L̲²(E_r)})` by `traceBound`. -/
 private theorem exists_replacement {Λ : ℝ} (hΛ : 1 ≤ Λ) {k m : ℕ} (hk : 1 ≤ k)
     {P₀ : MvPolynomial (Fin (n + 1)) ℝ} (hP₀ : P₀.totalDegree ≤ m) {A : Mat (n + 1)}
     (hA : HomogenizedMatrixBounds A Λ) {e : Vec (n + 1)} (he : euclideanNorm e = 1) {γ : ℝ}
@@ -199,12 +198,11 @@ private theorem exists_replacement {Λ : ℝ} (hΛ : 1 ≤ Λ) {k m : ℕ} (hk :
 /-- **Lemma 3.35, real form, with the trace of its polynomial** (finite Hölder seminorm `H`), for
 data `g − P₀` (`deg P₀ ⩽ m`) and approximation by `Ā_m`, `m ⩾ k` (Lemma 3.35 is `m = k`,
 `P₀ = 0`). Step 35.6 (`exists_halfBallTaylorPoly` at degree `m`) applied to the replacement `w`,
-`p = q + P`, and the triangle inequality (AKM lines 7872-7876),
+`p = q + P`, and the triangle inequality (p. 115),
 for `s ⩽ r/2` with the Taylor remainder of `w` and for `s > r/2` with `sup_{B_r} |P|`.
-The polynomial `p` has the trace `T_k g − P₀` on `∂H_e` (printed proof, 7848-7880): `q` agrees with
+The polynomial `p` has the trace `T_k g − P₀` on `∂H_e` (printed proof): `q` agrees with
 `T_k g − P₀` there by construction and `P`, the Taylor polynomial at `0` of `w = 0` on
-`B_r ∩ ∂H_e`, vanishes there. Used for the trace of the Step 4 polynomial on `H_e` (filled gap
-G9, `HalfSpace358`). -/
+`B_r ∩ ∂H_e`, vanishes there. Used for the trace of the Step 4 polynomial on `H_e` (filled gap, `HalfSpace358`). -/
 theorem lemma335_real_trace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ) (hk : 1 ≤ k) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ A : Mat (n + 1), HomogenizedMatrixBounds A Λ →
       ∀ e : Vec (n + 1), euclideanNorm e = 1 → ∀ γ : ℝ, 0 < γ → ∀ r : ℝ, 0 < r →
@@ -463,10 +461,10 @@ theorem lemma335_of_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ) (h
     rw [← ENNReal.ofReal_toReal hfin, ← ENNReal.ofReal_mul hb0]
     exact (ENNReal.ofReal_le_ofReal (hps s hs hsr)).trans ENNReal.ofReal_add_le
 
-/-- **Lemma 3.35** (3.144), AKM 7839-7876. ROUTE DEVIATION (erratum E-3.35-q): the printed proof
+/-- **Lemma 3.35** (3.144), p. 115. Departure from the printed proof (erratum E-3.35-q): the printed proof
 takes `q ∈ Ā_k` agreeing with the Taylor polynomial of `g` on `∂H_e` and assumes `q = 0` "without
 loss of generality"; the reduction needs `‖q‖_{L̲²(E_r)}` to be controlled by the right side of
-(3.144), which is not shown. Fill (b) of the ruling: `q` is kept, `p = q + P` with `P` the Taylor
+(3.144), which is not shown. The polynomial `q` is kept, `p = q + P` with `P` the Taylor
 polynomial of the replacement `v_r` of `u − q`, and `sup_{B_r} |q|` is bounded by
 `‖u‖_{L̲²(E_r)} + ‖u − q − v_r‖_{L̲²(E_r)}` by duality with Green's identity on `H_e`
 (`traceBound`, `exists_replacement`). The other steps are the printed ones (`lemma335_real`). -/
@@ -490,12 +488,12 @@ theorem lemma_3_35 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) (hk : 1 
 theorem lemma335Statement_holds (d : ℕ) : Lemma335Statement d :=
   fun hd _ hΛ k hk => lemma_3_35 hd hΛ k hk
 
-/-- Filled gap (Exercise 3.39, Q6): Lemma 3.35/3.37 with Ā_{k+1} and C^{k,γ} data; printed proof
+/-- Filled gap (Exercise 3.39): Lemma 3.35/3.37 with Ā_{k+1} and C^{k,γ} data; printed proof
 verbatim, degree-(k+1) Taylor polynomial of v_r. (Lemma 3.35 form: `lemma335_of_le` at
 `m = k + 1`; `q ∈ Ā_{k+1}` matches `T_k g` on `∂H_e`, `P` is the degree-`(k+1)` Taylor polynomial of
-`v_r` at `0`.) Unlike the sketch of the Q6 ruling (`q ∈ Ā_k` with trace `T_k g`), `q` is built by
-`exists_harmonicPolys_trace` at degree `k + 1` with the same trace `T_k g`; either gives
-`p = q + P ∈ Ā_{k+1}`, and `traceBound` is used at degree `k + 1` with its own constant. -/
+`v_r` at `0`.) Here `q` is built by
+`exists_harmonicPolys_trace` at degree `k + 1` with trace `T_k g`; a `q ∈ Ā_k` with the same
+trace also gives `p = q + P ∈ Ā_{k+1}`, and `traceBound` is used at degree `k + 1` with its own constant. -/
 private theorem lemma_3_35_mixed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) (hk : 1 ≤ k) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, HomogenizedMatrixBounds A Λ →
       ∀ e : Vec d, euclideanNorm e = 1 → ∀ γ : ℝ, 0 < γ → γ ≤ 1 → ∀ r : ℝ, 0 < r →

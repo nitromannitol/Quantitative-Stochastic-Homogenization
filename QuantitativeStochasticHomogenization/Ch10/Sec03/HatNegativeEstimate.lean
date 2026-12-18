@@ -628,7 +628,7 @@ theorem euclideanSq_starMeanSide_sub_le_partition (a : GeneralCoefficientField d
   rw [hJw] at hsum
   linarith [h1, h2, hsum]
 
-/-- **The analogue of (2.44)** (AKM 4282-4300, carried over to Section 10.3): for `k ≤ n` and
+/-- **The analogue of (2.44)** (p. 54, carried over to Section 10.3): for `k ≤ n` and
 `X* ∈ B₁`, `|(Ā_k⁻¹ - Ā_n⁻¹) X*|² ≤ 2 C Σ_{j=k}^{n-1} τ_j`, with `C = blockBoundConst Λ`. The printed
 proof: by stationarity, `Ā_n⁻¹X* - Ā_k⁻¹X*` is the expectation of
 `M(□_n) - 3^{-d(n-k)} Σ_z M(z + □_k)`, `M(D) = A*(D)⁻¹X*` the average of the maximizer

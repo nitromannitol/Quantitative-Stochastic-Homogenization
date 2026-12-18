@@ -6,8 +6,7 @@ import QuantitativeStochasticHomogenization.AppB.BesovBoundary
 # Proposition B.15, (B.10) with the Besov norm (statements)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix B, Proposition B.15 (Sobolev trace theorem). The print (AKM.txt 28510-28532; the overbar
-of `C^∞(Ū)` is lost in AKM.txt):
+Appendix B, Proposition B.15 (Sobolev trace theorem). The print (p. 470):
 
 > **Proposition B.15** (Sobolev trace theorem) Let `U ⊆ ℝ^d` be a bounded Lipschitz domain,
 > `α ∈ (0, ∞)` and `p ∈ (1, ∞)` be such that `α > 1/p`. The linear operator
@@ -32,7 +31,7 @@ Reading choices.
 * `α ∈ (1/p, 1]`: the printed range is corrected by erratum E-B15-range to `α < 1 + 1/p`, and
   `α ∈ (1, 1 + 1/p)` is not stated (statement restriction, DEVIATIONS row; every use in the book
   has `α ≤ 1`). The restriction is S-B15-α≤1.
-* Reason for `α ≤ 1`: the library has no `W^{1+θ,p}(U)` norm (survey item B3-1); not forced.
+* Reason for `α ≤ 1`: the library has no `W^{1+θ,p}(U)` norm; not forced.
 * `α ≤ 1` is an explicit hypothesis: for a Besov index `α − 1/p ≥ 1`, `besovSeminorm` is `0`
   (`ofReal (1 − β) = 0`), so a statement over all `α > 1/p` would silently be the `L^p` bound.
 * With `α ≤ 1` and `p > 1`, the Besov index `α − 1/p` lies in `(0, 1)`, the range of

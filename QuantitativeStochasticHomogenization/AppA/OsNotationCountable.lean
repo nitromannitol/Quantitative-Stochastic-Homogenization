@@ -1,14 +1,14 @@
 /-
 Lemma A.12 of Appendix A for a countable set of lattice points.
 
-The printed statement (AKM, Appendix A, lines 28201-28207):
+The printed statement (AKM, Appendix A, p. 463):
 
 > Lemma A.12 For every s ∈ (1, 2], there exists a constant C(s) < ∞ such that the following
 > holds. Let θ > 0, R ⩾ 1, Z ⊆ RZ^d, and for each x ∈ Z, let X(x) be an
 > F(□_{2R}(x))-measurable random variable such that X(x) = 𝒪_s(θ(x)). We have
 >     ∑_{x∈Z} X(x) = 𝒪_s( C ( ∑_{x∈Z} θ(x)² )^{1/2} ).
 
-The printed proof (lines 28210-28223): partition Z into 3^d classes of points at mutual distance
+The printed proof (p. 463): partition Z into 3^d classes of points at mutual distance
 at least 3R; in each class the X(x) are independent; Lemma A.11 in each class; the conclusion by
 summing over the classes and Lemma A.10.
 
@@ -72,7 +72,7 @@ theorem sq_le_four_mul_exp_add_exp (u : ℝ) : u ^ 2 ≤ 4 * (Real.exp u + Real.
   · have h3 : (-u / 2 + 1) ^ 2 ≤ Real.exp (-u / 2) ^ 2 := pow_le_pow_left₀ (by linarith) h2 2
     nlinarith
 
-/-- **Second moment of a centered bound** (fill): `X = 𝒪_s(θ)` gives `E[X²] ≤ 25 θ²`, from the
+/-- **Second moment of a centered bound** (filled gap): `X = 𝒪_s(θ)` gives `E[X²] ≤ 25 θ²`, from the
 defining bound at `t = ±1` and `u² ≤ 4 (e^u + e^{-u})`. -/
 theorem CenteredOsBound.integrable_sq_and_le [IsProbabilityMeasure P] {Y : Ω → ℝ} {s θ : ℝ}
     (h : CenteredOsBound P Y s θ) :
@@ -115,7 +115,7 @@ theorem CenteredOsBound.memLp_two [IsProbabilityMeasure P] {Y : Ω → ℝ} {s �
     (h : CenteredOsBound P Y s θ) : MemLp Y 2 P :=
   (memLp_two_iff_integrable_sq h.1.aestronglyMeasurable).2 h.integrable_sq_and_le.1
 
-/-- `X = 𝒪_s(θ)` gives `‖X‖_{L²} ≤ 5 θ` (fill). -/
+/-- `X = 𝒪_s(θ)` gives `‖X‖_{L²} ≤ 5 θ` (filled gap). -/
 theorem CenteredOsBound.eLpNorm_two_le [IsProbabilityMeasure P] {Y : Ω → ℝ} {s θ : ℝ}
     (h : CenteredOsBound P Y s θ) : eLpNorm Y 2 P ≤ ENNReal.ofReal (5 * θ) := by
   have hθ : 0 < θ := h.2.2.2.1
@@ -132,7 +132,7 @@ theorem CenteredOsBound.eLpNorm_two_le [IsProbabilityMeasure P] {Y : Ω → ℝ}
 
 /-! ## Limits of centered bounds -/
 
-/-- **Fatou's lemma for centered bounds** (fill): if `Yₙ = 𝒪_s(θ)` for every `n` and `Yₙ → S`
+/-- **Fatou's lemma for centered bounds** (filled gap): if `Yₙ = 𝒪_s(θ)` for every `n` and `Yₙ → S`
 almost surely, with `S` measurable, then `S = 𝒪_s(θ)`. -/
 theorem centeredOsBound_of_ae_tendsto [IsProbabilityMeasure P] {Y : ℕ → Ω → ℝ} {S : Ω → ℝ}
     {s θ : ℝ} (hS : Measurable S) (hY : ∀ n, CenteredOsBound P (Y n) s θ)
@@ -188,7 +188,7 @@ theorem lp_coeFn_finset_sum {β : Type*} (G : Finset β) (f : β → Lp ℝ 2 P)
     filter_upwards [Lp.coeFn_add (f b) (∑ c ∈ G, f c), ih] with ω h1 h2
     rw [h1, Pi.add_apply, h2, Finset.sum_insert hb]
 
-/-- **Countable sums of centered bounds** (fill): let `X i = 𝒪_s(θ i)` for `i` in a countable
+/-- **Countable sums of centered bounds** (filled gap): let `X i = 𝒪_s(θ i)` for `i` in a countable
 nonempty type, with `∑ θ_i² < ∞`, and assume that every finite nonempty partial sum is
 `𝒪_s(C (∑_{i ∈ G} θ_i²)^{1/2})`. Then the series `∑ X i` converges in `L²(P)` along the finite
 subsets, and its sum is `𝒪_s(C (∑ θ_i²)^{1/2})`. The partial sums have the common scale
@@ -316,7 +316,7 @@ theorem exists_l2Sum_centeredOsBound_lattice [IsProbabilityMeasure P] {d : ℕ}
   obtain ⟨k₀, hk₀⟩ := hI
   have hXI : ∀ k : I, CenteredOsBound P (X k) s (θ k) := fun k => hX k.1 k.2
   set f : I → Lp ℝ 2 P := fun k => (hXI k).memLp_two.toLp (X k) with hfdef
-  -- each colour class: Lemma A.11 on its finite subsets, then the limit (fill)
+  -- each colour class: Lemma A.11 on its finite subsets, then the limit (filled gap)
   have hclass : ∀ j, (latticeClass I j).Nonempty →
       Summable (fun k : latticeClass I j => f k.1) ∧
       CenteredOsBound P ⇑(∑' k : latticeClass I j, f k.1) s

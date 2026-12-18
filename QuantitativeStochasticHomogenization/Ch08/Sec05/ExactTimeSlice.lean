@@ -6,19 +6,17 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakProduct
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatVarianceWeakGradient
 
 /-!
-# Section 8.5, task M4: the gradient bound at an exact time slice
+# Section 8.5: the gradient bound at an exact time slice
 
-Armstrong–Kuusi–Mourrat, proof of (8.51) in Theorem 8.15 (AKM.txt 20090–20101), as filled in
-the ruling on erratum 8.5-c (i) ("NOT AN ERROR (FILL)": the slice bound at the time `t` is
+Armstrong–Kuusi–Mourrat, proof of (8.51) in Theorem 8.15 (p. 325), as filled in
+at erratum 8.5-c (i) (the slice bound at the time `t` is
 Remark 8.8, the slice corollary of Theorem 8.7 by Lemmas 8.1 and 8.2; the top slice needs the
 centre `(t + δ, x)` or time continuity).
 
 Lemma 8.2 bounds `‖∇u(τ, ·)‖_{L²(B)}` for almost every time `τ`, while (8.51) is a bound at the
 single time `t`. The step from almost every `τ` near `t` to `τ = t` is the lower semicontinuity
 of the `L²` norm under weak convergence: if `u(τ, ·) → u(t, ·)` locally uniformly and
-`‖∇u(τ, ·)‖_{L²(B)} ⩽ M` for almost every `τ ∈ (t, t + δ)`, then `‖∇u(t, ·)‖_{L²(B)} ⩽ M`
-(plan, E5: "`P(t', ·) → P(t, ·)` locally uniformly by continuity, the gradients are bounded in
-`L²`, so they converge weakly, and the norm is lower semicontinuous").
+`‖∇u(τ, ·)‖_{L²(B)} ⩽ M` for almost every `τ ∈ (t, t + δ)`, then `‖∇u(t, ·)‖_{L²(B)} ⩽ M`.
 
 The weak convergence is tested on smooth compactly supported functions:
 `∫ ∂_iu(τ) φ = -∫ u(τ) ∂_iφ → -∫ u(t) ∂_iφ = ∫ ∂_iu(t) φ`. Along a subsequence on which the
@@ -176,7 +174,7 @@ theorem integral_euclideanSq_le_of_tendsto_weakGradient {U : Set (Vec d)} (hU : 
 
 /-! ## The exact-time slice -/
 
-/-- **The gradient at an exact time slice** (the fill of erratum 8.5-c (i)). On an open `U`, let
+/-- **The gradient at an exact time slice** (filled gap at erratum 8.5-c (i)). On an open `U`, let
 `v` be continuous on `U × [t₀, t₀ + δ]`, with weak gradient `Dv(·, t₀)` of `v(·, t₀)` in `U`, and
 for almost every `τ ∈ (t₀, t₀ + δ)` let `Dv(·, τ) ∈ L²(U)` be the weak gradient of `v(·, τ)` with
 `∫_U |Dv(·, τ)|² ⩽ M`. Then `Dv(·, t₀) ∈ L²(U)` and `∫_U |Dv(·, t₀)|² ⩽ M`. -/

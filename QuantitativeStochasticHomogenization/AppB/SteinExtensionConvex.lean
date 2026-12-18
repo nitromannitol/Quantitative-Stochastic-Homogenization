@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.AppB.ConvexDistance
 /-!
 # Proposition B.14 on convex domains: Stein's operator, values in `U`, linearity
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28493-28505), the extension theorem.
-Filled gap: AKM 28493-28505 gives no proof and cites Stein, Chapter VI.5. This file and its
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470), the extension theorem.
+Filled gap: pp. 469–470 gives no proof and cites Stein, Chapter VI.5. This file and its
 sequel give the cited construction on a bounded convex domain `U`, in the radial form with the
-Euclidean distance `δ = dist(·, U)` of `AppB/ConvexDistance.lean` (plan row X4).
+Euclidean distance `δ = dist(·, U)` of `AppB/ConvexDistance.lean`.
 
 Normalization: `B_r(a) ⊆ U ⊆ B_{R₀}(a)` with Euclidean balls (`ball`). For `x ∉ Ū` the sample
 centers are `c_λ(x) = x - λ (2/r) δ(x) (x - a)`, `λ ∈ [1, 2]`: the point `x` moved towards `a` by
@@ -26,16 +26,15 @@ the λ-measure is the two-point measure `2 δ_1 - δ_2`, which has the same two 
 sides match on `∂U`, the `∇²δ = O(1/δ)` term multiplied by `λ` cancels through `∑ c_λ λ = 0` (a
 difference along a segment of length `O(δ)` in the convex `U`), and the one multiplied by `w`
 through `∫ φ w = 0` (Poincaré on the sample balls). The displacement is `λ (2/r) δ(x) (x - a)`,
-towards the center `a` of the inner ball, in place of the plan's `λ c δ(x) x/|x|`: its length is
-`(2/r) |x - a| δ(x)` with `|x - a| ∈ [r, R₀ + r/8]`, and it is smooth outside `Ū` like `δ`. Ruling
-of 10 Dec (plan row X4, audit ra155).
+towards the center `a` of the inner ball: its length is
+`(2/r) |x - a| δ(x)` with `|x - a| ∈ [r, R₀ + r/8]`, and it is smooth outside `Ū` like `δ`.
 
-* `ball_steinCenter_subset`: values in `U` (step 1 of the row): `B_{δ(x)}(c_λ(x)) ⊆ U` when
+* `ball_steinCenter_subset`: values in `U` (step 1): `B_{δ(x)}(c_λ(x)) ⊆ U` when
   `δ(x) ≤ r/8`, from the cone `conv(B_r(a) ∪ {P x}) ⊆ U`.
 * `steinSample_mem`, `ball_steinSample_subset`: the samples `c_λ(x) + ρ(x) w`, `‖w‖ ≤ 1`, lie in
   `U` with margin `δ(x)/2`.
 * `integral_steinBump`, `integral_steinBump_mul_apply`: `∫ φ = 1`, `∫ φ(w) w_j dw = 0`.
-* `exists_steinExtension`: linearity (step 2 of the row): a linear `Ext` on all functions, equal
+* `exists_steinExtension`: linearity: a linear `Ext` on all functions, equal
   to `S` on the functions integrable on `U` (`LinearMap.exists_extend`).
 * `steinPre_eq_zero_of_le`: `S u` vanishes outside `B_{R₀ + r}(a)`.
 * `steinRaw_affine`: `2 A_1 - A_2` reproduces affine functions (the two moments), the input of
@@ -106,7 +105,7 @@ def steinCenter (U : Set (Vec d)) (a : Vec d) (r lam : ℝ) (x : Vec d) : Vec d 
 
 variable {U : Set (Vec d)} {a : Vec d} {r : ℝ}
 
-/-- **Values in `U`** (step 1 of plan row X4). If `B_r(a) ⊆ U`, `x ∉ Ū`, `δ(x) ≤ r/8` and
+/-- **Values in `U`** (step 1). If `B_r(a) ⊆ U`, `x ∉ Ū`, `δ(x) ≤ r/8` and
 `λ ∈ [1, 2]`, the ball of radius `δ(x)` around `c_λ(x)` lies in `U`. With `P x ∈ Ū` the nearest
 point and `t = λ (2/r) δ(x) ≤ 1/2`, the ball `B_{tr}(t a + (1 - t) P x)` lies in `U` by
 convexity, its center is at distance `(1 - t) δ(x)` from `c_λ(x)`, and `tr = 2λ δ(x) ≥ 2 δ(x)`. -/
@@ -402,7 +401,7 @@ def steinIntegrableSubmodule (U : Set (Vec d)) : Submodule ℝ (Vec d → ℝ) w
   smul_mem' := fun c {u} (hu : IntegrableOn u U volume) =>
     Integrable.smul (μ := volume.restrict U) c hu
 
-/-- **Linearity** (step 2 of plan row X4). There is a linear map `Ext` on all functions
+/-- **Linearity** (step 2). There is a linear map `Ext` on all functions
 `Vec d → ℝ` which equals `S` on the functions integrable on `U` (a linear extension of `S` from
 that subspace, `LinearMap.exists_extend`). -/
 theorem exists_steinExtension (hU : Convex ℝ U) (hUo : IsOpen U) (hne : U.Nonempty)

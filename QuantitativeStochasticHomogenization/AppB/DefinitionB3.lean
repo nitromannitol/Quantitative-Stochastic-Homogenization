@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppB.H2Statements
 /-!
 # Definition B.3: the fractional Sobolev spaces `W^{k+α,p}(U)`
 
-Armstrong–Kuusi–Mourrat, Definition B.3, AKM 28266-28283 and 28320-28324 (verbatim, up to the
+Armstrong–Kuusi–Mourrat, Definition B.3, pp. 465–466 (verbatim, up to the
 extraction of the formulas):
 
 "Definition B.3 (Sobolev space W^{α,p}(U)) Let α ∈ (0, 1) and p ∈ [1, ∞]. The fractional Sobolev
@@ -30,7 +30,7 @@ Reading choices (one per line):
 * R2. As in Definition B.2 (`IsWkp`, `wkpNorm`), a function is given with its weak derivatives
   `g l` along lists `l` of coordinates, and the sums over multi-indices `β` are sums over lists
   (each `β` counted `|β|!/β!` times: an equivalent norm up to `C(k, d)`).
-* R3. `k ∈ ℕ₀` (the book's ℕ starts at 1, AKM 927): `k = 0` gives `W^{α,p}(U)` itself, with
+* R3. `k ∈ ℕ₀` (the book's ℕ starts at 1, p. xxix): `k = 0` gives `W^{α,p}(U)` itself, with
   `W^{0,p}(U) = L^p(U)`; Proposition B.11 (ii) and B.13 use `W^{α,p}(U)`, `α ∈ (0, 1)`.
 * R4. "‖∇^k v‖_{W^{α,p}(U)} < ∞" is read as `[∂^β v]_{W^{α,p}(U)} < ∞` for every `|β| = k`
   (the `L^p` part is already in `v ∈ W^{k,p}(U)`).
@@ -45,7 +45,7 @@ Reading choices (one per line):
 * R8. `α` is not restricted in the definitions (the print fixes `α ∈ (0, 1)`); the statements that
   use them assume it.
 
-Checked readings (statement check qa-b3d):
+Readings:
 * R5's normalization is forced by the print: `|U|^{(|β|−k−α)/d} ‖∂^β v‖_{L̲^p}` and
   `|U|^{−1/p}[∂^β v]_{W^{α,p}}` both scale like `length^{−α} · v` only with the normalized `L̲^p`
   and the unnormalized seminorm.

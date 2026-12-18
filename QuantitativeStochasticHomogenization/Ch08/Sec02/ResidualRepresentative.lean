@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.DirichletZero
 /-!
 # Section 8.2: an `L²` representative of the parabolic residual
 
-Armstrong–Kuusi–Mourrat, Section 8.2, proof of Lemma 8.5 (AKM 19333-19335): the pairing of
+Armstrong–Kuusi–Mourrat, Section 8.2, proof of Lemma 8.5 (p. 312): the pairing of
 `z ∈ L²(I; H¹₀(U))` with `(∂ₜ - ∇·aε∇)wε ∈ L²(I; H⁻¹(U))`. The library's norm of `∂ₜv - ∇·Φ`
 (`parabolicResidualNorm`) is an infimum over fields `F₀` with `∂ₜv = ∇·(Φ + F₀)`; the pairing
 goes through an `L²` representative of the residual.
@@ -708,12 +708,12 @@ theorem le_of_ofReal_le_young_shape {X u k s T a l₁ l₂ : ℝ} (hu : 0 ≤ u)
   · exact h
   · exact h.trans (by positivity)
 
-/-- **The `L²` representative of the residual** (AKM 19333-19335). For an open bounded `U`, there
+/-- **The `L²` representative of the residual** (p. 312). For an open bounded `U`, there
 is `C` such that whenever `v, Φ ∈ L²(U × I)`, `I = (t₀, t₁)`, and `‖∂ₜv - ∇·Φ‖_{L̲²(I; H̲⁻¹(U))}` is
 finite, the residual is `∇·F` for a field `F ∈ L²(U × I)` with
 `‖F‖_{L̲²(U × I)} ≤ C ‖∂ₜv - ∇·Φ‖_{L̲²(I; H̲⁻¹(U))}`.
 
-Filled gap: the pairing of AKM 19333-19335 for the library's residual norm (an infimum over fields).
+Filled gap: the pairing of p. 312 for the library's residual norm (an infimum over fields).
 The print pairs `z ∈ L²(I; H¹₀(U))` with the residual in `L²(I; H⁻¹(U))` directly; with the norm
 an infimum over admissible fields `F₀`, the pairing is the functional
 `L φ = ⨍_{U × I} (v ∂ₜφ - Φ · ∇ₓφ)` on the smooth tests, which equals `⨍ F₀ · ∇ₓφ` for every

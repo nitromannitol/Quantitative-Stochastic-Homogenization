@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma97Kernels
 /-!
 # Lemma 9.10, Step 2: the densities `h`, `h_r` and their sizes
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2 (AKM.txt 22704-22800), on the `z`-side
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2 (pp. 366–368), on the `z`-side
 (erratum L910-S2): `h(z) = u(t/2, z)W(z)`, `h_r(z) = u′(r, t/2, z)W_r(z)`.
 
 * `exists_abs_fluxDensity_le`, `measurable_fluxDensity_l910`: `|h(z)| ⩽ M t^{−1}s^{−1/2}(t/2 + s)^{−d/2}

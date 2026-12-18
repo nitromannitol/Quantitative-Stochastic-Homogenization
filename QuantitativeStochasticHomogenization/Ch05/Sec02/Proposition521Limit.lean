@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Step3Bound
 /-!
 # Proposition 5.21: the dyadic series of (5.50) and (5.51) and the limit `r → ∞`
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21 (AKM 13366-13371): "we may
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21 (p. 212): "we may
 reduce the proof of Proposition 5.21 to the demonstration that `‖G_4‖_{W^{-α,∞}} ≤ O₂(C)` (5.50)
 and that, for every `r ≥ 4`, `‖G_{2r} − G_r‖_{W^{-α,∞}} ≤ O₂(C r^{-d/2} log^{1/2} r)` (5.51)".
 
@@ -166,7 +166,7 @@ theorem cutoffGradientField_dyadicRadius_eq (w : VecNoiseSample d) (f : Fin d �
         (mul_pos two_pos (dyadicRadius_pos k)) (dyadicRadius_succ k)]
     ring
 
-/-- **The series majorant of (5.50) and (5.51)** (AKM 13366-13371; filled gap, see the module
+/-- **The series majorant of (5.50) and (5.51)** (p. 212; filled gap, see the module
 docstring). For a vector white noise `W` of covariance `Q`, `|Q| ≤ 1`, with the majorant
 `X ≤ O₂(θ_X)` of (5.54) on `B̄₈` and the cell majorants `X(z) ≤ O₂(C₀)` of (5.55), there is
 `M ≤ O₂(C(1 + θ_X + C₀))`, `C = C(d, α, ā)`, such that almost surely, for every direction `j` and
@@ -269,7 +269,7 @@ theorem exists_osBound_dyadicSeries (α : ℝ≥0) (hα : (d : ℝ) / 2 < α) :
       (fun j _ => add_nonneg (le_max_right _ _) (tsum_nonneg fun k => le_max_right _ _))
       (Finset.mem_univ j)
 
-/-- **The limit `r → ∞` along the dyadic radii** (AKM 13366-13371; filled gap). On the event of
+/-- **The limit `r → ∞` along the dyadic radii** (p. 212; filled gap). On the event of
 `exists_osBound_dyadicSeries`, for every direction `j` and every test `f` with bounded support,
 `G_{r_k}(f e_j)` converges as `k → ∞`, and it and its limit are at most `M ‖f‖_{W^{α,1}}`. -/
 theorem exists_tendsto_cutoffGradientField_dyadicRadius (α : ℝ≥0) (w : VecNoiseSample d)

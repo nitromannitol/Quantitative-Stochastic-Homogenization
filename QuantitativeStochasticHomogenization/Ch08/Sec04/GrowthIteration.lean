@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Dimension
 # Steps 1–2 of the proof of (3.47) for Theorem 8.12, by the print
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815): the proof of (3.47), Steps 1–2
-(AKM.txt 6157-6287), for one coefficient field `a`, following the print. The printed
+replaced by parabolic cylinders (p. 320): the proof of (3.47), Steps 1–2
+(pp. 87–88), for one coefficient field `a`, following the print. The printed
 theorem is `caloric_equation_3_60`.
 
 Along the radii `r_j = θ^{-j} r₀`, with
@@ -25,10 +25,6 @@ Parabolic reading: `∇^{k+1} p` is the part of parabolic weight `k + 1`
 of `p`, measured by `‖·‖_{L̲²(Q_1)}` (`|∇^{k+1} p| ≃ r^{-(k+1)} ‖(π_{k+1} - π_k) p‖_{L̲²(Q_r)}`, by
 homogeneity), and `π_k p` is the sum of the parts of weight at most `k`. (3.25) is the bound on the
 parts in the parabolic (3.27) (`scalarRms_parabolicPart_le_of_caloric`).
-
-This replaces the earlier version of this file (commit `8736f3c3`: `caloric_flatness_le_of_growth`
-and `caloric_growth_core`, which followed the library's elliptic `growth_core_k`), which no longer
-exists.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -41,7 +37,7 @@ variable {d : ℕ}
 
 open CaloricDimension
 
-/-- **The minimizer in `E_k(r)`** (AKM 6173, "the unique minimizer appearing in `E_{k+1}(r_j)`"):
+/-- **The minimizer in `E_k(r)`** (p. 87, "the unique minimizer appearing in `E_{k+1}(r_j)`"):
 for `u ∈ L²(Q_r)` the infimum over `Ā_k` is attained, since `Ā_k` is finite-dimensional and its
 image in `L²(Q_r)` is closed. -/
 theorem exists_caloricFlatness_eq (A : Mat d) (k : ℕ) {r : ℝ} {u : Vec d × ℝ → ℝ}
@@ -112,7 +108,7 @@ theorem tsum_nat_add_add_le {f : ℕ → ℝ} (hf0 : ∀ n, 0 ≤ f n) (hf : Sum
 def caloric360Constant (d k : ℕ) (Cp θ C₅ : ℝ) : ℝ :=
   4 * (C₅ * (θ ^ (k + 1))⁻¹) * (Cp * (1 + Real.sqrt ((1 / θ) ^ (d + 2)) * (θ ^ (k + 1))⁻¹))
 
-/-- **Steps 1–2 of the proof of (3.47) for Theorem 8.12, by the print** (AKM 6157-6287, with
+/-- **Steps 1–2 of the proof of (3.47) for Theorem 8.12, by the print** (pp. 87–88, with
 cylinders). For `u` caloric in `Q_∞` with (3.54) along `r_j = r₀ / θ^j`, the parabolic (3.51) above
 `r₀` (`H50`), and `r₀` large ((3.55) and (3.59)), the minimizers `p_j = evalSpaceTime (P j)` in
 `E_{k+1}(r_j)` satisfy (3.56), (3.57), (3.58) and (3.60), where
@@ -120,7 +116,7 @@ cylinders). For `u` caloric in `Q_∞` with (3.54) along `r_j = r₀ / θ^j`, th
 `‖(π_{k+1} - π_k) p_j‖_{L̲²(Q_1)}`, and `π_k p_j` is the sum of the parts of weight at most `k`.
 
 The norm in the middle term of Step 2 is read on `Q_{r_j}` (the printed `B_{r_{j+1}}`,
-AKM 6221-6223, is a misprint: with it the second inequality would need `‖u - p_j‖` outside
+p. 88, is a misprint: with it the second inequality would need `‖u - p_j‖` outside
 `B_{r_j}`). -/
 theorem caloric_equation_3_60 (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : ℕ) :
     ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →

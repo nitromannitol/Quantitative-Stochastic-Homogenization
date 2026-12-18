@@ -12,7 +12,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 4.3, Proposition 4.10 and Remark 4.18.
 
 From the Gaussian inputs with constants chosen before the law (`UniformGaussianInputs`), the
-proof of Proposition 4.10 (AKM 9579-9696) gives its two conclusions with constants chosen before
+proof of Proposition 4.10 (pp. 147–149) gives its two conclusions with constants chosen before
 the law, for every bounded jointly measurable version of `J₁`
 (`uniformImprovementOfAdditivity_of_gaussianInputs`, by
 `uniformImprovementOfAdditivity_of_gaussianInputs_printed`): `Add(s/2, 2α)` from Lemma 4.17,
@@ -92,7 +92,7 @@ theorem exists_uniform_trialGap (hd : 2 ≤ d) (hΛ : 1 < Λ) {C μ : ℝ → �
     hJ.2.2 (measurable_trialValue_uncurry S) (hr τ hτ0 hτ2) hN hF hlin hobj
 
 /-- **Proposition 4.10 with constants chosen before the law**, from the Gaussian inputs with
-constants chosen before the law, by the printed route (AKM 9579-9696,
+constants chosen before the law, by the printed route (pp. 147–149,
 `uniformImprovementOfAdditivity_of_gaussianInputs_printed`): `Add(s/2, 2α)` from Lemma 4.17,
 (4.66) and (4.67); `Add(s, α + η)` by (4.68)-(4.69) and Lemma A.3 (i), with
 `η = ½ min(μ(t), (2 − s)/4)`, `t = d(2 + s)/4`. -/
@@ -102,7 +102,7 @@ theorem uniformImprovementOfAdditivity_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1
 
 /-- **(4.70) with constants chosen before the law**, from the Gaussian inputs with constants
 chosen before the law, for every homogenization data, by the printed route (Remark 4.18,
-AKM 9698-9706, `uniformExpectationEstimates_printed`): Lemma 4.17 and Lemma 3.23. -/
+p. 149, `uniformExpectationEstimates_printed`): Lemma 4.17 and Lemma 3.23. -/
 theorem uniformExpectationEstimates_of_gaussianInputs (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hG : UniformGaussianInputs d Λ) : UniformExpectationEstimates d Λ :=
   (fun _ => uniformExpectationEstimates_printed hd hΛ) hG

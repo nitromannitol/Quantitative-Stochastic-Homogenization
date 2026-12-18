@@ -1,9 +1,9 @@
 import QuantitativeStochasticHomogenization.AppD.FractionalHardyGeometry
 
 /-!
-# The fractional Hardy inequality on `B₁` for `βq < 1` (card c52c)
+# The fractional Hardy inequality on `B₁` for `βq < 1`
 
-FILL (library, D6-frac repair (i)); see AppD/FractionalZeroExtension.lean. For `x ∈ B₁` near
+Filled gap (D6-frac repair (i)); see AppD/FractionalZeroExtension.lean. For `x ∈ B₁` near
 `∂B₁`, with `δ = 1 - |x|`, the average of `|h|^q` is taken over the ball
 `E_x = B(c_x, Lδ/2)`, `c_x = x - Lδ x/|x|` (`hardyCenter`), which lies deeper in `B₁`.
 The results: `lintegral_hardyPreimage_le`, `ofReal_rpow_mul_le_average`,
@@ -529,7 +529,7 @@ private theorem hardy_returning_const_eq {L s q : ℝ} (hL : 0 < L) :
       rw [← mul_pow]; congr 1; field_simp; ring]
   field_simp
 
-/-- **The fractional Hardy inequality on `B₁` for `βq < 1`** (card c52c, library FILL for
+/-- **The fractional Hardy inequality on `B₁` for `βq < 1`** (filled gap for
 Remark D.6, D6-frac repair (i)): there is `C(d, β, q) < ∞` such that, for `h` measurable with
 `∫_{B₁} |h|^q (1 - |x|)^{-βq} < ∞`,
 `∫_{B₁} |h|^q (1 - |x|)^{-βq} ≤ C (∫_{B₁} |h|^q + ∫_{B₁} ∫_{B₁} |h(x) - h(y)|^q / |x - y|^{d+βq})`.
@@ -717,10 +717,10 @@ theorem lintegral_hardy_weight_ne_top_of_test {h : Vec d → ℝ}
   rw [setLIntegral_const]
   exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hBfin
 
-/-- **The zero extension from `B₁` for `βq < 1`** (card c52, part (i); library FILL for Remark D.6,
+/-- **The zero extension from `B₁` for `βq < 1`** (part (i); filled gap for Remark D.6,
 D6-frac repair (i)): for `β ∈ (0, 1)`, `q > 1`, `βq < 1` there is `C(d, β, q) < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
-Proof: `fractionalSeminorm_rpow_le_of_support` (c52a) and `lintegral_hardy_weight_le`. -/
+Proof: `fractionalSeminorm_rpow_le_of_support` and `lintegral_hardy_weight_le`. -/
 theorem fractionalSeminorm_rpow_le_of_test_of_lt_one (hd : 1 ≤ d) {β q : ℝ} (hβ0 : 0 < β)
     (hβ1 : β < 1) (hq : 1 < q) (hβq : β * q < 1) :
     ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ∀ h : Vec d → ℝ, IsSpatialTest (originBall d 1) h →

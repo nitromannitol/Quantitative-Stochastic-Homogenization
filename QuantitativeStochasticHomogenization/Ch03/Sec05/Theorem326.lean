@@ -25,23 +25,22 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 # Theorem 3.26: the assembly from Lemmas 3.31 and 3.32
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 3.5, AKM 7362-7381 (statement) and AKM 7783: "Theorem 3.26 is now a consequence of
+Section 3.5, pp. 106–107 (statement) and p. 114: "Theorem 3.26 is now a consequence of
 Lemmas 3.31 and 3.32."
 
-`theorem_3_26_statement` is the approved statement (drafts/qa-272-statement.lean, unchanged).
-`theorem_3_26_of` proves it from the frozen `lemma_3_31_statement` and `lemma_3_32_statement`
+`theorem_3_26_statement` is the statement.
+`theorem_3_26_of` proves it from `lemma_3_31_statement` and `lemma_3_32_statement`
 (Lemma329to332Statements.lean, errata E3-31-large and E3-32-ball);
-`theorem_3_26_of_lemma_3_29_3_31` proves it from the frozen statements of Lemmas 3.29 and 3.31,
-with Lemma 3.32 from `Lemma332.lemma_3_32_of` and L-H01 from
+`theorem_3_26_of_lemma_3_29_3_31` proves it from the statements of Lemmas 3.29 and 3.31,
+with Lemma 3.32 from `Lemma332.lemma_3_32_of` and the `H¹₀` membership from
 `H01_of_vanishesOnFrontierWithin` (AppB/LipschitzDirichlet.lean).
 
-Filled gap: AKM 7783 ("is now a consequence") with the chain of lc-chk2
-(drafts/coord-check-326-chain.md, ruling 2026-12-10T03:10Z). With `T` the scale of Lemma 3.31
+Filled gap: p. 114 ("is now a consequence") with the following chain. With `T` the scale of Lemma 3.31
 (E3-31-large), `E(r) = r⁻¹‖u − g(0)‖_{L̲²(B_r ∩ U)}`:
 * (A) `r < T`: Lemma 3.32 at `R' = min(R, 2T)`, its hypothesis (3.137)-(3.138) given by Lemma 3.31
   at `εR₁ = ρ` (`α' = min(α(d−s), 1)`, `K = max(C₃.₃₁, 1)`, `w_ρ = ū`);
 * (B) `T ≤ r ≤ R ≤ D` (`U ⊆ B_D`): the volume ratio `|U| / |B_T ∩ U|`;
-* (C) `R > D`: `B_R ∩ U = U`, `u − g ∈ H¹₀(U)` (L-H01), the energy estimate (testing the equation
+* (C) `R > D`: `B_R ∩ U = U`, `u − g ∈ H¹₀(U)` (`H01_of_vanishesOnFrontierWithin`), the energy estimate (testing the equation
   with `u − g`), the Poincaré inequality in `H¹₀(U)` and the bound
   `‖g − g(0)‖_{L̲²(U)} ≤ C(U) sup_U |∇g|` (`Lemma332.exists_scalarRms_sub_zero_le`) give
   `‖u − g(0)‖_{L̲²(U)} ≤ C(U, Λ) sup_U |∇g|`. The chain bounds the oscillation of `g` by paths in
@@ -59,9 +58,9 @@ namespace QSH
 
 /-- **Theorem 3.26** (3.112)-(3.114), statement.
 
-ROUTE DEVIATION (erratum E-3.26-bounded, Theorem 3.26: U bounded): the print does not say
+Departure from the printed proof (erratum E-3.26-bounded, Theorem 3.26: U bounded): the print does not say
 that `U` is bounded; for unbounded `U` the estimate fails (`R ≥ 2εX` has no upper bound; a smooth
-domain with a reentrant sector at large scale, lc-chk 2026-12-09T21:29Z), so `U` is assumed
+domain with a reentrant sector at large scale), so `U` is assumed
 bounded, as in every use
 (`boundaryLipschitzScale_exists`, Theorems 7.7 and 7.15). -/
 def theorem_3_26_statement : Prop :=
@@ -462,33 +461,91 @@ private theorem vanishes_trans {V U : Set (Vec d)} {ub u g : Vec d → ℝ}
 /-- **Theorem 3.26** from Lemmas 3.31 and 3.32 (frozen statements, errata E3-31-large and
 E3-32-ball).
 
-Filled gap: AKM 7783 says "Theorem 3.26 is now a consequence of Lemmas 3.31 and 3.32"; with the
+Filled gap: p. 114 says "Theorem 3.26 is now a consequence of Lemmas 3.31 and 3.32"; with the
 cap `T` of Lemma 3.31 this holds for `r < T` (step (A): Lemma 3.32 at `R' = min(R, 2T)` with
 `α' = min(α(d−s), 1)`, `K = max(C₃.₃₁, 1)`, `w_ρ = ū` of Lemma 3.31 at `εR₁ = ρ`); the radii
 `r ≥ T` are filled by the volume ratio (`R ≤ D`) and by the energy estimate in `U` (`R > D`),
-`estimate_326_upper` (drafts/coord-check-326-chain.md). -/
-theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement) :
-    theorem_3_26_statement := by
-  intro d Λ s γ U hd hΛ hs hsd hγ hγ1 hU hUb h0
+`estimate_326_upper`.
+
+Form with the constants: `C = C₁ + C₂ + C₃ + C₂C₃ + 1`, `C₃ = (D + C_{(C)}) √V_r / T₀`, from the
+constants `(α, C₁, T₀)` of Lemma 3.31 and `C₂` of Lemma 3.32 on `U` (their conclusions, as
+hypotheses), the constant `L` of `‖g − g(0)‖_{L̲²(U)} ≤ L sup_U |∇g|`, a cube `□_{Rc} ⊇ U`, `D`
+(`Ū ⊆ B_D`) and a bound `V_r` of the volume ratio `|U| / |B_{T₀} ∩ U|`, all before `U`. -/
+theorem theorem_3_26_of_bounds (hd : 2 ≤ d) {Λ s : ℝ} {γ : ℝ≥0} {α C₁ T₀ C₂ L Rc D Vr : ℝ}
+    (hΛ : 1 < Λ) (hC₁ : 0 < C₁) (hT₀ : 0 < T₀) (hC₂ : 0 ≤ C₂) (hRc : 0 < Rc) (hD : 0 < D) :
+    ∃ C : ℝ, 0 < C ∧ ∀ U : Set (Vec d), IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
+      (0 : Vec d) ∈ frontier U →
+      (∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ X : CoefficientField d Λ → ℝ, OsBound P X s C₁ ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
+          ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ R : ℝ, X a ≤ R → ε * R ≤ T₀ →
+          ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+          ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+            H1 (ball 0 (ε * R) ∩ U) u G →
+            HasWeakDivergence (ball 0 (ε * R) ∩ U) (fun x => (a.field (ε⁻¹ • x)).mulVec (G x))
+              (fun _ => 0) →
+            VanishesOnFrontierWithin (ball 0 (ε * R)) U (fun x => u x - g x)
+              (fun x => G x - gradient g x) →
+            ∃ (ubar : Vec d → ℝ) (Gbar : Vec d → Vec d),
+              H1 (ball 0 (ε * R / 2) ∩ U) ubar Gbar ∧
+              HasWeakDivergence (ball 0 (ε * R / 2) ∩ U)
+                (fun x => (homogenizedMatrix P).mulVec (Gbar x)) (fun _ => 0) ∧
+              VanishesOnFrontierWithin (ball 0 (ε * R / 2)) U (fun x => ubar x - u x)
+                (fun x => Gbar x - G x) ∧
+              ENNReal.ofReal (scalarRms volume (ball 0 (ε * R / 2) ∩ U)
+                  (fun x => u x - ubar x)) ≤
+                ENNReal.ofReal (C₁ * R ^ (-(α * (d - s)))) *
+                  (ENNReal.ofReal (scalarRms volume (ball 0 (ε * R) ∩ U) (fun x => u x - g 0)) +
+                    ENNReal.ofReal (ε * R) *
+                      ⨆ x ∈ ball (0 : Vec d) (ε * R) ∩ frontier U,
+                        ENNReal.ofReal (euclideanNorm (gradient g x)))) →
+      (∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+        ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → ε < 1 → 2 * ε * X ≤ R →
+        ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+        ∀ u : Vec d → ℝ, MemLp u 2 (volume.restrict (ball 0 R ∩ U)) →
+        (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+            H1 (ball 0 (r / 2) ∩ U) w W ∧
+            HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+            VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+              (fun x => W x - gradient g x) ∧
+            ENNReal.ofReal (scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x)) ≤
+              ENNReal.ofReal (max C₁ 1 * (ε / r) ^ min (α * (d - s)) 1) *
+                (ENNReal.ofReal (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) +
+                  ENNReal.ofReal r *
+                    ⨆ x ∈ ball (0 : Vec d) r ∩ frontier U,
+                      ENNReal.ofReal (euclideanNorm (gradient g x)))) →
+        ∀ r : ℝ, ε * X ≤ r → r ≤ R →
+          ENNReal.ofReal (1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) ≤
+            ENNReal.ofReal (C₂ / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) +
+            ENNReal.ofReal (C₂ * R ^ (γ : ℝ)) *
+              holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) +
+            ENNReal.ofReal C₂ *
+              ⨆ x ∈ ball (0 : Vec d) R ∩ U, ENNReal.ofReal (euclideanNorm (gradient g x))) →
+      (∀ f : Vec d → ℝ, ContDiff ℝ 1 f → ∀ S : ℝ, 0 ≤ S →
+        (∀ y ∈ U, euclideanNorm (gradient f y) ≤ S) →
+        scalarRms volume U (fun x => f x - f 0) ≤ L * S) →
+      U ⊆ cube 0 Rc → closure U ⊆ ball 0 D → volRatio326 U T₀ ≤ Vr →
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : CoefficientField d Λ → ℝ, OsBound P X s C ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
+        ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ∀ R : ℝ, 2 * ε * X a ≤ R →
+        ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+        ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+          H1 (ball 0 R ∩ U) u G →
+          HasWeakDivergence (ball 0 R ∩ U) (fun x => (a.field (ε⁻¹ • x)).mulVec (G x))
+            (fun _ => 0) →
+          VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+            (fun x => G x - gradient g x) →
+          ∀ r : ℝ, ε * X a ≤ r → r ≤ R / 2 →
+            ENNReal.ofReal (1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0)) ≤
+              ENNReal.ofReal (C / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) +
+              ENNReal.ofReal (C * R ^ (γ : ℝ)) *
+                holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) +
+              ENNReal.ofReal C *
+                ⨆ x ∈ ball (0 : Vec d) R ∩ U, ENNReal.ofReal (euclideanNorm (gradient g x)) := by
   have : NeZero d := ⟨by omega⟩
-  obtain ⟨α, hα, h31d⟩ := h31 d Λ hd hΛ
-  obtain ⟨C₁, T₀, hC₁, hT₀, h31U⟩ := h31d s γ U hs hsd hγ hγ1 hU hUb h0
-  have hds : 0 < (d : ℝ) - s := sub_pos.2 hsd
   set α' := min (α * (d - s)) 1 with hα'
-  have hα'0 : 0 < α' := lt_min (mul_pos hα hds) one_pos
-  have hα'1 : α' ≤ 1 := min_le_right _ _
   set K := max C₁ 1 with hK
   have hK0 : 0 ≤ K := zero_le_one.trans (le_max_right _ _)
-  obtain ⟨C₂, hC₂, h32U⟩ :=
-    h32 d Λ α' K γ U hd hΛ.le hα'0 hα'1 (le_max_right _ _) hγ hγ1 hU hUb h0
-  obtain ⟨L, -, hoscU⟩ := Lemma332.exists_scalarRms_sub_zero_le hd hU hUb h0
-  obtain ⟨Rc, hRc, hcube⟩ := exists_subset_cube_of_isBounded hUb
-  obtain ⟨D, hD, hclD'⟩ := Lemma332.exists_closure_subset_ball (d := d) hUb
-  have hclD : closure U ⊆ ball 0 D := fun x hx => by
-    show euclideanNorm (x - 0) < D
-    rw [sub_zero]
-    exact hclD' x hx
-  set C₃ := (D + constant326C d Λ Rc L) * Real.sqrt (volRatio326 U T₀) / T₀ with hC₃
+  set C₃ := (D + constant326C d Λ Rc L) * Real.sqrt Vr / T₀ with hC₃
   have hC₃0 : 0 ≤ C₃ := by
     have := constant326C_pos (d := d) Λ Rc L
     positivity
@@ -497,7 +554,11 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
   have hC2C : C₂ ≤ C := by nlinarith
   have hC3C : C₃ ≤ C := by nlinarith
   have hC23C : C₂ * C₃ + C₂ ≤ C := by nlinarith
-  refine ⟨C, hCpos, fun P hP => ?_⟩
+  refine ⟨C, hCpos, fun U hU hUb h0 h31U h32U hoscU hcube hclD hVr P hP => ?_⟩
+  have hC₃U : (D + constant326C d Λ Rc L) * Real.sqrt (volRatio326 U T₀) / T₀ ≤ C₃ := by
+    have := constant326C_pos (d := d) Λ Rc L
+    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hVr)
+      (by linarith)) hT₀.le
   obtain ⟨X, hXos, hX1, hae⟩ := h31U P hP
   refine ⟨X, hXos.mono_scale (by nlinarith), hX1, ?_⟩
   have hΛ0 : 0 ≤ Λ := by linarith
@@ -521,7 +582,10 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
   have hup : ∀ t : ℝ, T₀ ≤ t → t ≤ R →
       ENNReal.ofReal (1 / t * scalarRms volume (ball 0 t ∩ U) (fun x => u x - g 0)) ≤
         ENNReal.ofReal (C₃ / R * M) + ENNReal.ofReal C₃ * S := fun t h1 h2 =>
-    estimate_326_upper hU hUb h0 hoscU hRc hcube hD hclD hT₀ _ h1 h2 hg hu hdivb hbc
+    (estimate_326_upper hU hUb h0 hoscU hRc hcube hD hclD hT₀ _ h1 h2 hg hu hdivb hbc).trans
+      (add_le_add (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right
+        (div_le_div_of_nonneg_right hC₃U hR.le) hM0))
+        (mul_le_mul_left (ENNReal.ofReal_le_ofReal hC₃U) _))
   rcases le_or_gt T₀ r with hTr | hrT
   · -- steps (B), (C)
     refine (hup r hTr (by linarith)).trans ?_
@@ -617,8 +681,29 @@ theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement
             · rw [← ENNReal.ofReal_add (by positivity) hC₂]
               exact ENNReal.ofReal_le_ofReal hC23C
 
+/-- **Theorem 3.26** from Lemmas 3.31 and 3.32 (frozen statements, errata E3-31-large and
+E3-32-ball): `theorem_3_26_of_bounds` with the constants of `U`. -/
+theorem theorem_3_26_of (h31 : lemma_3_31_statement) (h32 : lemma_3_32_statement) :
+    theorem_3_26_statement := by
+  intro d Λ s γ U hd hΛ hs hsd hγ hγ1 hU hUb h0
+  obtain ⟨α, hα, h31d⟩ := h31 d Λ hd hΛ
+  obtain ⟨C₁, T₀, hC₁, hT₀, h31U⟩ := h31d s γ U hs hsd hγ hγ1 hU h0
+  have hds : 0 < (d : ℝ) - s := sub_pos.2 hsd
+  obtain ⟨C₂, hC₂, h32U⟩ := h32 d Λ (min (α * (d - s)) 1) (max C₁ 1) γ U hd hΛ.le
+    (lt_min (mul_pos hα hds) one_pos) (min_le_right _ _) (le_max_right _ _) hγ hγ1 hU hUb h0
+  obtain ⟨L, -, hoscU⟩ := Lemma332.exists_scalarRms_sub_zero_le hd hU hUb h0
+  obtain ⟨Rc, hRc, hcube⟩ := exists_subset_cube_of_isBounded hUb
+  obtain ⟨D, hD, hclD'⟩ := Lemma332.exists_closure_subset_ball (d := d) hUb
+  have hclD : closure U ⊆ ball 0 D := fun x hx => by
+    show euclideanNorm (x - 0) < D
+    rw [sub_zero]
+    exact hclD' x hx
+  obtain ⟨C, hC, h⟩ := theorem_3_26_of_bounds (s := s) (γ := γ) (α := α) (L := L)
+    (Vr := volRatio326 U T₀) hd hΛ hC₁ hT₀ hC₂ hRc hD
+  exact ⟨C, hC, h U hU hUb h0 h31U h32U hoscU hcube hclD le_rfl⟩
+
 /-- **Theorem 3.26** from the frozen statements of Lemmas 3.29 and 3.31: Lemma 3.32 is
-`Lemma332.lemma_3_32_of`, whose fact L-H01 is `H01_of_vanishesOnFrontierWithin`. -/
+`Lemma332.lemma_3_32_of`, whose `H¹₀` fact is `H01_of_vanishesOnFrontierWithin`. -/
 theorem theorem_3_26_of_lemma_3_29_3_31 (h329 : lemma_3_29_statement)
     (h31 : lemma_3_31_statement) : theorem_3_26_statement :=
   theorem_3_26_of h31 (Lemma332.lemma_3_32_of h329 fun _ _ hU hUb V _ _ hV hUV hu hv =>

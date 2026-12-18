@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppB.SteinExtensionConvexSecond
 /-!
 # Proposition B.14 on convex domains: the second derivatives of the extension outside `Ū`
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28487-28505: citation of Stein;
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470: citation of Stein;
 statement), the extension theorem. Filled gap: the book gives no proof and cites Stein, Chapter VI.
 The construction versus Stein's weight `ψ`: see the Filled gap note of
 `AppB/SteinExtensionConvex.lean`. Plan row X4, the step after

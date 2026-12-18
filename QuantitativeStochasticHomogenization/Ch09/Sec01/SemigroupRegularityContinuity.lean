@@ -3,8 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.SemigroupRegularityIdenti
 /-!
 # Continuity of the solution (9.2)
 
-Library FILL for `semigroupSolution_regular_statement` (batch b16, AKM.txt 21516–21526), third
-piece. The solution `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` of (9.1) is continuous in `(t, x)` on
+Library filled gap for `semigroupSolution_regular_statement` (p. 347). The solution `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` of (9.1) is continuous in `(t, x)` on
 `(0, ∞) × ℝ^d` (`continuousOn_kernelSolution`): near `(t₀, x₀)` it is
 `u(t, x) = ∫ P(t - s, x, z) u(s, z) dz`, `s = t₀/2` (`kernelSolution_semigroup`), with `u(s, ·)`
 bounded (`abs_kernelSolution_le`), `P` continuous, and the bound (E.7) dominates the integrand by a

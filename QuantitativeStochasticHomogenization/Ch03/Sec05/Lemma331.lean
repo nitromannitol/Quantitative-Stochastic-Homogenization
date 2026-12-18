@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec01.Proposition32
 import QuantitativeStochasticHomogenization.Ch06.Sec03.BoundaryLayerSolution
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331Sandwich
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331Chart
+import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem326UniformCharts
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329to332Statements
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331Hypotheses
 import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
@@ -10,12 +11,12 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.AffineDirichletBoundarySc
 /-!
 # Lemma 3.31: boundary harmonic approximation, from Theorem 2.18 on the class `G_η`
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Lemma 3.31 (AKM 7650-7688). The printed proof is "almost the
+Armstrong–Kuusi–Mourrat, Section 3.5, Lemma 3.31 (pp. 111–112). The printed proof is "almost the
 same as that of Proposition 3.2", with the global Meyers estimate (Theorem C.7) and the Caccioppoli
 estimate near the boundary. As in `Proposition32.lean` (`harmonicApprox_of_bound`), the scale
 `t = εR` is rescaled to a fixed size and Theorem 2.18 is applied with `ε' = ε/(2t)`.
 
-Filled gap (L331-unif): the rescaled domain changes with `t`, so Theorem 2.18 is needed with
+Filled gap: the rescaled domain changes with `t`, so Theorem 2.18 is needed with
 constants uniform over a class of domains. It is applied on a sandwich domain `W_t`,
 `B_{t/2} ∩ U ⊆ W_t ⊆ B_{7t/8} ∩ U`, with `(2t)⁻¹ W_t` in the class `G_{1/20}` of side `3/10`
 (`exists_graphCylinder_sandwich`). The Dirichlet solution on `W_t` restricts to `B_{t/2} ∩ U`
@@ -23,13 +24,16 @@ constants uniform over a class of domains. It is applied on a sandwich domain `W
 
 Two inputs are taken as named hypotheses (`Lemma331Hypotheses.lean`):
 * `Theorem218ClassStatement`: Theorem 2.18 on the class `G_η` with `β(δ, d, Λ)` and `X` chosen
-  before the domain (F2f of qa-321 §5, with the rotated charts in the class);
+  before the domain (with the rotated charts in the class);
 * `BoundaryMeyersStatement`: the two displayed estimates of the printed proof combined, the
   boundary Meyers estimate (Theorem C.7) and the Caccioppoli estimate with data `g`, with the
   exponent `δ(d, Λ)` and constants uniform in the scale `t ≤ T(U)`.
 
-ROUTE DEVIATION (erratum E-3.31-bc): the hypothesis `u = g on B_{εR} ∩ ∂U` is added to the print.
-ROUTE DEVIATION (erratum E3-31-large): the conclusion is stated for `εR ≤ T(U)`.
+Departure from the printed proof (erratum E-3.31-bc): the hypothesis `u = g on B_{εR} ∩ ∂U` is added to the print.
+Departure from the printed proof (erratum E3-31-large): the conclusion is stated for `εR ≤ T(U)`.
+
+`lemma_3_31_of_class_uniform`: `α` before `s`, `γ` and the numbers, and `C`, `T` from the chart
+numbers `(L, H, r)` at `0` and the constants `(C_M, T_M)` of the Meyers estimate, before `U`.
 -/
 
 open MeasureTheory Filter Set
@@ -225,26 +229,69 @@ theorem sqrt_volume_ratio_le_four_pow {W S : Set (Vec d)} (hS0 : volume S ≠ 0)
 
 /-- **Lemma 3.31** (3.134)-(3.136), from Theorem 2.18 on the class `G_η`
 (`Theorem218ClassStatement`) and the uniform boundary Meyers–Caccioppoli estimate
-(`BoundaryMeyersStatement`).
+on `U` (its conclusion, as a hypothesis).
 
-Filled gap (L331-unif): Theorem 2.18 is applied on the sandwich domain `W_t = 2t V_t`,
+Filled gap: Theorem 2.18 is applied on the sandwich domain `W_t = 2t V_t`,
 `V_t ∈ G_{1/20}` of side `3/10` (`exists_graphCylinder_sandwich`), and the Dirichlet solution on
 `W_t` is restricted to `B_{t/2} ∩ U` (`sandwich_restrict`), `t = εR`.
 
-ROUTE DEVIATION (erratum E-3.31-bc): the hypothesis `u = g on B_{εR} ∩ ∂U` is added.
-ROUTE DEVIATION (erratum E3-31-large): the conclusion is stated for `εR ≤ T(U)`. -/
-theorem lemma_3_31_of_class (h218 : Theorem218ClassStatement) (hM : BoundaryMeyersStatement) :
-    lemma_3_31_statement := by
-  intro d Λ hd hΛ
+Departure from the printed proof (erratum E-3.31-bc): the hypothesis `u = g on B_{εR} ∩ ∂U` is added.
+Departure from the printed proof (erratum E3-31-large): the conclusion is stated for `εR ≤ T(U)`.
+
+Uniform form: `C` and `T = min T_M T_g` are chosen from the chart numbers `(L, H, r)` at `0` and the
+constants `(C_M, T_M)` of the boundary Meyers estimate on `U` (given as a hypothesis), before `U`;
+`T_g` is the scale of `exists_graphCylinder_sandwich_uniform`. -/
+theorem lemma_3_31_of_class_uniform (h218 : Theorem218ClassStatement) (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ α : ℝ, 0 < α ∧ ∀ {s : ℝ} {γ : ℝ≥0}, 0 < s → s < d → 0 < γ →
+    ∀ {L H r CM TM : ℝ}, 0 ≤ L → 0 ≤ H → 0 < r → 0 < CM → 0 < TM →
+    ∃ C T : ℝ, 0 < C ∧ 0 < T ∧ ∀ U : Set (Vec d), IsOpen U → (0 : Vec d) ∈ frontier U →
+      C1HolderChartAt U γ L H r →
+      (∀ (a : CoefficientField d Λ) (ε t : ℝ), 0 < ε → 0 < t → t ≤ TM →
+        ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+        ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+          H1 (ball 0 t ∩ U) u G →
+          HasWeakDivergence (ball 0 t ∩ U) (fun x => (a.field (ε⁻¹ • x)).mulVec (G x))
+            (fun _ => 0) →
+          VanishesOnFrontierWithin (ball 0 t) U (fun x => u x - g x)
+            (fun x => G x - gradient g x) →
+          IsW1p (ball 0 (7 / 8 * t) ∩ U) (ENNReal.ofReal (2 + δ)) u G ∧
+          PDE.eLpMeanNormOn (ball 0 (7 / 8 * t) ∩ U) (ENNReal.ofReal (2 + δ))
+              (fun x => euclideanNorm (G x)) ≤
+            ENNReal.ofReal CM *
+              (ENNReal.ofReal (t⁻¹ * scalarRms volume (ball 0 t ∩ U) (fun x => u x - g 0)) +
+                ⨆ x ∈ ball (0 : Vec d) t ∩ frontier U,
+                  ENNReal.ofReal (euclideanNorm (gradient g x)))) →
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∃ X : CoefficientField d Λ → ℝ, OsBound P X s C ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
+          ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ R : ℝ, X a ≤ R → ε * R ≤ T →
+          ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+          ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+            H1 (ball 0 (ε * R) ∩ U) u G →
+            HasWeakDivergence (ball 0 (ε * R) ∩ U) (fun x => (a.field (ε⁻¹ • x)).mulVec (G x))
+              (fun _ => 0) →
+            VanishesOnFrontierWithin (ball 0 (ε * R)) U (fun x => u x - g x)
+              (fun x => G x - gradient g x) →
+            ∃ (ubar : Vec d → ℝ) (Gbar : Vec d → Vec d),
+              H1 (ball 0 (ε * R / 2) ∩ U) ubar Gbar ∧
+              HasWeakDivergence (ball 0 (ε * R / 2) ∩ U)
+                (fun x => (homogenizedMatrix P).mulVec (Gbar x)) (fun _ => 0) ∧
+              VanishesOnFrontierWithin (ball 0 (ε * R / 2)) U (fun x => ubar x - u x)
+                (fun x => Gbar x - G x) ∧
+              ENNReal.ofReal (scalarRms volume (ball 0 (ε * R / 2) ∩ U)
+                  (fun x => u x - ubar x)) ≤
+                ENNReal.ofReal (C * R ^ (-(α * (d - s)))) *
+                  (ENNReal.ofReal (scalarRms volume (ball 0 (ε * R) ∩ U) (fun x => u x - g 0)) +
+                    ENNReal.ofReal (ε * R) *
+                      ⨆ x ∈ ball (0 : Vec d) (ε * R) ∩ frontier U,
+                        ENNReal.ofReal (euclideanNorm (gradient g x))) := by
   have hd0 : 0 < d := by omega
   have hΛ0 : 0 ≤ Λ := by linarith
-  obtain ⟨δ, hδ, hMey⟩ := hM d Λ hd hΛ
   obtain ⟨β, hβ, h1⟩ := h218 d Λ (1 / 20) (3 / 10) δ hd hΛ (by norm_num) (by norm_num)
     (by norm_num) hδ
-  refine ⟨min β 1 / 4, by positivity, fun s γ U hs hsd hγ hγ1 hU hUb h0 => ?_⟩
+  refine ⟨min β 1 / 4, by positivity, fun {s γ} hs hsd hγ {L H r CM TM} hL hH hr hCM hTM => ?_⟩
   have hds : 0 < (d : ℝ) - s := by linarith
-  obtain ⟨CM, TM, hCM, hTM, hMe⟩ := hMey γ U hγ hγ1 hU hUb h0
-  obtain ⟨Tg, hTg, hgeo⟩ := exists_graphCylinder_sandwich hU hγ h0
+  obtain ⟨Tg, hTg, hgeo⟩ := exists_graphCylinder_sandwich_uniform d hγ hL hH hr
   obtain ⟨C₁, hC₁, h1s⟩ := h1 ((s + d) / 2) (by linarith) (by linarith)
   have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
   obtain ⟨CX, hCX⟩ : ∃ CX : ℝ,
@@ -253,7 +300,8 @@ theorem lemma_3_31_of_class (h218 : Theorem218ClassStatement) (hM : BoundaryMeye
   obtain ⟨K, hK⟩ : ∃ K : ℝ,
       K = 4 ^ d * (Real.sqrt (2 * C₁) * (2 * 16 ^ d * CM)) := ⟨_, rfl⟩
   have hK0 : 0 ≤ K := by rw [hK]; positivity
-  refine ⟨CX + K + 1, min TM Tg, by linarith, lt_min hTM hTg, fun P hP => ?_⟩
+  refine ⟨CX + K + 1, min TM Tg, by linarith, lt_min hTM hTg, fun U hUo h0 hC1 hMe P hP => ?_⟩
+  have hgeo := hgeo U hUo h0 hC1
   have : IsProbabilityMeasure P := hP.1
   obtain ⟨X₁, hX₁, hX₁0, hae⟩ := h1s P hP
   refine ⟨fun a => max (X₁ a ^ (1 / s)) 1, ?_, fun a => le_max_right _ _, ?_⟩
@@ -423,5 +471,22 @@ theorem lemma_3_31_of_class (h218 : Theorem218ClassStatement) (hM : BoundaryMeye
     _ ≤ ENNReal.ofReal ((CX + K + 1) * F) * Y := by
         gcongr
         linarith
+
+/-- **Lemma 3.31** (3.134)-(3.136), from Theorem 2.18 on the class `G_η`
+(`Theorem218ClassStatement`) and the uniform boundary Meyers–Caccioppoli estimate
+(`BoundaryMeyersStatement`): `lemma_3_31_of_class_uniform` with the chart numbers of `U` at `0`.
+
+Departure from the printed proof (erratum E-3.31-bc): the hypothesis `u = g on B_{εR} ∩ ∂U` is added.
+Departure from the printed proof (erratum E3-31-large): the conclusion is stated for `εR ≤ T(U)`. -/
+theorem lemma_3_31_of_class (h218 : Theorem218ClassStatement) (hM : BoundaryMeyersStatement) :
+    lemma_3_31_statement := by
+  intro d Λ hd hΛ
+  obtain ⟨δ, hδ, hMey⟩ := hM d Λ hd hΛ
+  obtain ⟨α, hα, h⟩ := lemma_3_31_of_class_uniform h218 hd hΛ hδ
+  refine ⟨α, hα, fun s γ U hs hsd hγ hγ1 hU h0 => ?_⟩
+  obtain ⟨CM, TM, hCM, hTM, hMe⟩ := hMey γ U hγ hγ1 hU h0
+  obtain ⟨L, H, r, -, hL, hH, hr, -, hC1, -⟩ := exists_boundaryChartDataAt_zero hU h0
+  obtain ⟨C, T, hC, hT, hall⟩ := h hs hsd hγ hL hH hr hCM hTM
+  exact ⟨C, T, hC, hT, hall U hU.1 h0 hC1 hMe⟩
 
 end QSH

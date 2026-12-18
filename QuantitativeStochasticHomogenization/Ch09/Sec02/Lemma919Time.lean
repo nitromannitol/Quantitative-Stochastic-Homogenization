@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Heat
 /-!
 # Lemma 9.19, Step 1: the time derivative of `K` in (9.87)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23755-23771: the integrand of (9.87)
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383: the integrand of (9.87)
 has `∂ₜK(t′, z, y)` (9.59) against `P(t + s − t′, x, z)`.
 
-Filled gap (c95j): `∂ₜK` exists at every `t′ > 0` and is
+Filled gap: `∂ₜK` exists at every `t′ > 0` and is
 `A′(t′, z) + ∑_k B′_k(t′, z) φ_{e_k}(z)` (`hasDerivAt_twoScaleFirstMoment` of Lemma919Duhamel),
 given the differentiability of `m(·, y)` (Lemma 9.14) and of the heat averages `(φ_{e_k} ∗ Φ(t, ·))(y)`
 (`hasDerivAt_correctorHeatAverage`). At a fixed time `A′` and `B′_k` are combinations of the Gaussian
@@ -58,7 +58,7 @@ theorem kernelCoeffBTime_bounded {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ
   exact ⟨(contDiff_combFun (contDiffOn_kernelCoeffBTime_fun A k) ht' y).continuous, M, hM⟩
 
 /-- **`∂ₜK(t′, ·, y) P(r, x, ·)` is integrable** at a time `t′ > 0`, for `P(r, x, ·)` bounded and
-integrable and `φ_{e_k}` square integrable against the Gaussian weight. Filled gap (c95j). -/
+integrable and `φ_{e_k}` square integrable against the Gaussian weight. Filled gap. -/
 theorem integrable_deriv_twoScaleFirstMoment_mul {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) (G : ℝ → Vec d → Vec d → ℝ)
     (φ : Fin d → Vec d → ℝ) (y : Vec d)
@@ -91,7 +91,7 @@ theorem integrable_deriv_twoScaleFirstMoment_mul {A : Mat d} (hsymm : A.transpos
 
 /-- **(9.87) at one time slice, with the statement's `∂ₜK`**: `abs_integral_le_9_87_heat` with
 `τK = ∂ₜK(t′, ·, y)` (the time derivative of `lemma_9_19_statement`) and its integrability against
-`P(r, x, ·)` discharged. Filled gap (c95j). -/
+`P(r, x, ·)` discharged. Filled gap. -/
 theorem abs_integral_le_9_87_time {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ)
     {A : Mat d} (hsymm : A.transpose = A) (hA : HomogenizedMatrixBounds A Λ)
     (a : CoefficientField d Λ) {G : ℝ → Vec d → Vec d → ℝ}

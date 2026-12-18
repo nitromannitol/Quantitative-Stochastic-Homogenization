@@ -6,7 +6,7 @@ import PDEFoundation.Monotonicity.Core.TaylorPoly
 # (8.31): growth below `k + 1` implies a caloric polynomial
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, (8.31) and Exercise 8.10 (AKM.txt 19642–19650, 19722–19735): "Show that (8.31) is a
+Section 8.3, (8.31) and Exercise 8.10 (pp. 317–318): "Show that (8.31) is a
 consequence of (8.30)". For a constant symmetric matrix `A` with `1 ≤ A ≤ Λ`, every element of the
 growth space `A_k(Q_∞)` (`caloricGrowthSpace`) agrees almost everywhere on `Q_∞` with an
 `A`-caloric polynomial of parabolic degree at most `k` (`exists_caloricPoly_ae_of_caloricGrowthSpace`).
@@ -364,7 +364,7 @@ theorem setAverage_abs_le_scalarRms {V : Set (Vec d × ℝ)} (hVt : volume V ≠
 /-! ### (8.30) at every order, and (8.31) -/
 
 /-- **The interior estimate (8.30) at every order**, for a constant symmetric matrix `A` with
-`1 ≤ A ≤ Λ` (AKM.txt 19613–19620; the book cites [53, Sect. 2.3.3.c]): there are constants `C m`
+`1 ≤ A ≤ Λ` (pp. 316–317; the book cites [53, Sect. 2.3.3.c]): there are constants `C m`
 such that for every `R > 0` and every `A`-caloric `u` on `Q_R`, the smooth representative `v` of
 `u` on the open cylinder `B_{R/2} × (-(R/2)², 0)` solves the equation pointwise there and
 `|∇ᵏ∂ₜˡ v| ≤ C R^{-(k+2l)} ‖u‖_{L̲¹(Q_R)}`: each derivative of order `m` in the directions

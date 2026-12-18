@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD5Fractional
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: the fractional seminorm tools
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND). The tools for the seminorm (B.2):
+Part of a filled gap, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496). The tools for the seminorm (B.2):
 * `lintegral_enorm_translate_sub_rpow_le`: `‖f(· + z) - f‖_{L^p} ≤ ‖z‖ ‖Df‖_{L^p}` for `f ∈ C¹`;
 * lemma L, `exists_fractionalSeminorm_le_fderiv`: `[f]_{W^{σ,p}} ≤ C (‖f‖_{L^p} + ‖Df‖_{L^p})`,
   split at `|z| = 1` (`exists_lintegral_kernel_le`, with the power integrals of

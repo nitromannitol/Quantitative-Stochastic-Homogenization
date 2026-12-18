@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTailFar
 # Theorem 5.32: monopole and dipole bounds for fields with Gaussian tails
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, (5.140) for `F_m` (AKM 15134-15137). Filled gap: (AKM 15134-15137) the
+proof of Theorem 5.32, (5.140) for `F_m` (p. 240). Filled gap: (p. 240) the
 estimate (5.140) remains valid for `F_m` with Gaussian tails.
 
 For `|f(y)| ≤ C e^{-|y|²/C}` and a bounded kernel `L` with `|L(z)| ≤ B|z|^β`,

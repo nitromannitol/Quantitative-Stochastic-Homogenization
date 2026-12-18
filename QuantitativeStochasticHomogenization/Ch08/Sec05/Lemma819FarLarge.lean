@@ -3,11 +3,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819FarAnnuli
 /-!
 # Lemma 8.19, Step 4, the term with `∇_y P` for `t > 4s`: the assembly (erratum 8.19-g)
 
-Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, Step 4 (AKM.txt 20538-20603).
+Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, Step 4 (pp. 331–332).
 
-ROUTE DEVIATION (erratum 8.19-g): the second line of (8.67) fails for `t ≫ s` (see
+Departure from the printed proof (erratum 8.19-g): the second line of (8.67) fails for `t ≫ s` (see
 `Lemma819FarAnnuli.lean`); for `t > 4s` the bound of the last line of (8.67), in the radial form
-used by "the same argument as in the end of Step 3", is proved by lc-chk2's fill:
+used by "the same argument as in the end of Step 3", is proved by the split
 `h^q = h^q 1_{N^c} + h^q 1_N`, `N = B_{√t/4}(y)`; (ii) for the first term on balls of radius
 `ε√t/4` and (8.61)-(8.62) with the semigroup property, as printed; (iii)-(iv) for the second term
 (`radial_grad_large_fa`). Then (8.66) (Hölder in the balls and in `r`) and the closing, as printed
@@ -248,8 +248,8 @@ theorem radial_near_region_fa (d : ℕ) (Λ α α' β β₂ α₃ α₁ K CL c q
     hββ₂ hβ₂α₃ hα₃α₁ hK hCL hc hq hq2 hθ hθ2 hθα
   exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
-/-- ROUTE DEVIATION (erratum 8.19-g): **the last line of (8.67) in radial form, `t > 4s`**
-((ii)-(iv) of the fill): with
+/-- Departure from the printed proof (erratum 8.19-g): **the last line of (8.67) in radial form, `t > 4s`**
+((ii)-(iv) of the split): with
 `α' = ½(α + β)` and `h(w) = (β/α')^{d/2} Φ(s/α', y - w) t^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,
 for `q ∈ (0, 2]`, `∫_1^∞ r^{d+1} e^{-qαr²/4} ⨍_{B_{r√t}(x)} h^q dr` is at most
 `A s^{-(q-1)d/2} (t + s)^{-d/2} e^{-qα|x-y|²/(4(t+s))}`: `h^q = h^q 1_{N^c} + h^q 1_N`,
@@ -382,7 +382,7 @@ theorem radial_grad_large_fa (d : ℕ) (Λ α β α₁ K CL q : ℝ) (hd : 2 ≤
     hq2
   exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
-/-- ROUTE DEVIATION (erratum 8.19-g): **the `∇_y P` term of Step 4, `p ∈ [2, ∞)`, `t > 4s`**:
+/-- Departure from the printed proof (erratum 8.19-g): **the `∇_y P` term of Step 4, `p ∈ [2, ∞)`, `t > 4s`**:
 with `q = p/(p - 1)`,
 the bound of `lemma819_far_grad_finite` for `t > 4s`: (8.66)
 (`lintegral_heatKernel_mul_le_holder_far`) with the radial bound `radial_grad_large_fa`, and the
@@ -494,8 +494,8 @@ theorem lemma819_far_grad_large_finite {Λ α β α₁ K CL p q : ℝ} (hd : 2 �
     (K := K) (CL := CL) (p := p) (q := q) hd hΛ hα hαβ hβα₁ hK hCL hpq hq2
   exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
-/-- ROUTE DEVIATION (erratum 8.19-g): **the `∇_y P` term of Step 4, `p = ∞`, `t > 4s`**
-(Hölder with `q = 1`, plan E7): `lintegral_heatKernel_mul_le_sup_far` with
+/-- Departure from the printed proof (erratum 8.19-g): **the `∇_y P` term of Step 4, `p = ∞`, `t > 4s`**
+(Hölder with `q = 1`): `lintegral_heatKernel_mul_le_sup_far` with
 `radial_grad_large_fa` at `q = 1`. -/
 theorem lemma819_far_grad_large_top_of_grad {Λ α β α₁ K CL : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hα : 0 < α) (hαβ : α < β) (hβα₁ : β < α₁) (hK : 0 < K) (hCL : 0 < CL) :

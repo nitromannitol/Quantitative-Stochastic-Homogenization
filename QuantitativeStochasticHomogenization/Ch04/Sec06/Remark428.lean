@@ -5,15 +5,15 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.Remark428Statement
 /-!
 # Remark 4.28, (4.169): the assembly
 
-Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28, AKM.txt 12097–12180, in `d = 2`, with
+Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28, pp. 188–189, in `d = 2`, with
 `g = f_r(x − ·) − Φ_{x,r}` (`kernelDiff f r x`) and `F_t = Φ(t) ∗ φ_e`. The difference in (4.169)
-is almost surely `−∫ g φ_e`, and the printed identity (AKM.txt 12104–12115) splits the time
-integral; "Combining the above yields (4.169)" (AKM.txt 12178) is the sum of the pieces:
+is almost surely `−∫ g φ_e`, and the printed identity (p. 188) splits the time
+integral; "Combining the above yields (4.169)" (p. 189) is the sum of the pieces:
 
 * `I₀ = ∫ g (φ_e − F₁)` (times `t ∈ (0, 1]`): `exists_aeOsBound_smallTimes`, filled gap
-  (E-4.28-f; lc-chk2 rulings qa-368 Q2 and qa-368d R1);
+  (E-4.28-f);
 * `∫ g F₁` (times `t > 1`): `aeOsBound_kernelDiff_heatSmooth_one`, with the cut point
-  `T = max(r², 4)`: the piece `(1, T)` (filled gap E-4.28-f, qa-368c, window `(r², T)`) and the
+  `T = max(r², 4)`: the piece `(1, T)` (filled gap E-4.28-f, window `(r², T)`) and the
   piece `(T, ∞)` (filled gap E-4.28-f, limit `T' → ∞`); the exercise estimate is used in its `L¹`
   form (erratum E-4.28-f). At `Λ = 1`, `∇φ_e = 0` almost surely, `F₁` is constant and
   `∫ g F₁ = 0` (mass zero).
@@ -105,14 +105,14 @@ theorem ae_integral_kernelDiff_mul_heatSmooth_one_eq_zero (hΛ : Λ = 1) (hP : L
 end Remark428
 
 open Remark428 in
-/-- **Remark 4.28, (4.169)** (`d = 2`), AKM.txt 12097–12180: `remark_4_28_statement`.
+/-- **Remark 4.28, (4.169)** (`d = 2`), pp. 188–189: `remark_4_28_statement`.
 
 As printed ("we argue as in the proof of Proposition 4.27"; "Combining the above yields
-(4.169)", AKM.txt 12178): the difference is almost surely `−(I₀ + ∫ g F₁)`
+(4.169)", p. 189): the difference is almost surely `−(I₀ + ∫ g F₁)`
 (`ae_abs_remark428_le`), with the cut points `1` and `T = max(r², 4)`:
-* `I₀ = ∫ g (φ_e − F₁)` on `(0, 1]`, filled gap (E-4.28-f; lc-chk2 rulings qa-368 Q2 and
-  qa-368d R1): `exists_aeOsBound_smallTimes`;
-* `∫ g F₁` on `(1, T)` (filled gap E-4.28-f, qa-368c, window `(r², T)`) and `(T, ∞)` (filled gap
+* `I₀ = ∫ g (φ_e − F₁)` on `(0, 1]`, filled gap (E-4.28-f):
+  `exists_aeOsBound_smallTimes`;
+* `∫ g F₁` on `(1, T)` (filled gap E-4.28-f, window `(r², T)`) and `(T, ∞)` (filled gap
   E-4.28-f, limit `T' → ∞`), with the exercise estimate in its `L¹` form (erratum E-4.28-f):
   `aeOsBound_kernelDiff_heatSmooth_one`, with (4.2) at the exponent `max s 1` from
   `theorem_4_1_gradient` (`exists_gradBound`); at `Λ = 1`, `∫ g F₁ = 0` almost surely
@@ -120,7 +120,7 @@ As printed ("we argue as in the proof of Proposition 4.27"; "Combining the above
 The first conjunct and the measurability: `ae_integrable_remark428`, `aemeasurable_remark428`.
 The two pieces are summed at `max s 1` (`AEOsBound.add`), then `OsBound.mono_exponent` to `s`.
 
-Constants (ruling D5-unif): `C₁(s, Λ)` of `I₀` and `C₀(s, Λ)` of (4.2) are chosen before `f` and
+Constants: `C₁(s, Λ)` of `I₀` and `C₀(s, Λ)` of (4.2) are chosen before `f` and
 the law; `f` enters only through `‖f‖_{L¹} ≤ |B₁|^{1/2}‖f‖_{L²} + ∫ |z||f|`
 (`integral_abs_le_of_memLp`), `Σⱼ‖∂ⱼf‖_{L¹}` and `∫ |z||f|`, each `≤ |M|`, so
 `C = (2e − 1)^{1/s} (C₁ ((|B₁|^{1/2} + 2)|M| + 9) + C₀ (4(|M| + 9) + 64(12(|M| + 4) + 1)))`. -/

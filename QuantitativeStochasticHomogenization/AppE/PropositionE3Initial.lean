@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Trace
 /-!
 # Proposition E.3: the energy hypothesis on cylinders reaching the initial time
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
-proves E.3 by the De Giorgi–Nash–Moser theory (AKM.txt 30288–30289), whose energy inequality for
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
+proves E.3 by the De Giorgi–Nash–Moser theory (p. 501), whose energy inequality for
 `(u - k)₊` with `ψ ≤ k` near the initial time uses the initial condition `u = ψ` on `{t₀} × U` of
-(E.12) (AKM.txt 30278). `hasDeGiorgiEnergy_posPart` (PropositionE3Energy) covers the backward
+(E.12) (p. 501). `hasDeGiorgiEnergy_posPart` (PropositionE3Energy) covers the backward
 cylinders `Q_ρ(t, x)` with `t - ρ² > t₀`; here `hasDeGiorgiEnergy_posPart_initial` covers every
 `t ∈ (t₀, t₁)`, with `v = ζ (u - k - h)₊` for `τ > t₀` and `v = 0` below `t₀`. The slices near
 `t₀` are controlled by `exists_small_slice_near_initial` (PropositionE3Trace).
@@ -18,11 +18,11 @@ cylinders `Q_ρ(t, x)` with `t - ρ² > t₀`; here `hasDeGiorgiEnergy_posPart_i
   `t ∈ (t₀, t₁)` and `ρ`.
 * `crossingTruncationEnergy_posPart`, `crossingTruncationEnergy_negPart`: the statements of the
   hook `CrossingTruncationEnergy U t₀ t₁ (±u.toFun) (±ψ.toFun) (E3.energyConst d Λ)`
-  (AppE/PropositionE3Inputs.lean, card E3-8), for a bounded `ψ`; for `t ≤ t₀` the extension by
+  (AppE/PropositionE3Inputs.lean), for a bounded `ψ`; for `t ≤ t₀` the extension by
   zero vanishes on the cylinder (`hasDeGiorgiEnergy_of_vanish`).
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the energy (Caccioppoli) hypothesis
-of the De Giorgi iteration behind AKM.txt 30288–30289, up to the initial time.
+of the De Giorgi iteration behind p. 501, up to the initial time.
 -/
 
 open MeasureTheory Set Filter

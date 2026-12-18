@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Energy
 /-!
 # Proposition E.3: the initial trace of `(u - k)₊` and the cylinders reaching the initial time
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 in one sentence by the De Giorgi–Nash–Moser theory, which near `t = t₀` uses the zero
 initial value of `(u - k)₊` (for `ψ ≤ k`) in the strong `L²` sense. The weak formulation
 (`IsParabolicDirichletZero`) only gives `∫ (u - ψ)(·, σ) φ → 0` for `φ ∈ L²_c(U)`. Here:
@@ -20,8 +20,8 @@ initial value of `(u - k)₊` (for `ψ ≤ k`) in the strong `L²` sense. The we
   earlier one.
 
 CORRESPONDENCE: no line of AKM states these lemmas. They make precise the initial condition
-`u = ψ` on `{t₀} × U` of (E.12) (AKM.txt 30278) in the energy inequality behind the
-De Giorgi–Nash–Moser proof (AKM.txt 30288–30289), with `φ = ζ² (u(s) - k)₊`.
+`u = ψ` on `{t₀} × U` of (E.12) (p. 501) in the energy inequality behind the
+De Giorgi–Nash–Moser proof (p. 501), with `φ = ζ² (u(s) - k)₊`.
 -/
 
 open MeasureTheory Set Filter

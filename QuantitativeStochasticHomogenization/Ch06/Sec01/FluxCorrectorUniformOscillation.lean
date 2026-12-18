@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorSublinear
+import QuantitativeStochasticHomogenization.Ch06.Sec01.SublinearCorrectorsPrinted
 
 /-!
 # Common-scale bounds for basis flux correctors
@@ -65,7 +65,7 @@ theorem exists_basis_fluxCorrector_common_scale (d : ℕ) (hd : 2 ≤ d)
                   (Matrix.of fun j k => ⨍ y in ball 0 r, (S i).potential a y j k)) ^ 2) ≤
                     C * r ^ (1 - β * ((d : ℝ) - s)) := by
   classical
-  obtain ⟨β, C, hβ, hC, hsub⟩ := sublinearCorrectors d hd K hK
+  obtain ⟨β, C, hβ, hC, hsub⟩ := sublinearCorrectors_printed d hd K hK
   refine ⟨β, C, hβ, hC, fun s hs hsd => ?_⟩
   obtain ⟨θ, _hθ, hsub⟩ := hsub s hs hsd
   refine ⟨finiteMaxScale s θ d, finiteMaxScale_pos (s := s) (θ := θ) d, ?_⟩

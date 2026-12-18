@@ -4,8 +4,7 @@ import EllipticRegularity.Parabolic.Cauchy.Lions.MollifiedLocalBound
 /-!
 # The Cauchy–Dirichlet problem on `U`: the interior fixed-scale mollified field
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667). For the Lions pair `u` over the tests of an open set `U` (`DomainRepresents`) and a
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1. For the Lions pair `u` over the tests of an open set `U` (`DomainRepresents`) and a
 fixed scale `a > 0`, the spatial mollification `u_a(x, t) = ∫ k_a(x - y) u(y, t) dy` is studied at
 the interior points
 `x ∈ U_a := {x | Metric.closedBall x a ⊆ U}` (sup norm; `interiorSet`), where the centered

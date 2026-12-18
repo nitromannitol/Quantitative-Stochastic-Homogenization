@@ -10,10 +10,10 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 /-!
 # Proposition 6.2, (6.13): the heat averages of the flux-corrector gradient at the rate `β(d − s)`
 
-Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (AKM 15618-15620): "The bound (6.13) is
+Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (p. 250): "The bound (6.13) is
 proved by the same argument as Lemma 6.1, except that instead of appealing to Theorem 4.24 we
 instead use the corrector bounds in Proposition 3.21." This file carries out the analogue of
-Lemma 6.1, Step 3 (AKM 15552-15560, the semigroup property and the integration in time) with
+Lemma 6.1, Step 3 (p. 249, the semigroup property and the integration in time) with
 the heat Hessian bound of Proposition 3.21 (`heatHessian_correctedFlux_rate_of_gaussianRate`) in
 place of (6.11), at the rate `β(d − s)` of the printed proof of Proposition 3.21
 (`proposition_3_21_printed_rate`, the exponent `β(d − τ)` of Lemma 3.17 through Lemma 3.22):
@@ -21,7 +21,7 @@ place of (6.11), at the rate `β(d − s)` of the printed proof of Proposition 3
 `|(∇S_{e,ij} ∗ Φ(r²))(x)| ≤ C r^{−min(c(d−σ), 1)}` for `r ≥ X`, `1 + |x| ≤ 2r⁴`, with
 `X = O_s(C)`, `0 < s < σ < d` (`exists_fluxCorrector_heatGradient_rate_far`).
 
-Filled gap: (approved lc-coord2 9 Dec 19:56Z). The print gives the time integral of Lemma 6.1,
+Filled gap: the print gives the time integral of Lemma 6.1,
 Step 3 for (6.9) and leaves its analogue for (6.13) to the reader. The representation
 `(∇S_{ij} ∗ Φ(r²))_ℓ = ∫_0^∞ [∂_i∂_ℓΦ(t + r²) ∗ g_j − ∂_j∂_ℓΦ(t + r²) ∗ g_i] dt` is
 `heatConv_fluxGradient_eq_shifted_integral` with the inputs of Lemma 6.1
@@ -103,7 +103,7 @@ theorem heatHessianConv_centredRepresentativeFlux_eq {K : ℝ} {P : Measure (Coe
 /-- **Step (b) of (6.13) at the points `1 + |x| ≤ 2r⁴`**, from Proposition 3.21 at the exponent
 `σ` (constant `Cr σ`, rate `c(d − σ)`): for `0 < s < σ < d`, above a scale `X' = O_s(C)`, the
 heat averages at scale `r` of the gradient of every flux corrector decay like `r^{−μ}`,
-`μ = min(c(d − σ), 1)`, at every point `x` with `1 + |x| ≤ 2r⁴`. Filled gap (fill (2), rw09d (2)):
+`μ = min(c(d − σ), 1)`, at every point `x` with `1 + |x| ≤ 2r⁴`. Filled gap:
 the same lattice union bound at the points `1 + |x| ≤ (√t)^{2A}`, `A = 2`
 (`heatHessian_correctedFlux_rate_of_gaussianRate_of_growth`), and the time integral of Lemma 6.1,
 Step 3 (`abs_integral_Ioi_le_of_rate`). -/

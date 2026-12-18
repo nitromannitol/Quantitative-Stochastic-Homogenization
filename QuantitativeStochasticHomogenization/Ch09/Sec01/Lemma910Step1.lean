@@ -10,9 +10,9 @@ import QuantitativeStochasticHomogenization.AppB.ExtensionH2C11
 /-!
 # Lemma 9.10, Step 1: the z-localized bound (9.46′)
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 1, AKM.txt 22604-22703.
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 1, pp. 365–366.
 
-ROUTE DEVIATION (erratum L910-S2). The printed representation (AKM.txt 22612-22625)
+Departure from the printed proof (erratum L910-S2). The printed representation (p. 365)
 `∫_{x'+r□₀} (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy
    = ∫_{x'+r□₀} u(t/2, z) (∫_{ℝ^d} (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy) dz`
 exchanges the domains of integration: substituting `∇u(t, y) = ∫ u(t/2, z)∇ₓP(t/2, y, z) dz`
@@ -23,8 +23,8 @@ integral) prove the z-localized bound
   (9.46′) `∫_{x'+r□₀} u(t/2, z) W(z) dz = O_σ(CKt^{−δ(2−σ)−1−d/4} s^{−1/2} ‖Φ((t+s)/α, ·−x)‖_{L¹(x'+r□₀)})`,
   `W(z) = ∫_{ℝ^d} (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy`,
 
-which is what this file proves, by the printed estimates; Step 2 runs on the `z`-side
-(check coord-check-L910-S1S2, ruling lc-coord2 10 Dec 02:24Z). The notation slips of the same record:
+which is what this file proves, by the printed estimates; Step 2 runs on the `z`-side.
+The notation slips:
 the indicator of the good event is `1{Y_θ(z) ∨ Y_θ(x) ⩽ t^{1/2}}` (in (9.40) the scale sits at the
 second argument of `P`, here `z`), and the time threshold is `t/2 ⩾ Y_θ(z)²`.
 
@@ -414,13 +414,12 @@ theorem lemma910_scale_le {d σ δ δ9 θ q K t s I A1 A2 S0 ID IB : ℝ} (hd0 :
 
 /-! ## Step 1 -/
 
-/-- ROUTE DEVIATION (erratum L910-S2): the printed representation display of Step 1 (AKM.txt
-22612-22625) exchanges the domains of integration (the cube belongs on `y`); the printed estimates
-prove the z-localized bound (9.46′), stated here, and Step 2 runs on the `z`-side. Notation slips of
-the same record: the good event is `{Y_θ(z) ∨ Y_θ(x) ⩽ t^{1/2}}` (AKM.txt 22640-22650) and the
+/-- Departure from the printed proof (erratum L910-S2): the printed representation display of Step 1
+exchanges the domains of integration (the cube belongs on `y`); the printed estimates
+prove the z-localized bound (9.46′), stated here, and Step 2 runs on the `z`-side. Notation slips: the good event is `{Y_θ(z) ∨ Y_θ(x) ⩽ t^{1/2}}` (p. 366) and the
 threshold `t/2 ⩾ Y_θ(z)²`.
 
-**Lemma 9.10, Step 1: the z-localized bound (9.46′)**, AKM.txt 22604-22703.
+**Lemma 9.10, Step 1: the z-localized bound (9.46′)**, pp. 365–366.
 
 For `t ⩾ 1`, `s ⩾ t`, `x, x' ∈ ℝ^d`, `r > 0`, under (9.44):
 `|∫_{x'+r□₀} u(t/2, z) (∫ (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy) dz|

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41
 # Section 4.6: Gaussian averages of a mollified scalar field, general decay
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 4.24, (4.142) (AKM.txt 11406-11431), for a scalar random field `F` and a general
+proof of Theorem 4.24, (4.142) (p. 178), for a scalar random field `F` and a general
 decay exponent `b` in place of `d/2`. If `F` is jointly measurable and, at every centre `z` and
 radius `r ≥ 1`, `F` is integrable against `Φ_{z,r}` almost surely and
 `|∫ Φ_{z,r} F| ≤ O_σ(A r^{-b})`, then for `t ≥ ε²`:
@@ -19,7 +19,7 @@ radius `r ≥ 1`, `F` is integrable against `Φ_{z,r}` almost surely and
   (`osBound_integral_lemmaA4`, `C_σ = lemmaA4Const σ`).
 
 The decay `b = d/2` is the printed (4.142) from (4.2)–(4.4); a smaller `b = λd/2` serves the extra
-`δ` below `d/2` (AKM 11503-11504, 11600-11603), and the scalar form serves the components of the
+`δ` below `d/2` (pp. 179–180), and the scalar form serves the components of the
 gradient and of the flux and the energy density. The vector form with `b = d/2` is
 `osBound_abs_heatAverage_mollifierConv_rescaled` (`MollifiedCorrectorAverages.lean`); its
 integrability steps are used here, with the scalar form of the rescaling step
@@ -111,7 +111,7 @@ theorem osBound_abs_heatAverage_rescaled_decay {σ b A : ℝ} {F : Ω → Vec d 
 `osBound_abs_heatAverage_rescaled_decay` and the almost sure integrability of `F` against
 `Φ_{z,r}`, `r ≥ 1`, the mollified field `f_ε = F(·/ε) ∗ ζ_ε` satisfies
 `|(f_ε ∗ Φ(t))(u)| ≤ O_σ(C_σ A ε^b t^{-b/2})` for every `u` and `t ≥ ε²`. Following the printed
-proof (AKM 11406-11431): the identity `(f_ε ∗ Φ(t))(u) = ∫ ζ_ε(w) (F(·/ε) ∗ Φ(t))(u - w) dw`
+proof (p. 178): the identity `(f_ε ∗ Φ(t))(u) = ∫ ζ_ε(w) (F(·/ε) ∗ Φ(t))(u - w) dw`
 (`abs_heatAverage_mollifierConv_le`), the bound at each centre `(u - w)/ε` and the radius
 `√t/ε ≥ 1`, and Lemma A.4 for the average against `ζ_ε(w) dw` (`osBound_integral_lemmaA4`);
 `C_σ = lemmaA4Const σ`. The book writes the average against `ζ(z) dz`, `w = εz`. -/

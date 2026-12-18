@@ -4,13 +4,13 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display85
 /-!
 # Lemma 9.19, Step 1: (9.87) at one time slice for the objects of Lemma 9.19
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23766-23790: "for each
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383: "for each
 t′ ∈ (t, t + s − 1), [(9.87)]". Here, at one coefficient field `a` and one time `t′ > 0`, with
 `r = t + s − t′ > 0`, (9.87) for the integrand of `lemma_9_19_statement`:
 `K = twoScaleFirstMoment` (9.59), `∇K = twoScaleFirstMomentGrad`, `Q` of (9.57), the centring
 constants `c_k = (φ_{e_k} ∗ Φ(t′, ·))(y)`, `u = P(r, x, ·)` and `g = ∇_zP(r, x, ·)`.
 
-Filled gap (c95i): the integrability hypotheses of `abs_integral_le_9_87` are discharged by
+Filled gap: the integrability hypotheses of `abs_integral_le_9_87` are discharged by
 `abs_integral_le_9_87_of_weight` with the Gaussian weight `ω(z) = exp(-|z − y|²/(16Λt′))`:
 * the derivatives of `Q` (`firstMoment_bounds`);
 * `φ_{e_k}`, `∇φ_{e_k}` and the entries of `S_{e_k}` against `ω` (hypothesis `hφ`, `hS`; almost

@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxHeatTimeTail
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatSelectedFluxSmoothing
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxPairingRadius
 import QuantitativeStochasticHomogenization.Ch01.Sec04.FluxAverage
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Gaussian decay of the flux-corrector gradient
@@ -67,7 +68,7 @@ theorem exists_fluxCorrector_gradient_gaussian_decay (d : ℕ) (hd : 2 ≤ d)
   have hv : ∀ᵐ a ∂P, ∀ l,
       Integrable (fun y => euclideanHeatKernel (r ^ 2) (x - y) * S.grad a i j y l) ∧
         V a l = H i l j a - H j l i a := by
-    filter_upwards [hpair, hwin e he φ, ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ]
+    filter_upwards [hpair, hwin e he φ, ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ]
       with a ha hw hrep
     intro l
     let g : Vec d → Vec d := fun y => (coefficientRepresentative a y).mulVec (e + φ.grad a y) - c

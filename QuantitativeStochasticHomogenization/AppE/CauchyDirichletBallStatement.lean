@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.Statements
 /-!
 # Appendix E: the Cauchy–Dirichlet problem on a ball (statement)
 
-Library statement (no numbered result of the book), the existence input behind AKM.txt 30656-30667,
+Library statement (no numbered result of the book), the existence input behind p. 508,
 Step 1 of the proof of Lemma E.8:
 
 "Proof Step 1. We first show the existence of a nonnegative solution to (E.27). For each
@@ -27,7 +27,7 @@ noncomputable section
 namespace QSH
 
 /-- **The Cauchy–Dirichlet problem on a ball is solvable** (library statement behind (E.34),
-AKM.txt 30656-30667; not a numbered result). For every coefficient field `a`, radius `R > 0` and
+p. 508; not a numbered result). For every coefficient field `a`, radius `R > 0` and
 datum `γ ∈ L²(B_R)` there is `u ∈ H¹_par([0, ∞) × B_R)` with
 * `(∂ₜ - ∇·a∇)u = 0` in `(0, ∞) × B_R` (tested in the interior, `IsParabolicSolution`);
 * `u = 0` on `(0, ∞) × ∂B_R`: `u(·, t) ∈ H¹₀(B_R)` for almost every `t > 0`;
@@ -41,7 +41,7 @@ by the translation `x ↦ x - y` of the coefficient field and of the solution
 (`QSH.parH1SpaceShift`). The datum is only in `L²(B_R)`, the weakest form in which the Lions
 construction gives the trace; the smooth `γ_δ` of (E.34) is a special case.
 
-`1 ≤ d` is assumed (b15a; lc-chk 2026-12-09T21:00Z). At `d = 0`, `Vec 0` is a point, the ball is
+`1 ≤ d` is assumed. At `d = 0`, `Vec 0` is a point, the ball is
 everything and the equation says `∂ₜu = 0`, so `u` is constant in time; membership in `L²` of
 `B_R × [0, ∞)` (`PDE.ParH1Function`) then forces `u = 0`, and the initial condition fails for
 `γ = 1`. For `d ≥ 1`, the `L²` membership on `[0, ∞)` holds by the Poincaré decay of the

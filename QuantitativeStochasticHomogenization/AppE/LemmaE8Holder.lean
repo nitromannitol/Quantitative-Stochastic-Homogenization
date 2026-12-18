@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Region
 /-!
 # Appendix E: Lemma E.8 — the Hölder clause of (E.28) for the limit
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, AKM.txt 30671-30676: "the norm of u_δ in the
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 508: "the norm of u_δ in the
 parabolic Hölder space away from (0, y) is uniformly bounded in δ ... This implies that there is a u
 satisfying (E.28)".
 
@@ -26,7 +26,7 @@ namespace E8
 variable {d : ℕ}
 
 /-- **The bounds of `uDelta_region_bounds` for the limit** on
-`(ℝ^d × (0, ∞)) \ (B_ε × (0, ε²))` (AKM.txt 30671-30676). -/
+`(ℝ^d × (0, ∞)) \ (B_ε × (0, ε²))` (p. 508). -/
 theorem limit_region_bounds {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃)
     (hC : propositionE3_balls_inner d Λ γ₃ CE) {α C : ℝ} (hα : 0 < α) (δs : ℕ → ℝ)
     (hδs : ∀ k, 0 < δs k) (hlim : Tendsto δs atTop (𝓝 0)) (a : CoefficientField d Λ)

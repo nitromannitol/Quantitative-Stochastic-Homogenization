@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.QuarterExcessStep
 /-!
 # Section 8.2, proof of Lemma 8.4: the multipliers `η ∂_k u`
 
-Armstrong–Kuusi–Mourrat, Section 8.2, proof of Lemma 8.4 (AKM 19231-19318): the four bounds of
+Armstrong–Kuusi–Mourrat, Section 8.2, proof of Lemma 8.4 (pp. 310–311): the four bounds of
 the proof use (8.15) and (8.16) for the functions `η ∂_{x_k} u`, through
 `‖∂ₜ(η∂_{x_k}u)‖_{L^∞(I_r × U_r)}`, `‖∇(η∂_{x_k}u)‖_{L^∞(I; W^{1,∞}(U))}` and
 `‖∇(η∂_{x_k}u)‖_{L^∞(I × U)}`, each bounded by `C r^{-m-(2+d)/2} ‖∇u‖_{L̲²(I × U)}`.
@@ -399,7 +399,7 @@ symmetric with ellipticity `[1, Λ]`, `r > 0`, a cutoff `η` (8.15) and a soluti
 `|ψ_k| ≤ C r^{-(2+d)/2} N`, `|∂ₜψ_k| ≤ C r^{-2-(2+d)/2} N`, `|∂_iψ_k| ≤ C r^{-1-(2+d)/2} N` and
 `|∂_j∂_iψ_k| ≤ C r^{-2-(2+d)/2} N` (also for the derivative of the slice). These are the bounds of
 `∂ₜ(η∂_{x_k}u)` in `L^∞`, of `∇(η∂_{x_k}u)` in `L^∞(I; W^{1,∞}(U))` and in `L^∞`, used in the four
-bounds of the proof (AKM 19284-19306). -/
+bounds of the proof (p. 311). -/
 theorem exists_lemma84_multipliers (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U → ∀ t₀ t₁ K : ℝ, 0 ≤ K →
     ∃ C : ℝ, 0 < C ∧ ∀ aBar : Mat d, aBar.transpose = aBar → HomogenizedMatrixBounds aBar Λ →
@@ -526,7 +526,7 @@ private theorem contDiff_slice_multiplier_self_l84m {U : Set (Vec d)} (hU : IsOp
 /-- **The multipliers of the proof of Lemma 8.4, with the slices of `ψ_k`**: the conclusions of
 `exists_lemma84_multipliers` and, in addition, for `t ∈ I` the spatial slice `x ↦ ψ_k(x, t)` is `C¹` on
 `ℝ^d` (it vanishes near `∂U`), with `|∂_j ψ_k(·, t)| ≤ C r^{-1-(2+d)/2} N` on `U`: the factor
-`‖η∇u‖_{L^∞(I; W^{1,∞}(U))}` of the product bound in the proof of Lemma 8.6 (AKM 19378-19385). -/
+`‖η∇u‖_{L^∞(I; W^{1,∞}(U))}` of the product bound in the proof of Lemma 8.6 (pp. 312–313). -/
 theorem exists_lemma84_multipliers_slices (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
     ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U → ∀ t₀ t₁ K : ℝ, 0 ≤ K →
     ∃ C : ℝ, 0 < C ∧ ∀ aBar : Mat d, aBar.transpose = aBar → HomogenizedMatrixBounds aBar Λ →

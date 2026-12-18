@@ -5,8 +5,7 @@ import PDEFoundation.Measure.ProbabilityConvolutionLp
 /-!
 # The Cauchy–Dirichlet problem on `U`: the solution as an energy function
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), end of card 3 of the route of `AppE/CauchyDirichletMollified.lean`: the every-time
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1, the end of the route of `AppE/CauchyDirichletMollified.lean`: the every-time
 representative of `AppE/CauchyDirichletRepresentative.lean` is a `PDE.ParH1Function U (Icc s T)`
 solving the homogeneous equation weakly in `U × (s, T)`, with slices in `H¹₀(U)` at almost every
 time.
@@ -239,7 +238,7 @@ theorem fieldWeakIntegrand_integrable {s T : ℝ} (u : CauchyX d s T) {Q : Vec d
       (hQ i).integrable_mul (parTestSpaceGrad_coord_memLp φ i)
   exact htime.neg.add (hs.congr (Filter.Eventually.of_forall fun z => by simp [PDE.vecDot]))
 
-/-- **The energy function of a Lions field with a flux field** (library fill for the source term,
+/-- **The energy function of a Lions field with a flux field** (filled gap for the source term,
 no book step): for `U` open of finite measure, a Lions field `u` in the closure over the tests of
 `U` with the weak identity `DomainFluxIdentity U f u Q`, `Q ∈ L²`, there is
 `w ∈ H¹_par(U × [s, T])` with gradient the Lions gradient,

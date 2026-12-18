@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41
 /-!
 # Lemma 9.14, the estimate (9.65) on `m` for `d > 2`
 
-AKM.txt 23166–23256. For `t ≥ 1`, `m(t, y) = m(1, y) + ∫₁ᵗ ∂ₜm(s, y) ds`; the first term is
+pp. 373–375. For `t ≥ 1`, `m(t, y) = m(1, y) + ∫₁ᵗ ∂ₜm(s, y) ds`; the first term is
 deterministic by (9.63), and by (9.64) and Lemma A.4 the integral is
 `O_σ(C ∫₁^∞ s^{-1/2-d/4} ds) = O_σ(C)` for `d > 2`.
 

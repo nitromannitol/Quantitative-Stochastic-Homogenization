@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 # Proposition E.1 from Lemma E.8: the gradient bound (E.8)
 
 Fourth piece of the proof of Proposition E.1 from Lemma E.8: "(E.7), (E.8), (E.11) are all
-consequences of Lemma E.8" (AKM.txt 30800-30801). (E.8) is (E.31) integrated over the times of
+consequences of Lemma E.8" (p. 510). (E.8) is (E.31) integrated over the times of
 the cylinder `Q_r(t, x) = (t - r², t) × B_r(x)`. Filled gap (two steps the print omits):
 
 * (E.31) bounds `∇u(τ, ·)` on balls of radius at most `√τ/2`, and `τ ∈ (t - r², t)` with
@@ -289,7 +289,7 @@ theorem lintegral_gradY_ball_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {s 
   refine hcancel.trans (le_of_eq ?_)
   rw [volume_ball_eq, volume_ball_zero_mul (by norm_num : (0 : ℝ) < 3 / 2)]
 
-/-- **(E.8) for `∇_yP(·, p, ·)` on the cylinder `Q_r(t, q)`** (AKM.txt 30800-30801: a consequence
+/-- **(E.8) for `∇_yP(·, p, ·)` on the cylinder `Q_r(t, q)`** (p. 510: a consequence
 of (E.31)): for `r ≤ √t/2` every time `τ ∈ (t - r², t)` has `τ > 3t/4`, so `r ≤ √τ` and
 `lintegral_gradY_ball_le` applies at `s = τ`; integrate over `τ`. Filled gap: the averaging over
 the centres of the balls `B_{r/2}(c)` and the shift of the Gaussian centre (module docstring). -/

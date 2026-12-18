@@ -570,8 +570,8 @@ time-independent coefficient field `a`, every `R > 0` and every `u ∈ H¹_par(Q
 over `t` of the book is the essential supremum, since `∇u` is an almost everywhere defined
 function of `(t, x)`.
 
-FORM (checked lc-chk3, ra44-F1): the book justifies `∂ₜu ∈ H¹_par` by difference quotients in time,
-details left to the reader (AKM 18961-18969); here steps 2-7 are run for the time mollification
+Difference of form: the book justifies `∂ₜu ∈ H¹_par` by difference quotients in time,
+details left to the reader (p. 306); here steps 2-7 are run for the time mollification
 `u_ε = κ_ε ⋆ₜ u` (a smooth-kernel version of the difference quotient) on `Q_{r_ε}`, and the bound
 passes to `u` as `ε → 0`; the printed hint also needs `∂ₜu ∈ L²_loc`, which these steps provide at
 the regularized level. -/

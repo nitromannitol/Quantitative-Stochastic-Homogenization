@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricUnitHigherDerivati
 /-!
 # Lemma 8.11: from the bounds of the full derivatives to the bounds of the Taylor remainder
 
-Armstrong–Kuusi–Mourrat, Section 8.3, Lemma 8.11 and Exercise 8.10 (AKM 19733-19735: "Apply (8.30)
+Armstrong–Kuusi–Mourrat, Section 8.3, Lemma 8.11 and Exercise 8.10 (p. 318: "Apply (8.30)
 and Taylor's remainder theorem to get the desired estimate"). The remainder of the parabolic
 Taylor polynomial (`CaloricTaylor.exists_caloricTaylorPolynomial`) is controlled by the spatial
 derivatives of the time derivatives `∂ₜᵐ v` along the time slices (its hypothesis `hM`), while

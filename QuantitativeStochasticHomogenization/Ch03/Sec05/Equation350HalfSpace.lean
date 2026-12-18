@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma337
 /-!
 # The estimates (3.50) and (3.51) on half balls
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (AKM 7962-7966: "Having Lemmas 3.31 and 3.37
-in hand, the proof of Theorem 3.38 follows closely that of Theorem 3.8"), plan row H7: the analogue
-on `E_r = B_r ∩ H_e` of (3.50)-(3.51) (AKM 6028-6047, "Proposition 3.2 and Lemma 3.6 yield the
+Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (p. 117: "Having Lemmas 3.31 and 3.37
+in hand, the proof of Theorem 3.38 follows closely that of Theorem 3.8"): the analogue
+on `E_r = B_r ∩ H_e` of (3.50)-(3.51) (pp. 84–85, "Proposition 3.2 and Lemma 3.6 yield the
 existence of `θ(s, k, d, Λ) ∈ (0, 1)` such that, for every `r ⩾ r₀`, `u ∈ A(B_r)`, `k ∈ ℕ`,
 `E_k(θr) ⩽ ¼ θ^{1−δ/2} E_k(r) + C_{s,k} r^{−(k+δ)} ‖u‖_{L̲²(B_r)}` (3.50)"), and the same
 with `k + 1` (3.51). The library model is `equation_3_50` (Ch03/Sec03/Equation350.lean): Proposition
@@ -212,7 +212,7 @@ theorem exists_approx (hd : 0 < d) {Λ : ℝ} {P : Measure (CoefficientField d �
   refine (ENNReal.mul_le_mul_iff_right hc' ENNReal.ofReal_ne_top).1 (h4.trans (le_of_eq ?_))
   ring
 
-/-- **(3.50) and (3.51) on half balls above the random scale** (Exercise 3.39, plan row H7):
+/-- **(3.50) and (3.51) on half balls above the random scale** (Exercise 3.39):
 for `d ⩾ 2`, `Λ > 1`, `s ∈ (0, d)` and every exponent `δ ∈ (0, δ₀]`, `δ₀ = min(α(d − s), 1)`
 (`α` of Lemma 3.31; the book's δ (3.44), `α(d − s) ∧ ½`, is an admissible δ), there
 are `θ(δ, k, m, d, Λ) ∈ (0, ½)` and `C(s, δ, k, m, d, Λ)` such that,

@@ -3,8 +3,7 @@ import QuantitativeStochasticHomogenization.AppD.LiftingCutoff
 /-!
 # Appendix D, the observation of Proposition D.5: the case `α ∉ ℕ` and the full statement
 
-The second conjunct of `liftingObservation_statement` (`α = m + β`, `β ∈ (0, 1)`; AKM.txt
-30018-30020) and `liftingObservation : liftingObservation_statement d`.
+The second conjunct of `liftingObservation_statement` (`α = m + β`, `β ∈ (0, 1)`; p. 496) and `liftingObservation : liftingObservation_statement d`.
 
 For `|w| = m`, `[∂_w u]_{β,q}` is bounded through the duality of `LiftingGagliardoDuality` by
 `|∫ ∂_w u · TH| = |⟨u, ∂_w TH⟩|` over tests `H` on `ℝ^d × ℝ^d` with `‖H‖_{L^{q'}} ≤ 1`. The
@@ -234,10 +233,10 @@ theorem exists_abs_distribPairing_gagliardoDual_le (hd : 0 < d) {q β : ℝ} (hq
 
 /-! ## The observation -/
 
-/-- **The observation of the proof of Proposition D.5, `α = m + β ∉ ℕ`** (AKM.txt 30018-30020),
+/-- **The observation of the proof of Proposition D.5, `α = m + β ∉ ℕ`** (p. 496),
 the second conjunct of `liftingObservation_statement`.
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): conjunct F (Gagliardo seminorm) by
+Filled gap: conjunct F (Gagliardo seminorm) by
 duality on `ℝ^d × ℝ^d` and a weighted Schur test, the logarithms absorbed by `0 < β < 1`.
 The integer part `∑_{j ≤ m} ‖∂_w u‖_{L^q}` is conjunct I (`liftingObservation_integer`) with
 `‖∂_w u‖_{W^{-(k-m),q}} ≤ C ‖∂_w u‖_{W^{-(k-m-1+σ),q}}`
@@ -315,13 +314,13 @@ theorem liftingObservation_fractional :
       (contDiff_gagliardoDual β q hH hHc hsupp) (hasCompactSupport_gagliardoDual β q hHc)]
   exact hCv w u hu H hH hHc hsupp hHn'
 
-/-- **The observation of the proof of Proposition D.5** (AKM.txt 30018-30020): both conjuncts of
+/-- **The observation of the proof of Proposition D.5** (p. 496): both conjuncts of
 `liftingObservation_statement`.
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the observation
-`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (AKM.txt 30018-30020) is stated without proof;
+Filled gap: the observation
+`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (p. 496) is stated without proof;
 it is part of the heat kernel characterization of Sobolev spaces that the book cites from
-Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119). Proved here (case `α ∈ ℕ`) with the
+Triebel [127] (Theorems 1.8.1, 1.8.3; pp. 481–482). Proved here (case `α ∈ ℕ`) with the
 book's Appendix D tools instead of Triebel's Fourier-analytic proof: duality over `C_c^∞` tests;
 the heat-flow Taylor formula (D.21), whose remainder carries `k` derivatives onto `u`;
 Cauchy–Schwarz in time and Hölder in space as in (D.23); Proposition D.1 (second inequality of
@@ -329,7 +328,7 @@ Cauchy–Schwarz in time and Hölder in space as in (D.23); Proposition D.1 (sec
 side of the test; conjunct F (Gagliardo seminorm) by duality on `ℝ^d × ℝ^d` and a weighted Schur
 test, the logarithms absorbed by `0 < β < 1`.
 
-Route checked by lc-chk2 (batches/d5l-route.md): conjunct I is `liftingObservation_integer`,
+Conjunct I is `liftingObservation_integer`,
 conjunct F is `liftingObservation_fractional`. -/
 theorem liftingObservation : liftingObservation_statement d :=
   ⟨liftingObservation_integer, liftingObservation_fractional⟩

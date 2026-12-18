@@ -4,9 +4,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38DimensionInducti
 /-!
 # Statements of Lemma 3.35, Lemma 3.37 and Theorem 3.38 (higher regularity in half spaces)
 
-Statement batch qa-358 (Section 3.5, AKM 7787-7968), approved by lc-coord2 2026-12-11 (checks lc-chk
-MATCH, lc-chk2 drafts/coord-check-qa-358.md). Λ restored where AKM.txt lost it; overbars
-restored where the object is the homogenized one (`ā`, `Ā_k`). Conventions as in the approved
+Statements of Section 3.5 (pp. 114–117). Overbars are written where the object is the
+homogenized one (`ā`, `Ā_k`). Conventions as in
 `lemma_3_29_statement`-`lemma_3_32_statement` (Lemma329to332Statements.lean), `lemma_3_30`
 (Lemma330.lean) and `theorem_3_8_uniform` (Theorem38UniformScale.lean):
 * `H_e = halfSpace e = {x : x·e > 0}` for a Euclidean unit vector `e`, `E_r = ball 0 r ∩ H_e`
@@ -17,26 +16,26 @@ restored where the object is the homogenized one (`ā`, `Ā_k`). Conventions as 
   in `ℝ≥0∞` (as Lemmas 3.29-3.32).
 * `Ā_k = harmonicPolys A k` (`A`-harmonic polynomials of degree at most `k`).
 
-## The definitions of `Ā_k(H_e)` and `A_k(H_e)` (AKM 7819, 7918-7922)
+## The definitions of `Ā_k(H_e)` and `A_k(H_e)` (pp. 114, 116)
   "Ā_k(H_e) := {u ∈ Ā(ℝ^d) : limsup_{r→∞} r^{−(k+1)} ‖u‖_{L̲²(E_r)} = 0, u|_{∂H_e} = p ∈ P_k(ℝ^d)}"
   "A_k(H_e) := {u ∈ A(H_e) : limsup_{r→∞} r^{−(k+1)} ‖u‖_{L̲²(B_r∩H_e)} = 0,
                  u|_{∂H_e} = p ∈ P_k(ℝ^d)}"
 Reading choices:
-D1. The first display prints `u ∈ A(ℝ^d)`; with that reading (3.143) ("Ā_k(H_e) = {u|_{H_e} : u ∈
+* The first display prints `u ∈ A(ℝ^d)`; with that reading (3.143) ("Ā_k(H_e) = {u|_{H_e} : u ∈
   Ā_k}")
    would have functions on `ℝ^d` on the left and restrictions on the right, and Exercise 3.34
    reflects a solution in `H_e`: it is read as `u ∈ Ā(H_e)` (ā-harmonic in `H_e`), as the
-   second display. QUESTION Q4 of the plan.
-D2. `u ∈ A(H_e)`: for every `R > 0`, `u ∈ H¹(E_R)` and `−∇·(a∇u) = 0` in `E_R` (local `H¹` up to the
+   second display.
+* `u ∈ A(H_e)`: for every `R > 0`, `u ∈ H¹(E_R)` and `−∇·(a∇u) = 0` in `E_R` (local `H¹` up to the
    flat boundary, as `solutionGrowthSpace` is local `H¹` on balls); the trace is one polynomial `p`
    of degree at most `k` (an `MvPolynomial` of total degree `≤ k`), the same for every `R`.
-D3. `limsup r^{−(k+1)} ‖u‖ = 0` is the limit `→ 0` (the quantity is nonnegative), as in
+* `limsup r^{−(k+1)} ‖u‖ = 0` is the limit `→ 0` (the quantity is nonnegative), as in
    `solutionGrowthSpace`.
-D4. Functions are `Vec d → ℝ`; values outside `H_e` are irrelevant. In (3.150) the dimension is
+* Functions are `Vec d → ℝ`; values outside `H_e` are irrelevant. In (3.150) the dimension is
    that of the span of the restrictions `1_{H_e} u` modulo almost-everywhere equality
    (`classSpan`, as `equation_3_42`).
 
-## Lemma 3.35 (AKM 7839-7846)
+## Lemma 3.35 (p. 115)
   "Lemma 3.35 Fix k ∈ ℕ, e ∈ ∂B_1, γ ∈ (0, 1], r > 0 and g ∈ C^{k,γ}(B_r ∩ ∂H_e). Let u be an
    ā-harmonic function u ∈ H¹(E_r) satisfying u = g on B_r ∩ ∂H_e. Then there exist C(k, d, Λ) < ∞
    and p ∈ Ā_k such that, for every s ∈ (0, r],
@@ -44,24 +43,24 @@ D4. Functions are `Vec d → ℝ`; values outside `H_e` are irrelevant. In (3.15
        g]_{C^{0,γ}(B_r∩∂H_e)}."
                                                                                         (3.144)
 Reading choices:
-L1. `ā` is a constant matrix `A` with `HomogenizedMatrixBounds A Λ` (the proof uses Lemma 3.30,
-   approved in that form; no symmetry, as `lemma_3_30`); `p ∈ Ā_k = harmonicPolys A k`.
-L2. `k ≥ 1`: the book's `ℕ` starts at 1 (AKM 927); the proof needs `∇ Ext(g)` with
+* `ā` is a constant matrix `A` with `HomogenizedMatrixBounds A Λ` (the proof uses Lemma 3.30
+   in that form; no symmetry, as `lemma_3_30`); `p ∈ Ā_k = harmonicPolys A k`.
+* `k ≥ 1`: the book's `ℕ` starts at 1 (p. xxix); the proof needs `∇ Ext(g)` with
    `‖∇Ext(g)‖ ≤ C r^{k−1+γ}[∇^k g]`, i.e. `k ≥ 1`.
-L3. `g ∈ C^{k,γ}(B_r ∩ ∂H_e)`: `g : ℝ^d → ℝ` of class `C^k` on `ℝ^d` (an extension of the boundary
+* `g ∈ C^{k,γ}(B_r ∩ ∂H_e)`: `g : ℝ^d → ℝ` of class `C^k` on `ℝ^d` (an extension of the boundary
    data, as Theorem 3.26/Lemma 3.29 take `g` `C¹` on `ℝ^d`); `[∇^k g]_{C^{0,γ}(S)}` is
    `iteratedHolderSeminorm k γ S g`, the Hölder seminorm on `S` of the array of `k`-th coordinate
    derivatives in the Euclidean (Frobenius) norm, as `lemma_3_30` measures `∇^k v`. The derivatives
    are the full ones of the extension; since every boundary datum has the extension `g ∘ π_e`
    (`π_e` the orthogonal projection onto `∂H_e`), whose full derivatives are the tangential ones,
    the statement for all extensions is equivalent to the one with tangential derivatives.
-L4. `C = C(k, d, Λ)` is chosen before `A`, `e`, `γ`, `r`, `g`, `u` (printed "Fix k, e, γ, r, g ...
+* `C = C(k, d, Λ)` is chosen before `A`, `e`, `γ`, `r`, `g`, `u` (printed "Fix k, e, γ, r, g ...
    Then there exist C(k, d, Λ)"); `p` after `u`; the estimate for every `s ∈ (0, r]`.
-L5. Scope: two terms; `C (s/r)^{k+1}` multiplies `‖u‖_{L̲²(E_r)}`; `C (r/s)^{d/2} r^{k+γ}`
+* Scope: two terms; `C (s/r)^{k+1}` multiplies `‖u‖_{L̲²(E_r)}`; `C (r/s)^{d/2} r^{k+γ}`
   multiplies
    the seminorm.
 
-## Lemma 3.37 (AKM 7884-7902)
+## Lemma 3.37 (p. 116)
   "Lemma 3.37 Fix α ∈ [0, 1], K ⩾ 1 and X ⩾ 1. Let R ⩾ 2X and u ∈ L²(B_R) have the property that,
    for every r ∈ [X, R], there exists w_r ∈ H¹(B_{r/2}) which is a weak solution of
      −∇·(ā∇w_r) = 0 in E_r,  w_r = g on B_r ∩ ∂H_e,
@@ -75,28 +74,28 @@ L5. Scope: two terms; `C (s/r)^{k+1}` multiplies `‖u‖_{L̲²(E_r)}`; `C (r/s
         + C K r^{−α} (‖u − g(0)‖_{L̲²(E_r)} + r ‖∇_{e⊥} g‖_{L^∞(E_r∩∂H_e)})."                 
           (3.146)
 Reading choices:
-M1. `ā` as L1 (`w_r` are the ā-harmonic approximations of Lemma 3.31, and the proof applies
+* `ā` as in Lemma 3.35 (`w_r` are the ā-harmonic approximations of Lemma 3.31, and the proof applies
    Lemma 3.35 to `w_r`).
-M2. `w_r ∈ H¹(B_{r/2})`, a solution "in E_r" with `w_r = g on B_r ∩ ∂H_e`, and (3.145) on `E_{r/2}`:
+* `w_r ∈ H¹(B_{r/2})`, a solution "in E_r" with `w_r = g on B_r ∩ ∂H_e`, and (3.145) on `E_{r/2}`:
    read as `w_r ∈ H¹(E_{r/2})` solving in `E_{r/2}` with `w_r = g` on `B_{r/2} ∩ ∂H_e` (all the
      proof
    uses: Lemma 3.35 at radius `r/2`; Lemma 3.31 gives `ū` on `B_{εR/2} ∩ U` only). Same choice as
-   the approved erratum E3-32-ball for (3.137). The hypothesis is weaker, so the statement is
+   erratum E3-32-ball for (3.137). The hypothesis is weaker, so the statement is
    stronger than the other reading.
-M3. `u ∈ L²(B_R)` read as `u ∈ L²(E_R)` (only `E_r` norms of `u` appear), as reading 2 of
+* `u ∈ L²(B_R)` read as `u ∈ L²(E_R)` (only `E_r` norms of `u` appear), as reading 2 of
    Lemma 3.32.
-M4. `γ` and `g` are not introduced in the print: `γ ∈ (0, 1]` and `g` of class `C^k` on `ℝ^d`
-   (as L3), fixed with `α, K, X`; `k ≥ 1` (L2). `E_r ∩ ∂H_e = ∅` (`E_r ⊆ H_e` open): the sup is
+* `γ` and `g` are not introduced in the print: `γ ∈ (0, 1]` and `g` of class `C^k` on `ℝ^d`
+   (as for Lemma 3.35), fixed with `α, K, X`; `k ≥ 1` (as for Lemma 3.35). `E_r ∩ ∂H_e = ∅` (`E_r ⊆ H_e` open): the sup is
    over `B_r ∩ ∂H_e`. `∇_{e⊥} g = ∇g − (∇g·e) e` (tangential gradient).
-M5. `θ = θ(α, k, d, Λ) ∈ (0, 1/2)` and `C = C(α, k, d, Λ)` are chosen before `K`, `X`, `A`, `e`,
+* `θ = θ(α, k, d, Λ) ∈ (0, 1/2)` and `C = C(α, k, d, Λ)` are chosen before `K`, `X`, `A`, `e`,
    `γ`, `R`, `g`, `u` (printed "Fix α, K and X ... Then, for every k, there exists θ(α, k, d, Λ)
    and C(α, k, d, Λ)"). `α = 0` is allowed as printed (then (3.146) holds trivially with
    `C ≥ θ^{−d/2}`, taking the constant `g(0)`; the printed `θ = (C2^{2+d/2})^{−2/α}` is for `α >
      0`).
-M6. Infima over `Ā_k` are `⨅ p : harmonicPolys A k` (as `harmonicFlatness`); scope: three terms,
+* Infima over `Ā_k` are `⨅ p : harmonicPolys A k` (as `harmonicFlatness`); scope: three terms,
    the factor `C K r^{−α}` multiplies the whole bracket.
 
-## Theorem 3.38 (AKM 7931-7960)
+## Theorem 3.38 (pp. 116–117)
   "Theorem 3.38 (Higher regularity theory in half spaces) Fix s ∈ (0, d) and e ∈ ∂B_1. There
    exist an exponent δ(s, d, Λ) ∈ (0, 1/2] and a random variable X_s satisfying the estimate
      X_s ⩽ O_s(C(s, d, Λ))                                                               (3.147)
@@ -114,31 +113,32 @@ M6. Infima over `Ā_k` are `⨅ p : harmonicPolys A k` (as `harmonicFlatness`); 
    In particular, P-almost surely, we have, for every k ∈ ℕ,
      dim(A_k(H_e)) = dim(Ā_k(H_e)) = (d+k−1 choose k) + (d+k−2 choose k−1)."               (3.150)
 Reading choices:
-T1. Form of the approved `theorem_3_8_uniform`: one exponent `δ ∈ (0, 1/2]`, constants for every
+* Form of `theorem_3_8_uniform`: one exponent `δ ∈ (0, 1/2]`, constants for every
    `k` and `CX` chosen before the law, one random scale `X ≥ 1` with `OsBound P X s CX`, the
    statements for `P`-a.e. `a` and every `k`. The print's δ range "(0, 1/2]" is read from the
    overbar-damaged "0, 21" as in Theorem 3.8.
-T2. `δ`, the constants and `CX` are chosen after `s` and before `e` (printed `δ(s, d, Λ)`,
+* `δ`, the constants and `CX` are chosen after `s` and before `e` (printed `δ(s, d, Λ)`,
    `C(s, d, Λ)`: no dependence on `e`); `X` after `e` and `P`. The constants of (i)-(iii) depend on
    `s` (`C(s, k, d, Λ)`, `C(s, k, γ, d, Λ)`) as in `theorem_3_8_uniform` (E-T38c-enlarge: the
    printed proof of Theorem 3.8 gives them through `H(s, k, d, Λ)`); `Cγ k γ` for (iii)_k.
-T3. In (i)_k, `p ∈ Ā_k(H_e)` (overbar lost; `A_k(H_e)` would make (i)_k trivial with `p = u`).
-T4. In (ii)_k, "(3.40)" (Theorem 3.8's display) is read as (3.148).
-T5. (iii)_k for `k ≥ 1` (L2: `g ∈ C^{k,γ}` with `k ≥ 1`); `u ∈ A(B_R ∩ H_e)`: `u ∈ H¹(E_R)` with
-   `−∇·(a∇u) = 0` in `E_R`; `g` as L3; scope: two terms, the second not multiplied by `(r/R)^{k+1}`.
+* In (i)_k, `p ∈ Ā_k(H_e)` (overbar lost; `A_k(H_e)` would make (i)_k trivial with `p = u`).
+* In (ii)_k, "(3.40)" (Theorem 3.8's display) is read as (3.148).
+* (iii)_k for `k ≥ 1` (`g ∈ C^{k,γ}` with `k ≥ 1`); `u ∈ A(B_R ∩ H_e)`: `u ∈ H¹(E_R)` with
+   `−∇·(a∇u) = 0` in `E_R`; `g` as for Lemma 3.35; scope: two terms, the second not multiplied by `(r/R)^{k+1}`.
    (i)_k, (ii)_k and (3.150) for every `k ≥ 0` (the case `k = 0` is stronger than printed, value 1,
    as `equation_3_42`).
-T6. (3.150): `FiniteDimensional` of both spans and the two `finrank` equalities, with the printed
+* (3.150): `FiniteDimensional` of both spans and the two `finrank` equalities, with the printed
    count for `k ≥ 1` and `1` for `k = 0`.
 
 ## Lemma 3.31 at `U = H_e` (auxiliary statement, needed by Exercise 3.39)
-The printed Lemma 3.31 (AKM 7650-7671) is for any `C^{1,γ}` domain `U` with `0 ∈ ∂U`, which
-includes `H_e`. The approved `lemma_3_31_statement` assumes `U` bounded (E-3.26-bounded) and
-`εR ≤ T(U)` (E3-31-large), so it does not apply to `H_e`. `lemma_3_31_half_space_statement` is the
-printed Lemma 3.31 at `U = H_e`, in the frozen form (E-3.31-bc: `u = g` on `B_{εR} ∩ ∂H_e` added),
+The printed Lemma 3.31 (pp. 111–112) is for any `C^{1,γ}` domain `U` with `0 ∈ ∂U`, which
+includes `H_e`. The statement `lemma_3_31_statement` (any `C^{1,γ}` domain) concludes
+only for `εR ≤ T(U)` (E3-31-large), so it does not give all scales at `H_e`.
+`lemma_3_31_half_space_statement` is the printed Lemma 3.31 at `U = H_e`, in the frozen form
+(E-3.31-bc: `u = g` on `B_{εR} ∩ ∂H_e` added),
 without `T`: `H_e` is a cone with connected boundary, invariant under `x ↦ tx`, so the
 example of E3-31-large does not apply. Constants as the frozen form: `α(d, Λ)` before `s`;
-`C(s, d, Λ)` (no `γ`, no `U`: the domain is fixed up to rotation) before `e` and `P`. Approved (Q5).
+`C(s, d, Λ)` (no `γ`, no `U`: the domain is fixed up to rotation) before `e` and `P`.
 -/
 
 open MeasureTheory Filter
@@ -150,7 +150,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- The open half space `H_e = {x ∈ ℝ^d : x · e > 0}` (AKM 7815). -/
+/-- The open half space `H_e = {x ∈ ℝ^d : x · e > 0}` (p. 114). -/
 def halfSpace (e : Vec d) : Set (Vec d) := {x | 0 < dot x e}
 
 /-- `[∇^k g]_{C^{0,γ}(S)}`: the Hölder seminorm on `S` of the `k`-th derivatives of `g`, the array
@@ -166,7 +166,7 @@ def iteratedHolderSeminorm (k : ℕ) (γ : ℝ) (S : Set (Vec d)) (g : Vec d →
 def tangentialGradientSup (e : Vec d) (S : Set (Vec d)) (g : Vec d → ℝ) : ℝ≥0∞ :=
   ⨆ x ∈ S, ENNReal.ofReal (euclideanNorm (gradient g x - dot (gradient g x) e • e))
 
-/-- `Ā_k(H_e)` (AKM 7819, reading D1-D3): `A`-harmonic functions in `H_e`, locally `H¹` up
+/-- `Ā_k(H_e)` (p. 114): `A`-harmonic functions in `H_e`, locally `H¹` up
 to the flat boundary, whose trace on `∂H_e` is a polynomial of degree at most `k`, with
 `r^{−(k+1)} ‖u‖_{L̲²(E_r)} → 0`. -/
 def halfSpaceHarmonicSpace (A : Mat d) (e : Vec d) (k : ℕ) : Set (Vec d → ℝ) :=
@@ -179,7 +179,7 @@ def halfSpaceHarmonicSpace (A : Mat d) (e : Vec d) (k : ℕ) : Set (Vec d → �
     Tendsto (fun r : ℝ => (r ^ (k + 1))⁻¹ * scalarRms volume (ball 0 r ∩ halfSpace e) u)
       atTop (𝓝 0)}
 
-/-- `A_k(H_e)` (AKM 7918-7922, reading D2-D3): `a`-harmonic functions in `H_e`, locally `H¹` up
+/-- `A_k(H_e)` (p. 116): `a`-harmonic functions in `H_e`, locally `H¹` up
 to the flat boundary, whose trace on `∂H_e` is a polynomial of degree at most `k`, with
 `r^{−(k+1)} ‖u‖_{L̲²(E_r)} → 0`. -/
 def halfSpaceGrowthSpace {Λ : ℝ} (a : CoefficientField d Λ) (e : Vec d) (k : ℕ) :
@@ -194,7 +194,7 @@ def halfSpaceGrowthSpace {Λ : ℝ} (a : CoefficientField d Λ) (e : Vec d) (k :
     Tendsto (fun r : ℝ => (r ^ (k + 1))⁻¹ * scalarRms volume (ball 0 r ∩ halfSpace e) u)
       atTop (𝓝 0)}
 
-/-- The statement of **Lemma 3.35** (3.144), AKM 7839-7848. -/
+/-- The statement of **Lemma 3.35** (3.144), p. 115. -/
 def Lemma335Statement (d : ℕ) : Prop :=
   2 ≤ d → ∀ {Λ : ℝ}, 1 ≤ Λ → ∀ k : ℕ, 1 ≤ k →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, HomogenizedMatrixBounds A Λ →
@@ -212,7 +212,7 @@ def Lemma335Statement (d : ℕ) : Prop :=
               ENNReal.ofReal (C * (r / s) ^ ((d : ℝ) / 2) * r ^ ((k : ℝ) + γ)) *
                 iteratedHolderSeminorm k γ (ball 0 r ∩ frontier (halfSpace e)) g
 
-/-- The statement of **Lemma 3.37** (3.145)-(3.146), AKM 7884-7900. -/
+/-- The statement of **Lemma 3.37** (3.145)-(3.146), p. 116. -/
 def Lemma337Statement (d : ℕ) : Prop :=
   2 ≤ d → ∀ {Λ : ℝ}, 1 ≤ Λ → ∀ α : ℝ, 0 ≤ α → α ≤ 1 → ∀ k : ℕ, 1 ≤ k →
     ∃ θ C : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ 0 ≤ C ∧
@@ -242,11 +242,11 @@ def Lemma337Statement (d : ℕ) : Prop :=
           (ENNReal.ofReal (scalarRms volume (ball 0 r ∩ halfSpace e) (fun x => u x - g 0)) +
             ENNReal.ofReal r * tangentialGradientSup e (ball 0 r ∩ frontier (halfSpace e)) g)
 
-/-- The statement of **Theorem 3.38** (3.147)-(3.150), AKM 7932-7962.
+/-- The statement of **Theorem 3.38** (3.147)-(3.150), pp. 116–117.
 
-ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the constants `C k`,
+Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 3.38): the constants `C k`,
 `Cγ k γ` depend on `s` as well (`C(s, k, d, Λ)`), as in Theorem 3.8 and Theorem 8.12: the proof
-"follows closely that of Theorem 3.8" (AKM 7962-7963), whose enlargement step from `X_s` to a
+"follows closely that of Theorem 3.8" (p. 117), whose enlargement step from `X_s` to a
 deterministic `H` gives factors depending on `s`. -/
 def Theorem338Statement (d : ℕ) : Prop :=
   2 ≤ d → ∀ {Λ : ℝ}, 1 < Λ → ∀ {s : ℝ}, 0 < s → s < d →
@@ -294,8 +294,8 @@ def Theorem338Statement (d : ℕ) : Prop :=
           if k = 0 then 1 else (d + k - 1).choose k + (d + k - 2).choose (k - 1))
 
 /-- **Lemma 3.31 at `U = H_e`** (auxiliary statement for Exercise 3.39): the printed Lemma 3.31
-(3.134)-(3.136) for the half space, in the form of the frozen `lemma_3_31_statement` (E-3.31-bc)
-without the bound `εR ≤ T` of E3-31-large and without boundedness of `U`. -/
+(3.134)-(3.136) for the half space, in the form of `lemma_3_31_statement` (E-3.31-bc)
+without the bound `εR ≤ T` of E3-31-large. -/
 def lemma_3_31_half_space_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ α : ℝ, 0 < α ∧
   ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧

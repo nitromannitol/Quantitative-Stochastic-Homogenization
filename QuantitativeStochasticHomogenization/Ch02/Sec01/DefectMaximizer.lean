@@ -9,6 +9,8 @@ Section 2.1, Step 1 of the proof of Lemma 2.2 and (2.18)–(2.19).
 * `IsDefectMaximizer.setIntegral_dot_eq` and `isDefectMaximizer_of_setIntegral_dot_eq`: the first
   variation (2.16), `∫_U ∇w·a∇v = ∫_U (-p·a∇w + q·∇w)` for every `w ∈ A(U)`, characterizes the
   maximizer;
+* `defectTrialEnergy_eq_of_setIntegral_dot_eq` (`DualEnergy.lean`): the quadratic expansion at
+  a critical point;
 * `IsDefectMaximizer.setAverage_sub_eq`: the quadratic response (2.17);
 * `IsDefectMaximizer.ae_eq`: the gradient of the maximizer is unique;
 * `IsDefectMaximizer.linearCombination`: the linearity (2.18) of `(p, q) ↦ v(·, U, p, q)`;
@@ -32,36 +34,6 @@ theorem integrable_dot_flux_add (a : CoefficientField d Λ) {U : Set (Vec d)} (h
     (p q : Vec d) {h : Vec d → Vec d} (hh : MemLp h 2 (volume.restrict U)) :
     Integrable (fun x => -dot p ((a x).mulVec (h x)) + dot q (h x)) (volume.restrict U) :=
   (integrable_dot_mulVec_const_left a hU hh p).neg.add (integrable_dot_left_of_memLp hU hh q)
-
-/-- **The expansion of (2.9) at a critical point**: if `∫_U (h - g)·ag = ∫_U (-p·a(h - g) + q·(h - g))`,
-then `⨍_U φ(h) = ⨍_U φ(g) - ⨍_U ½ (h - g)·a(h - g)` for the integrand `φ` of (2.9). -/
-theorem defectTrialEnergy_eq_of_setIntegral_dot_eq (a : CoefficientField d Λ)
-    {U : Set (Vec d)} (hU : volume U ≠ ⊤) (p q : Vec d) {g h : Vec d → Vec d}
-    (hg : MemLp g 2 (volume.restrict U)) (hh : MemLp h 2 (volume.restrict U))
-    (hfv : ∫ x in U, dot (h x - g x) ((a x).mulVec (g x)) =
-      ∫ x in U, (-dot p ((a x).mulVec (h x - g x)) + dot q (h x - g x))) :
-    defectTrialEnergy a U p q h = defectTrialEnergy a U p q g -
-      ⨍ x in U, (1 / 2 : ℝ) * dot (h x - g x) ((a x).mulVec (h x - g x)) := by
-  have hD : MemLp (fun x => h x - g x) 2 (volume.restrict U) := hh.sub hg
-  have hexp := defectTrialEnergy_add_smul a hU p q hg hD 1
-  have hc : (fun x => g x + (1 : ℝ) • (h x - g x)) = h := funext fun x => by
-    rw [one_smul, add_sub_cancel]
-  rw [hc] at hexp
-  have j1 : Integrable (fun x => -dot (h x - g x) ((a x).mulVec (g x))) (volume.restrict U) :=
-    (integrable_dot_mulVec_of_memLp a hD hg).neg
-  have j2 := integrable_dot_mulVec_const_left a hU hD p
-  have j3 := integrable_dot_left_of_memLp hU hD q
-  have j12 : Integrable (fun x => -dot (h x - g x) ((a x).mulVec (g x)) -
-      dot p ((a x).mulVec (h x - g x))) (volume.restrict U) := j1.sub j2
-  have j2n : Integrable (fun x => -dot p ((a x).mulVec (h x - g x))) (volume.restrict U) := j2.neg
-  have h0 : ⨍ x in U, (-dot (h x - g x) ((a x).mulVec (g x)) - dot p ((a x).mulVec (h x - g x)) +
-      dot q (h x - g x)) = 0 := by
-    rw [setAverage_eq, smul_eq_mul, integral_add j12 j3, integral_sub j1 j2, integral_neg]
-    rw [integral_add j2n j3, integral_neg] at hfv
-    rw [hfv]
-    ring
-  rw [hexp, h0]
-  ring
 
 /-- **The first variation (2.16)**: the maximizer `v = v(·, U, p, q)` of (2.9), of gradient `g`,
 satisfies `∫_U ∇w·ag = ∫_U (-p·a∇w + q·∇w)` for every `w ∈ A(U) ∩ H¹(U)`. -/
@@ -93,17 +65,17 @@ theorem IsDefectMaximizer.setIntegral_dot_eq {a : CoefficientField d Λ} {U : Se
 /-- **The first variation (2.16) characterizes the maximizer**: `v ∈ A(U) ∩ H¹(U)` of gradient `g`
 with `∫_U ∇w·ag = ∫_U (-p·a∇w + q·∇w)` for every `w ∈ A(U) ∩ H¹(U)` is a maximizer of (2.9). -/
 theorem isDefectMaximizer_of_setIntegral_dot_eq [NeZero d] {a : CoefficientField d Λ}
-    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-    (hne : U.Nonempty) {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+    {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
+    {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hv : IsAHarmonic a U v g)
     (hfv : ∀ (w : Vec d → ℝ) (h : Vec d → Vec d), IsAHarmonic a U w h →
       ∫ x in U, dot (h x) ((a x).mulVec (g x)) =
         ∫ x in U, (-dot p ((a x).mulVec (h x)) + dot q (h x))) :
     IsDefectMaximizer a U p q v g := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   refine ⟨hv, le_antisymm (defectTrialEnergy_le_dualityDefect a hUb hU0 hv p q) ?_⟩
-  rw [(lemma_2_1 a hUo hUb hUc hne p q).1.1]
+  rw [(lemma_2_1 a hUL hUb p q).1.1]
   refine csSup_le ⟨_, v, g, hv, rfl⟩ ?_
   rintro E ⟨w, h, hw, rfl⟩
   rw [defectTrialEnergy_eq_of_setIntegral_dot_eq a hU p q hv.1.2.1 hw.1.2.1
@@ -181,15 +153,15 @@ theorem IsDefectMaximizer.dualityDefect_eq {a : CoefficientField d Λ} {U : Set 
 /-- **(2.18)**: `(p, q) ↦ v(·, U, p, q)` is linear: for maximizers `v₁, v₂` for `(p₁, q₁)` and
 `(p₂, q₂)`, `c₁ v₁ + c₂ v₂` is a maximizer for `(c₁ p₁ + c₂ p₂, c₁ q₁ + c₂ q₂)`. -/
 theorem IsDefectMaximizer.linearCombination [NeZero d] {a : CoefficientField d Λ}
-    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-    (hne : U.Nonempty) {p₁ q₁ p₂ q₂ : Vec d} {v₁ v₂ : Vec d → ℝ} {g₁ g₂ : Vec d → Vec d}
+    {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
+    {p₁ q₁ p₂ q₂ : Vec d} {v₁ v₂ : Vec d → ℝ} {g₁ g₂ : Vec d → Vec d}
     (h₁ : IsDefectMaximizer a U p₁ q₁ v₁ g₁) (h₂ : IsDefectMaximizer a U p₂ q₂ v₂ g₂)
     (c₁ c₂ : ℝ) :
     IsDefectMaximizer a U (c₁ • p₁ + c₂ • p₂) (c₁ • q₁ + c₂ • q₂)
       (fun x => c₁ * v₁ x + c₂ * v₂ x) (fun x => c₁ • g₁ x + c₂ • g₂ x) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  refine isDefectMaximizer_of_setIntegral_dot_eq hUo hUb hUc hne
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
+  refine isDefectMaximizer_of_setIntegral_dot_eq hUL hUb
     (h₁.1.linearCombination hU h₂.1 c₁ c₂) fun w h hw => ?_
   have e1 := h₁.setIntegral_dot_eq hUb hU0 hw
   have e2 := h₂.setIntegral_dot_eq hUb hU0 hw
@@ -207,5 +179,30 @@ theorem IsDefectMaximizer.linearCombination [NeZero d] {a : CoefficientField d �
   rw [e, integral_add (i1.const_mul c₁) (i2.const_mul c₂), integral_add (k1.const_mul c₁)
     (k2.const_mul c₂), integral_const_mul, integral_const_mul, integral_const_mul,
     integral_const_mul, e1, e2]
+
+/-! ## Bounded open convex nonempty sets
+
+The statements of this section are for bounded open convex nonempty sets, which are bounded
+Lipschitz domains (`isLipschitzDomain_of_convex`). -/
+
+theorem isDefectMaximizer_of_setIntegral_dot_eq_convex [NeZero d] {a : CoefficientField d Λ}
+    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
+    (hne : U.Nonempty) {p q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+    (hv : IsAHarmonic a U v g)
+    (hfv : ∀ (w : Vec d → ℝ) (h : Vec d → Vec d), IsAHarmonic a U w h →
+      ∫ x in U, dot (h x) ((a x).mulVec (g x)) =
+        ∫ x in U, (-dot p ((a x).mulVec (h x)) + dot q (h x))) :
+    IsDefectMaximizer a U p q v g :=
+  isDefectMaximizer_of_setIntegral_dot_eq (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hv
+    hfv
+
+theorem IsDefectMaximizer.linearCombination_convex [NeZero d] {a : CoefficientField d Λ}
+    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
+    (hne : U.Nonempty) {p₁ q₁ p₂ q₂ : Vec d} {v₁ v₂ : Vec d → ℝ} {g₁ g₂ : Vec d → Vec d}
+    (h₁ : IsDefectMaximizer a U p₁ q₁ v₁ g₁) (h₂ : IsDefectMaximizer a U p₂ q₂ v₂ g₂)
+    (c₁ c₂ : ℝ) :
+    IsDefectMaximizer a U (c₁ • p₁ + c₂ • p₂) (c₁ • q₁ + c₂ • q₂)
+      (fun x => c₁ * v₁ x + c₂ * v₂ x) (fun x => c₁ • g₁ x + c₂ • g₂ x) :=
+  h₁.linearCombination (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb h₂ c₁ c₂
 
 end QSH

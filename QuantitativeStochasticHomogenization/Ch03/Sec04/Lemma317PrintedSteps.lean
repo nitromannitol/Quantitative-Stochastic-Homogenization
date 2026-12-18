@@ -29,8 +29,8 @@ open Lemma415Energy
 and `‖ℓ_e + φ - m - (c + q·x)‖_{L̲²(B_R)} ≤ A R^{-δ} ‖c + q·x‖_{L̲²(B_R)}` for every `R ≥ X`, then
 `q = e`.
 
-FORM (checked lc-chk3, qa-0r24b): the book defines `φ_e` through the bijection of Lemma 3.16
-(AKM 6937-6946), so there `p = ℓ_e + c` by definition; the library's `Corrector` carries the
+Difference of form: the book defines `φ_e` through the bijection of Lemma 3.16
+(p. 99), so there `p = ℓ_e + c` by definition; the library's `Corrector` carries the
 characterization (membership in `A₁`, sublinearity) instead, and `q = e` is derived here by the
 book's uniqueness argument for that bijection. -/
 theorem slope_eq_of_approx {φ : Vec d → ℝ}
@@ -128,7 +128,7 @@ theorem slope_eq_of_approx {φ : Vec d → ℝ}
 `‖ℓ_e + φ - m - (c + e·x)‖_{L̲²(B_r)} ≤ A r^{-δ} ‖c + e·x‖_{L̲²(B_r)}`, then
 `‖φ - (φ)_{B_r}‖_{L̲²(B_r)} ≤ 2 A r^{-δ} r`.
 
-The bound `|c| ≤ ‖u - p‖` and the absorption once `A r^{-δ} ≤ ½` are a fill of the printed
+The bound `|c| ≤ ‖u - p‖` and the absorption once `A r^{-δ} ≤ ½` are a filled gap in the printed
 one-line step, as the print's `H` in (3.43). -/
 theorem sqrt_ballOscillation_le_of_approx {φ : Vec d → ℝ} {e : Vec d} {r m c A δ : ℝ}
     (he : euclideanNorm e = 1) (hr : 0 < r) (hφ : MemLp φ 2 (volume.restrict (ball 0 r)))

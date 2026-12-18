@@ -407,6 +407,36 @@ theorem setIntegral_eq_zero_of_setAverage {U : Set (Vec d)} (hU0 : volume U ≠ 
   · exact absurd h (inv_ne_zero hV.ne')
   · exact h
 
+/-- **The expansion of (2.9) at a critical point**: if `∫_U (h - g)·ag = ∫_U (-p·a(h - g) + q·(h - g))`,
+then `⨍_U φ(h) = ⨍_U φ(g) - ⨍_U ½ (h - g)·a(h - g)` for the integrand `φ` of (2.9). -/
+theorem defectTrialEnergy_eq_of_setIntegral_dot_eq (a : CoefficientField d Λ)
+    {U : Set (Vec d)} (hU : volume U ≠ ⊤) (p q : Vec d) {g h : Vec d → Vec d}
+    (hg : MemLp g 2 (volume.restrict U)) (hh : MemLp h 2 (volume.restrict U))
+    (hfv : ∫ x in U, dot (h x - g x) ((a x).mulVec (g x)) =
+      ∫ x in U, (-dot p ((a x).mulVec (h x - g x)) + dot q (h x - g x))) :
+    defectTrialEnergy a U p q h = defectTrialEnergy a U p q g -
+      ⨍ x in U, (1 / 2 : ℝ) * dot (h x - g x) ((a x).mulVec (h x - g x)) := by
+  have hD : MemLp (fun x => h x - g x) 2 (volume.restrict U) := hh.sub hg
+  have hexp := defectTrialEnergy_add_smul a hU p q hg hD 1
+  have hc : (fun x => g x + (1 : ℝ) • (h x - g x)) = h := funext fun x => by
+    rw [one_smul, add_sub_cancel]
+  rw [hc] at hexp
+  have j1 : Integrable (fun x => -dot (h x - g x) ((a x).mulVec (g x))) (volume.restrict U) :=
+    (integrable_dot_mulVec_of_memLp a hD hg).neg
+  have j2 := integrable_dot_mulVec_const_left a hU hD p
+  have j3 := integrable_dot_left_of_memLp hU hD q
+  have j12 : Integrable (fun x => -dot (h x - g x) ((a x).mulVec (g x)) -
+      dot p ((a x).mulVec (h x - g x))) (volume.restrict U) := j1.sub j2
+  have j2n : Integrable (fun x => -dot p ((a x).mulVec (h x - g x))) (volume.restrict U) := j2.neg
+  have h0 : ⨍ x in U, (-dot (h x - g x) ((a x).mulVec (g x)) - dot p ((a x).mulVec (h x - g x)) +
+      dot q (h x - g x)) = 0 := by
+    rw [setAverage_eq, smul_eq_mul, integral_add j12 j3, integral_sub j1 j2, integral_neg]
+    rw [integral_add j2n j3, integral_neg] at hfv
+    rw [hfv]
+    ring
+  rw [hexp, h0]
+  ring
+
 /-- **The first variation of (2.1)**: a maximizer `(u, g)` of `μ*(U, q)` satisfies
 `∫_U h·ag = ∫_U q·h` for every `w ∈ H¹(U)` of weak gradient `h`. -/
 theorem IsDualMaximizer.setIntegral_dot_eq {a : CoefficientField d Λ} {U : Set (Vec d)}
@@ -426,6 +456,32 @@ theorem IsDualMaximizer.setIntegral_dot_eq {a : CoefficientField d Λ} {U : Set 
   have j1 : Integrable (fun x => -dot (h x) ((a x).mulVec (g x))) (volume.restrict U) :=
     (integrable_dot_mulVec_of_memLp a hw.2.1 hmax.1.2.1).neg
   rw [integral_add j1 (integrable_dot_left_of_memLp hU hw.2.1 q), integral_neg] at h0
+  linarith
+
+/-- **The first variation of (2.1) characterizes its maximizer**: `u ∈ H¹(U)` of weak gradient `g`
+with `∫_U h·ag = ∫_U q·h` for every `w ∈ H¹(U)` of weak gradient `h` is a maximizer of (2.1); the
+converse of `IsDualMaximizer.setIntegral_dot_eq`. This is the calculation of Step 1 of the proof of
+Lemma 2.2 (p. 43), `defectTrialEnergy_eq_of_setIntegral_dot_eq` at `p = 0`, with the tests in
+all of `H¹(U)`; it uses no existence result and no hypothesis on `U` beyond `0 < |U| < ∞` (the step
+"u satisfies (2.16) for p = 0, and is therefore the maximizer" of the proof of Lemma 10.5,
+p. 399). -/
+theorem isDualMaximizer_of_setIntegral_dot_eq {a : CoefficientField d Λ} {U : Set (Vec d)}
+    (hU0 : volume U ≠ 0) (hU : volume U ≠ ⊤) {q : Vec d} {u : Vec d → ℝ} {g : Vec d → Vec d}
+    (hu : H1 U u g)
+    (hfv : ∀ (w : Vec d → ℝ) (h : Vec d → Vec d), H1 U w h →
+      ∫ x in U, dot (h x) ((a x).mulVec (g x)) = ∫ x in U, dot q (h x)) :
+    IsDualMaximizer a U q u g := by
+  refine ⟨hu, le_antisymm (dualTrialEnergy_le_dualEnergy a hU0 hU q hu) ?_⟩
+  refine csSup_le ⟨_, u, g, hu, rfl⟩ ?_
+  rintro E ⟨w, h, hw, rfl⟩
+  have hfv0 : ∫ x in U, dot (h x - g x) ((a x).mulVec (g x)) =
+      ∫ x in U, (-dot 0 ((a x).mulVec (h x - g x)) + dot q (h x - g x)) := by
+    simpa only [dot_zero_left', neg_zero, zero_add] using hfv _ _ (hw.sub hu)
+  rw [← defectTrialEnergy_zero_left, ← defectTrialEnergy_zero_left,
+    defectTrialEnergy_eq_of_setIntegral_dot_eq a hU 0 q hu.2.1 hw.2.1 hfv0]
+  have hnn : 0 ≤ ⨍ x in U, (1 / 2 : ℝ) * dot (h x - g x) ((a x).mulVec (h x - g x)) :=
+    setAverage_nonneg_of_nonneg fun x => mul_nonneg (by norm_num)
+      ((euclideanSq_nonneg _).trans (a.elliptic x _).1)
   linarith
 
 /-- **A maximizer of (2.1) lies in `A(U)`.** -/
@@ -489,7 +545,7 @@ theorem dualTrialEnergy_add_eq (a : CoefficientField d Λ) {U : Set (Vec d)} (hU
   field_simp
   ring
 
-/-- **The inequality `≤` of (2.9)** (AKM 3549-3579): every `w ∈ A(U) ∩ H¹(U)` has
+/-- **The inequality `≤` of (2.9)** (p. 41): every `w ∈ A(U) ∩ H¹(U)` has
 `⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w) ≤ J(U, p, q)`. The book's proof: with the minimizer `v` of
 `μ(U, p)` and `u = w + v`, (2.10) and `μ*(U, q) ≥` the value at `u` ((2.1); this is (2.3)'s
 inequality `≤`, since `A(U) ⊆ H¹(U)`). The maximizer of (2.1) is not needed for this half, so it

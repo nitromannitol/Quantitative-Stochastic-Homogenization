@@ -4,10 +4,10 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.Lemma715
 # Theorem 7.7, deterministic maximal form (7.29)
 
 AKM Theorem 7.7, (7.29), deterministic form, under the localized characterization of `H¹₀`
-(`H01InterBallMulHypothesis`, a pending input: the theorem `theorem_7_7_maximal` follows once
-`H01_inter_ball_mul_of_vanishesOnFrontierWithin` supplies it, and the def is then deleted).
+(`H01InterBallMulHypothesis`: the theorem `theorem_7_7_maximal` follows once
+`H01_inter_ball_mul_of_vanishesOnFrontierWithin` supplies it).
 
-ROUTE DEVIATION (erratum 7.7-loc): the print (AKM 18241-18242) says the proof is "completely
+Departure from the printed proof (erratum 7.7-loc): the print (p. 293) says the proof is "completely
 analogous" to that of Theorem 7.1, that is, Lemma 7.15 followed by the comparison of `M_ρ` with
 `ζ_ρ ∗` on `B_1 ∩ U`. That comparison does not hold on `B_1 ∩ U` for every `C^{1,γ}` domain `U`:
 when `∂U` is internally tangent to `∂B_1` (for instance `U = B_3 \ B̄_{1/2}(e₁/2)`), `B_1 ∩ U` has
@@ -57,10 +57,10 @@ private theorem variableMollifierConv_indicatorSqNorm_mono_t77 {V W : Set (Vec d
   exact indicator_le_indicator_of_subset hVW (fun z => euclideanSq_nonneg' _) y
 
 /-- **Theorem 7.7** (7.29), deterministic form, under the localized characterization of `H¹₀`
-(`H01InterBallMulHypothesis`, a pending input: the theorem `theorem_7_7_maximal` follows once it
+(`H01InterBallMulHypothesis`: the theorem `theorem_7_7_maximal` follows once it
 is supplied).
 
-ROUTE DEVIATION (erratum 7.7-loc): the printed step "completely analogous to Theorem 7.1" (the
+Departure from the printed proof (erratum 7.7-loc): the printed step "completely analogous to Theorem 7.1" (the
 comparison of `M_ρ` with `ζ_ρ ∗` on `B_1 ∩ U`) fails when `B_1 ∩ U` has an internally tangent
 crescent; the comparison is made on `Ũ` instead (see the module docstring). The statement is the
 printed one. -/

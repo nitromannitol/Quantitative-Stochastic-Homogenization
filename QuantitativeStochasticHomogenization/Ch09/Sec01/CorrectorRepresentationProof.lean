@@ -3,12 +3,11 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationStatement
 
 /-!
-# The representation (9.3) of the corrector: proof of b23 (piece E9 of P4)
+# The representation (9.3) of the corrector: proof
 
-Filled gap: the derivation of (9.3), which the book gives only formally (AKM.txt 21580–21595,
-"can be written formally"), in the form used at AKM.txt 23256 and restated as b23r
-(`correctorRepresentation_9_3_statement`, convergence in probability). Following
-the route sketched in batches/b23r-chk2.md (c) (lc-team-c), assembled as follows, with
+Filled gap: the derivation of (9.3), which the book gives only formally (p. 348,
+"can be written formally"), in the form used on p. 375
+(`correctorRepresentation_9_3_statement`, convergence in probability). The proof is assembled as follows, with
 `K = P̄(s', x − ·) − P̄(s, x − ·)`, its flux `F` (`kernelFlux`, `|F(y)| ≤ B e^{-c|y − x|²}`) and
 `v_T = P(T)φ_e`.
 
@@ -16,13 +15,13 @@ the route sketched in batches/b23r-chk2.md (c) (lc-team-c), assembled as follows
   and `intervalIntegrable_integral_semigroupSolution_mul` (the bound `t^{-1/2}` of `u_e`).
 * `(I_T)` (`corrector_ae_integral_semigroupSolution_eq`): almost surely, for every `T > 0`,
   `∫_0^T ∫ u_e(t, ·) K − ∫ φ_e K = −∫ φ_e P(T)K`.
-* E1–E3 (`pairing_eq_neg_integral_kernelFlux_dot`): `∫ φ_e P(T)K = −∫ F · ∇v_T`, with `∇_yP` in
+* `pairing_eq_neg_integral_kernelFlux_dot`: `∫ φ_e P(T)K = −∫ F · ∇v_T`, with `∇_yP` in
   its measurable version `gradYVersion`; hence
   `|∫_0^T ∫ u_e K − ∫ φ_e K| ≤ B ∫ e^{-c|y − x|²}|∇v_T(y)| dy`.
-* E5–E8b (`tendsto_measure_lintegral_gradSemigroup`): the right side tends to `0` in probability.
+* `tendsto_measure_lintegral_gradSemigroup`: the right side tends to `0` in probability.
 
-Change of detail against sketch (c) item 3: see the module `CorrectorRepresentationScale` (the
-`√T`-scale bound on `∇v_T` from (9.9) under the integral, no caloric extension of `v_T`).
+The `√T`-scale bound on `∇v_T` from (9.9) under the integral, with no caloric extension of `v_T`, is
+in the module `CorrectorRepresentationScale`.
 -/
 
 open MeasureTheory Set Filter
@@ -34,8 +33,8 @@ namespace QSH
 
 open CorrectorRepresentation
 
-/-- **The representation (9.3) of the corrector** (named input b23, restated form b23r): proof
-of `correctorRepresentation_9_3_statement` by route b23r-chk2 (c); see the module docstring. -/
+/-- **The representation (9.3) of the corrector** (named input): proof
+of `correctorRepresentation_9_3_statement`; see the module docstring. -/
 theorem correctorRepresentation_9_3 {d : ℕ} {Λ : ℝ} :
     correctorRepresentation_9_3_statement d Λ := by
   intro hd2 hΛ P G DxG DyG hdata e φ

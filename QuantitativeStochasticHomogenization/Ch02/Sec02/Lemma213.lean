@@ -60,32 +60,45 @@ theorem euclideanSq_sub_le_two (v w : Vec d) :
   exact Finset.sum_le_sum fun i _ => by nlinarith [sq_nonneg (v i + w i)]
 
 /-- `|M(U)|² ≤ 4` for `p, q ∈ B₁`. -/
-theorem euclideanSq_meanGradient_le [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+theorem euclideanSq_meanGradient_le_of_isLipschitzDomain [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     {p q : Vec d} (hp : p ∈ originBall d 1) (hq : q ∈ originBall d 1) :
     euclideanSq (meanGradient a U p q) ≤ 4 := by
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
   have h0 : ∀ v : Vec d, 0 ≤ dot v ((coarseDualInvMatrix a U).mulVec v) := fun v =>
     (mul_nonneg (inv_nonneg.mpr hΛ.le) (euclideanSq_nonneg v)).trans
-      (inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne v)
+      (inv_mul_le_dot_coarseDualInvMatrix a hUL hUb v)
   have h1 : ∀ v : Vec d, dot v ((coarseDualInvMatrix a U).mulVec v) ≤ 1 * euclideanSq v :=
-    fun v => by rw [one_mul]; exact dot_coarseDualInvMatrix_le a hUo hUb hUc hne v
-  have hA := euclideanSq_mulVec_le_of_dot_le (coarseDualInvMatrix_transpose a hUo hUb hUc hne)
-    h0 h1 q
+    fun v => by rw [one_mul]; exact dot_coarseDualInvMatrix_le a hUL hUb v
+  have hA := euclideanSq_mulVec_le_of_dot_le
+    (coarseDualInvMatrix_transpose a hUL hUb) h0 h1 q
   have hp1 := euclideanSq_le_one_of_mem_originBall hp
   have hq1 := euclideanSq_le_one_of_mem_originBall hq
   have h := euclideanSq_sub_le_two ((coarseDualInvMatrix a U).mulVec q) p
   unfold meanGradient
   nlinarith
 
+theorem memLp_meanGradient_apply_of_isLipschitzDomain [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 0 ≤ Λ) {U : Set (Vec d)} (hUL : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) {p q : Vec d}
+    (hp : p ∈ originBall d 1) (hq : q ∈ originBall d 1) (i : Fin d) :
+    MemLp (fun a => meanGradient a U p q i) 2 P :=
+  memLp_two_of_bound (measurable_meanGradient_apply (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
+    hUb.measure_lt_top.ne hΛ p q i) fun a =>
+      (sq_apply_le_euclideanSq _ i).trans (euclideanSq_meanGradient_le_of_isLipschitzDomain a hUL hUb hp hq)
+
+theorem euclideanSq_meanGradient_le [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    {p q : Vec d} (hp : p ∈ originBall d 1) (hq : q ∈ originBall d 1) :
+    euclideanSq (meanGradient a U p q) ≤ 4 :=
+  euclideanSq_meanGradient_le_of_isLipschitzDomain a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hp hq
+
 theorem memLp_meanGradient_apply [NeZero d] {P : Measure (CoefficientField d Λ)}
     [IsProbabilityMeasure P] (hΛ : 0 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) {p q : Vec d}
     (hp : p ∈ originBall d 1) (hq : q ∈ originBall d 1) (i : Fin d) :
     MemLp (fun a => meanGradient a U p q i) 2 P :=
-  memLp_two_of_bound (measurable_meanGradient_apply (hUo.measure_pos volume hne).ne'
-    hUb.measure_lt_top.ne hΛ p q i) fun a =>
-      (sq_apply_le_euclideanSq _ i).trans (euclideanSq_meanGradient_le a hUo hUb hUc hne hp hq)
+  memLp_meanGradient_apply_of_isLipschitzDomain hΛ (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hp hq i
 
 /-- **Stationarity of the mean gradient** on the subcubes of `□_{n+1}`. -/
 theorem meanGradient_triadicSubcube (a : CoefficientField d Λ) (n : ℕ) (k : Fin d → Fin 3)
@@ -354,7 +367,7 @@ satisfying (0.10)–(0.11), every `p, q ∈ B₁`, every `m ∈ ℕ` and every c
 `v(·, □_m, p, q)` of (2.9), the spatial averages `⨍_{□_m} ∇v(·, □_m, p, q)` are integrable and
 `var[⨍_{□_m} ∇v(·, □_m, p, q)] ≤ C 3^{-mκ} + C Σ_{n=0}^m 3^{-κ(m-n)} τ_n`.
 
-ROUTE DEVIATION (erratum E-2.13-kappa): print slip in the sign of κ; κ := −log θ / log 3, so
+Departure from the printed proof (erratum E-2.13-kappa): print slip in the sign of κ; κ := −log θ / log 3, so
 3^{−κ} = θ (display kept verbatim). -/
 theorem lemma_2_13 [NeZero d] :
     ∃ κ C : ℝ, 0 < κ ∧ 0 ≤ C ∧ ∀ (Λ : ℝ) (P : Measure (CoefficientField d Λ)), LawHypotheses P →

@@ -14,7 +14,7 @@ and
 solves the same equation, `‖∇u(t, ·)‖_{L̲²(B_{3r/4})} ≤ C ‖∇u‖_{L̲²(Q_r)}` for almost every
 `t ∈ (-(3r/4)², 0]`, with `C(d, Λ)` independent of `v` (`lemma_8_2_of_weakTimeDerivative`).
 
-The proof is the printed proof of Lemma 8.2 (AKM 18954-19038), on the unit cylinder after the
+The proof is the printed proof of Lemma 8.2 (pp. 306–307), on the unit cylinder after the
 parabolic rescaling `ũ(y, s) = u(r y, r² s)`, `ṽ(y, s) = r² v(r y, r² s)`:
 
 * (8.11) for `∂ₜu` on translated cylinders: Lemma 8.1 after an affine rescaling

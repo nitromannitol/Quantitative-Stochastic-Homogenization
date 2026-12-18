@@ -6,7 +6,7 @@ import EllipticRegularity.Parabolic.NashLower.Restrict
 /-!
 # Lemma 8.25: the equation (8.86) for `w = H - Q - v`
 
-Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (AKM.txt 20958–20994). On a slab
+Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (p. 338). On a slab
 `B_R × [s, T]` with `1 ≤ s`, let `U_Q` and `U_v` be the energy solutions of the Cauchy problems
 for `Q` and `v` (`exists_cauchySolution_greenInitialValueApprox`,
 `exists_cauchySolution_greenCorrectorInitialError`). Then

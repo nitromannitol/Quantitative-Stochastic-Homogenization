@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationSt
 /-!
 # Lemma 9.14, `d = 2`: the estimate (9.69)
 
-AKM.txt 23202–23206 and 23239–23256:
+p. 374:
 
 "we will show that, for every x ∈ Rd, and s, s' ∈ [1, ∞),
 (φe ∗ P̄(s', ·) − φe ∗ P̄(s, ·))(x) = ∫_{1+s'}^{1+s} u_e(t, x) dt + Oσ(C). (9.69)"
@@ -16,28 +16,28 @@ T > s ∨ s', ∫_1^T (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt
 |∫_0^1 (u_e(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt| ⩽ C. By sending T → ∞ and using (9.3), we
 obtain that (9.69)."
 
-AKM.txt loses the bars and primes; the bounds `∫_{1+s'}^{1+s}` are read with the change of variables
+The bounds `∫_{1+s'}^{1+s}` are read with the change of variables
 `t ↦ t + s` of the second display (`∫_1^T u(t + s') − u(t + s) dt = ∫_{1+s'}^{1+s} u + ∫_{T+s}^{T+s'} u`).
 
 | book step | Lean | status |
 |---|---|---|
-| `∫ u(t)∗P̄(r) = u(t + r) + O_σ(Ct^{−δ(2−σ)−1})`, `t ≥ 1` (23215–23237) | `estimate_identity_9_69` | printed step proved; inputs open |
-| `∫_1^T`: change of variables, pieces (23239–23249) | `abs_le_pieces_9_69` | proved |
-| Lemma A.4 on the errors `∫_1^T |E|` (23239–23250) | `aeOsBound_err_9_69` | proved |
-| the tail `∫_{T+s}^{T+s'} u = O_σ(C(s' − s)T^{−1})` by Theorem 9.1 and Lemma A.4 (23239–23249) | `aeOsBound_tail_9_69` | proved; Theorem 9.1 open input |
-| `|∫_0^1 …| ≤ C` by (9.8) (23251–23254) | `abs_le_pieces_9_69`, `exists_abs_semigroupSolution_le` | proved from E.1 |
+| `∫ u(t)∗P̄(r) = u(t + r) + O_σ(Ct^{−δ(2−σ)−1})`, `t ≥ 1` | `estimate_identity_9_69` | printed step proved; inputs open |
+| `∫_1^T`: change of variables, pieces | `abs_le_pieces_9_69` | proved |
+| Lemma A.4 on the errors `∫_1^T |E|` | `aeOsBound_err_9_69` | proved |
+| the tail `∫_{T+s}^{T+s'} u = O_σ(C(s' − s)T^{−1})` by Theorem 9.1 and Lemma A.4 | `aeOsBound_tail_9_69` | proved; Theorem 9.1 open input |
+| `|∫_0^1 …| ≤ C` by (9.8) | `abs_le_pieces_9_69`, `exists_abs_semigroupSolution_le` | proved from E.1 |
 | the sum | `bound_9_69_finite` | printed step proved; inputs open |
-| `T → ∞` and (9.3) | `aeOsBound_abs_of_tendsto`, `hb23` (b23r) | proved; b23 open input |
-| (9.69) | `estimate_9_69_of` | printed step proved; inputs open (E.1, 9.1, 9.6, b23) |
+| `T → ∞` and (9.3) | `aeOsBound_abs_of_tendsto`, `hb23` | proved; (9.3) open input |
+| (9.69) | `estimate_9_69_of` | printed step proved; inputs open (E.1, 9.1, 9.6, 9.3) |
 
 The split is at `1` and (9.69) reads `∫_{1+s'}^{1+s}`, as printed. Filled gaps: (1) the identity
 of `estimate_identity_9_69` uses Lemma 9.6 at time `t/2`, which needs `t ≥ 2`; for `t ∈ [1, 2)` its
 error is bounded by (9.8) (`abs_err969_le`, `Lemma914TwoDimIdentity.lean`). (2) "Sending `T → ∞`" in an `O_σ` bound:
-b23 gives the limit in probability (restatement b23r), so `T → ∞` is taken along an almost surely
+(9.3) gives the limit in probability, so `T → ∞` is taken along an almost surely
 convergent subsequence (`TendstoInMeasure.exists_seq_tendsto_ae`), and the bound passes to the
 limit by Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2` (`aeOsBound_abs_of_tendsto`).
 (3) `u_e` here is the solution with the datum `Λ⁻¹a(·)e_k` (`momentSolution`, the datum of (9.68)
-normalized to `|·| ≤ 1` as Theorem 9.1 requires), i.e. `e = Λ⁻¹e_k`; it agrees with b23's `u_e`
+normalized to `|·| ≤ 1` as Theorem 9.1 requires), i.e. `e = Λ⁻¹e_k`; it agrees with the `u_e` of (9.3)
 for `t > 0` (`semigroupSolution_b23_eq`).
 -/
 
@@ -60,7 +60,7 @@ variable {d : ℕ} {Λ : ℝ}
 `θ_n → θ > 0`, then `|Z| ≤ O_σ(θ)`. The fixed-scale case is `osBound_abs_of_tendsto`
 (`Ch09/Sec02/Lemma97Steps.lean`).
 
-Filled gap: "By sending T → ∞" (AKM.txt 23256) in an `O_σ` bound whose scale depends on `T`
+Filled gap: "By sending T → ∞" (p. 375) in an `O_σ` bound whose scale depends on `T`
 (Fatou's lemma on `E[exp((|X_T|/θ_T)^σ)] ≤ 2`). -/
 theorem aeOsBound_abs_of_tendsto {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : ℕ → Ω → ℝ} {Z : Ω → ℝ} {σ θ : ℝ} {θn : ℕ → ℝ}
@@ -103,7 +103,7 @@ theorem intervalIntegrable_of_abs_le {f : ℝ → ℝ} {lo hi M : ℝ} (hf : Mea
     ((ae_restrict_iff' measurableSet_uIoc).2 (Eventually.of_forall fun t ht => by
       beta_reduce; rw [Real.norm_eq_abs]; exact hb t ht))
 
-/-- **The pieces of `∫_0^T`**, AKM.txt 23239–23254, for one coefficient field: with
+/-- **The pieces of `∫_0^T`**, p. 375, for one coefficient field: with
 `V(t) = (u(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x)`,
 `∫_0^T V − ∫_{1+s'}^{1+s} u(t, x) dt = ∫_0^1 V + ∫_{T+s}^{T+s'} u(t, x) dt + ∫_1^T (E(s') − E(s))`
 (change of variables `t ↦ t + s`), and each piece is bounded by its absolute value; `∫_0^1 V`
@@ -299,7 +299,7 @@ theorem abs_le_pieces_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 �
     _ ≤ _ := add_le_add ((abs_add_le _ _).trans (add_le_add b0 b1)) h3
     _ = _ := by ring
 
-/-- **The tail `∫_{T+s}^{T+s'} u(t, x) dt` by Theorem 9.1 and Lemma A.4**, AKM.txt 23243–23246:
+/-- **The tail `∫_{T+s}^{T+s'} u(t, x) dt` by Theorem 9.1 and Lemma A.4**, p. 375:
 `O_σ(C(s' − s)T^{−1/2−d/4})` (`T^{−1}` at `d = 2`). -/
 theorem aeOsBound_tail_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ} (hσ0 : 0 < σ)
     {C91 : ℝ} (hC91 : ∀ t : ℝ, 1 ≤ t → ∀ x : Vec d, AEOsBound P
@@ -355,7 +355,7 @@ theorem aeOsBound_tail_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ}
   exact (h.aeOsBound_of_ae_eq (Eventually.of_forall fun _ => rfl)).mono_scale
     (mul_le_mul_of_nonneg_left hθint (by linarith [one_le_lemmaA4Const hσ0]))
 
-/-- **The errors `∫_1^T |E(t)| dt` by Lemma A.4**, AKM.txt 23239–23250 ("by Theorem 9.1 and
+/-- **The errors `∫_1^T |E(t)| dt` by Lemma A.4**, p. 375 ("by Theorem 9.1 and
 Lemma A.4"): if `|E(t)| ≤ O_σ(C t^{−β})` for `t ≥ 1` with `β > 1`, then
 `∫_1^T |E| ≤ O_σ(C')` uniformly in `T`. -/
 theorem aeOsBound_err_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ} (hσ0 : 0 < σ)
@@ -401,7 +401,7 @@ theorem aeOsBound_err_9_69 (hD : IsSemigroupDecayData P g G DxG DyG) {σ : ℝ} 
 
 end Finite
 
-/-- **The finite-`T` form of (9.69)**, AKM.txt 23239–23254: for `0 < s < s'` and `T > 2`,
+/-- **The finite-`T` form of (9.69)**, p. 375: for `0 < s < s'` and `T > 2`,
 `∫_0^T (u(t, ·) ∗ (P̄(s', ·) − P̄(s, ·)))(x) dt − ∫_{1+s'}^{1+s} u(t, x) dt
  = O_σ(A + B(s' − s)T^{−1/2−d/4})`, for every datum `g` of Section 9.1. Printed step proved;
 inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6). -/
@@ -505,7 +505,7 @@ theorem bound_9_69_finite (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_
 /-! ## D0: bounded times -/
 
 /-- **(9.65) on a bounded time range, from (9.63)**: the step "|m(1, x)| ⩽ C" of the case `d = 2`
-(AKM.txt 23214; for `d > 2`, the term `|m(1, y)|` at 23196), in the form `t ∈ [1, T₀]`:
+(p. 374; for `d > 2`, the term `|m(1, y)|`), in the form `t ∈ [1, T₀]`:
 `|m(t, y)| ≤ C t^{1/2}` deterministically by (9.63), so `|m(t, y)| ≤ O_σ(C log^{1/2}(1 + t))` for
 `1 ≤ t ≤ T₀`.
 
@@ -552,12 +552,12 @@ theorem estimate_9_65_bounded_time (hE1 : propositionE1_statement d Λ) (hΛ : 1
           mul_le_mul_of_nonneg_left hlog (div_pos hApos hl2h).le
 
 
-/-! ## (9.69): `T → ∞` with (9.3) (named input b23) -/
+/-! ## (9.69): `T → ∞` with (9.3) (named input) -/
 
-/-- b23's `u_e` for `e = Λ⁻¹e_k` (datum `a(·)e`, gradient `DyG`) is `momentSolution` (datum
+/-- The `u_e` of (9.3) for `e = Λ⁻¹e_k` (datum `a(·)e`, gradient `DyG`) is `momentSolution` (datum
 `Λ⁻¹a(·)e_k` at the Lebesgue points of `a`, the measurable version of `∇_yP`) at every `t > 0`.
 
-Filled gap: the identification of the solution `u_e` of (9.4) used with (9.3) (b23) with the
+Filled gap: the identification of the solution `u_e` of (9.4) used with (9.3) with the
 solution `momentSolution` of (9.68) to which Theorem 9.1 is applied, `e = Λ⁻¹e_k` (the datum of
 (9.68) normalized to `|·| ≤ 1`). -/
 theorem semigroupSolution_b23_eq {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -572,10 +572,10 @@ theorem semigroupSolution_b23_eq {G : CoefficientField d Λ → ℝ → Vec d �
   rw [h1, h2]
   simp only [colField, Matrix.mulVec_smul]
 
-/-- Linearity of (9.2) in the datum: for `e = (cΛ⁻¹)e_k`, b23's `u_e` is `c` times
+/-- Linearity of (9.2) in the datum: for `e = (cΛ⁻¹)e_k`, the `u_e` of (9.3) is `c` times
 `momentSolution` at every `t > 0`.
 
-Filled gap: the identification of the solution `u_e` of (9.4) used with (9.3) (b23) with the
+Filled gap: the identification of the solution `u_e` of (9.4) used with (9.3) with the
 solution `momentSolution` of (9.68) to which Theorem 9.1 is applied, here for `e = (cΛ⁻¹)e_k` (in
 Lemma 9.14 for `d = 2`, `c = 1/2`, so that `e ∈ B₁` for every `Λ ≥ 1`). -/
 theorem semigroupSolution_b23_smul_eq {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -596,10 +596,10 @@ theorem semigroupSolution_b23_smul_eq {G : CoefficientField d Λ → ℝ → Vec
 takes `c = 1/2`, so that `e ∈ B₁` for every `Λ ≥ 1`): for `0 < s < s'` and every `x`,
 `(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − c ∫_{1+s'}^{1+s} u(t, x) dt = O_σ(C)` with
 `u = momentSolution G k`, for any corrector `φ_e`. Printed step proved; inputs open (Proposition
-E.1, Theorem 9.1, Lemma 9.6, b23).
+E.1, Theorem 9.1, Lemma 9.6, (9.3)).
 
 Sending T → ∞ along an a.s. convergent subsequence (in measure ⇒ a.s. subsequence), O_σ by Fatou:
-b23 (restatement b23r) gives the limit `T → ∞` in probability; along `T = n + 3` it is still a limit
+(9.3) gives the limit `T → ∞` in probability; along `T = n + 3` it is still a limit
 in probability (`TendstoInMeasure.comp`), Mathlib's `TendstoInMeasure.exists_seq_tendsto_ae` gives
 a subsequence `T = n_j + 3` converging almost surely, and `aeOsBound_abs_of_tendsto` (Fatou) passes
 the bounds `O_σ(c(A + B(s' − s)T^{−1/2−d/4}))` of `bound_9_69_finite`, whose scales converge to
@@ -607,7 +607,7 @@ the bounds `O_σ(c(A + B(s' − s)T^{−1/2−d/4}))` of `bound_9_69_finite`, wh
 (`aemeasurable_of_tendsto_metrizable_ae`), from the joint measurability of `semigroupSolution`.
 
 Filled gaps: "sending T → ∞" in an `O_σ` bound by Fatou's lemma (`aeOsBound_abs_of_tendsto`, along
-the subsequence above); `e = (cΛ⁻¹)e_k` and b23's `u_e = c·momentSolution` by linearity of (9.2)
+the subsequence above); `e = (cΛ⁻¹)e_k` and the `u_e` of (9.3) is `c·momentSolution` by linearity of (9.2)
 in the datum (`semigroupSolution_b23_smul_eq`); the identity for `t ∈ [1, 2)` by (9.8)
 (`estimate_identity_9_69`). -/
 theorem estimate_9_69_smul_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)
@@ -647,7 +647,7 @@ theorem estimate_9_69_smul_of (hE1 : propositionE1_statement d Λ) (h91 : theore
     have h1 := (tendsto_const_nhds (x := A)).add ((tendsto_const_nhds (x := B * (s' - s))).mul h0)
     rw [mul_zero, add_zero] at h1
     exact h1.const_mul c
-  -- b23 (in probability), along `T = n + 3`, then an almost surely convergent subsequence
+  -- (9.3) (in probability), along `T = n + 3`, then an almost surely convergent subsequence
   obtain ⟨ns, hns, hae⟩ := (((hb23 hd hΛ P G DxG DyG hD ((c * Λ⁻¹) • unitVector k) φ).2 x s s'
     hs (by linarith)).comp hseq).exists_seq_tendsto_ae
   refine (aeOsBound_abs_of_tendsto (X := fun (n : ℕ) a =>
@@ -674,15 +674,15 @@ theorem estimate_9_69_smul_of (hE1 : propositionE1_statement d Λ) (h91 : theore
     exact h
   · exact mul_le_of_le_one_left hA.le hc1
 
-/-- **(9.69)**, AKM.txt 23202–23256: for `0 < s < s'` and every `x`,
+/-- **(9.69)**, pp. 374–375: for `0 < s < s'` and every `x`,
 `(φ_e ∗ P̄(s', ·) − φ_e ∗ P̄(s, ·))(x) − ∫_{1+s'}^{1+s} u_e(t, x) dt = O_σ(C)`, with `e = Λ⁻¹e_k`
 and `u_e = momentSolution G k` (so that `∂ₜm·e_k = Λ u_e`, `deriv_greenMoment_eq`), for any
 corrector `φ_e` (its additive constant cancels). Printed step proved; inputs open (Proposition
-E.1, Theorem 9.1, Lemma 9.6, b23).
+E.1, Theorem 9.1, Lemma 9.6, (9.3)).
 
 The case `c = 1` of `estimate_9_69_smul_of` (`1 · Λ⁻¹ = Λ⁻¹`), whose filled gaps it carries:
 "sending T → ∞" along an a.s. convergent subsequence (in measure ⇒ a.s. subsequence), O_σ by Fatou
-(`aeOsBound_abs_of_tendsto`); b23's `u_e` identified with `momentSolution`
+(`aeOsBound_abs_of_tendsto`); the `u_e` of (9.3) identified with `momentSolution`
 (`semigroupSolution_b23_smul_eq` at `c = 1`, as in `semigroupSolution_b23_eq`);
 the identity for `t ∈ [1, 2)` by (9.8) (`estimate_identity_9_69`). -/
 theorem estimate_9_69_of (hE1 : propositionE1_statement d Λ) (h91 : theorem_9_1_statement)

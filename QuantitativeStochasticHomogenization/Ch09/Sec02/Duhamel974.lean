@@ -5,14 +5,13 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimates966970Of
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Induction973Of
 
 /-!
-# The Duhamel formula (9.74) (piece D8 of c80p)
+# The Duhamel formula (9.74)
 
-Filled gap (through b20): (9.74) (AKM.txt 23340-23353, stated without derivation) is the case
-W = K of the Duhamel identity b20 (`duhamelTwoScale`, FILL check lc-chk2 c80pfill: ACCEPT)
-together with the semigroup property; this file is a composition (lc-chk2 c80pfill D8: no further
-FILL). The semigroup property: `P(t + s, x, y) = ∫ P(t, z, y) P(s, x, z)` (text of b20-draft §2).
+Filled gap: (9.74) (pp. 376–377, stated without derivation) is the case
+W = K of the Duhamel identity (`duhamelTwoScale`) together with the semigroup property.
+The semigroup property: `P(t + s, x, y) = ∫ P(t, z, y) P(s, x, z)`.
 
-* b20 for `K` is `Lemma919.duhamel_kernel` (the coefficients of `K` are in the class on
+* The Duhamel identity for `K` is `Lemma919.duhamel_kernel` (the coefficients of `K` are in the class on
   `[t, t + s]`, `kernel_isTwoScaleCoefficients`), with its hypotheses supplied: `ā` symmetric and
   bounded (`Estimate970.homogenizedMatrix_symm_bounds`), `m(·, y)` differentiable with `∂ₜm`
   bounded on `[t, t + s]` ((9.63), `Lemma914.estimate_9_63_of`,
@@ -21,9 +20,9 @@ FILL). The semigroup property: `P(t + s, x, y) = ∫ P(t, z, y) P(s, x, z)` (tex
 * `K(t, ·, y) P(s, x, ·)` is integrable: the class bound (`exists_classBound`) and the Gaussian
   bound of `P` (`integrable_green_mul_of_gauss`).
 
-Compositions: `induction_9_73_of_remaining_inputs`, (9.73) proved from Lemma 9.15, b23b and
+Compositions: `induction_9_73_of_remaining_inputs`, (9.73) proved from Lemma 9.15, Remark 4.28 and
 (4.147) (named inputs); `theorem_9_12_of_remaining_inputs`, Theorem 9.12 proved from Lemma 9.15,
-b23b and (4.147) (named inputs).
+Remark 4.28 and (4.147) (named inputs).
 -/
 
 open MeasureTheory Set Filter
@@ -34,10 +33,8 @@ noncomputable section
 namespace QSH
 
 open Duhamel CorrectorRepresentation in
-/-- **The Duhamel formula (9.74)**, proved. Filled gap (through b20): (9.74) (AKM.txt
-23340-23353, stated without derivation) is the case W = K of the Duhamel identity b20
-(`duhamelTwoScale`, FILL check lc-chk2 c80pfill: ACCEPT) together with the semigroup property;
-this file is a composition (lc-chk2 c80pfill D8: no further FILL). -/
+/-- **The Duhamel formula (9.74)**, proved. Filled gap: (9.74) (stated without derivation) is the case W = K of the Duhamel identity
+(`duhamelTwoScale`) together with the semigroup property. -/
 theorem duhamel_9_74 : duhamel_9_74_statement := by
   intro d hd Λ hΛ P G DxG DyG φ hG
   have hE1 := propositionE1_holds d Λ
@@ -100,7 +97,7 @@ theorem duhamel_9_74 : duhamel_9_74_statement := by
   rw [hid, e1, e2]
   ring
 
-/-- **(9.73) proved from Lemma 9.15, b23b and (4.147)** (named inputs):
+/-- **(9.73) proved from Lemma 9.15, Remark 4.28 and (4.147)** (named inputs):
 `induction_9_73_of_lemma_9_15` with (9.74) (`duhamel_9_74`), Lemma 9.18
 (`lemma_9_18_of_open_inputs`, (9.70) from Lemma 9.14,
 `Lemma914.lemma_9_14_of_open_inputs`) and Lemma 9.19 (`Lemma919.lemma_9_19_of_remaining_inputs`)
@@ -123,7 +120,7 @@ theorem induction_9_73_of_remaining_inputs (h915 : lemma_9_15_statement)
       (estimate_9_70_of_lemma_9_14 (Lemma914.lemma_9_14_of_open_inputs h428 h427)))
     (Lemma919.lemma_9_19_of_remaining_inputs h428 h427)
 
-/-- **Theorem 9.12 proved from Lemma 9.15, b23b and (4.147)** (named inputs):
+/-- **Theorem 9.12 proved from Lemma 9.15, Remark 4.28 and (4.147)** (named inputs):
 `theorem_9_12_of_open_inputs` with (9.73) (`induction_9_73_of_remaining_inputs`) and Lemma 9.14
 (`Lemma914.lemma_9_14_of_open_inputs`) supplied. -/
 theorem theorem_9_12_of_remaining_inputs (h915 : lemma_9_15_statement)

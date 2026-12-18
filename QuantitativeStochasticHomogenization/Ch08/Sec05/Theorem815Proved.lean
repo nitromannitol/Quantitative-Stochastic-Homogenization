@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815RandomScale
 # Section 8.5: Theorem 8.15
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5, Theorem 8.15 (AKM.txt 20010-20046), proof 20097-20181.
+Chapter 8, Section 8.5, Theorem 8.15 (pp. 323–324), proof pp. 325–326.
 
 The two hypotheses of `theorem_8_15_of_first_second` are discharged by the proved parts:
 * `theorem815FirstSecond_holds`: `Theorem815FirstSecond` is `theorem_8_15_first_second`
@@ -68,14 +68,14 @@ theorem greenSliceLargeBound_holds : GreenSliceLargeBound := by
   rw [setMeanLpNorm_eq_ofReal_vectorRms (volume_ball_pos x hr).ne' hm]
   exact ENNReal.ofReal_le_ofReal (hb.trans_eq (by ring))
 
-/-- **Theorem 8.15** (AKM 20010-20046), (8.51)-(8.53): `theorem_8_15_of_first_second` with its two
+/-- **Theorem 8.15** (pp. 323–324), (8.51)-(8.53): `theorem_8_15_of_first_second` with its two
 hypotheses discharged (`theorem815FirstSecond_holds`, `greenSliceLargeBound_holds`). -/
 theorem theorem_8_15 : theorem_8_15_statement :=
   fun d Λ α α₁ K CL hd hΛ hα hαα hK hCL =>
     theorem_8_15_of_first_second theorem815FirstSecond_holds greenSliceLargeBound_holds d Λ α α₁
       K CL hd hΛ hα hαα hK hCL
 
-/-- **Theorem 8.15, (8.54)** (AKM 20048-20061, Remark 8.18 at AKM 20279-20332):
+/-- **Theorem 8.15, (8.54)** (p. 324, Remark 8.18 on p. 328):
 `theorem_8_15_random_of_scale` with the scale of Remark 8.14 (`theorem87Scale_holds`), (8.51)-(8.52)
 (`theorem815FirstSecond_holds`) and the large-radius bound (`greenSliceLargeBound_holds`). -/
 theorem theorem_8_15_random : theorem_8_15_random_statement :=

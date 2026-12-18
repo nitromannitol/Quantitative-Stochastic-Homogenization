@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakLocalization
 /-!
 # Lemma 9.7, Steps 2-4: library pieces
 
-Armstrong–Kuusi–Mourrat, Lemma 9.7, AKM.txt 22165-22366. Step 1 ((9.32), (9.33)) is in
+Armstrong–Kuusi–Mourrat, Lemma 9.7, pp. 358–361. Step 1 ((9.32), (9.33)) is in
 `Lemma97Of.lean`. This file has the pieces of Steps 2-4 that do not use the localization of
 Lemma 9.3 in the integration variable:
 
@@ -64,7 +64,7 @@ theorem osBound_abs_of_tendsto {X : ℕ → Ω → ℝ} {Y : Ω → ℝ} {s θ :
 `∑_{k ∈ I_N} θ_k² ≤ S`, and let `∑_{k ∈ I_N} X_k → Y` almost surely. Then
 `|Y| ≤ O_s(8^{1/s} 4 (2 · 4^d)^{1/2} S^{1/2})`. Lemma A.12 on each `I_N`, Lemma A.9
 (`CenteredOsBound.osBound_abs`) and `osBound_abs_of_tendsto`; this is how the sums over all of
-`rℤ^d` in Steps 2-3 (AKM.txt 22292-22339) are bounded. -/
+`rℤ^d` in Steps 2-3 (p. 360) are bounded. -/
 theorem osBound_abs_of_tendsto_lattice_sum {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) {R : ℝ} (hR : 1 ≤ R) {X : LatticeIndex d → CoefficientField d Λ → ℝ}
     {s S : ℝ} {θ : LatticeIndex d → ℝ} (I : ℕ → Finset (LatticeIndex d)) (hI : ∀ N, (I N).Nonempty)
@@ -173,8 +173,7 @@ theorem ofReal_mul_exp_le_max_one {C τ v t : ℝ} (hτ : 0 ≤ τ) (hv : 0 ≤ 
     exact div_le_div_of_nonneg_left hv (by positivity)
       (mul_le_mul_of_nonneg_right (le_max_left _ _) ht.le)
 
-/-- **`‖∇P(t, x, ·) - ∇P_r(t, x, ·)‖_{L¹} ≤ K t^{-1/2} exp(-r²/(C' t))`** (from (9.14), AKM.txt
-21706-21710; the `L¹` form used in (9.36) and in Step 3, AKM.txt 22286-22290, 22355-22360), with
+/-- **`‖∇P(t, x, ·) - ∇P_r(t, x, ·)‖_{L¹} ≤ K t^{-1/2} exp(-r²/(C' t))`** (from (9.14); the `L¹` form used in (9.36) and in Step 3, pp. 360–361), with
 `C' = max C 1` and `K = C' (π C')^{d/2}`. -/
 theorem lintegral_gradY_sub_localized_le {C r : ℝ}
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -211,7 +210,7 @@ theorem lintegral_gradY_sub_localized_le {C r : ℝ}
           Real.exp (-(r ^ 2) / (C' * t)) := by ring
     _ = _ := by rw [e]; ring
 
-/-- **(9.36)**, AKM.txt 22286-22290: `‖∇P_r(t, x, ·)‖_{L¹} ≤ (C₁ + K) t^{-1/2}`, from the `L¹` bound
+/-- **(9.36)**, p. 360: `‖∇P_r(t, x, ·)‖_{L¹} ≤ (C₁ + K) t^{-1/2}`, from the `L¹` bound
 (9.9) of `∇P(t, x, ·)` (`C₁ t^{-1/2}`; `exists_lintegral_greenGradient_le`, Proposition E.1) and
 `lintegral_gradY_sub_localized_le` (the book: "by Lemma 9.3"; the bound (9.9) inside the proof of
 Lemma 9.2 is a filled gap of the route). -/
@@ -291,7 +290,7 @@ private theorem integrable_dot_of_lintegral {f D : Vec d → Vec d} (hf : Measur
 /-- **Changing the Green gradient in (9.2)**: `|u_{D₁}(t, x) - u_{D₂}(t, x)| ≤ ‖D₁ - D₂‖_{L¹}` for
 `‖g‖_{L∞} ≤ 1`, where `u_D(t, x) = -∫ g(y)·D(t, x, y) dy` (`semigroupSolution`). With `D₂ = ∇P_r`
 this compares `u` with its localization `u'(r, ·)` of (9.22) (the book's `lim_{r → ∞}` in
-AKM.txt 22181-22182, and (9.23)). -/
+p. 358, and (9.23)). -/
 theorem abs_semigroupSolution_sub_le {g : CoefficientField d Λ → Vec d → Vec d}
     {D₁ D₂ : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d} (a : CoefficientField d Λ) (t : ℝ)
     (x : Vec d) (hg : Measurable (g a)) (hgb : ∀ᵐ y, euclideanNorm (g a y) ≤ 1)
@@ -355,7 +354,7 @@ private theorem abs_apply_le_euclideanNorm_l (v : Vec d) (i : Fin d) : |v i| ≤
     (Finset.mem_univ i)
 
 /-- **`∫ ∇_y P_r(t, y, z) dy = 0`** for almost every `z` (the book's `∫ w(r, t, y, z) dy =
-g(z)·∇_z ∫ P_r(t, y, z) dy = 0`, AKM.txt 22261-22264, from (9.12)): on `z ∈ B_ρ`, with the
+g(z)·∇_z ∫ P_r(t, y, z) dy = 0`, p. 359, from (9.12)): on `z ∈ B_ρ`, with the
 integral over `y ∈ B_{ρ + r}` (outside it `P_r(t, y, z) = 0`). Proof: test with `φ ∈ C_c^∞(B_ρ)`,
 exchange the integrals (the joint measurability (9.10) of `P_r`, `∇P_r` in `(y, z)`), use the
 weak gradient of `P_r(t, y, ·)` for each `y`, then (9.12) and `∫ ∂_iφ = 0`. -/

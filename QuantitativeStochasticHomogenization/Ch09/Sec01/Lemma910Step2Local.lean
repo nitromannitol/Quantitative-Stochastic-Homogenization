@@ -5,11 +5,10 @@ import QuantitativeStochasticHomogenization.Ch07.Sec01.Theorem71Deterministic
 /-!
 # Lemma 9.10, Step 2 on the `z`-side: the localization error
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22704-22722 (the bound on
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 366–367 (the bound on
 `f − f(r, ·)` "by Lemma 9.4", and the same for `g_k(r, ·)`).
 
-ROUTE DEVIATION (erratum L910-S2). Step 2 runs on the `z`-side (check coord-check-L910-S1S2,
-ruling lc-coord2 10 Dec 02:24Z): the localized `h(z) = u(t/2, z) W(z)` is
+Departure from the printed proof (erratum L910-S2). Step 2 runs on the `z`-side: the localized `h(z) = u(t/2, z) W(z)` is
 `h_r(z) = u′(r, t/2, z) W_r(z)`, with `W_r(z) = ∫ (ā − a(y))∇_yP_r(t/2, z, y)·∇P̄(s, x − y) dy`;
 `|h − h_r| ≤ |u − u′||W| + |u′||W − W_r|`, with (9.23) for the first term and, for the second,
 (9.14) (normalized `L²` on the balls `B_{√(t/2)}(y)`) against the Gaussian bound of `∇P̄(s, ·)`.
@@ -255,7 +254,7 @@ theorem aestronglyMeasurable_flux_l910 (a : CoefficientField d Λ) (A : Mat d) {
   exact (aestronglyMeasurable_const.sub (a.locally_integrable i j).aestronglyMeasurable).mul
     ((measurable_pi_apply i).comp hw).aestronglyMeasurable
 
-/-- ROUTE DEVIATION (erratum L910-S2): the localization of `W` on the `z`-side.
+/-- Departure from the printed proof (erratum L910-S2): the localization of `W` on the `z`-side.
 
 **`|W(z) − W_r(z)|`** (Step 2): with `W(z) = ∫ (A − a(y))∇ₓP(τ, y, z)·∇P̄_A(s, x − y) dy`
 and `W_r(z) = ∫ (A − a(y))∇_yP_r(τ, z, y)·∇P̄_A(s, x − y) dy`, for `0 < τ ≤ min(r², s)`, `βC′ ≤ 1`
@@ -369,7 +368,7 @@ theorem exp_neg_sq_div_le_l910 (r : ℝ) {c₁ c₂ t : ℝ} (hc₁ : 0 < c₁) 
   exact div_le_div_of_nonneg_left (sq_nonneg r) (by positivity)
     (mul_le_mul_of_nonneg_right h ht.le)
 
-/-- ROUTE DEVIATION (erratum L910-S2): the localization of `h` on the `z`-side.
+/-- Departure from the printed proof (erratum L910-S2): the localization of `h` on the `z`-side.
 
 **The localization error of `h(z) = u(t/2, z)W(z)`, Gaussian form** (Step 2): there are `K, c, β > 0` (depending on `d, Λ, C₀`) such that, for the Section 9.1 data, every `Pr` with the
 conclusions of Lemma 9.3 (constant `C₀`, radius `r ≥ 2`), every `A` with the bounds of `ā`, `0 < τ ≤ min(r², s)`,

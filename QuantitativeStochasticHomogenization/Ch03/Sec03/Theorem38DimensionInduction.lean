@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 /-!
 # Theorem 3.8, (3.76) and (3.42): `dim A_k = dim Ā_k`
 
-Armstrong–Kuusi–Mourrat, proof of (3.42), AKM 6682-6703: "(i)_k and (ii)_k give us a canonical
+Armstrong–Kuusi–Mourrat, proof of (3.42), p. 94: "(i)_k and (ii)_k give us a canonical
 isomorphism between the spaces `A_k/A_{k−1}` and `Ā_k/Ā_{k−1}`. Thus, for every `k ≥ 1`,
 `dim(A_k/A_{k−1}) = dim(Ā_k/Ā_{k−1})`. We now easily obtain (3.76) by induction on `k`", the case
 `k = 0` being `A_0 = Ā_0`, the constants.
@@ -529,12 +529,12 @@ theorem posDef_homogenizedMatrix {P : Measure (CoefficientField d Λ)} (hP : Law
         (f := fun j => x j * x j) (fun j _ => mul_self_nonneg _) (Finset.mem_univ i))
     exact hpos.trans_le h
 
-/-- **(3.42)** of Theorem 3.8, AKM 5960-5964: "In particular, P-almost surely, we have, for
+/-- **(3.42)** of Theorem 3.8, p. 83: "In particular, P-almost surely, we have, for
 every `k ∈ ℕ`, `dim(A_k) = dim(Ā_k) = (d+k−1 choose k) + (d+k−2 choose k−1)`."
 
 The dimensions are those of the spans modulo almost-everywhere equality (`classSpan`), and the
 statement includes that these are finite. The case `k = 0` (value `1`) is stronger than printed:
-the book's `ℕ` starts at `1` (AKM 927); it holds by AKM 6684-6692 (`A_0 = Ā_0`, the constants). -/
+the book's `ℕ` starts at `1` (p. xxix); it holds by p. 94 (`A_0 = Ā_0`, the constants). -/
 theorem equation_3_42 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) (P : Measure (CoefficientField d Λ))
     (hP : LawHypotheses P) :
     ∀ᵐ a ∂P, ∀ k : ℕ, FiniteDimensional ℝ (classSpan (solutionGrowthSpace a k)) ∧

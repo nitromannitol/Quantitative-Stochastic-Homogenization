@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTailMoment
 # Theorem 5.32: decay of the potential of a field with Gaussian tails, (5.140) for `F_m`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32 (AKM 15134-15137): "the decomposition (5.139) with `F` replaced by `F_m`,
-and the estimate (5.140), remain valid". Filled gap: (AKM 15134-15137) the arguments apply to
+proof of Theorem 5.32 (p. 240): "the decomposition (5.139) with `F` replaced by `F_m`,
+and the estimate (5.140), remain valid". Filled gap: (p. 240) the arguments apply to
 `F_m` with Gaussian tails.
 
 For `F` with Gaussian tails and `u = u^ā_F`, with `|·|` the Euclidean norm:
@@ -379,7 +379,7 @@ theorem exists_abs_constantCoefficientPotential_le_of_hasGaussianTail {F : Vec d
     linarith [Finset.single_le_sum (fun j (_ : j ∈ Finset.univ) => hCk j) (Finset.mem_univ k)]
 
 /-- **(5.140)** for `F` with Gaussian tails and `∫ F = 0`: `|u_F(x)| ≤ C|x|^{-d}` and
-`|∂ₖu_F(x)| ≤ C|x|^{-d-1}` for `|x| ≥ 6(d + 1)`. Filled gap: (AKM 15134-15137) the estimate
+`|∂ₖu_F(x)| ≤ C|x|^{-d-1}` for `|x| ≥ 6(d + 1)`. Filled gap: (p. 240) the estimate
 (5.140) remains valid for `F_m` with Gaussian tails. -/
 theorem exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero
     {F : Vec d → Vec d} (hF : HasGaussianTail F) (hmean : ∀ i, ∫ y, F y i = 0) :

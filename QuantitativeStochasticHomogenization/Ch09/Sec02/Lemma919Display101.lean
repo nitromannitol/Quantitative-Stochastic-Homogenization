@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display98
 /-!
 # Lemma 9.19, Step 1: (9.101), the first term of (9.87)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 24018-24034:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 387:
 
 "Therefore, combining (9.98) and (9.100), we get
 |∫_{R^d} (f(t′, z, y) + g(t′, z, y)) ∇²_z Q(t′, z, y) ∇_y P(t + s − t′, x, z) dz|
@@ -66,15 +66,15 @@ theorem lintegral_add_split_le {f g hq D : Vec d → ℝ}
     _ = ENNReal.ofReal (max X 0 + max Y 0) :=
         (ENNReal.ofReal_add (le_max_right _ _) (le_max_right _ _)).symm
 
-/-- **(9.101)** (AKM.txt 24018-24034), in the book's sense, with `T = t + s`: for `1 ≤ t′` and
+/-- **(9.101)** (p. 387), in the book's sense, with `T = t + s`: for `1 ≤ t′` and
 `t′ + 1 ≤ T`, the first term of (9.87),
 `∫ (|f| + |g|)(t′, z, y)|∇²_z Q(t′, z, y)||∇_y P(T − t′, x, z)| dz` with `f` centred at the averages
 over `E_{t′}` (`fluxAverage919`), is almost surely at most
 `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`: the sum of
 (9.98) (`display_9_98`) and (9.100) (`display_9_100`, with (9.99) as the hypothesis `h99`, here at
 the exponent `max σ 1`; proved by `Lemma919Display99`). The right side has the argument
-`(T/α, x − y)` in place of the printed `(·, z − y)`: print slip (RULING L919-S2, F2). FILLED GAP: on
-{t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2: the factor
+`(T/α, x − y)` in place of the printed `(·, z − y)`: print slip (erratum L919-S2). Filled gap: on
+{t' < X_sigma(y)^2} only (`greenConvolution_8_19_noScale`); Lemma 8.19 (`greenConvolution_8_19`) as printed for t' >= X_sigma(y)^2: the factor
 `(t′ ∧ (T − t′))^{−1/2}`. -/
 theorem display_9_101 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale)

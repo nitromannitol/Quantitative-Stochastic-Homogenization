@@ -1,18 +1,18 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820SecondTerm
 
 /-!
-# Section 8.6, Theorem 8.20, Step 2: `|P − P̄|` of (8.70) by the fill (c) of erratum 8.20-x
+# Section 8.6, Theorem 8.20, Step 2: `|P − P̄|` of (8.70) by the filled gap of erratum 8.20-x
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 2 (AKM.txt 21228–21265).
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 2 (pp. 342–343).
 
-ROUTE DEVIATION (erratum 8.20-x, gap; ruled fill (c), coord-check 8.20-s-x): (8.91) at the times
+Departure from the printed proof (erratum 8.20-x, gap): (8.91) at the times
 `(τ, T)`, `τ = t^{1−2η}`, `T = t − τ`, with the pairing swapped:
 `P(t, x, y) − P̄(t, x − y) = ∫ P(τ, x, z)(P − P̄)(T, z, y) dz`
 `+ ∫ (P(τ, x, z) − P̄(τ, x − z)) P̄(T, z − y) dz` (the semigroup property of `P` and of `P̄`).
 Term 1 is `theorem_8_20_first_term_of_scale`, term 2
 is `theorem_8_20_second_term`. The result is `|P − P̄| ⩽ C t^{−η} gaussianDecay α t (x − y)`,
 `η = κ/(2(d + 2))`, `κ = θ/(2(d + 2))` (`theorem_8_20_abs_sub_le_of_scale`). The value of `η`
-balances the two terms (the ruling's `η = κ'/(d/2 + 1)` with `κ' = κ/4`, the exponent of (8.90) at
+balances the two terms (`η = κ'/(d/2 + 1)` with `κ' = κ/4`, the exponent of (8.90) at
 the corrector exponent `θ/2`): term 1 is `τ^{−d/4} T^{−d/4−κ/4} ≈ t^{−d/2−η}` exactly when
 `η(d + 2)/2 = κ/4`, and term 2 is `(τ/T)^{1/2} ≈ t^{−η}`.
 
@@ -169,7 +169,7 @@ theorem rpow_mul_rpow_le_term1 {κ κ' η t T : ℝ} (hd : 2 ≤ (d : ℝ)) (hκ
 
 /-! ## `|P − P̄|` -/
 
-/-- **(8.70), the bound of `|P − P̄|`** (Theorem 8.20, Step 2, erratum 8.20-x, fill (c)),
+/-- **(8.70), the bound of `|P − P̄|`** (Theorem 8.20, Step 2, erratum 8.20-x),
 deterministic form: under the hypotheses of `theorem_8_20_L2_of_scale`, for `X² ⩽ t^{1−κ}`,
 `κ = θ/(2(d + 2))`, and every `x`,
 `|P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(2(d + 2))} t^{−d/2} exp(−α|x − y|²/(4t))`. -/
@@ -561,11 +561,11 @@ theorem theorem_8_20_H_sub_le (d : ℕ) (Λ : ℝ) (θ : ℝ) (hθ : 0 ≤ θ) (
 
 /-! ## (8.70) -/
 
-/-- **(8.70) of Theorem 8.20, deterministic form** (Steps 1-2, erratum 8.20-x, fill (c)): under
+/-- **(8.70) of Theorem 8.20, deterministic form** (Steps 1-2, erratum 8.20-x): under
 the hypotheses of `theorem_8_20_L2_of_scale` and continuous correctors, for `X² ⩽ t^{1−κ}`,
 `κ = θ/(2(d + 2))`, the heat averages of the correctors at `(t, y)` exist and, for every `x`,
 `|H(t, x, y) − P(t, x, y)| + |P(t, x, y) − P̄(t, x − y)| ⩽ C t^{−κ/(2(d + 2))} t^{−d/2}
-exp(−α|x − y|²/(4t))`; `|H − P| ⩽ |H − P̄| + |P − P̄|` (AKM 21262-21265). -/
+exp(−α|x − y|²/(4t))`; `|H − P| ⩽ |H − P̄| + |P − P̄|` (pp. 342–343). -/
 theorem theorem_8_20_pointwise_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
     (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :

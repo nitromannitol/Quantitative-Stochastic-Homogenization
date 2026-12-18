@@ -5,15 +5,14 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1Integer
 # Appendix D: the observation of the proof of Proposition D.5 (named input)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D. The proof of Proposition D.5 (AKM.txt 30018-30020) begins: "We simply observe that
+Appendix D. The proof of Proposition D.5 (p. 496) begins: "We simply observe that
 `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C ‖u‖_{L^q(ℝ^d)} + ‖∇^k u‖_{W^{α−k,q}(ℝ^d)}`." The book does not prove
 it; it is part of the heat kernel characterization of Sobolev spaces which the book cites from
-Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29109, 29115-29118), of which Proposition
-D.5 is the reverse half (AKM.txt 29993-29996). Ruling D5-obs (lc-coord2, 2026-12-11): the
+Triebel [127] (Theorems 1.8.1, 1.8.3; pp. 481–482), of which Proposition
+D.5 is the reverse half (p. 495). The
 observation is a named input, `liftingObservation_statement`, with exactly the content of the
 hypotheses of the `α ∈ ℕ` and `α ∉ ℕ` cases of Proposition D.5 (`propositionD5_integer_of_lifting`,
-`propositionD5_fractional_of_lifting`), no stronger, except in the class of `u` (ruling
-R-st-lift-class, lc-coord2, 2026-12-11; reading 3).
+`propositionD5_fractional_of_lifting`), no stronger, except in the class of `u` (reading choice 3).
 
 Statement only, no proof.
 
@@ -35,14 +34,13 @@ Reading choices:
 2. The printed `C` multiplies only `‖u‖_{L^q}`; here one `C₀` multiplies the whole right-hand side.
    This is weaker than the printed form (take `C₀ = max C 1`), as in the hypothesis `hlift` of
    `propositionD5_fractional_of_lifting`.
-3. "For every `u ∈ W^{α,q}(ℝ^d)`" (AKM.txt 29998): `u ∈ W^{⌊α⌋,q}(ℝ^d)` given with its weak
+3. "For every `u ∈ W^{α,q}(ℝ^d)`" (p. 495): `u ∈ W^{⌊α⌋,q}(ℝ^d)` given with its weak
    derivatives (`IsSobolevFamilyLp q ⌊α⌋ u G`), and the left-hand side the norm (B.1)/(B.3) of
    the family, `∞` allowed: for `u ∉ W^{α,q}(ℝ^d)` the inequality says that the right-hand side
-   is infinite. This is the class of `propositionD5_fractional_of_lifting`. Mark (ruling
-   R-st-lift-class): stronger than printed in the class (fractional case: u ranges over
+   is infinite. This is the class of `propositionD5_fractional_of_lifting`. Mark: stronger than printed in the class (fractional case: u ranges over
    W^{⌊α⌋,q}; the printed sentence assumes u ∈ W^{α,q}); the constant's dependence C₀(k, α, q, d)
-   is as printed (one C₀ on the whole right side, weaker than printed: reading 2).
-4. Binders as in Proposition D.5 (AKM.txt 29997-29998): `q ∈ (1, ∞)`, `k ∈ ℕ`, `α ∈ (0, ∞)` with
+   is as printed (one C₀ on the whole right side, weaker than printed: reading choice 2).
+4. Binders as in Proposition D.5 (p. 495): `q ∈ (1, ∞)`, `k ∈ ℕ`, `α ∈ (0, ∞)` with
    `α < k`, then the constant `C₀(k, α, q, d)`, then `u`. `α ∈ (0, ∞) ∩ ℕ`: `α : ℕ`, `1 ≤ α`.
    `α ∈ (0, ∞) \ ℕ`: `α = m + β`, `m : ℕ`, `β ∈ (0, 1)`; `α < k` is written `m < k`, which is
    equivalent for `β ∈ (0, 1)` and `k ∈ ℕ`.
@@ -66,10 +64,9 @@ def integerSobolevFamilyNorm (m : ℕ) (q : ℝ) (G : List (Fin d) → Vec d →
   ∑ j ∈ Finset.range (m + 1), ∑ w : Fin j → Fin d,
     eLpNorm (G (List.ofFn w)) (ENNReal.ofReal q) volume
 
-/-- Open input: the observation cited from Triebel [127] (Theorems 1.8.1, 1.8.3; AKM 29115-29118,
-29994-29996).
+/-- Open input: the observation cited from Triebel [127] (Theorems 1.8.1, 1.8.3; pp. 482, 495).
 
-**The observation of the proof of Proposition D.5** (AKM.txt 30018-30020): for `q ∈ (1, ∞)`,
+**The observation of the proof of Proposition D.5** (p. 496): for `q ∈ (1, ∞)`,
 `k ∈ ℕ` and `α ∈ (0, ∞)` with `α < k`, there is `C₀(k, α, q, d)` such that for every `u`,
 `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C₀ (‖u‖_{L^q(ℝ^d)} + ∑_{|w| = k} ‖∂_w u‖_{W^{α−k,q}(ℝ^d)})`.
 First conjunct `α ∈ ℕ` (the norm (B.1), `integerSobolevFamilyNorm`; `∂_w u` in `W^{−(k−α),q}`,
@@ -79,7 +76,7 @@ First conjunct `α ∈ ℕ` (the norm (B.1), `integerSobolevFamilyNorm`; `∂_w 
 `G`; for `u ∉ W^{α,q}(ℝ^d)` the inequality says that the right-hand side is infinite: stronger than
 printed in the class (fractional case: u ranges over W^{⌊α⌋,q}; the printed sentence assumes u ∈
 W^{α,q}); the constant's dependence C₀(k, α, q, d) is as printed (one C₀ on the whole right side,
-weaker than printed: reading 2) (ruling R-st-lift-class). The second
+weaker than printed: reading choice 2). The second
 conjunct at `(q, k, m, β)` is the hypothesis `hlift` of `propositionD5_fractional_of_lifting`; the
 first at `(q, k, α)` is that of `propositionD5_integer_of_lifting`. -/
 def liftingObservation_statement (d : ℕ) : Prop :=

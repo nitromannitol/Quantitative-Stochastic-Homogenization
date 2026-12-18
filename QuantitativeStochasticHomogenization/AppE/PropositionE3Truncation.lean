@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Bridges
 /-!
 # Proposition E.3: the extension by zero of `(u - k)₊` near the lateral boundary, in time
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory. Near the lateral
 boundary that theory applies the weak Harnack inequality to `M - k - w`, where
 `w = 1_U (u - k)₊` is the extension by zero of `(u - k)₊` for a level `k` above the boundary
@@ -23,7 +23,7 @@ values `ψ` on the cylinder. The weak Harnack inequality of the library is state
   near `∂U` is small uniformly in `t` by the bound above, as `χ_h → 1` on `U`.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are inputs of the weak Harnack
-inequality behind AKM.txt 30288–30289.
+inequality behind p. 501.
 -/
 
 open MeasureTheory Set Filter

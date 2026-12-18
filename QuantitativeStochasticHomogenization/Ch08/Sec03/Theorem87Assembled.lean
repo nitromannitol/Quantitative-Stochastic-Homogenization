@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CauchyDirichletExistence
 # Theorem 8.7 and Remark 8.8 from Theorem 8.3
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, Theorem 8.7 and Remark 8.8 (AKM.txt 19589). The assembly of
+Section 8.3, Theorem 8.7 and Remark 8.8 (p. 316). The assembly of
 
 * `theorem_8_7_of_caloric` (Theorem 8.7 from the caloric approximation, the route of Theorem 3.3),
 * `section_8_3_caloric_approximation_of` (the caloric approximation from Theorem 8.3, the interior

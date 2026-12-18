@@ -4,12 +4,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma914Moment
 /-!
 # Lemma 9.19, Step 1: `∇_zP(r, x, ·) ∈ L²(ℝ^d)` for almost every time
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23766-23771. In (9.87) the
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383. In (9.87) the
 gradient `∇_zP(t + s − t′, x, ·)` is paired with the gradients of the correctors and with the flux
 correctors, which are only square integrable against Gaussians; the pairing needs
 `∇_zP(t + s − t′, x, ·) ∈ L²(ℝ^d)`. The book uses this without comment.
 
-Filled gap (c95i): from (E.8) (`HasGradYCylinderBound`), the square of `|∇_yP(·, x, ·)|` on a
+Filled gap: from (E.8) (`HasGradYCylinderBound`), the square of `|∇_yP(·, x, ·)|` on a
 backward cylinder `Q_r(t, y)`, `r = √t/2`, is at most `|Q_r| r^{-2} C² t^{-d} exp(-2α|x − y|²/(4t))`
 (`lintegral_sq_cylinder_le`); the average over the centers `y` (`lintegral_average_balls`) gives
 `∫_{3t/4}^{t} ∫_{ℝ^d} |∇_yP(s, x, y)|² dy ds < ∞` (`lintegral_sq_gradY_slab_lt_top`), hence, by

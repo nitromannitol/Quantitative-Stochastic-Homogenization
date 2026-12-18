@@ -130,18 +130,9 @@ private theorem euclideanNorm_unitVector_os (j : Fin d) :
   unfold euclideanNorm
   rw [this, Real.sqrt_one]
 
-/-- **(4.94) of Step 2 of the proof of Lemma 4.21** (pp. 158-159), under `Fluc(s, α)`. Let
-`v'(a)` be the maximizer `v(·, Φ_{0,S}, 0, (2Λ)⁻¹ ā e_j)` (Lemma 4.17 needs `|q| < 1`, so the book's
-`v_j = v(·, Φ_{0,S}, 0, ā e_j)` is `2Λ v'`, up to an additive constant), and let
-`Z = C S (2Λ X₁^{1/2} + X₂^{1/2})` with `X₁` and `X₂` the quantities of Lemmas 4.17 and 4.16 (at
-`r = S`, and at `r = σS`, `R = S`). Then `Z ≤ O_s(C S^{1-α})`, and almost surely, on the event
-where Proposition 4.3 and (3.101)-(3.103) hold at `Φ_{0,S}` and (3.86) holds on the balls `B_ρ`,
-`ρ ≥ S`, for the normalization constant `c` of (4.96) and every coordinate minimizer `w_j` of the
-class `K` (constant `C₀ ≥ 4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}`, (4.87)):
-`I[w_j - (v_j + c)]^{1/2} ≤ Z + C S (4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2} + 1) exp(-(T/S)²/C)`.
-The last term is the tail of (4.97); with `T/S = r^ε` it is `≤ C S^{-100d}` as printed. -/
-theorem estimate_4_94 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
-    (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) {σ θ : ℝ} (hσ : 0 < σ)
+/-- **Step 2 of Lemma 4.21, (4.94)**, for `α < d/s` (Proposition 4.11 extension). -/
+theorem estimate_4_94_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2) (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF) {σ θ : ℝ} (hσ : 0 < σ)
     (hσ2 : 2 * σ ^ 2 ≤ 1) (hθ : 0 < θ) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ (H : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
@@ -165,8 +156,8 @@ theorem estimate_4_94 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (
               (fun x => w.potential x - (((v a).smul (2 * Λ)).potential x + c))) ≤
             Z a + C * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
               Real.exp (-(T / S) ^ 2 / C) := by
-  obtain ⟨C16, hC16, h416⟩ := lemma_4_16 hd hΛ hs0 hs2 hα0 hα hCF
-  obtain ⟨C17, hC17, h417⟩ := lemma_4_17 hd hΛ hs0 hs2 hα0 hα hCF
+  obtain ⟨C16, hC16, h416⟩ := lemma_4_16_ext hd hΛ hs0 hs2 hα0 hαs hCF
+  obtain ⟨C17, hC17, h417⟩ := lemma_4_17_ext hd hΛ hs0 hs2 hα0 hαs hCF
   obtain ⟨C₁, hC₁, hev⟩ := sqrt_objective_le_on_event (d := d) hσ hσ2 hθ
   have hΛ0 : 0 < Λ := lt_trans one_pos hΛ
   set K : ℝ := 2 * (2 : ℝ) ^ s⁻¹ * C₁ * (2 * Λ * C17 + C16 * σ ^ (-α)) with hK
@@ -339,6 +330,43 @@ theorem estimate_4_94 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (
           ring
       _ ≤ C₁ * S * (2 * Λ * X₁ a + X₂ a) + C * S * R * Real.exp (-(T / S) ^ 2 / C) := by
           gcongr
+
+/-- **(4.94) of Step 2 of the proof of Lemma 4.21** (pp. 158-159), under `Fluc(s, α)`. Let
+`v'(a)` be the maximizer `v(·, Φ_{0,S}, 0, (2Λ)⁻¹ ā e_j)` (Lemma 4.17 needs `|q| < 1`, so the book's
+`v_j = v(·, Φ_{0,S}, 0, ā e_j)` is `2Λ v'`, up to an additive constant), and let
+`Z = C S (2Λ X₁^{1/2} + X₂^{1/2})` with `X₁` and `X₂` the quantities of Lemmas 4.17 and 4.16 (at
+`r = S`, and at `r = σS`, `R = S`). Then `Z ≤ O_s(C S^{1-α})`, and almost surely, on the event
+where Proposition 4.3 and (3.101)-(3.103) hold at `Φ_{0,S}` and (3.86) holds on the balls `B_ρ`,
+`ρ ≥ S`, for the normalization constant `c` of (4.96) and every coordinate minimizer `w_j` of the
+class `K` (constant `C₀ ≥ 4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2}`, (4.87)):
+`I[w_j - (v_j + c)]^{1/2} ≤ Z + C S (4Λ(2Λ)^{1/2}(2d(1 + C₃²))^{1/2} + 1) exp(-(T/S)²/C)`.
+The last term is the tail of (4.97); with `T/S = r^ε` it is `≤ C S^{-100d}` as printed. -/
+theorem estimate_4_94 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2) (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) {σ θ : ℝ} (hσ : 0 < σ)
+    (hσ2 : 2 * σ ^ 2 ≤ 1) (hθ : 0 < θ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ (H : HomogenizationData P) J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+      ∀ S T : ℝ, 1 ≤ σ * S → S ≤ T → ∀ (j : Fin d) (v : (a : CoefficientField d Λ) → HarmonicA1 a),
+      (∀ᵐ a ∂P, IsJ1Maximizer a (heatKernel 0 S) 0
+        ((2 * Λ)⁻¹ • H.homogenized.mulVec (unitVector j)) (v a)) →
+      ∃ Z : CoefficientField d Λ → ℝ, AEOsBound P Z s (C * S ^ (1 - α)) ∧
+        ∀ᵐ a ∂P, ∀ ε ε' C₃ : ℝ, ε ≤ 1 / (4 * Λ) →
+          (∀ p q : Vec d, |J1Heat a 0 S p q - homogenizedJ1 H.homogenized p q| ≤
+            ε * (euclideanNorm p ^ 2 + euclideanNorm q ^ 2)) →
+          ε' ≤ 1 / 4 → GaussianAverageBounds a H.homogenized (correctedField H a) 0 S ε' →
+          (∀ ρ : ℝ, S ≤ ρ → ∀ i : Fin d,
+            IntegrableOn (fun x => euclideanSq ((H.corrector (unitVector i)).grad a x))
+              (ball 0 ρ) ∧
+            ⨍ x in ball 0 ρ, euclideanSq ((H.corrector (unitVector i)).grad a x) ≤ C₃ ^ 2) →
+          ∀ c : ℝ, (⨍ x in ball 0 (S / θ), heatSmooth ((σ * S) ^ 2)
+              (fun x => ((v a).smul (2 * Λ)).potential x - dot (unitVector j) x + c) x = 0) →
+          ∀ (C₀ : ℝ) (w : LocalHarmonic a 0 T), IsCoordinateMinimizer S σ θ C₀ j w →
+          4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) ≤ C₀ →
+          Real.sqrt (localizationObjective 0 T S σ θ
+              (fun x => w.potential x - (((v a).smul (2 * Λ)).potential x + c))) ≤
+            Z a + C * S * (4 * Λ * Real.sqrt (2 * Λ) * Real.sqrt (2 * d * (1 + C₃ ^ 2)) + 1) *
+              Real.exp (-(T / S) ^ 2 / C) :=
+  estimate_4_94_ext hd hΛ hs0 hs2 hα0 (lt_div_of_le_half_l411 (by omega) hs0 hs2 hα) hCF hσ hσ2 hθ
 
 /-- **(4.94) in the squared and the `lintegral` forms** (the forms taken by Step 3): if
 `I[F]^{1/2} ≤ B` for `F` integrable on `B_T`, then `I[F] ≤ B²` and

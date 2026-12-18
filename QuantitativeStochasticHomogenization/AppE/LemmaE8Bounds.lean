@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Of
 /-!
 # Appendix E: Lemma E.8, Step 1 — the bounds on `u_δ` uniform in `δ`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, AKM.txt 30671-30672: "by Lemma E.4 and
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 508: "by Lemma E.4 and
 Proposition E.3, the norm of u_δ in the spaces indicated in (E.28) is uniformly bounded in δ".
 
 * `uDelta_local_bounds`: on `{|x| ⩽ R₀, t ⩾ t₀}` (`t₀ > 0`), the continuous representative
@@ -46,7 +46,7 @@ theorem volume_ball_ne_zero' {r : ℝ} (hr : 0 < r) : volume (ball (0 : Vec d) r
     rw [sub_self, euclideanNorm_eq_norm_toLp]
     simpa using hr⟩
 
-/-- **The bounds uniform in `δ`** (AKM.txt 30671-30672, the `C^{0,β}_par` part of (E.28) on the
+/-- **The bounds uniform in `δ`** (p. 508, the `C^{0,β}_par` part of (E.28) on the
 compacts of `(0, ∞) × ℝ^d`). -/
 theorem uDelta_local_bounds {Λ : ℝ} (hE3 : propositionE3_balls_statement d Λ) :
     ∃ β : ℝ, 0 < β ∧ ∀ C α : ℝ, 0 ≤ α → ∀ t₀ R₀ : ℝ, 0 < t₀ → 0 ≤ R₀ → ∃ M : ℝ,

@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec01.J1Quadratic
-import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorSublinear
+import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorHarmonicA1
+import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Gradient
 import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianWeightedEnergy
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 import QuantitativeStochasticHomogenization.Ch03.Sec04.BallMeanSquareScaling
@@ -10,10 +11,9 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.GaussianAverageSquares
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 4.1: almost surely, for every center `z` and radius `r > 0`, the corrector columns
-`Wᵢ = eᵢ + ∇φ_{eᵢ}` have finite energy against the heat kernel mask `Φ_{z,r}`. This follows from
-the energy bound of Lemma 3.17 above the random scale of `sublinearCorrectors`: the energy of
-`Wᵢ` on `B_R` is at most `M R^d` for large `R`, and the heat kernel is dominated by a sum of
-indicator functions of dilated balls.
+`Wᵢ = eᵢ + ∇φ_{eᵢ}` have finite energy against the heat kernel mask `Φ_{z,r}`. The corrected affine function
+belongs to `HarmonicA1` by sublinearity. Apply the Gaussian gradient integrability
+estimate for this class, obtained by Caccioppoli on expanding balls.
 -/
 
 open MeasureTheory
@@ -84,100 +84,20 @@ theorem integrable_heatKernel_mul_of_lintegral_ball_le {f : Vec d → ℝ} (hfm 
 /-- **Finite Gaussian energy of the corrector columns.** Almost surely, for every `i`, every
 center `z` and every radius `r > 0`, `Φ_{z,r} |eᵢ + ∇φ_{eᵢ}|²` is integrable. -/
 theorem ae_integrable_heatKernel_mul_euclideanSq_correctorColumn (hd : 2 ≤ d) {Λ : ℝ}
-    (hΛ : 1 < Λ) {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P)
+    (hΛ : 1 < Λ) {P : Measure (CoefficientField d Λ)} (_hP : LawHypotheses P)
     (S : HomogenizationData P) :
     ∀ᵐ a ∂P, ∀ (i : Fin d) (z : Vec d) (r : ℝ), 0 < r →
       Integrable (fun x => heatKernel z r x * euclideanSq (correctorColumn S a i x)) := by
-  obtain ⟨β, C, -, hC, hE8⟩ := sublinearCorrectors d hd Λ hΛ
-  have hd1 : (1 : ℝ) < d := by exact_mod_cast (show 1 < d by omega)
-  obtain ⟨Cs, -, hE8s⟩ := hE8 1 one_pos hd1
-  have hunit : ∀ i : Fin d, euclideanNorm (unitVector i) = 1 := fun i => by
-    rw [euclideanNorm, euclideanSq_unitVector, Real.sqrt_one]
-  have hall : ∀ᵐ a ∂P, ∀ i : Fin d, ∃ R₀ : ℝ, 0 < R₀ ∧
-      (∀ R : ℝ, R₀ ≤ R → Real.sqrt (⨍ x in ball 0 R,
-        euclideanSq ((S.corrector (unitVector i)).grad a x)) ≤ C) ∧
-      (∀ R : ℝ, 0 < R →
-        MemLp ((S.corrector (unitVector i)).grad a) 2 (volume.restrict (ball 0 R))) := by
-    rw [ae_all_iff]
-    intro i
-    obtain ⟨⟨F⟩, hF⟩ := hE8s P hP (unitVector i) (hunit i) (S.corrector (unitVector i))
-    obtain ⟨X, -, -, hX⟩ := hF F
-    filter_upwards [hX, (S.corrector (unitVector i)).locally_square_integrable] with a ha hloc
-    exact ⟨X a, by linarith [ha.1], fun R hR => (ha.2 R hR).2, fun R hR => (hloc R hR).2⟩
-  filter_upwards [hall] with a ha
-  intro i z r hr
-  obtain ⟨R₀, hR₀, hbd, hmem⟩ := ha i
-  set g := (S.corrector (unitVector i)).grad a with hg
-  have hgm : Measurable g :=
-    Measurable.of_uncurry_left (f := fun a y => (S.corrector (unitVector i)).grad a y)
-      (S.corrector (unitVector i)).measurable_grad
-  have hsqc : Continuous fun v : Vec d => euclideanSq v := by
-    unfold euclideanSq dot
-    fun_prop
-  have hWm : Measurable fun y => euclideanSq (correctorColumn S a i y) :=
-    hsqc.measurable.comp (measurable_const.add hgm)
-  set V₁ := volume.real (ball (0 : Vec d) 1) with hV₁
-  have hV₁0 : 0 < V₁ := ball_volume_pos_finite d 1 one_pos
-  set M : ℝ := 2 * (1 + C ^ 2) * V₁ with hM
-  have hM0 : 0 ≤ M := by positivity
-  have hball : ∀ R : ℝ, R₀ ≤ R → ∫⁻ y in ball 0 R,
-      ENNReal.ofReal (euclideanSq (correctorColumn S a i y)) ≤ ENNReal.ofReal (M * R ^ d) := by
-    intro R hR
-    have hRpos : 0 < R := lt_of_lt_of_le hR₀ hR
-    have hV : volume.real (ball (0 : Vec d) R) = R ^ d * V₁ := volume_real_euclideanBall R hRpos
-    have hVpos : 0 < volume.real (ball (0 : Vec d) R) := ball_volume_pos_finite d R hRpos
-    have hfin : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) R)) :=
-      isFiniteMeasure_restrict.mpr (ENNReal.toReal_pos_iff.mp hVpos).2.ne
-    have hint : Integrable (fun y => euclideanSq (g y)) (volume.restrict (ball 0 R)) := by
-      refine (((hmem R hRpos).norm.integrable_sq).const_mul (d : ℝ)).mono'
-        (hsqc.measurable.comp hgm).aestronglyMeasurable (Filter.Eventually.of_forall fun y => ?_)
-      have h0 : 0 ≤ euclideanSq (g y) := by
-        unfold euclideanSq dot
-        exact Finset.sum_nonneg fun l _ => mul_self_nonneg _
-      rw [Real.norm_eq_abs, abs_of_nonneg h0]
-      exact euclideanSq_le_card_mul_norm_sq _
-    have hint2 : Integrable (fun y => 2 + 2 * euclideanSq (g y)) (volume.restrict (ball 0 R)) :=
-      (integrable_const _).add (hint.const_mul _)
-    have hnn : 0 ≤ᵐ[volume.restrict (ball (0 : Vec d) R)] fun y => 2 + 2 * euclideanSq (g y) :=
-      Filter.Eventually.of_forall fun y => by
-        have : 0 ≤ euclideanSq (g y) := by
-          unfold euclideanSq dot
-          exact Finset.sum_nonneg fun l _ => mul_self_nonneg _
-        show (0 : ℝ) ≤ 2 + 2 * euclideanSq (g y)
-        linarith
-    have havg : ⨍ x in ball (0 : Vec d) R, euclideanSq (g x) ≤ C ^ 2 := by
-      have h0 : 0 ≤ ⨍ x in ball (0 : Vec d) R, euclideanSq (g x) := by
-        rw [setAverage_eq, smul_eq_mul]
-        refine mul_nonneg (inv_nonneg.mpr hVpos.le) (integral_nonneg fun x => ?_)
-        unfold euclideanSq dot
-        exact Finset.sum_nonneg fun l _ => mul_self_nonneg _
-      calc ⨍ x in ball (0 : Vec d) R, euclideanSq (g x)
-          = (Real.sqrt (⨍ x in ball (0 : Vec d) R, euclideanSq (g x))) ^ 2 :=
-            (Real.sq_sqrt h0).symm
-        _ ≤ C ^ 2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) (hbd R hR) 2
-    have hintR : ∫ x in ball (0 : Vec d) R, euclideanSq (g x) =
-        volume.real (ball (0 : Vec d) R) * ⨍ x in ball (0 : Vec d) R, euclideanSq (g x) := by
-      rw [setAverage_eq, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hVpos.ne', one_mul]
-    calc ∫⁻ y in ball 0 R, ENNReal.ofReal (euclideanSq (correctorColumn S a i y))
-        ≤ ∫⁻ y in ball 0 R, ENNReal.ofReal (2 + 2 * euclideanSq (g y)) := by
-          refine lintegral_mono fun y => ENNReal.ofReal_le_ofReal ?_
-          have h := euclideanSq_add_le (unitVector i) (g y)
-          rw [euclideanSq_unitVector] at h
-          simpa [correctorColumn, hg] using h
-      _ = ENNReal.ofReal (∫ y in ball 0 R, (2 + 2 * euclideanSq (g y))) :=
-          (ofReal_integral_eq_lintegral_ofReal hint2 hnn).symm
-      _ ≤ ENNReal.ofReal (M * R ^ d) := by
-          refine ENNReal.ofReal_le_ofReal ?_
-          rw [integral_add (integrable_const _) (hint.const_mul _), integral_const_mul,
-            setIntegral_const, smul_eq_mul, hintR]
-          have hVR : 0 ≤ volume.real (ball (0 : Vec d) R) := hVpos.le
-          calc volume.real (ball (0 : Vec d) R) * 2 +
-                2 * (volume.real (ball (0 : Vec d) R) * ⨍ x in ball (0 : Vec d) R, euclideanSq (g x))
-              ≤ volume.real (ball (0 : Vec d) R) * 2 +
-                2 * (volume.real (ball (0 : Vec d) R) * C ^ 2) := by gcongr
-            _ = M * R ^ d := by rw [hV, hM]; ring
-  exact integrable_heatKernel_mul_of_lintegral_ball_le hWm
-    (fun x => by unfold euclideanSq dot; exact Finset.sum_nonneg fun l _ => mul_self_nonneg _)
-    hM0 hR₀ hball z hr
+  have : NeZero d := ⟨by omega⟩
+  rw [ae_all_iff]
+  intro i
+  let φ := S.corrector (unitVector i)
+  filter_upwards [φ.weak_gradient, φ.locally_square_integrable, φ.harmonic, φ.sublinear]
+    with a hw hloc hh hs
+  obtain ⟨u, -, hu⟩ := exists_harmonicA1_of_corrector a (unitVector i) hw hloc hh hs
+  intro z r hr
+  have h := u.integrable_heatKernel_mul_euclideanSq_grad hΛ.le z hr
+  rw [hu] at h
+  exact h
 
 end QSH

@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.GlobalMeyersEnergyIntegra
 /-!
 # Section 8.2, (8.17): the energy inequality of `H¹_par,⊔` with a cutoff
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19162).
+Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (p. 309).
 Filled gap: (8.17) is cited; the energy inequality up to the parabolic boundary is proved by
-Steklov averaging (RULING-8-2 item 7). This file is step 4 of the route in
+Steklov averaging. This file is step 4 of the route in
 `GlobalMeyersEnergy.lean`: the limit `h → 0` in `steklovDiff_le_pdz`,
 `∫_{U × I} D_h ≤ -∑ᵢ ∫_{U × J} Φ_i G^h_i`.
 
@@ -202,8 +202,8 @@ theorem tendsto_flux_steklov_pdz {U : Set (Vec d)} {t₀ t₁ : ℝ} (hU : IsOpe
 /-- **The energy inequality of `H¹_par,⊔` with a cutoff.** For `v ∈ H¹_par,⊔((t₀, t₁) × U)` with
 `∂ₜv = ∇·G`, `G ∈ L²`, a bounded `C¹` function `ψ` with `∂ₜψ`, `∇ψ` bounded, and `s ∈ ℝ`:
 `∫∫_{U × ((t₀, t₁) ∩ (-∞, s])} G · ∇(ψ² v) ≤ ∫∫_{U × ((t₀, t₁) ∩ (-∞, s])} v² ψ ∂ₜψ`.
-Filled gap: (8.17) is cited (AKM 19150-19162); the proof is the Steklov averaging of
-RULING-8-2 item 7, steps 1-4 of `GlobalMeyersEnergy.lean`. -/
+Filled gap: (8.17) is cited (p. 309); the proof is the Steklov averaging of
+steps 1-4 of `GlobalMeyersEnergy.lean`. -/
 theorem parabolicDirichletZeroCutoffEnergy : parabolicDirichletZeroCutoffEnergy_statement := by
   intro d U t₀ t₁ hU _ v G hG hdz hv ψ hψ hKex s
   obtain ⟨K, hK⟩ := hKex

@@ -5,19 +5,19 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma915Local
 /-!
 # Lemma 9.19, Step 1: Lemma A.4 in time and the weighted time integral
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 24035-24037: "Combining (9.101),
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 387: "Combining (9.101),
 (9.91), (9.97), integrating over time and applying Lemma A.4, we obtain (9.86)."
 
-* `lemmaA4_time`: "integrating over time and applying Lemma A.4" (RULING c95-A4t, form (a′)).
+* `lemmaA4_time`: "integrating over time and applying Lemma A.4".
   Lemma A.4 (`lemmaA4`) is applied with `μ` the Lebesgue measure on `(t, b)` to
   `X(t′, a) = 1_N(t′)|Ĩ(a, t′)|`, where `Ĩ` is a jointly measurable version of the space integral
   `I(a, t′)` and `N` is a measurable set of times of full measure on which the per-time bound holds.
-  Filled gap (the measurability row of `exists_measurable_integrand_9_19`): Lemma A.4 is applied to
+  Filled gap (the measurability in `exists_measurable_integrand_9_19`): Lemma A.4 is applied to
   `1_N|Ĩ|`, with `N` a measurable full-measure set of times on which (9.87) holds a.s.;
   `∫|I| = ∫1_N|Ĩ|` a.s. Off `N`, `X = 0` satisfies the hypothesis of Lemma A.4 trivially.
 * `integral_weight_9_86_le`: the time integral of the weight of (9.101), (9.91) and (9.97) with the
   factor `dimLog(1 + t′)` kept inside, `≤ 42 dimLog(1 + t)t^{−1/2}`: the printed
-  `log^{1/2}(1 + t)` of (9.86) (c95f §2: `log(1 + t′) ≤ log(1 + t) + log(t′/t)` for `t′ ≥ t`; the
+  `log^{1/2}(1 + t)` of (9.86) (`log(1 + t′) ≤ log(1 + t) + log(t′/t)` for `t′ ≥ t`; the
   second part is paid by the decay in `t′`).
 -/
 
@@ -43,8 +43,7 @@ theorem cA4_pos {σ : ℝ} (hσ : 0 < σ) : 0 < cA4 σ := by
     linarith
   · exact one_pos
 
-/-- **"Integrating over time and applying Lemma A.4"** (AKM.txt 24035-24037), form (a′) of RULING
-c95-A4t. `Ĩ` is a jointly measurable version of the space integral `I(a, ·)` on `(t, b)` (almost
+/-- **"Integrating over time and applying Lemma A.4"** (p. 387). `Ĩ` is a jointly measurable version of the space integral `I(a, ·)` on `(t, b)` (almost
 surely), and for every time `t′` of a measurable set `N` of full measure in `(t, b)` the bound
 `|Ĩ(·, t′)| ⩽ O_σ(θ(t′))` holds. Lemma A.4 is applied to `X(t′, a) = 1_N(t′)|Ĩ(a, t′)|` and the
 Lebesgue measure on `(t, b)`; almost surely `∫_t^b |I(a, t′)| dt′ = ∫ X(t′, a) dt′`. Filled gap
@@ -188,7 +187,7 @@ theorem integral_rpow_neg_five_quarters_le {t b : ℝ} (ht : 0 < t) (htb : t ≤
   nlinarith [Real.rpow_nonneg ht.le (-(1 / 4 : ℝ))]
 
 /-- The weight of (9.101) + (9.91) + (9.97) in `t′`, `T = t + s`, with the factor
-`dimLog(1 + t′)` (RULING c95-A4t: not coarsened to `dimLog(1 + T)`). -/
+`dimLog(1 + t′)` (not coarsened to `dimLog(1 + T)`). -/
 def weight986 (d : ℕ) (T t' : ℝ) : ℝ :=
   dimLog d (1 + t') * (t'⁻¹ * (Real.sqrt (min (T - t') t'))⁻¹ + 2 * t' ^ (-(3 / 2 : ℝ)))
 
@@ -229,7 +228,7 @@ theorem continuousOn_weight986 {t b T : ℝ} (ht : 0 < t) (hbT : b < T) :
 /-- **The time integral of the weights of (9.101), (9.91), (9.97)** with the factor
 `dimLog(1 + t′)`: `∫_t^b dimLog(1 + t′)((t′)^{−1}(t′ ∧ (T − t′))^{−1/2} + 2(t′)^{−3/2}) dt′ ≤
 42 dimLog(1 + t)t^{−1/2}` for `1 ≤ t ≤ b < T`; this is the printed factor `log^{1/2}(1 + t)` of
-(9.86) (c95f §2; RULING c95-A4t). -/
+(9.86). -/
 theorem integral_weight_9_86_le {t b T : ℝ} (ht : 1 ≤ t) (htb : t ≤ b) (hbT : b < T) :
     ∫ t' in t..b, weight986 d T t' ≤ 42 * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ)) := by
   have ht0 : 0 < t := by linarith

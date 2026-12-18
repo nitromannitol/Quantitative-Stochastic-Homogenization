@@ -11,12 +11,12 @@ Appendix D, Lemma D.4: for `p ∈ (1, ∞]` and `f ∈ L^p(ℝ^d)`, the centered
 `‖M f‖_{L^p(ℝ^d)} ≤ 2 (5^d p/(p - 1))^{1/p} ‖f‖_{L^p(ℝ^d)}`, where the constant is read as `2` for
 `p = ∞` (`lemmaD4`).
 
-The proof for `p < ∞` is the printed one (AKM.txt 29701-29760):
+The proof for `p < ∞` is the printed one (pp. 491–492):
 * (D.17), `|{M f > 2λ}| ≤ 5^d λ^{-1} ∫_{{|f|>λ}} |f|` (`volume_lt_maximalFunction_le`): for each
   `x` with `M f(x) > 2λ`, a radius `r_x` with `2λ < ⨍_{B_{r_x}(x)} |f|`, hence (D.20)
   (`volume_ball_le_upperPart`); the radii are bounded by Hölder's inequality
   (`volume_ball_lt_of_lt_average`); Vitali's covering Lemma C.5 (`lemma_C_5`) and disjointness.
-* FILL: `M f` is finite a.e. by (D.17) (`ae_maximalFunction_ne_top`).
+* Filled gap: `M f` is finite a.e. by (D.17) (`ae_maximalFunction_ne_top`).
 * (D.18), the layer-cake formula for `M f` (`lintegral_rpow_maximalFunction_eq`), and (D.19), the
   layer-cake formula for `|f|` with Tonelli's theorem (`lintegral_rpow_eq_tail`), combined with
   (D.17) in `lintegral_rpow_maximalFunction_le`.
@@ -189,7 +189,7 @@ theorem volume_ball_le_upperPart {f : Vec d → ℝ} {l : ℝ} (hl : 0 < l) {x :
   rw [h2] at h
   exact ((ENNReal.add_lt_add_iff_left hfin).mp (h.trans_le hle)).le
 
-/-- **The radii are bounded** (AKM.txt 29733-29741): by Hölder's inequality, `2λ < ⨍_{B_r(x)} |f|`
+/-- **The radii are bounded** (pp. 491–492): by Hölder's inequality, `2λ < ⨍_{B_r(x)} |f|`
 gives `2λ |B_r|^{1/p} < ‖f‖_{L^p}`, so `|B_r| ≤ (‖f‖_{L^p}/(2λ))^p`. -/
 theorem volume_ball_lt_of_lt_average {p : ℝ} (hp : 1 < p) {f : Vec d → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) volume) {l : ℝ} (hl : 0 < l) {x : Vec d} {r : ℝ}
@@ -229,7 +229,7 @@ theorem volume_ball_lt_of_lt_average {p : ℝ} (hp : 1 < p) {f : Vec d → ℝ}
         rw [← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
     _ < _ := ENNReal.rpow_lt_rpow h2 hp0
 
-/-- **(D.17)** (AKM.txt 29701-29760): for `p ∈ (1, ∞)`, `f ∈ L^p(ℝ^d)` and `λ > 0`,
+/-- **(D.17)** (pp. 491–492): for `p ∈ (1, ∞)`, `f ∈ L^p(ℝ^d)` and `λ > 0`,
 `|{M f > 2λ}| ≤ 5^d λ^{-1} ∫_{{|f| > λ}} |f|`, written at the level `t = 2λ`. The proof is the
 book's: for every `x ∈ {M f > 2λ}` a radius `r_x` with `2λ < ⨍_{B_{r_x}(x)} |f|`, so (D.20); the
 radii are bounded by Hölder's inequality; Vitali's covering Lemma C.5 (`lemma_C_5`) gives disjoint
@@ -373,7 +373,7 @@ theorem lintegral_ofReal_abs_rpow_lt_top {p : ℝ} (hp : 0 < p) {f : Vec d → �
   rw [ENNReal.toReal_ofReal hp.le] at h
   simpa only [Real.enorm_eq_ofReal_abs, ENNReal.ofReal_rpow_of_nonneg (abs_nonneg _) hp.le] using h
 
-/-- **`M f` is finite almost everywhere.** FILL: the book uses the formula (D.18) for `M f` without
+/-- **`M f` is finite almost everywhere.** Filled gap: the book uses the formula (D.18) for `M f` without
 comment; it needs `M f < ∞` a.e., which follows from (D.17): `|{M f = ∞}| ≤ |{M f > 2λ}| ≤
 5^d λ^{-1} ∫_{{|f|>λ}} |f| ≤ 5^d λ^{-p} ∫ |f|^p → 0` as `λ → ∞`. -/
 theorem ae_maximalFunction_ne_top {p : ℝ} (hp : 1 < p) {f : Vec d → ℝ}

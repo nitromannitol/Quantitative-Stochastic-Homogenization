@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.AppD.HeatFlowRepresentation
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: tests without compact support
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 7 of the route. The `S`-versions
-for `u = ∑_{l ∈ S} ∂^l f_l` also serve the filled gap bsl (piece B1, `BesselLiftPairing.lean`).
+Part of the filled gap, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496). The `S`-versions
+for `u = ∑_{l ∈ S} ∂^l f_l` also serve the filled gap in `BesselLiftPairing.lean`.
 
 The norm `negativeFractionalSobolevNormDeriv` is a supremum over `C_c^∞` tests, while the tests
 `Ψ = P ∗ ∂^μ TH` of the remainder have no compact support. With the cutoffs `χ_n` of
@@ -14,7 +14,7 @@ The norm `negativeFractionalSobolevNormDeriv` is a supremum over `C_c^∞` tests
 
 * `[∑_k f_k]_{σ,p} ≤ ∑_k [f_k]_{σ,p}` (`fractionalSeminorm_sum_le`);
 * `‖χ_n Ψ‖_{W^{M+σ,p}} ≤ C ‖Ψ‖_{W^{M+σ,p}}` uniformly in `n`
-  (`exists_fractionalSobolevNorm_heatCutoff_mul_le`), by main's Leibniz rule, the product rule
+  (`exists_fractionalSobolevNorm_heatCutoff_mul_le`), by the Leibniz rule, the product rule
   `exists_fractionalSeminorm_mul_le` and `exists_fractionalSeminorm_le_fderiv` for the factors
   with fewer than `M` derivatives;
 * `|⟨u, Ψ⟩| ≤ C ‖u‖_{W^{-(M+σ),q}} ‖Ψ‖_{W^{M+σ,q/(q-1)}}` for `u = ∑_{l ∈ S} ∂^l f_l`

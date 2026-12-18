@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.NegativeSobolevCorrectorF
 /-!
 # The `O_{2+δ}` branch of (6.11)
 
-Lemma 6.1, the `O_{2+δ}` branch of (6.11) (AKM 15426-15433) by Theorem 4.24 at `α = 1` (`d ≥ 3`)
+Lemma 6.1, the `O_{2+δ}` branch of (6.11) (p. 246) by Theorem 4.24 at `α = 1` (`d ≥ 3`)
 and `α = 3/4` (`d = 2`).
 
 * `exists_negativeSobolevCorrectorRate_below`: `d ≥ 3`, Theorem 4.24 at `α = m = 1 < d/2`
@@ -82,7 +82,7 @@ theorem exists_negativeSobolevCorrectorRate_threeQuarters (d : ℕ) (hd : 2 ≤ 
       _ ≤ ENNReal.ofReal Cc * ENNReal.ofReal (Z a) := by gcongr
       _ = ENNReal.ofReal (Cc * Z a) := (ENNReal.ofReal_mul hCc.le).symm
 
-/-- **The `O_{2+δ}` branch of (6.11)** (AKM 15426-15433, "According to Theorem 4.24"), for each
+/-- **The `O_{2+δ}` branch of (6.11)** (p. 246, "According to Theorem 4.24"), for each
 scalar component of the centered flux and all times `t ≥ 1`.
 (6.11), O_{2+δ} branch: Theorem 4.24 at α = 1 (d ⩾ 3, `negativeSobolevCorrectorBelow_holds`) and at
 α = 3/4 (d = 2, `negativeSobolevCorrectorFracBelow_holds`); the print does not name α; both give

@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.ImprovedAdditivity
 # Proposition 4.10 by the printed route: the trial gap from Lemma 4.17
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, proof of Proposition 4.10 (AKM 9578-9592), first step. The proof starts from
+Section 4.3, proof of Proposition 4.10 (p. 147), first step. The proof starts from
 Lemma 4.17, (4.59): `‖∇v(·, Φ_{x,r}, p, q) − ∇φ_{ξ*}‖_{L²(Φ_{x,r})} ≤ O_s(C r^{-α})`, with
 `ξ* = −p + ā⁻¹q` (`lemma_4_17`). By quadratic response (4.19) at the maximizer `v`, with the
 competitor `w ∈ A₁` with `∇w = ∇φ_{ξ*}` (`GradientsOfA1AreCorrected`),
@@ -16,7 +16,7 @@ competitor `w ∈ A₁` with `∇w = ∇φ_{ξ*}` (`GradientsOfA1AreCorrected`),
 `O_{s/2}((Λ/2) C² r^{-2α})` at every center (`trialGapEstimateAt_of_lemma_4_17`). This is the bound
 that (4.66) needs for the masks `Φ_{x,r}`.
 
-Then (4.66)-(4.67) (AKM 9579-9595): with `v_R` the maximizer at `Φ_{z,R}` and `v_y` those at
+Then (4.66)-(4.67) (p. 147): with `v_R` the maximizer at `Φ_{z,R}` and `v_y` those at
 `Φ_{y,r}`, quadratic response and the semigroup property write the additivity defect as
 `½ ∫ Φ_{z,ρ}(y) ‖∇v_R − ∇v_y‖²_{a,Φ_{y,r}} dy`, and the triangle inequality through `∇φ_{ξ*}`
 bounds it by twice the trial gaps at `(z, R)` and at `(·, r)` averaged against `Φ_{z,ρ}`
@@ -156,7 +156,7 @@ theorem dot_sub_mulVec_sub_le_two (M : Mat d) (X Y : Vec d)
     add_dotProduct, dotProduct_sub, sub_dotProduct] at h ⊢
   linarith
 
-/-- **(4.66) and (4.67), pathwise** (AKM 9579-9595). Let `0 < r < R`, `ρ = √(R² − r²)`, `v_R` the
+/-- **(4.66) and (4.67), pathwise** (p. 147). Let `0 < r < R`, `ρ = √(R² − r²)`, `v_R` the
 maximizer of `J₁(Φ_{z,R}, p, q)`, `v_y` a maximizer of `J₁(Φ_{y,r}, p, q)`, and `w ∈ A₁` (the
 corrected affine function of slope `ξ*`). By the semigroup property and quadratic response (4.19)
 at `v_y` with the competitor `v_R`, the additivity defect is
@@ -303,7 +303,7 @@ theorem additivityDefect_le_two_trialGaps (a : CoefficientField d Λ) (z : Vec d
   · linarith
   · linarith
 
-/-- **`Add(s/2, 2α)` from Lemma 4.17** (AKM 9579-9595, (4.66)-(4.67)): under `Fluc(s, α)` with
+/-- **`Add(s/2, 2α)` from Lemma 4.17** (p. 147, (4.66)-(4.67)): under `Fluc(s, α)` with
 constant `C_F`, for a bounded jointly measurable version `J` of `J₁` and homogenization data whose
 corrected fields are almost surely the gradients of `A₁`, `Add(s/2, 2α)` holds with a constant
 chosen before the law. The pathwise bound of the defect is `additivityDefect_le_two_trialGaps`;

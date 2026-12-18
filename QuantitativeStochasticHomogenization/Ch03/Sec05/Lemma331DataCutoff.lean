@@ -2,9 +2,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331DataExtension
 import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryCaccioppoliData
 
 /-!
-# Lemma 3.31: the cut-off solution in `H¹₀(B_t ∩ U)` (piece 2 of `BoundaryMeyersStatement`)
+# Lemma 3.31: the cut-off solution in `H¹₀(B_t ∩ U)` (used in `BoundaryMeyersStatement`)
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688). The
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112). The
 boundary Meyers estimate is obtained from the global Meyers estimate (Theorem C.7) on
 `D = B_t ∩ U`, applied to `v = φ(u − g̃)`, `φ` a smooth cut-off with support in `B_t` and `g̃` the
 chart extension of the boundary data (`exists_chartExtension`). This file proves `v ∈ H¹₀(D)`:
@@ -100,7 +100,7 @@ theorem H01_inter_cutoff_mul {U V : Set (Vec d)} (hUo : IsOpen U) (hVo : IsOpen 
   · simp only [hWdef, indicator_of_mem hx.2]
   · simp only [hDWdef, indicator_of_mem hx.2]
 
-/-- **The cut-off solution `φ(u − h)` is in `H¹₀(B_t ∩ U)`** (piece 2 of
+/-- **The cut-off solution `φ(u − h)` is in `H¹₀(B_t ∩ U)`** (used in
 `BoundaryMeyersStatement`): `u ∈ H¹(B_t ∩ U)`, `h` of class `C¹` on `B_s ⊋ B̄_t`, `u = h` on
 `B_t ∩ ∂U`, `B_t ∩ U` star-shaped with respect to a ball and `φ` smooth with compact support in
 `B_t`. Filled gap (L331-unif). -/

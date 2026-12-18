@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 /-!
 # Lemma 9.7, Steps 2-3: the localized kernels and the test function
 
-Armstrong–Kuusi–Mourrat, Lemma 9.7, AKM.txt 22234-22360. This file checks the hypotheses of the
+Armstrong–Kuusi–Mourrat, Lemma 9.7, pp. 359–361. This file checks the hypotheses of the
 core `exists_osBound_fluxPairing_sub` (`Lemma97CellSum.lean`) for the data of Lemma 9.7:
 
 * the localized Green gradient `∇_z P_r(t, y, z)` of Lemma 9.3 is a random cell kernel at scale `r`
@@ -272,7 +272,7 @@ theorem IsLocalizedGreenFunction.ae_gradient_eq_zero
   show r - 1 < euclideanNorm (z - y)
   linarith
 
-/-- **`∇_z P_r(t, ·, ·)` is a random cell kernel at scale `r`** (AKM.txt 22243-22264, 22281-22290):
+/-- **`∇_z P_r(t, ·, ·)` is a random cell kernel at scale `r`** (pp. 359–360):
 (9.10), the support of `P_r`, (9.12) and the `L¹` bound `M` ((9.36)). -/
 theorem isRandomCellKernel_localized (hD : IsSemigroupDecayData P g G DxG DyG)
     (hL : IsLocalizedGreenFunction C r G DyG Pr DPr) (hr : 1 ≤ r) (ht : t ∈ Ioc (0 : ℝ) (r ^ 2))
@@ -315,7 +315,7 @@ private theorem euclideanSq_smul_k (c : ℝ) (v : Vec d) :
   rw [Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by simp only [Pi.smul_apply, smul_eq_mul]; ring
 
-/-- **The test function of Steps 2-3** (AKM.txt 22322-22339): `y ↦ P̄(s, x - y)` is in `H¹` of every
+/-- **The test function of Steps 2-3** (p. 360): `y ↦ P̄(s, x - y)` is in `H¹` of every
 cube, and `∫ |∇P̄(s, x - ·)|² ≤ C s^{-1-d/2}` (the book's `‖∇P̄(s, ·)‖²_{L²(ℝ^d)} ≤ C s^{-1-d/2}`),
 with `C` depending only on `d` and the ellipticity bound `Λ'`, for all symmetric `A` with
 `I ≤ A ≤ Λ' I`. -/

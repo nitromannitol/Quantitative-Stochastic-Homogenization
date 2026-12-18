@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, Appendix B, Theorem B.8: for `k ≥ 1` and `p ∈ [
 `C(k, p, d)` such that every `v ∈ W^{k,p}(ℝ^d)` satisfies
 `‖v‖_{L^{dp/(d-kp)}(ℝ^d)} ≤ C ‖v‖_{W^{k,p}(ℝ^d)}` (B.6). The case `k = 1` is `theorem_B_8_one`.
 
-The book prints no proof (AKM 28266, "They can be found in [96]"). The proof here is by induction on
+The book prints no proof (p. 465, "They can be found in [96]"). The proof here is by induction on
 `k`: each `g l`, `|l| ≤ k`, of a `W^{k+1,p}` family is in `W^{1,p}(ℝ^d)`, hence in `L^{p₁}`,
 `p₁ = dp/(d - p)`, by `theorem_B_8_one`; so the family is a `W^{k,p₁}` family with norm at most
 `2 C ‖v‖_{W^{k+1,p}}` (`IsWkp.lift_exponent`), and `k p₁ < d`, `dp₁/(d - kp₁) = dp/(d - (k+1)p)`.
@@ -119,7 +119,7 @@ theorem appB_sobolev_exponent_step {k : ℕ} {p : ℝ} (hp : 0 < p) (hpd : ((k +
 `C(k, p, d)` with `‖v‖_{L^{dp/(d-kp)}(ℝ^d)} ≤ C ‖v‖_{W^{k,p}(ℝ^d)}` for every `v ∈ W^{k,p}(ℝ^d)`,
 (B.6).
 
-Filled gap (AKM 28266, cited from [96]): induction on `k` from `theorem_B_8_one`, which puts every
+Filled gap (p. 465, cited from [96]): induction on `k` from `theorem_B_8_one`, which puts every
 derivative of order `< k` into `L^{p₁}`, `p₁ = dp/(d - p)`, and `(k - 1) p₁ < d`. -/
 theorem theorem_B_8 (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 1 ≤ p) (hpd : k * p < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (v : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),

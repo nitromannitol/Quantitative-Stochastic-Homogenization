@@ -19,18 +19,18 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep2Os
 # Lemma 4.21, the quantitative (4.88): Steps 2-5 at `v = ℓ_{e_j} + φ_{e_j}`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 4.21, (4.88) (AKM 10106-10108): "It is not hard to show, by (3.101) and (4.87), that
+Lemma 4.21, (4.88) (p. 156): "It is not hard to show, by (3.101) and (4.87), that
 `r ⩾ C ∨ Y_γs ⟹ {w_1, ..., w_d}` is linearly independent."
 
-Filled gap (qa-249h3): quantitative (4.88), the frame constant `√m/(2d)` on `{r ⩾ r₀ ∨ Y_γs}`, by
+Filled gap: quantitative (4.88), the frame constant `√m/(2d)` on `{r ⩾ r₀ ∨ Y_γs}`, by
 (4.87), minimality, corrector sublinearity (Theorem 3.8 (i)₁, library
 `exists_ae_sublinearCorrectorFamily` at `γs`), Step 3 and Step 4 at `v = ℓ_{e_j} + φ_{e_j}`.
 
 Contents (deterministic, for one corrector family `F` above its scale `R₀`):
-* `SublinearCorrectorFamily.integral_sq_sub_average_le`: for `S ≤ t`,
+* `SublinearCoordinates.integral_sq_sub_average_le`: for `S ≤ t`,
   `∫_{B_t} (φ_{e_j} − ⨍_{B_S} φ_{e_j})² ≤ 4 (t/S)^d |B_t| (C₁ t^{1−μ})²` (the oscillation bound of
   the family on `B_t` and the change of the mean from `B_t` to `B_S`);
-* `SublinearCorrectorFamily.objective_le` (step 2 of the route): `I[φ_{e_j} − c_j] ≤ C (κ_S S)²`
+* `SublinearCoordinates.objective_le`: `I[φ_{e_j} − c_j] ≤ C (κ_S S)²`
   with `κ_S = C₁ S^{−μ}` and `c_j = ⨍_{B_S} φ_{e_j}`, by the layer-cake chain of Step 3
   (`objective_le_of_estimate_4_100`, Jensen in `y` and the shells `B_{tS}`).
 -/
@@ -46,8 +46,8 @@ variable {d : ℕ}
 
 /-- **The corrector of a family about its mean on `B_S`, on the larger ball `B_t`**: for
 `R₀ ≤ S ≤ t`, `∫_{B_t} (φ_{e_j} − ⨍_{B_S} φ_{e_j})² ≤ 4 (t/S)^d |B_t| (C₁ t^{1−μ})²`. -/
-theorem SublinearCorrectorFamily.integral_sq_sub_average_le {Λ : ℝ} {a : CoefficientField d Λ}
-    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) {S t : ℝ} (hS : 0 < S)
+theorem SublinearCoordinates.integral_sq_sub_average_le {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) {S t : ℝ} (hS : 0 < S)
     (hR : R₀ ≤ S) (hSt : S ≤ t) (j : Fin d) :
     ∫ x in ball 0 t, (F.φ j x - ⨍ y in ball 0 S, F.φ j y) ^ 2 ≤
       4 * (t / S) ^ d * volume.real (ball (0 : Vec d) t) * (C₁ * t ^ (1 - μ)) ^ 2 := by
@@ -69,12 +69,8 @@ theorem SublinearCorrectorFamily.integral_sq_sub_average_le {Λ : ℝ} {a : Coef
   have hgt : MemLp (fun x => F.φ j x - A) 2 (volume.restrict (ball 0 t)) :=
     hφt.sub (memLp_const A)
   have hosc : scalarRms volume (ball 0 t) (fun x => F.φ j x - A) ≤ M := by
-    have hs : 0 ≤ ∑ i, ∑ k, scalarRms volume (ball 0 t)
-        (fun x => F.σ j x i k - ⨍ y in ball 0 t, F.σ j y i k) :=
-      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => Real.sqrt_nonneg _
-    have h := F.oscillation j t (hR.trans hSt)
     rw [hA]
-    linarith
+    exact F.oscillation j t (hR.trans hSt)
   have h1 : ∫ x in ball 0 t, (F.φ j x - A) ^ 2 ≤ Vt * M ^ 2 :=
     integral_sq_le_of_scalarRms_le hVt hosc
   have h2 : ∫ x in ball 0 S, (F.φ j x - A) ^ 2 ≤ ∫ x in ball 0 t, (F.φ j x - A) ^ 2 :=
@@ -137,22 +133,22 @@ theorem SublinearCorrectorFamily.integral_sq_sub_average_le {Λ : ℝ} {a : Coef
         ring_nf at h7 ⊢
         linarith
 
-/-- **Step 2 of the route of the quantitative (4.88)**: above the scale of the family
+/-- **Step 2 of the quantitative (4.88)**: above the scale of the family
 (`R₀ ≤ S ≤ T`), for `d ≤ 2m` and `μ ≥ 0`, the objective of the corrector about its mean on `B_S`
 is `I[φ_{e_j} − ⨍_{B_S} φ_{e_j}] ≤ C (C₁ S^{−μ} S)²`, `C(d, m, σ, θ)`: the layer-cake chain of
 Step 3 (`objective_le_of_estimate_4_100`, Jensen in `y` and the shells `B_{tS}`) with the shell
 bound `integral_sq_sub_average_le`. -/
-theorem SublinearCorrectorFamily.objective_le {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
+theorem SublinearCoordinates.objective_le {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
     {m : ℕ} (hm : d ≤ 2 * m) :
-    ∃ C : ℝ, 0 < C ∧ ∀ {Λ : ℝ} {a : CoefficientField d Λ} {D : Mat d} {μ C₁ R₀ : ℝ}
-      (F : SublinearCorrectorFamily a D μ C₁ R₀), 0 ≤ μ → ∀ {S T : ℝ}, 0 < S → R₀ ≤ S →
+    ∃ C : ℝ, 0 < C ∧ ∀ {Λ : ℝ} {a : CoefficientField d Λ} {μ C₁ R₀ : ℝ}
+      (F : SublinearCoordinates a μ C₁ R₀), 0 ≤ μ → ∀ {S T : ℝ}, 0 < S → R₀ ≤ S →
       S ≤ T → ∀ j : Fin d,
       localizationObjective 0 T S σ θ (fun x => F.φ j x - ⨍ y in ball 0 S, F.φ j y) ≤
         C * (C₁ * S ^ (-μ) * S) ^ 2 := by
   obtain ⟨C, hC, h⟩ := objective_le_of_estimate_4_100 (d := d) hσ hθ hθ1 m
   set B1 : ℝ := volume.real (ball (0 : Vec d) 1) with hB1
   have hB10 : 0 < B1 := volume_real_ball_pos 0 one_pos
-  refine ⟨C * (4 * B1), by positivity, fun {Λ a D μ C₁ R₀} F hμ {S T} hS hR hST j => ?_⟩
+  refine ⟨C * (4 * B1), by positivity, fun {Λ a μ C₁ R₀} F hμ {S T} hS hR hST j => ?_⟩
   have hT : 0 < T := hS.trans_le hST
   set c : ℝ := ⨍ y in ball 0 S, F.φ j y with hc
   set f : Vec d → ℝ := fun x => F.φ j x - c with hf
@@ -232,12 +228,12 @@ theorem SublinearCorrectorFamily.objective_le {σ θ : ℝ} (hσ : 0 < σ) (hθ 
   have := (ENNReal.ofReal_le_ofReal_iff hnn).1 hobj
   linarith
 
-/-- **Minimality at `v = ℓ_{e_j} + φ_{e_j}`** (route step 1, (4.87) and the minimality of `w_j`,
+/-- **Minimality at `v = ℓ_{e_j} + φ_{e_j}`** ((4.87) and the minimality of `w_j`,
 then the triangle inequality for `I^{1/2}`): if `‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)} ≤ C₀`
 (`vectorRms_column_le`), the coordinate minimizer `w_j` satisfies
 `I[w_j − (v_j − c)]^{1/2} ≤ 2 I[φ_{e_j} − c]^{1/2}`, `v_j = ℓ_{e_j} + φ_{e_j}` (`harmonicA1`). -/
-theorem SublinearCorrectorFamily.sqrt_objective_minimizer_le {Λ : ℝ} {a : CoefficientField d Λ}
-    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ)
+theorem SublinearCoordinates.sqrt_objective_minimizer_le {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ)
     {T S σ θ C₀ : ℝ} {j : Fin d} {w : LocalHarmonic a 0 T}
     (hw : IsCoordinateMinimizer S σ θ C₀ j w) (hS : 0 < S) (hθ : 0 < θ) (hT : 0 < T) (c : ℝ)
     (hadm : vectorRms volume (ball 0 T) (fun x => unitVector j + F.gφ j x) ≤ C₀) :
@@ -248,13 +244,13 @@ theorem SublinearCorrectorFamily.sqrt_objective_minimizer_le {Λ : ℝ} {a : Coe
   have e1 : (fun x => (F.harmonicA1 hμ j).potential x - c - (x - 0) j) =
       fun x => F.φ j x - c := by
     funext x
-    simp only [SublinearCorrectorFamily.harmonicA1_potential, sub_zero, dot_unitVector_left]
+    simp only [SublinearCoordinates.harmonicA1_potential, sub_zero, dot_unitVector_left]
     ring
   rw [e1] at hmin
   have e2 : (fun x => w.potential x - ((F.harmonicA1 hμ j).potential x - c)) =
       fun x => (w.potential x - (x - 0) j) - (F.φ j x - c) := by
     funext x
-    simp only [SublinearCorrectorFamily.harmonicA1_potential, sub_zero, dot_unitVector_left]
+    simp only [SublinearCoordinates.harmonicA1_potential, sub_zero, dot_unitVector_left]
     ring
   have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) T)) :=
     isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 T)
@@ -320,7 +316,7 @@ theorem absorb_4_99 {C C20 K₁ CI CP B J0 B1 S T Z G F a' e : ℝ} {m : ℕ} (h
   rw [div_mul_eq_mul_div, le_div_iff₀ hB10]
   linarith
 
-/-- **(4.99) on the event of Step 3, with the remainder absorbed** (item C of the quantitative
+/-- **(4.99) on the event of Step 3, with the remainder absorbed** (for the quantitative
 (4.88)): the hypotheses of `estimate_4_99_on_event`, plus the smallness
 `C (1 + C₂₀) K₁ (1 + C_I)² e^{−(T/S)²/(2c)} ≤ |B₁|/2` of the factor of the last term (it holds for
 `T/S = r^ε` large). The last term
@@ -521,17 +517,17 @@ theorem estimate_4_99_absorbed {Λ : ℝ} (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 
   have hJ0nn : 0 ≤ J0 := by positivity
   exact absorb_4_99 hS hT hB10 hC.le hC20 hK₁ hCI hB hJ0nn he0 hG0 hF0 hG2 hF2 ha'2 h1 hexp
 
-/-- **Step 3 at `v = ℓ_{e_j} + φ_{e_j}`** (item C of the quantitative (4.88)): on the event of
+/-- **Step 3 at `v = ℓ_{e_j} + φ_{e_j}`** (for the quantitative (4.88)): on the event of
 Step 3 above `X ≤ S`, above the scale `R₀ ≤ S` of the corrector family, for the coordinate
 minimizer `w_j` with `C₀ ≥ ‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)}` ((4.87), `vectorRms_column_le`) and `T/S`
 large (the smallness of `estimate_4_99_absorbed`):
 `‖w_j − (v_j − c_j)‖²_{L̲²(B_S)} ≤ L (4 C₂ (C₁ S^{−μ} S)² + (K₀ C_III C₀)² (S/T)^{2m} S²)`,
 `c_j = ⨍_{B_S} φ_{e_j}`, `L = (2C(1 + C₂₀) + 1)/|B₁|`. -/
-theorem SublinearCorrectorFamily.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 < σ)
+theorem SublinearCoordinates.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : ℝ} (hσ : 0 < σ)
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) (hdm : d ≤ 2 * m) :
     ∃ C₂ C c K₁ K₀ : ℝ, 0 < C₂ ∧ 0 < C ∧ 0 < c ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧
-    ∀ (a : CoefficientField d Λ) {D : Mat d} {μ C₁ R₀ : ℝ}
-      (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ), 0 ≤ C₁ →
+    ∀ (a : CoefficientField d Λ) {μ C₁ R₀ : ℝ}
+      (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ), 0 ≤ C₁ →
       ∀ (A : Mat d) (CI δ CIII C20 σ₀ X S T C₀ : ℝ) (j : Fin d) (w : LocalHarmonic a 0 T),
       Step3Event a m A CI δ CIII C20 σ₀ θ X → 0 ≤ CI → 0 < δ → 0 ≤ CIII → 0 ≤ C20 →
       σ ≤ σ₀ → 0 < S → X ≤ S → R₀ ≤ S → S ≤ T →
@@ -544,9 +540,9 @@ theorem SublinearCorrectorFamily.step3_bound {Λ : ℝ} (hd : 2 ≤ d) {σ θ : 
         (2 * C * (1 + C20) + 1) / volume.real (ball (0 : Vec d) 1) *
           (4 * C₂ * (C₁ * S ^ (-μ) * S) ^ 2 +
             (K₀ * CIII * C₀) ^ 2 * (S / T) ^ (2 * m) * S ^ 2) := by
-  obtain ⟨C₂, hC₂, hobj⟩ := SublinearCorrectorFamily.objective_le (d := d) hσ hθ hθ1 hdm
+  obtain ⟨C₂, hC₂, hobj⟩ := SublinearCoordinates.objective_le (d := d) hσ hθ hθ1 hdm
   obtain ⟨C, c, K₁, K₀, hC, hc, hK₁, hK₀, h99⟩ := estimate_4_99_absorbed (Λ := Λ) hd hσ hθ hθ1 hm
-  refine ⟨C₂, C, c, K₁, K₀, hC₂, hC, hc, hK₁, hK₀, fun a D μ C₁ R₀ F hμ hC₁ A CI δ CIII C20 σ₀
+  refine ⟨C₂, C, c, K₁, K₀, hC₂, hC, hc, hK₁, hK₀, fun a μ C₁ R₀ F hμ hC₁ A CI δ CIII C20 σ₀
     X S T C₀ j w hE hCI hδ hCIII hC20 hσσ₀ hS hXS hRS hST hexp hw hadm => ?_⟩
   have hT : 0 < T := hS.trans_le hST
   set c₀ : ℝ := ⨍ y in ball 0 S, F.φ j y with hc₀
@@ -991,8 +987,8 @@ theorem scalarRms_coordinate_le_421 {ρ : ℝ} (hρ : 0 < ρ) (i : Fin d) :
 
 /-- **A combination of the corrected coordinates on `B_ρ`**: if `f = k + ∑ b_i (x_i + φ_i)` a.e.,
 then `‖f − (k + ∑ b_i ⨍_{B_ρ} φ_i)‖_{L̲²(B_ρ)} ≤ (∑ |b_i|)(ρ + C₁ ρ^{1−μ})` for `ρ ≥ R₀`. -/
-theorem SublinearCorrectorFamily.scalarRms_combination_le {Λ : ℝ} {a : CoefficientField d Λ}
-    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) {ρ : ℝ}
+theorem SublinearCoordinates.scalarRms_combination_le {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) {ρ : ℝ}
     (hρ : 0 < ρ) (hRρ : R₀ ≤ ρ) {f : Vec d → ℝ} (b : Vec d) (k : ℝ)
     (hf : ∀ᵐ x ∂volume, f x = k + ∑ i, b i * (F.harmonicA1 hμ i).potential x) :
     scalarRms volume (ball 0 ρ) (fun x => f x - (k + ∑ i, b i * ⨍ y in ball 0 ρ, F.φ i y)) ≤
@@ -1007,7 +1003,7 @@ theorem SublinearCorrectorFamily.scalarRms_combination_le {Λ : ℝ} {a : Coeffi
         (∑ i, b i * (x - 0) i) + ∑ i, b i * (F.φ i x - A i) := by
     filter_upwards [ae_restrict_of_ae hf] with x hx
     rw [hx]
-    simp only [SublinearCorrectorFamily.harmonicA1_potential, dot_unitVector_left, sub_zero,
+    simp only [SublinearCoordinates.harmonicA1_potential, dot_unitVector_left, sub_zero,
       mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     ring
   rw [scalarRms_congr_ae heq]
@@ -1027,19 +1023,14 @@ theorem SublinearCorrectorFamily.scalarRms_combination_le {Λ : ℝ} {a : Coeffi
     refine (scalarRms_finset_sum_le Finset.univ hφm b).trans ?_
     rw [Finset.sum_mul]
     refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    have hs : 0 ≤ ∑ j, ∑ l, scalarRms volume (ball 0 ρ)
-        (fun x => F.σ i x j l - ⨍ y in ball 0 ρ, F.σ i y j l) :=
-      Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun l _ => Real.sqrt_nonneg _
-    have h := F.oscillation i ρ hRρ
-    linarith
+    exact F.oscillation i ρ hRρ
   rw [mul_add]
   linarith
 
-/-- **The slope of a combination of the corrected coordinates** (the slope bound of route step 4
-of qa-249h3): if `f = k + ∑ b_i (x_i + φ_i)` a.e. and `d 2^{d+1} C₁ S^{−μ} ≤ 1/2` at a scale
+/-- **The slope of a combination of the corrected coordinates** (the slope bound): if `f = k + ∑ b_i (x_i + φ_i)` a.e. and `d 2^{d+1} C₁ S^{−μ} ≤ 1/2` at a scale
 `S ≥ R₀`, then `(∑ |b_i|) S ≤ d 2^{d+2} ‖f‖_{L̲²(B_S)}`. -/
-theorem SublinearCorrectorFamily.slope_le {Λ : ℝ} {a : CoefficientField d Λ} {D : Mat d}
-    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) {S : ℝ} (hS : 0 < S)
+theorem SublinearCoordinates.slope_le {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) {S : ℝ} (hS : 0 < S)
     (hRS : R₀ ≤ S) (hsmall : (d : ℝ) * 2 ^ (d + 1) * (C₁ * S ^ (-μ)) ≤ 1 / 2) {f : Vec d → ℝ}
     (hfm : MemLp f 2 (volume.restrict (ball (0 : Vec d) S))) (b : Vec d) (k : ℝ)
     (hf : ∀ᵐ x ∂volume, f x = k + ∑ i, b i * (F.harmonicA1 hμ i).potential x) :
@@ -1054,7 +1045,7 @@ theorem SublinearCorrectorFamily.slope_le {Λ : ℝ} {a : CoefficientField d Λ}
       dot b (x - 0) - c = f x - ∑ i, b i * (F.φ i x - A i) := by
     filter_upwards [ae_restrict_of_ae hf] with x hx
     rw [hx]
-    simp only [SublinearCorrectorFamily.harmonicA1_potential, dot_unitVector_left]
+    simp only [SublinearCoordinates.harmonicA1_potential, dot_unitVector_left]
     simp only [dot, sub_zero, hc, mul_add, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
     ring
   have hsum : MemLp (fun x => ∑ i, b i * (F.φ i x - A i)) 2
@@ -1067,11 +1058,7 @@ theorem SublinearCorrectorFamily.slope_le {Λ : ℝ} {a : CoefficientField d Λ}
     refine (scalarRms_finset_sum_le Finset.univ hφm b).trans ?_
     rw [hB, Finset.sum_mul]
     refine Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-    have hs : 0 ≤ ∑ j, ∑ l, scalarRms volume (ball 0 S)
-        (fun x => F.σ i x j l - ⨍ y in ball 0 S, F.σ i y j l) :=
-      Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun l _ => Real.sqrt_nonneg _
-    have h := F.oscillation i S hRS
-    linarith
+    exact F.oscillation i S hRS
   -- the oscillation of the linear part
   have hb0 : 0 ≤ euclideanNorm b := euclideanNorm_nonneg b
   have hlow : euclideanNorm b * S * (1 / 2) ^ d / 2 ≤
@@ -1123,9 +1110,9 @@ theorem SublinearCorrectorFamily.slope_le {Λ : ℝ} {a : CoefficientField d Λ}
 /-- **`A₁` through the corrector family**: on the event of the description of `A₁`
 (`J1Structure`), every `u ∈ A₁` is `k + ∑ b_i (x_i + φ_i)` almost everywhere. The slopes of the
 `x_i + φ_i` are independent by `slope_le`, so they span the slopes of `A₁`. -/
-theorem SublinearCorrectorFamily.exists_ae_eq_slope {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
-    {H : HomogenizationData P} {a : CoefficientField d Λ} (hJ : J1Structure H a) {D : Mat d}
-    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (hd : 0 < d)
+theorem SublinearCoordinates.exists_ae_eq_slope {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    {H : HomogenizationData P} {a : CoefficientField d Λ} (hJ : J1Structure H a)
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) (hd : 0 < d)
     (u : HarmonicA1 a) :
     ∃ (b : Vec d) (k : ℝ), ∀ᵐ x ∂volume,
       u.potential x = k + ∑ i, b i * (F.harmonicA1 hμ i).potential x := by
@@ -1193,8 +1180,7 @@ theorem SublinearCorrectorFamily.exists_ae_eq_slope {Λ : ℝ} {P : Measure (Coe
   have hx' : u.potential x - ∑ i, b i * (v i).potential x = k := hx
   linarith
 
-/-- **Steps 4-5 at `v = ℓ_{e_j} + φ_{e_j}` for one column** (item D of the quantitative (4.88),
-route step 4 of qa-249h3): on the event of Step 3 at `m = 1` above `X ≤ r` (Theorem 3.8 (iii)₁)
+/-- **Steps 4-5 at `v = ℓ_{e_j} + φ_{e_j}` for one column** (for the quantitative (4.88)): on the event of Step 3 at `m = 1` above `X ≤ r` (Theorem 3.8 (iii)₁)
 and of the description of `A₁`, above the scale `R₀ ≤ r` of the corrector family with
 `d 2^{d+1} C₁ S^{−μ} ≤ 1/2`, for `w_j ∈ A(B_T)` with `‖∇w_j‖_{L̲²(B_T)} ≤ C₀` and (4.87) for
 `v_j`, Step 4 at `v_j − c_j` (`c_j = ⨍_{B_S} φ_{e_j}`) gives `u'_j = v_j − c_j + φ'_j ∈ A₁`. With
@@ -1204,11 +1190,11 @@ and of the description of `A₁`, above the scale `R₀ ≤ r` of the corrector 
 * (4.102) for the column: `‖√Φ_r ∇w_j − √Φ_r ∇u'_j‖ ≤ (c_d |B₁| (G₁ (rK)² + G₂ e^{−S/(2r)}
   (T/r)^d M²))^{1/2}` with `K = C S⁻² Z` and
   `M = 2C₀ + 64 Λ^{1/2} 2^{d/2} Q (2T + C₁ (2T)^{1−μ}) / T`. -/
-theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
+theorem SublinearCoordinates.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
-      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ}
-      (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (A : Mat d)
+      J1Structure H a → ∀ {μ C₁ R₀ : ℝ}
+      (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) (A : Mat d)
       (CI δ CIII C20 σ₀ θ X r S T C₀ : ℝ) (j : Fin d) (w : LocalHarmonic a 0 T) (hr : 0 < r),
       Step3Event a 1 A CI δ CIII C20 σ₀ θ X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
       2 * r ≤ S → S ≤ T → 0 ≤ C₀ → 0 ≤ C₁ →
@@ -1233,7 +1219,7 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
                 ((F.harmonicA1 hμ j).potential x - ⨍ y in ball 0 S, F.φ j y))) / S *
                     (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨G₁, G₂, hG1, hG2, h45⟩ := norm_heatTuple_sub_of_4101 (d := d)
-  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ j w hr
+  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ j w hr
     hE hCIII hXr hRr h2rS hST hC₀ hC₁ hsmall hw hadm => ?_⟩
   have hS : 0 < S := by linarith
   have hT : 0 < T := hS.trans_le hST
@@ -1265,7 +1251,7 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
     have h2 := scalarRms_sub_le hwS hd'
     rw [← e1] at h2
     linarith
-  -- the slope of `φ'` (route step 4)
+  -- the slope of `φ'`
   set ψ := HarmonicA1.ofMem hφ' with hψ
   have hψp : ψ.potential = φ' := rfl
   obtain ⟨b, k, hbk⟩ := F.exists_ae_eq_slope hJ hμ hd ψ
@@ -1291,7 +1277,7 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
         fun x => (φ' x - (k + ∑ i, b i * ⨍ y in ball 0 r, F.φ i y)) +
           (F.φ j x - ⨍ y in ball 0 r, F.φ j y) := by
       funext x
-      simp only [hu, HarmonicA1.ofMem_potential, hv, SublinearCorrectorFamily.harmonicA1_potential,
+      simp only [hu, HarmonicA1.ofMem_potential, hv, SublinearCoordinates.harmonicA1_potential,
         sub_zero, dot_unitVector_left]
       ring
     rw [e1]
@@ -1300,11 +1286,7 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
     have hm2 : MemLp (fun x => F.φ j x - ⨍ y in ball 0 r, F.φ j y) 2
         (volume.restrict (ball (0 : Vec d) r)) := (F.memLp j r hr).1.sub (memLp_const _)
     refine (scalarRms_add_le hm1 hm2).trans (add_le_add (hdec' r hr hRr) ?_)
-    have hs : 0 ≤ ∑ i, ∑ k, scalarRms volume (ball 0 r)
-        (fun x => F.σ j x i k - ⨍ y in ball 0 r, F.σ j y i k) :=
-      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => Real.sqrt_nonneg _
-    have h := F.oscillation j r hRr
-    linarith
+    exact F.oscillation j r hRr
   · -- the column bound, (4.102)
     have hQ0 : 0 ≤ Q := by positivity
     have hD0 : 0 ≤ Q * (2 * T + C₁ * (2 * T) ^ (1 - μ)) := by
@@ -1350,7 +1332,7 @@ theorem SublinearCorrectorFamily.column_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd :
       mul_le_mul_of_nonneg_left (div_le_div_of_nonneg_right h4 hT.le) (by positivity)
     linarith
 
-/-- **Step 6 with the frame of the corrected columns** (route step 5 of qa-249h3): if the columns
+/-- **Step 6 with the frame of the corrected columns** if the columns
 `G'_i = √Φ_r ∇u'_i` have the frame bound `μ₀`, `‖√Φ_r ∇w_i − G'_i‖ ≤ κ ≤ μ₀/4`, and the printed
 columns `G_i = √Φ_r ∇u_i` satisfy (4.102) in the form `‖√Φ_r ∇w_i − G_i‖ ≤ ρ`, then the left
 side of (4.91) is at most `8ρ/μ₀`: for `ρ ≤ μ₀/4` the frame of `G` is `≥ μ₀/2`
@@ -1394,7 +1376,7 @@ theorem localizationDistance491_le_of_corrected_frame {Λ : ℝ}
     linarith
 
 /-- **The left side of (4.91) on the good event, given (4.102) for the printed columns**
-(route steps 4-5 of qa-249h3, deterministic): on the events of Step 3 at `m = 1` above `X ≤ r`
+(deterministic): on the events of Step 3 at `m = 1` above `X ≤ r`
 and of the description of `A₁`, above the scale `R₀ ≤ r` of the corrector family with
 `d 2^{d+1} C₁ S^{−μ} ≤ 1/2` and (4.87) for the `v_j`, if
 `Z_j = ‖w_j − (v_j − c_j)‖_{L̲²(B_S)} ≤ Z_b` for the coordinates `w_j` of `V_r^δ`, the
@@ -1404,8 +1386,8 @@ satisfy `‖√Φ_r ∇w_i − √Φ_r ∇u_i‖ ≤ ρ`, then the left side of 
 theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
-      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ}
-      (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (A : Mat d)
+      J1Structure H a → ∀ {μ C₁ R₀ : ℝ}
+      (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) (A : Mat d)
       (CI δ CIII C20 σ₀ θ X r S T C₀ Zb ε₀ ρ σ' θ' : ℝ) (hr : 0 < r)
       (W : LocalizedBasis a 0 T S σ' θ' C₀) (u : Fin d → HarmonicA1 a),
       Step3Event a 1 A CI δ CIII C20 σ₀ θ X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
@@ -1429,8 +1411,8 @@ theorem localizationDistance491_le_on_event {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 
         ρ) →
       localizationDistance491 W r ≤
         ENNReal.ofReal (8 * ρ / (Real.sqrt (heatGramConstant d) / d)) := by
-  obtain ⟨G₁, G₂, hG1, hG2, hcol⟩ := SublinearCorrectorFamily.column_bounds hΛ hd
-  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ Zb ε₀ ρ σ' θ'
+  obtain ⟨G₁, G₂, hG1, hG2, hcol⟩ := SublinearCoordinates.column_bounds hΛ hd
+  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ Zb ε₀ ρ σ' θ'
     hr W u hE hCIII hXr hRr h2rS hST hC₀ hC₁ hsmall hcolj hZ hε hsubb hκb hρ0 hρi => ?_⟩
   have hS : 0 < S := by linarith
   have hrT : r ≤ T := by linarith
@@ -1476,8 +1458,7 @@ theorem tendsto_div_intermediate_421 {δ ε : ℝ} (hεδ : ε < δ) :
     _ = r ^ (1 : ℝ) / r ^ (1 + δ - ε) := Real.rpow_sub hr _ _
     _ = r / r ^ (1 + δ - ε) := by rw [Real.rpow_one]
 
-/-- **The smallness conditions of the frame bound hold above a deterministic scale** (condition 2
-of the ruling qa-249h3: `r₀(γ, δ, s, α, d, Λ)`): with `S = r^{1+δ−ε}`, `T = r^{1+δ}`,
+/-- **The smallness conditions of the frame bound hold above a deterministic scale** (`r₀(γ, δ, s, α, d, Λ)`): with `S = r^{1+δ−ε}`, `T = r^{1+δ}`,
 `0 < ε < δ`, `μ > 0`, `m ≥ 1` and `ζ(r) = (K (S^{−2μ} + r^{−2εm}))^{1/2}` (so that
 `Z_b = S ζ`), eventually in `r`: `2r ≤ S`, `A₁ S^{−μ} ≤ 1/2`, the tail of Step 3
 `A₂ e^{−(T/S)²/A₃} ≤ B`, the sublinearity bound `A₄ ζ (1 + C₁ r^{−μ}) + C₁ r^{−μ} ≤ ε₀` and the
@@ -1586,7 +1567,7 @@ theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1
     (hCIII1 : 0 ≤ CIII1) :
     ∀ᶠ r : ℝ in atTop, ∀ (hr : 0 < r) {P : Measure (CoefficientField d Λ)}
       (H : HomogenizationData P) (a : CoefficientField d Λ), J1Structure H a →
-      ∀ {D : Mat d} {R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (Am A1 : Mat d)
+      ∀ {R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (Am A1 : Mat d)
       (Xm X1 ρ : ℝ) (W : LocalizedBasis a 0 (r ^ (1 + δ)) (r ^ (1 + δ - ε)) σ θ C₀)
       (u : Fin d → HarmonicA1 a),
       Step3Event a m Am CIm δm CIIIm C20m σ₀m θ Xm → Xm ≤ r ^ (1 + δ - ε) →
@@ -1599,7 +1580,7 @@ theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1
         ENNReal.ofReal (8 * ρ / (Real.sqrt (heatGramConstant d) / d)) := by
   have hd0 : 0 < d := by omega
   obtain ⟨C₂, C, c, K₁, K₀, hC₂, hC, hc, hK₁, hK₀, h3⟩ :=
-    SublinearCorrectorFamily.step3_bound (Λ := Λ) hd hσ hθ hθ1 hm hdm
+    SublinearCoordinates.step3_bound (Λ := Λ) hd hσ hθ hθ1 hm hdm
   obtain ⟨G₁, G₂, hG1, hG2, hev⟩ := localizationDistance491_le_on_event hΛ hd0
   set V1 : ℝ := volume.real (ball (0 : Vec d) 1) with hV1
   have hV1p : 0 < V1 := volume_real_ball_pos 0 one_pos
@@ -1628,7 +1609,7 @@ theorem localizationDistance491_le_eventually {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1
     (C * (1 + C20m) * K₁ * (1 + CIm) ^ 2) (2 * c) (V1 / 2) A₄ C₁ A₅ G₁ (constant4101 d Λ CIII1) G₂
     (2 * C₀) A₈ ε₀ (μ₀ / 4) (by positivity) (by positivity) hε₀p (by positivity)
   filter_upwards [hsm, eventually_ge_atTop (1 : ℝ)] with r ⟨h1, h2, h3', h4, h5⟩ hr1 hr0
-    P H a hJ D R₀ F Am A1 Xm X1 ρ W u hEm hXm hE1 hX1 hR₀ hcol hρ0 hρi
+    P H a hJ R₀ F Am A1 Xm X1 ρ W u hEm hXm hE1 hX1 hR₀ hcol hρ0 hρi
   set ζ : ℝ := Real.sqrt (K * (((r ^ (1 + δ - ε)) ^ (-μ)) ^ 2 + (r ^ (-ε)) ^ (2 * m))) with hζ
   have hSp : 0 < (r ^ (1 + δ - ε)) := Real.rpow_pos_of_pos hr0 _
   have hST : (r ^ (1 + δ - ε)) ≤ (r ^ (1 + δ)) := Real.rpow_le_rpow_of_exponent_le hr1 (by linarith)
@@ -1708,14 +1689,14 @@ scale `R₀ ≤ r` of the corrector family with `d 2^{d+1} C₁ S^{−μ} ≤ 1/
 `‖√Φ_r ∇w − √Φ_r ∇u‖ ≤ (c_d |B₁| (G₁ (rK)² + G₂ e^{−S/(2r)} (T/r)^d M²))^{1/2}`, `K = C S⁻² Z`,
 `M = C₀ + C₀' + 64 Λ^{1/2} 2^{d/2} Q (2T + C₁ (2T)^{1−μ}) / T`.
 
-Filled gap: the print's `‖∇u_j‖_{L̲²(B_T)} ⩽ C` (Step 5, AKM 10424-10428) is bounded through the
+Filled gap: the print's `‖∇u_j‖_{L̲²(B_T)} ⩽ C` (Step 5, p. 161) is bounded through the
 slope of the Step-4 correction (`exists_ae_eq_slope`, `slope_le`); the bound is random through `Z`
 and enters `ρ`. -/
 theorem HarmonicA1.column_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ G₁ G₂ : ℝ, 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
-      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ},
-      SublinearCorrectorFamily a D μ C₁ R₀ → 0 < μ → ∀ (A : Mat d)
+      J1Structure H a → ∀ {μ C₁ R₀ : ℝ},
+      SublinearCoordinates a μ C₁ R₀ → 0 < μ → ∀ (A : Mat d)
       (CI δ CIII C20 σ₀ θ X r S T C₀ C₀' c : ℝ) (v : HarmonicA1 a) (w : LocalHarmonic a 0 T)
       (hr : 0 < r),
       Step3Event a 1 A CI δ CIII C20 σ₀ θ X → 0 ≤ CIII → X ≤ r → R₀ ≤ r →
@@ -1735,7 +1716,7 @@ theorem HarmonicA1.column_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
                       S *
                     (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨G₁, G₂, hG1, hG2, h45⟩ := norm_heatTuple_sub_of_4101 (d := d)
-  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ C₀' c v w
+  refine ⟨G₁, G₂, hG1, hG2, fun H a hJ μ C₁ R₀ F hμ A CI δ CIII C20 σ₀ θ X r S T C₀ C₀' c v w
     hr hE hCIII hXr hRr h2rS hST hC₀ hC₀' hC₁ hsmall hw hvT => ?_⟩
   have hS : 0 < S := by linarith
   have hT : 0 < T := hS.trans_le hST
@@ -1910,8 +1891,8 @@ theorem printed_column_on_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ �
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) :
     ∃ C cₑ K₁ K₀ G₁ G₂ : ℝ, 0 < C ∧ 0 < cₑ ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧ 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
-      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ},
-      SublinearCorrectorFamily a D μ C₁ R₀ → 0 < μ →
+      J1Structure H a → ∀ {μ C₁ R₀ : ℝ},
+      SublinearCoordinates a μ C₁ R₀ → 0 < μ →
       ∀ (Am : Mat d) (CIm δm CIIIm C20m σ₀m Xm : ℝ) (A1 : Mat d) (CI δ CIII C20 σ₀ θ1 X : ℝ)
       (r S T C₀ C₀' c B₀ : ℝ) (j : Fin d) (v : HarmonicA1 a) (w : LocalHarmonic a 0 T)
       (hr : 0 < r),
@@ -1940,7 +1921,7 @@ theorem printed_column_on_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ �
                     (2 * T + C₁ * (2 * T) ^ (1 - μ)) / T)) ^ 2))) := by
   obtain ⟨C, c', K₁, K₀, hC, hc, hK₁, hK₀, h499⟩ := estimate_4_99_absorbed (Λ := Λ) hd hσ hθ hθ1 hm
   obtain ⟨G₁, G₂, hG1, hG2, hcol⟩ := HarmonicA1.column_bound (d := d) hΛ (by omega)
-  refine ⟨C, c', K₁, K₀, G₁, G₂, hC, hc, hK₁, hK₀, hG1, hG2, fun H a hJ D μ C₁ R₀ F hμ Am CIm δm
+  refine ⟨C, c', K₁, K₀, G₁, G₂, hC, hc, hK₁, hK₀, hG1, hG2, fun H a hJ μ C₁ R₀ F hμ Am CIm δm
     CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ C₀' c B₀ j v w hr hEm hCIm hδm hCIIIm hC20m
     hσm hXmS hexp hE hCIII hXr hRr h2rS hST hC₀ hC₀' hC₁ hsmall hB₀ hmin hvT hobj => ?_⟩
   have hS : 0 < S := by linarith

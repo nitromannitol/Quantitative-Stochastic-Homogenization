@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 # Lemma 9.19, setup: the modification `K̃` of (9.83) and its two-scale coefficients
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 9.19, AKM.txt 23666–23729. "To define K̃, we first modify K close to terminal time
+proof of Lemma 9.19, pp. 381–382. "To define K̃, we first modify K close to terminal time
 t + s by defining, for each z ∈ Rd,
 K̄(z) = Q(t + s, x, y) + ∇x Q(t + s, x, y) · (z − x) + ∑_{k=1}^d (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t + s, ·))(y)) ∂_{x_k}Q(t + s, x, y).
 For t′ ∈ [t, t + s] and z ∈ Rd we define τ(t′) := 1 ∧ (t + s − 1 − t′) ∨ 0 and
@@ -18,12 +18,11 @@ Contents:
   in the two-scale class `A + ∑_k B_k φ_{e_k}`;
 * `combo` (the book's `K̃` coefficient by coefficient) and `comboTime` (its time density);
 * `isTwoScaleCoefficients_combo`: the coefficients of `K̃` are in the two-scale class of
-  `duhamelTwoScale_statement` (b20) when those of `K` are (and are differentiable in time);
+  `duhamelTwoScale_statement` when those of `K` are (and are differentiable in time);
 * the endpoint values (9.83).
 
 (9.83) holds for `s ≥ 2` (`cutoff_left`, `cutoff_right`). For `s ∈ [1, 2)` the printed `τ` has
-`τ(t) = s − 1 < 1`; that case is proved without `τ`, by erratum L919-tau (approved, lc-coord2,
-11 Dec 2026; DEVIATIONS.md, `Lemma919Short.lean`).
+`τ(t) = s − 1 < 1`; that case is proved without `τ`, by erratum L919-tau (DEVIATIONS.md, `Lemma919Short.lean`).
 -/
 
 open MeasureTheory Set Filter
@@ -253,7 +252,7 @@ theorem mul_pow_le_abs_mul_pow_add {M w : ℝ} (hw : 1 ≤ w) (N N₀ : ℕ) :
     _ ≤ |M| * w ^ (N + N₀) :=
         mul_le_mul_of_nonneg_left (pow_le_pow_right₀ hw (Nat.le_add_right N N₀)) (abs_nonneg M)
 
-/-- **The coefficients of `K̃` are in the two-scale class** (`IsTwoScaleCoefficients` of b20):
+/-- **The coefficients of `K̃` are in the two-scale class** (`IsTwoScaleCoefficients` of `duhamelTwoScale_statement`):
 if `A, B_k` (the coefficients of `K`) are in the class on `[t₀, t₁]`, differentiable in time on
 `(t₀, t₁)` with derivatives `A′, B′_k` and jointly measurable, and `a₀, b₀_k` (the coefficients
 of `K̄`, independent of time) are `C¹` with polynomial growth of the function and its gradient,

@@ -4,12 +4,12 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821
 # Section 8.6: Corollary 8.21 in dimension 2, the inputs of (8.50)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-(8.50) (AKM.txt 19912–19920) and the proof of Corollary 8.21 (AKM.txt 21434–21435), erratum E3
+(8.50) (p. 322) and the proof of Corollary 8.21 (p. 345), erratum E3
 of Section 8.6.
 
 `ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two` (`Corollary821.lean`) takes four
 analytic facts as hypotheses. They are proved here, with the AKM text "The convergence of this
-limit is a consequence of Nash's Hölder estimate" (19918–19919) filled by the decay of the
+limit is a consequence of Nash's Hölder estimate" (p. 322) filled by the decay of the
 integrands (filled gap):
 
 * the heat averages `(P(t, ·, y) ∗ Φ(1, ·))(0)` exist, are bounded by `sup Φ(1, ·)` (mass one,
@@ -502,7 +502,7 @@ theorem integrableOn_heatAverage_homogenized_sub_green (hd : 2 ≤ d) {Λ : ℝ}
 
 /-! ## (8.74) in dimension 2 for the Green function -/
 
-/-- **(8.74) for `d = 2`** (AKM 21434–21435; ROUTE DEVIATION, erratum E3 of Section 8.6, as in
+/-- **(8.74) for `d = 2`** (p. 345; departure from the printed proof, erratum E3 of Section 8.6, as in
 `ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two`), with the inputs of (8.50) proved:
 for the Green function `P` of `a` (`IsParabolicGreenFunction`), `aBar` symmetric with
 `HomogenizedMatrixBounds aBar Λ'`, `α ∈ (0, Λ'⁻¹)`, (8.47) for `P` at `(x, y)`, the Gaussian bound
@@ -537,7 +537,7 @@ theorem ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two_of_green (hd
     (hasHomogenizedEllipticGreen_of_two hd hsymm hA hα hR)
     ⟨_, intervalIntegral_tendsto_integral_Ioi 0 hc tendsto_id⟩
 
-/-- ROUTE DEVIATION (erratum E3 of Section 8.6 and erratum 8.21-small): **(8.74) for `d = 2`
+/-- Departure from the printed proof (erratum E3 of Section 8.6 and erratum 8.21-small): **(8.74) for `d = 2`
 above the scale `ρ^q`**, with the inputs of (8.50) proved: under the hypotheses of
 `ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two_of_green`, with `1 ⩽ ρ`, `q > 1` and
 `ρ^q ⩽ R = |x - y|`, `G(x, y)` exists and `|G(x, y) - c(y) - Ḡ(x - y)| ⩽ C' R^{-δ'} R^{2-d}` with

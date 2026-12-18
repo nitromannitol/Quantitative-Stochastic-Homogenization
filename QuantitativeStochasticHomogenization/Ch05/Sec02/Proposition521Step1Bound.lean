@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521HeatMeasura
 /-!
 # Proposition 5.21, Step 1: (5.52) and (5.50) as random bounds
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (AKM 13373-13410):
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (pp. 212–213):
 "it suffices to show `∫_0^1 t^{α/2-1} sup_x |G₄(Φ(t, · - x))| dt ≤ O₂(C)`" (5.52), proved by the
 maximum over the mesh (the first display after (5.54),
 `exists_abs_cutoffGradientField_cutoffHeat_le_mesh`;
@@ -81,7 +81,7 @@ theorem cutoffGradientFieldCLM_cutoffHeatTest {r : ℝ} (hr : 0 < r) (w : VecNoi
       cutoffGradientField hd hsym ha hr w (cutoffHeatVecTest t x j) :=
   cutoffGradientFieldCLM_apply hd hsym ha hr w j _
 
-/-- **(5.52) as a random bound** (AKM 13375-13410): for a vector white noise `W` of covariance
+/-- **(5.52) as a random bound** (pp. 212–213): for a vector white noise `W` of covariance
 `Q`, `|Q| ≤ 1`, with the majorant `X ≤ O₂(θ_X)` of (5.54) on `B̄₈`, and every direction `j`, the
 random factor of the endpoint duality bound for `G₄(· e_j)`,
 `∫_0^1 t^{α/2-1} sup_x |G₄(χΦ(t, · - x) e_j)| dt + sup_x |G₄(χΦ(1, · - x) e_j)|`, is at most
@@ -201,7 +201,7 @@ theorem exists_osBound_cutoffGradientField_heatTimeIntegral (α : ℝ≥0) (hα 
     refine add_le_add (h₁.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))) ?_
     exact hIω 1 h1 hB1
 
-/-- **(5.50)** (AKM 13366-13382): for a vector white noise `W` of covariance `Q`, `|Q| ≤ 1`, with
+/-- **(5.50)** (p. 212): for a vector white noise `W` of covariance `Q`, `|Q| ≤ 1`, with
 the majorant `X ≤ O₂(θ_X)` of (5.54) on `B̄₈`, and every direction `j`, there is
 `R ≤ O₂(C(1 + θ_X))`, `C = C(d, α, ā)`, such that almost surely
 `|G₄(f e_j)| = |∇₄(χ f e_j)| ≤ R ‖f‖_{W^{α,1}}` for every test `f` with bounded support: the

@@ -1,10 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338StepFourTrace
 
 /-!
-# Theorem 3.38, Step 4 of (3.47) on `H_e` (plan row H11a4)
+# Theorem 3.38, Step 4 of (3.47) on `H_e`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), Step 4 of the proof of (3.47) (AKM 6460-6517) on the half balls
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), Step 4 of the proof of (3.47) (pp. 91–92) on the half balls
 `E_r = B_r ∩ H_e`: `(i)_{k−1}` and `(ii)_k` on half balls give `(i)_k` on half balls
 (`implication_347_halfSpace`, the analogue of `implication_347`, step by step).
 
@@ -22,7 +22,7 @@ Theorem 3.8"), Step 4 of the proof of (3.47) (AKM 6460-6517) on the half balls
   printed triangle inequality. Then `(i)_{k−1}` gives `q̃ ∈ Ā_{k−1}(H_e)`, which agrees a.e. on
   `H_e` with an element of `Ā_{k−1}` by (3.143) (gap G3), and `p = q + q̃` concludes by (3.27).
 
-Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (AKM 6157-6517, via
+Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
 'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
 which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the
 approximants w_r of (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof,
@@ -44,7 +44,7 @@ variable {n : ℕ}
 /-- **The trace changes by a polynomial vanishing on `∂H_e`**: a solution with trace `P₁` on
 `B_R ∩ ∂H_e` has trace `P₂` there if `P₁ = P₂` on `∂H_e`
 (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`). -/
-private theorem isSolutionHalfBall_of_eqOn_hyperplane {Λ : ℝ} {a : CoefficientField (n + 1) Λ}
+theorem isSolutionHalfBall_of_eqOn_hyperplane {Λ : ℝ} {a : CoefficientField (n + 1) Λ}
     {e : Vec (n + 1)} (he : euclideanNorm e = 1) {R : ℝ}
     {P₁ P₂ : MvPolynomial (Fin (n + 1)) ℝ} (h : ∀ x, dot x e = 0 → eval x P₁ = eval x P₂)
     {w : Vec (n + 1) → ℝ} (hw : IsSolutionHalfBall a e R (fun x => eval x P₁) w) :
@@ -208,7 +208,7 @@ degree `k` with `‖u − q‖_{L̲²(E_{r_j})} ⩽ M r_j^{k−δ}`; Step 4: `(i
 `q`, `u − φ_q ∈ A_{k−1}(H_e)` (its trace `Q − q` agrees on `∂H_e` with `π_{≤k−1} Q`, by
 `eval_homogeneousComponent_trace_eq`), and `(i)_{k−1}` above `r₀` gives `(i)_k` above `r₀`.
 
-Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (AKM 6157-6517, via
+Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
 'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
 which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the
 approximants w_r of (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof,

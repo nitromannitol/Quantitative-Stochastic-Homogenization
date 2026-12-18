@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Change
 /-!
 # Proposition 4.27, Step 0 for every homogenization datum
 
-Armstrong–Kuusi–Mourrat, Proposition 4.27 (AKM.txt 11642-11647, proof 11648-12090), Step 0 of the
+Armstrong–Kuusi–Mourrat, Proposition 4.27 (pp. 181–188), Step 0 of the
 gap erratum E-4.27-S6. `p427_step0` gives the identity and the bound of Step 0 for one
 homogenization datum (the one of (4.149)). The statement of Proposition 4.27 quantifies over every
 datum `S : HomogenizationData P`, and the library's datum is not unique, while the printed proof
@@ -25,7 +25,7 @@ noncomputable section
 
 namespace QSH
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **Step 0 of the gap erratum E-4.27-S6 for every homogenization datum** (`d = 2`):
 the conclusion of `p427_step0`, with the same constant `C(s, Λ)`, for every datum `S` of the law
 instead of one. Filled gap (the printed proof fixes `φ_e`; the library's datum is not unique): the

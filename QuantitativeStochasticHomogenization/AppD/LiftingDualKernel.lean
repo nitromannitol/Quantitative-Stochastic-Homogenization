@@ -3,17 +3,17 @@ import QuantitativeStochasticHomogenization.AppD.LiftingSchurTest
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: kernels against the dual operator
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 6 of the route (first half).
+Part of the filled gap for conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496), step 6 of the route (first half).
 
 * `L¹` bounds for the differences of the kernels `P_l = ∫_0^1 s^n ∂_l Φ(s) ds`: through the
   time integral for almost every point (`lintegral_sum_taylorKernel_le`), the bounds
   `C min(1, |z|^θ)` and `C |y|^{1-ε} |z|^ε` of `LiftingKernelBounds` pass to `P_l`.
 * **The shear representation**: for `K ∈ L¹`, `(K ∗ TH)(x) = ∫∫ (K(x - a) - K(x - b)) κ(a, b)`
-  with `κ = gagliardoWeight β q H` (`kconv_gagliardoDual_eq`, from G2's
+  with `κ = gagliardoWeight β q H` (`kconv_gagliardoDual_eq`, from
   `integral_gagliardoQuotient_mul_eq`); with `b = a + y` this bounds `K ∗ TH` and its differences
   by `∫_y ∫_a |D(x - a, y)| |κ(a, a + y)|` (`enorm_kconv_gagliardoDual_le`, `_sub_le`).
-* **Minkowski and Young** (Young: main's `lintegral_conv_rpow_le`):
+* **Minkowski and Young** (Young: `lintegral_conv_rpow_le`):
   `‖∫_y ∫_a E(· - a, y) k(a, y)‖_{L^p} ≤ ∫_y ‖E(·, y)‖_{L¹} ‖k(·, y)‖_{L^p}`
   (`lintegral_conv_family_le`).
 -/
@@ -136,7 +136,7 @@ theorem exists_lintegral_taylorKernel_translate₂_le (n : ℕ) (l : List (Fin d
 
 /-! ## The shear representation -/
 
-/-- **`K ∗ TH = ∫∫ (K(x - a) - K(x - b)) κ(a, b)`**, `κ = gagliardoWeight β q H`: G2's
+/-- **`K ∗ TH = ∫∫ (K(x - a) - K(x - b)) κ(a, b)`**, `κ = gagliardoWeight β q H`:
 `integral_gagliardoQuotient_mul_eq` at `G = K(x - ·)`. -/
 theorem kconv_gagliardoDual_eq (β q : ℝ) {K : Vec d → ℝ} (hK : Integrable K)
     {H : Vec d × Vec d → ℝ} (hH : ContDiff ℝ ∞ H) (hHc : HasCompactSupport H)
@@ -206,7 +206,7 @@ theorem enorm_kconv_gagliardoDual_sub_le (β q : ℝ) {K : Vec d → ℝ} (hK : 
 
 /-! ## Minkowski and Young -/
 
-/-- **Minkowski and Young** (Young: main's `lintegral_conv_rpow_le`):
+/-- **Minkowski and Young** (Young: `lintegral_conv_rpow_le`):
 `‖∫_y ∫_a E(· - a, y) k(a, y)‖_{L^p}
 ≤ ∫_y ‖E(·, y)‖_{L¹} ‖k(·, y)‖_{L^p}`, in `[0, ∞]`. -/
 theorem lintegral_conv_family_le {p : ℝ} (hp : 1 < p) {E k : Vec d → Vec d → ℝ≥0∞}
@@ -220,7 +220,7 @@ theorem lintegral_conv_family_le {p : ℝ} (hp : 1 < p) {E k : Vec d → Vec d �
     exact (hE.comp ((measurable_fst.fst.sub measurable_snd).prodMk measurable_fst.snd)).mul
       (hk.comp (measurable_snd.prodMk measurable_fst.snd))
   refine (lintegral_rpow_lintegral_le hp.le hF).trans (lintegral_mono fun y => ?_)
-  -- Young's inequality of main
+  -- Young's inequality
   have hEy : Measurable fun t => E t y := hE.comp (measurable_id.prodMk measurable_const)
   have hky : Measurable fun a => k a y := hk.comp (measurable_id.prodMk measurable_const)
   refine (ENNReal.rpow_le_rpow (lintegral_conv_rpow_le hp hEy hky) (by positivity)).trans

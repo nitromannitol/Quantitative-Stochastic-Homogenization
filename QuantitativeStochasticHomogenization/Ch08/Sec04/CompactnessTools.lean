@@ -6,10 +6,9 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
 /-!
 # Tools for the compactness of caloric functions
 
-Filled gap: Step 2 of the proof of (3.46) (AKM 6127-6135, "Weak compactness in H¹ and Rellich's
-theorem"), transposed to parabolic cylinders for Theorem 8.12 (AKM 19806-19814), uses a
-compactness theorem of Rellich type which the library does not have (ruling of 10 Dec 08:37Z: the
-proof follows the print, with this compactness theorem as a filled gap). This file holds the
+Filled gap: Step 2 of the proof of (3.46) (p. 86, "Weak compactness in H¹ and Rellich's
+theorem"), transposed to parabolic cylinders for Theorem 8.12 (p. 320), uses a
+compactness theorem of Rellich type, proved here as a filled gap. This file holds the
 generic tools of its proof, a discrete Fréchet–Kolmogorov argument:
 
 * `parCompact_exists_subseq_cauchy`: a sequence of `L²(μ)` functions uniformly close to a bounded

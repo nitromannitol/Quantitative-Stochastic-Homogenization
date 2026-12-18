@@ -6,13 +6,13 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.ResidualTriangle
 /-!
 # Section 8.2: Lemma 8.5
 
-Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.5 (AKM 19319-19360): the estimate of
+Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.5 (pp. 311–312): the estimate of
 `‖u^ε - w^ε‖_{H̲¹_par(I × U)}` by the residual
 `‖(∂ₜ - ∇·a^ε∇)w^ε‖_{L̲²(I; H̲⁻¹(U))}`, and then by Lemma 8.4.
 
 The proof in the book's order, with `z = u^ε - w^ε` (`parH1Sub`):
 
-1. `z ∈ H¹_par,⊔(I × U)` (AKM 19327): `u^ε - u` by
+1. `z ∈ H¹_par,⊔(I × U)` (p. 312): `u^ε - u` by
    `isParabolicDirichletZero_sub_of_sub`, and `u - w^ε` by the statement
    `expansion_parabolicDirichletZero_statement`, proved in `Lemma85Boundary.lean`
    (`expansion_parabolicDirichletZero`: the expansion (8.14) carries the cutoff `η` of (8.15),
@@ -21,18 +21,18 @@ The proof in the book's order, with `z = u^ε - w^ε` (`parH1Sub`):
    `∂ₜw^ε = ∇·(a^ε∇w^ε + F)` with `‖F‖_{L̲²} ≤ C ‖(∂ₜ - ∇·a^ε∇)w^ε‖`
    (`parabolicResidualNorm_l2Representative`), so that `∂ₜz = ∇·(a^ε∇z - F)`
    (`isParabolicFluxSolution_parH1Sub_sub`);
-3. the energy chain (AKM 19330-19340), `lemma85_energy_le`:
+3. the energy chain (p. 312), `lemma85_energy_le`:
    `‖∇z‖² ≤ ⨍ ∇z · a^ε∇z ≤ ⨍ F · ∇z ≤ ‖F‖ ‖∇z‖ ≤ ‖F‖ ‖z‖_{L²(I; H¹(U))}`;
-4. the Poincaré inequality (AKM 19342-19344), `lemma85_poincare_step`;
-5. the time derivative (AKM 19346-19351), `lemma85_time_derivative_le`, as printed:
+4. the Poincaré inequality (p. 312), `lemma85_poincare_step`;
+5. the time derivative (p. 312), `lemma85_time_derivative_le`, as printed:
    `‖∂ₜz‖ ≤ ‖(∂ₜ - ∇·a^ε∇)z‖ + ‖∇·a^ε∇z‖ ≤ ‖(∂ₜ - ∇·a^ε∇)w^ε‖ + ‖a^ε∇z‖_{L̲²}`
    (`parabolicResidualNorm_add_le`, `parabolicResidualNorm_sub_eq`);
-6. the combination (AKM 19353-19356), `exists_parH1Norm_sub_le_residual`, and the
-   appeal to Lemma 8.4 (AKM 19360), `lemma_8_5_of_inputs`.
+6. the combination (p. 312), `exists_parH1Norm_sub_le_residual`, and the
+   appeal to Lemma 8.4 (p. 312), `lemma_8_5_of_inputs`.
 
-Form of item 3, the printed step 4 (ruling q25h, coord-check ra61 item 2): the pairing
-`⨍ z (∂ₜ - ∇·a^ε∇)w^ε` of AKM 19337 is the pairing `⨍ F · ∇z` with the `L²`
-representative of the residual; the printed Poincaré step (AKM 19342) is kept as its own
+Difference of form, item 3, the printed step 4: the pairing
+`⨍ z (∂ₜ - ∇·a^ε∇)w^ε` of p. 312 is the pairing `⨍ F · ∇z` with the `L²`
+representative of the residual; the printed Poincaré step (p. 312) is kept as its own
 step.
 -/
 
@@ -47,7 +47,7 @@ variable {d : ℕ}
 
 /-! ## The membership `u - w^ε ∈ H¹_par,⊔(I × U)` -/
 
-/-- **The expansion agrees with `u` near the parabolic boundary** (AKM 19327, the
+/-- **The expansion agrees with `u` near the parabolic boundary** (p. 312, the
 membership `u^ε - w^ε ∈ H¹_par,⊔(I × U)`, for the part `u - w^ε`). With the data of
 `lemma_8_5_statement`, `w ∈ H¹_par(I × U)` equal almost everywhere to the two-scale
 expansion (8.14) of `u` with the cutoff `η` of (8.15): then `u - w ∈ H¹_par,⊔(I × U)`. The
@@ -365,19 +365,19 @@ theorem isParabolicFluxSolution_parH1Sub_sub {U : Set (Vec d)} {I : Set ℝ}
 
 /-! ## Items 3-4 of the proof: the energy chain -/
 
-/-- FORM (checked lc-chk3, q25h): step 4 (AKM 19336-19340); the book pairs `z` with the residual
-by the canonical pairing of `L²(I; H¹₀(U))` and `L²(I; H⁻¹(U))` (AKM 18802-18806); the library
+/-- Difference of form: step 4 (p. 312); the book pairs `z` with the residual
+by the canonical pairing of `L²(I; H¹₀(U))` and `L²(I; H⁻¹(U))` (p. 303); the library
 gives the residual through fields, so the pairing is `⨍ F · ∇z` with the `L²` representative of
 `parabolicResidualNorm_l2Representative`, `‖F‖ ≤ C ‖(∂ₜ - ∇·a^ε∇)w^ε‖`.
 
-**The energy chain of the proof of Lemma 8.5** (AKM 19330-19340). For
+**The energy chain of the proof of Lemma 8.5** (p. 312). For
 `z ∈ H¹_par,⊔(I × U)` with `∂ₜz = ∇·(a^ε∇z - F)` weakly (item 2), `F, a^ε∇z ∈ L²`:
 `‖∇z‖² ≤ ⨍ ∇z · a^ε∇z ≤ ⨍ F · ∇z ≤ ‖F‖ ‖∇z‖ ≤ ‖F‖ (‖z‖ + ‖∇z‖)` in `L̲²(U × I)`.
 The first step is the ellipticity `|ξ|² ≤ ξ · aξ`; the second is
 `⨍ z (∂ₜ - ∇·a^ε∇)z ≥ ⨍ ∇z · a^ε∇z`, that is `∫_I ⟨∂ₜz, z⟩ ≥ 0`
 (`integral_euclideanSq_grad_le_of_flux_pairing_nonpos`, filled gap there); the pairing
-`⨍ z (∂ₜ - ∇·a^ε∇)w^ε` of AKM 19337 is `⨍ F · ∇z` (the representative of item 2), and
-the bound by `‖z‖_{L²(I; H¹(U))} ‖(∂ₜ - ∇·a^ε∇)w^ε‖` of AKM 19340 is Cauchy–Schwarz
+`⨍ z (∂ₜ - ∇·a^ε∇)w^ε` of p. 312 is `⨍ F · ∇z` (the representative of item 2), and
+the bound by `‖z‖_{L²(I; H¹(U))} ‖(∂ₜ - ∇·a^ε∇)w^ε‖` of p. 312 is Cauchy–Schwarz
 (`abs_inv_mul_integral_dot_le_vectorRms`). -/
 theorem lemma85_energy_le {Λ : ℝ} (a : CoefficientField d Λ) {ε : ℝ} {U : Set (Vec d)}
     (hU : IsOpen U) {t₀ t₁ : ℝ} (ht : t₀ < t₁) (z : PDE.ParH1Function U (Ioo t₀ t₁))
@@ -427,7 +427,7 @@ theorem lemma85_energy_le {Λ : ℝ} (a : CoefficientField d Λ) {ε : ℝ} {U :
             vectorRms volume (U ×ˢ Ioo t₀ t₁) z.grad) :=
         mul_le_mul_of_nonneg_left (by linarith) hF0
 
-/-- **The Poincaré step** (AKM 19342-19344). From the energy chain
+/-- **The Poincaré step** (p. 312). From the energy chain
 `‖∇z‖² ≤ ‖F‖ (‖z‖ + ‖∇z‖)` and the Poincaré inequality `‖z‖ ≤ C_P ‖∇z‖`
 (`exists_scalarRms_le_of_isParabolicDirichletZero`):
 `‖∇z‖ ≤ (C_P + 1) ‖F‖` and `‖z‖ + ‖∇z‖ ≤ (C_P + 1)² ‖F‖`. -/
@@ -449,7 +449,7 @@ theorem lemma85_poincare_step {S N Fn CP : ℝ} (hN : 0 ≤ N) (hFn : 0 ≤ Fn) 
 
 /-! ## Item 5 of the proof: the time derivative -/
 
-/-- **The time derivative** (AKM 19346-19351), as printed: for `z = u^ε - w` with
+/-- **The time derivative** (p. 312), as printed: for `z = u^ε - w` with
 `∂ₜu^ε = ∇·(A∇u^ε)` weakly in `I × U` and `A∇z ∈ L²`,
 `‖∂ₜz‖_{L̲²(I; H̲⁻¹(U))} ≤ ‖(∂ₜ - ∇·A∇)z‖ + ‖∇·A∇z‖ ≤ ‖A∇z‖_{L̲²} + ‖(∂ₜ - ∇·A∇)w‖`.
 The first inequality is the triangle inequality of the residual norm with
@@ -492,7 +492,7 @@ theorem lemma85_time_derivative_le {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hUt
 
 /-! ## Item 6 of the proof: the combination -/
 
-/-- **The estimate of `u^ε - w^ε` by the residual** (AKM 19327-19356). For an open
+/-- **The estimate of `u^ε - w^ε` by the residual** (p. 312). For an open
 bounded `U` of positive measure there is `C(U, d, Λ)` such that for `u^ε` solving
 `∂ₜu^ε - ∇·a(·/ε)∇u^ε = 0` weakly and `w ∈ H¹_par(I × U)` with
 `u^ε - w ∈ H¹_par,⊔(I × U)`,
@@ -606,12 +606,12 @@ theorem exists_parH1Norm_sub_le_residual {Λ : ℝ} (hd : 0 < d) {U : Set (Vec d
 
 /-! ## The proof of Lemma 8.5 -/
 
-/-- **Lemma 8.5** (AKM 19319-19360), from the global Meyers estimate (8.17) (through
+/-- **Lemma 8.5** (pp. 311–312), from the global Meyers estimate (8.17) (through
 `lemma_8_4_of_inputs`, the proof of Lemma 8.4) and the membership
 `u - w^ε ∈ H¹_par,⊔(I × U)` (`expansion_parabolicDirichletZero_statement`). Item 1
-(AKM 19327): `u^ε - w^ε ∈ H¹_par,⊔(I × U)` (`isParabolicDirichletZero_sub_of_sub`,
-`isParabolicDirichletZero_sub_trans`); items 2-6 (AKM 19330-19356):
-`exists_parH1Norm_sub_le_residual`; the appeal to Lemma 8.4 (AKM 19360). The constant is
+(p. 312): `u^ε - w^ε ∈ H¹_par,⊔(I × U)` (`isParabolicDirichletZero_sub_of_sub`,
+`isParabolicDirichletZero_sub_trans`); items 2-6 (p. 312):
+`exists_parH1Norm_sub_le_residual`; the appeal to Lemma 8.4 (p. 312). The constant is
 `C₅ C₄`, with `C₅(U, d, Λ)` of `exists_parH1Norm_sub_le_residual` and `C₄` of the
 statement of Lemma 8.4. -/
 theorem lemma_8_5_of_inputs (h3 : meyers_8_17_statement)

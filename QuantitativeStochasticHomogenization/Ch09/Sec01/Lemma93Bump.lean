@@ -9,11 +9,11 @@ import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
 /-!
 # Lemma 9.3 for `t` comparable to `r²`: a deterministic bump
 
-ROUTE DEVIATION (erratum L93-norm, approved by lc-coord2 2026-12-09T22:19Z). The proof of
-Lemma 9.3 (AKM.txt 21852-21858, 21940-21958) divides by the normalizer
+Departure from the printed proof (erratum L93-norm). The proof of
+Lemma 9.3 (pp. 353–354) divides by the normalizer
 `N = ∫ P̃_r(t, x', y) dx'` and shows
 `|N − 1| ⩽ C exp(−r²/(Ct))`; this keeps `N` away from `0` only for `t ⩽ c r²`, and the reindexing
-of `r` (AKM.txt 21712-21716) needs the estimates for `t` up to a fixed multiple of the
+of `r` (p. 350) needs the estimates for `t` up to a fixed multiple of the
 construction scale squared. For `t ∈ (c r², r²]` the repair takes the deterministic kernel
 `P_r(t, x, y) = φ(x − y)`, `φ` a fixed smooth bump of unit mass supported in `B_{r−1}`; (9.13) and
 (9.14) then follow from (E.7) and the slice bound (9.9), since `r^{-d} ⩽ C t^{-d/2}` and

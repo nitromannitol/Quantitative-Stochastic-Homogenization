@@ -128,7 +128,7 @@ theorem frobeniusNorm_sub_add_le_of_family (hd : 1 ≤ d) (a : CoefficientField 
     unfold cubeCorrectorConst
     positivity
   have hρ0 : 0 ≤ ((3 : ℝ) ^ n) ^ (-(μ / 3)) := Real.rpow_nonneg (by positivity) _
-  refine frobeniusNorm_sub_add_le_of_dualityDefect_le a (isOpen_triadicCube' n)
+  refine frobeniusNorm_sub_add_le_of_dualityDefect_le_convex a (isOpen_triadicCube' n)
     (isBounded_triadicCube n) (convex_triadicCube n) (triadicCube_nonempty n) D
     (mul_nonneg (Real.sqrt_nonneg _) hρ0) fun p hp => ?_
   have h := dualityDefect_triadicCube_le_of_family hd a F hμ hC₁ hB hn p
@@ -170,10 +170,10 @@ theorem frobeniusNorm_sub_homogenizedMatrix_add_le [NeZero d] {P : Measure (Coef
   have hΛ : 0 ≤ Λ := zero_le_one.trans hΛ1
   have hb := homogenizedMatrix_dot_bounds hP hΛ
   have hδ0 : 0 ≤ Real.sqrt ((1 / 2 : ℝ) * Λ + (1 / 2 : ℝ) * Λ ^ 2) := Real.sqrt_nonneg _
-  have h := frobeniusNorm_sub_add_le_of_dualityDefect_le a hUo hUb hUc hne
+  have h := frobeniusNorm_sub_add_le_of_dualityDefect_le_convex a hUo hUb hUc hne
     (homogenizedMatrix P) hδ0 fun p hp => by
       rw [Real.sq_sqrt (by positivity)]
-      exact dualityDefect_le_of_bounds a hUo hUb hUc hne (homogenizedMatrix_transpose hP hΛ)
+      exact dualityDefect_le_of_bounds_convex a hUo hUb hUc hne (homogenizedMatrix_transpose hP hΛ)
         (fun v => (hb v).1) (fun v => (hb v).2) hp
   refine h.trans (le_of_eq ?_)
   unfold structuralMatrixConst

@@ -5,12 +5,12 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.ApproximationInLaw
 # Theorem 5.32: test fields of nonzero mean, (5.144)-(5.145)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 5.5, the end of the proof of Theorem 5.32 (AKM 15125-15176). For `F ∈ C_c^∞(ℝᵈ; ℝᵈ)`
+Section 5.5, the end of the proof of Theorem 5.32 (pp. 240–241). For `F ∈ C_c^∞(ℝᵈ; ℝᵈ)`
 the book sets `F_m = F − Φ_m ∫ F` (5.144), which has mean zero and Gaussian tails, applies the
 zero-mean argument to `F_m`, and passes to the limit `m → ∞` by (5.145) and the approximation
 theorem [26, Thm 3.2] (`tendstoInDistribution_of_approx`).
 
-Filled gap (AKM 15134-15137, 'elementary to verify'): the arguments for `F_m = F − Φ_m∫F`,
+Filled gap (p. 240, 'elementary to verify'): the arguments for `F_m = F − Φ_m∫F`,
 verified by linearity: the compactly supported part by the `C_c^∞` chain, the heat-kernel part by
 Theorem 4.1-type bounds (`Theorem532HeatPart.lean`).
 
@@ -250,18 +250,18 @@ theorem integral_euclideanSq_sub_helmholtz_meanPart_le (hd0 : 0 < d) {a : Mat d}
 universe u
 
 /-- **Theorem 5.32, (5.137) jointly with (5.77)-(5.78), from Lemma 5.35**
-(`theorem_5_32_testFunctions` of `drafts/ch5-516-525-526-532-statements.lean:247`): for
+(`theorem_5_32_testFunctions`): for
 `F_j ∈ C_c^∞(ℝᵈ; ℝᵈ)` and `G_j = P_ā F_j`, the vector of the left sides of (5.77), (5.78) and
 (5.137) converges in law to `(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), -W(L_{e_j} G_j))`.
 
-Proof (AKM 15125-15176): with `F_{j,m} = F_j − Φ_{m+1} ∫ F_j` (5.144), which has mean zero and
+Proof (pp. 240–241): with `F_{j,m} = F_j − Φ_{m+1} ∫ F_j` (5.144), which has mean zero and
 Gaussian tails, the zero-mean argument
 (`theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35`, with the reduction (5.137) ⇐ (5.138)
 for `F_{j,m}` from `tendstoInMeasure_correctorFluctuation_sub_smoothed_meanPart`) gives the limit
 `Y_m` with `G_{j,m} = P_ā F_{j,m}`. As `m → ∞`, `Y_m → Y` in probability
 (`integral_euclideanSq_sub_helmholtz_meanPart_le`, `measure_le_abs_sub_isVectorWhiteNoise_le`),
 and (5.145) is `tendsto_limsup_measure_correctorFluctuation_meanPart`; [26, Thm 3.2]
-(`tendstoInDistribution_of_approx`) concludes. Filled gap (AKM 15134-15137, 'elementary to
+(`tendstoInDistribution_of_approx`) concludes. Filled gap (p. 240, 'elementary to
 verify'): the arguments for `F_m = F − Φ_m∫F`, verified by linearity: the compactly supported part
 by the `C_c^∞` chain, the heat-kernel part by Theorem 4.1-type bounds. -/
 theorem theorem_5_32_testFunctions_of_lemma_5_35 (hd : 2 ≤ d)

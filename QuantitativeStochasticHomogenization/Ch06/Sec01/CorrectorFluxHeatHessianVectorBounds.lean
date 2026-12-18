@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec04.FluxAverage
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxHeatTimeTail
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxStrongHeatHessian
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Vector bounds for the corrector flux heat Hessian
@@ -67,7 +68,7 @@ theorem exists_corrector_flux_heatHessian_vector_bounds (d : ℕ) (hd : 2 ≤ d)
   have hInt : ∀ᵐ a ∂P, ∀ i : Fin d, Integrable (fun y =>
       coordinateDerivative j (coordinateDerivative i (euclideanHeatKernel T)) (x - y) *
         representativeFlux φ a y k) :=
-    (ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ).mono fun a ha i =>
+    (ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ).mono fun a ha i =>
       (ha.moments k).integrable_heatHessian_mul (zero_lt_one.trans_le hT) i j
         (ha.measurable k) x
   refine ⟨hInt, ?_, ?_⟩

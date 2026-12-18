@@ -1,10 +1,11 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329Small
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329FlatDecay
+import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem326UniformCharts
 
 /-!
 # Lemma 3.29
 
-Armstrong–Kuusi–Mourrat, Lemma 3.29 (AKM 7489-7642). Below the chart scale the proof is done in
+Armstrong–Kuusi–Mourrat, Lemma 3.29 (pp. 109–111). Below the chart scale the proof is done in
 the flat coordinates of a chart ball `(Q, i, ψ)` at `0 ∈ ∂U` with `∇ψ(0) = 0`
 (`Lemma329Small`): Step 3 (`step3`) compares `ũ = u ∘ Ψ` on `E_{R/8}` with the solution `w̃` of
 the constant-coefficient problem (3.130), Step 4 (`flat_decay`) is the decay of the flat
@@ -17,7 +18,8 @@ excess of `w̃`, and the excesses of `u` and `ũ` are compared through `Ψ`.
   `|p| H s^{1+γ}` (3.124), `|p|` by the excess and the size of `ũ` (the slope of a linear
   function on a half ball), and the volumes of `O_s = Φ(B_s ∩ U)` by those of half balls
   (`E_{s/2} ⊆ O_s ⊆ E_{2s}`).
-* `upToFlat`: (3.119) for `R ≤ R₀` and `g(0) = 0`, `∇g(0) = 0`.
+* `upToFlat`: (3.119) for `R ≤ R₀` and `g(0) = 0`, `∇g(0) = 0`; `upToFlat_uniform`: `R₀` and `C`
+  from the chart numbers `(L, H, r, δ)` at `0` (`BoundaryChartDataAt`), before the domain.
 * `lemma_3_29`.
 -/
 
@@ -848,18 +850,18 @@ theorem gradient_bound {U : Set (Vec d)} {γ : ℝ≥0} (hγ0 : (0 : ℝ) < γ)
 
 /-- **(3.119) below the chart scale** for `g(0) = 0`, `∇g(0) = 0` (Steps 1-4 of the proof of
 Lemma 3.29, with Step 4 from `flat_decay`). The scales `θ ∈ (1/16, 1/8]` are covered by
-`regime3` (the excess at `θR` is at most a constant times the excess at `R`). -/
-theorem upToFlat (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {γ : ℝ≥0} (hγ0 : 0 < γ) {U : Set (Vec d)}
-    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
-    (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ R₀ C : ℝ, 0 < R₀ ∧ 0 ≤ C ∧ UpToFlat d Λ γ U R₀ C := by
-  have hUo : IsOpen U := hU.1
-  obtain ⟨H, ρ, ε, Q, i, ψ, hH0, hch, hD⟩ := exists_c1HolderChartBall_fderiv_eq_zero hU h0
-  have hρ : 0 < ρ := hch.1
-  obtain ⟨K, hK0, hS3⟩ := step3 hd hΛ hUo hUb h0 hch hH0 hD
+`regime3` (the excess at `θR` is at most a constant times the excess at `R`). Uniform form: `R₀`
+and `C` are chosen from the chart numbers `(L, H, r, δ)` at `0` before `U` (the chart with
+`∇ψ(0) = 0` of `exists_normalChart_uniform`, `K` of `step3_uniform`, the star-shaped radius of
+`exists_starShaped_ball_inter_uniform`, the Lipschitz chart `(L, δ)`). -/
+theorem upToFlat_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {γ : ℝ≥0} (hγ0 : 0 < γ)
+    {L Hc rc δU : ℝ} (hL : 0 ≤ L) (hHc : 0 ≤ Hc) (hrc : 0 < rc) (hδU : 0 < δU) :
+    ∃ R₀ C : ℝ, 0 < R₀ ∧ 0 ≤ C ∧ ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U →
+      (0 : Vec d) ∈ frontier U → BoundaryChartDataAt U γ L Hc rc δU → UpToFlat d Λ γ U R₀ C := by
+  obtain ⟨H, ρ, ε, hH0, hρ, -, hnormal⟩ := exists_normalChart_uniform d hγ0 hL hHc hrc
+  obtain ⟨K, hK0, hS3⟩ := step3_uniform (γ := γ) (ε := ε) hd hΛ hH0
   obtain ⟨Cf, hCf0, hflat⟩ := flat_decay hd hΛ
-  obtain ⟨δU, L, ν, hδU, hL, -, hcork, -⟩ := Lemma332.exists_chart_at_zero hU h0
-  obtain ⟨ρ₀, hρ₀, hstar⟩ := exists_starShaped_ball_inter hU h0
+  obtain ⟨ρ₀, hρ₀, hstar⟩ := exists_starShaped_ball_inter_uniform d hγ0 (L := L) hHc hrc
   have hκ := slopeConst_pos d
   have hγ0' : (0 : ℝ) < γ := by exact_mod_cast hγ0
   have hd0 : (0 : ℝ) < d := by exact_mod_cast (show 0 < d by omega)
@@ -899,7 +901,9 @@ theorem upToFlat (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {γ : ℝ≥0} (hγ0
   obtain ⟨kr, hkr⟩ : ∃ kr : ℝ, kr = Real.sqrt ((8 * 1 / (1 / 2)) ^ d * (2 * (L + 2)) ^ d) *
       (8 * 1 / (1 / 2)) ^ 2 := ⟨_, rfl⟩
   have hkr0 : 0 ≤ kr := by rw [hkr]; positivity
-  refine ⟨R₀, Cs + kr + 1, hR₀0, by positivity, ?_⟩
+  refine ⟨R₀, Cs + kr + 1, hR₀0, by positivity, fun U hUo hUb h0 ⟨hC1, hLip⟩ => ?_⟩
+  obtain ⟨Q, i, ψ, hch, hD⟩ := hnormal U hUo h0 hC1
+  obtain ⟨ν, -, hcork, -⟩ := exists_chart_at_zero_of_lipschitzChartAt hUo h0 hL hδU hLip
   intro A hAs hA R hR hRR₀ g hg hg00 hg0 u G hu hdiv hbc θ hθ hθ8
   obtain ⟨hRρ, hR1, hRr, hRρ₀, hRδ⟩ := radius_bounds hRR₀ hR₀
   have hRγ0 : 0 ≤ R ^ (γ : ℝ) := Real.rpow_nonneg hR.le _
@@ -920,14 +924,25 @@ theorem upToFlat (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {γ : ℝ≥0} (hγ0
     rw [hhdef]; exact (ENNReal.ofReal_toReal hHs).symm
   have hh : 0 ≤ h := hhdef ▸ ENNReal.toReal_nonneg
   have hgM := gradient_bound hγ0' h0 hR hg hg0 hh hHs'.le
-  obtain ⟨p, hp, hpstar⟩ := hstar (3 * R / 4) (by positivity) hRρ₀
+  obtain ⟨p, hp, hpstar⟩ := hstar U hUo h0 hC1 (3 * R / 4) (by positivity) hRρ₀
   obtain ⟨hAbs, hAbB⟩ := homogenizedMatrixBounds_conj hch hAs hA
   exact upToFlat_tail hch hH0 hUo hUb h0 hD hL hcork hR hRρ hR1 hHR hb hRδ hθ hθ8 hg hg00 hg0 hh
     hHs' hgM hu hK0 hCf0 hCs hkr
-    (hS3 A hAs hA R hR hRρ hR1 hHR hδR p hp hpstar g hg hg00 hg0 h hh hgM u G hu hdiv hbc)
+    (hS3 hUo hUb h0 hch hD A hAs hA R hR hRρ hR1 hHR hδR p hp hpstar g hg hg00 hg0 h hh hgM u G hu
+      hdiv hbc)
     (hflat (Q * A * Qᵀ) hAbs hAbB i (R / 8) (by positivity))
 
-/-- **Lemma 3.29** (AKM 7489-7642). -/
+/-- **(3.119) below the chart scale** for `g(0) = 0`, `∇g(0) = 0` (`upToFlat_uniform` with the chart
+numbers of `U` at `0`). -/
+theorem upToFlat (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {γ : ℝ≥0} (hγ0 : 0 < γ) {U : Set (Vec d)}
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
+    (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ R₀ C : ℝ, 0 < R₀ ∧ 0 ≤ C ∧ UpToFlat d Λ γ U R₀ C := by
+  obtain ⟨L, H, r, δ, hL, hH, hr, hδ, hch⟩ := exists_boundaryChartDataAt_zero hU h0
+  obtain ⟨R₀, C, hR₀, hC, h⟩ := upToFlat_uniform hd hΛ hγ0 hL hH hr hδ
+  exact ⟨R₀, C, hR₀, hC, h U hU.1 hUb h0 hch⟩
+
+/-- **Lemma 3.29** (pp. 109–111). -/
 theorem lemma_3_29 : lemma_3_29_statement := by
   intro d Λ γ U hd hΛ hγ0 _hγ1 hU hUb h0
   obtain ⟨R₀, C₀, hR₀, hC₀, h⟩ := upToFlat hd hΛ hγ0 hU hUb h0

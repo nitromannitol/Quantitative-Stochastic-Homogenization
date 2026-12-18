@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppD.LiftingDualKernel
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: uniform bounds for the tests
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 6 of the route (second half).
+Part of a filled gap, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496).
 `T` is the dual operator `gagliardoDual β q`, `p = q/(q-1)` and `σ = 1 - β`.
 
 * `‖K ∗ TH‖_{L^p} ≤ c C ‖H‖_{L^p(ℝ^d × ℝ^d)}` when `‖K(· + y) - K‖_{L¹} ≤ C min(1, |y|^θ)`,

@@ -70,8 +70,8 @@ theorem negativeSobolevOneNorm_two_zero_le {U : Set (Vec d)} (hU0 : volume U ≠
   have h := negativeSobolevOneNorm_zero_le hU0 one_lt_two (H := F) (by rw [h2]; exact hF)
   rwa [h2] at h
 
-/-- ROUTE DEVIATION (erratum E-C.1-q, approved 2026-12-10): the print applies Lemma C.4 with
-`q = 2_* = 2d/(d+2)` (AKM 28969-28970), which is `1` for `d = 2`, outside the range `(1, 2)` of
+/-- Departure from the printed proof (erratum E-C.1-q): the print applies Lemma C.4 with
+`q = 2_* = 2d/(d+2)` (p. 479), which is `1` for `d = 2`, outside the range `(1, 2)` of
 the lemma; `q = max(2_*, 3/2)` is used, and (C.7) at `q` follows from (C.6) at `2_*` by Hölder's
 inequality.
 

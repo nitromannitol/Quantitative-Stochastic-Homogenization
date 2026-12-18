@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.WeakGradientSub
 /-!
 # Polynomial corrections in `W^{k,p}(U)` (for Theorem B.9 with every `k`)
 
-Tools for the proof of Theorem B.9 for every `k` (AKM 28419-28427; no proof printed, "They can be
-found in [96]", 28266):
+Tools for the proof of Theorem B.9 for every `k` (p. 468; no proof printed, "They can be
+found in [96]", p. 465):
 - `listPderiv l Q`: the formal derivative `∂_{l₁} ⋯ ∂_{l_m} Q` of a polynomial, with
   `listDerivative l (x ↦ Q(x)) = (x ↦ (listPderiv l Q)(x))` (`listDerivative_eval`).
 - `topPolynomial k c`: a polynomial of degree `≤ k` whose derivatives `∂^l`, `|l| = k`, are the

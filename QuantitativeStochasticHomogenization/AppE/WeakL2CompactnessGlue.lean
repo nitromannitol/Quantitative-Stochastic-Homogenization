@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppE.WeakGradientLimit
 /-!
 # The glued weak limit of the gradients (part 2 of the proof of `weakL2Compactness_statement`)
 
-Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
-30672–30676: "u_δ → u weakly in H¹par((ε², ∞) × Rd)").
+Library filled gap (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (pp. 507–509:
+"u_δ → u weakly in H¹par((ε², ∞) × Rd)").
 
 * `WeakL2Glue.IsSpaceGradOn u G O`: `G` is the spatial weak gradient of `u` in the open set
   `O ⊆ ℝ^d × ℝ` (smooth tests with compact support in `O`, integrals over `ℝ^d × ℝ`).
@@ -47,7 +47,7 @@ theorem setIntegral_eq_of_tsupport {S : Set (Vec d × ℝ)} {ζ F : Vec d × ℝ
     (hS : tsupport ζ ⊆ S) (hF : ∀ z ∉ tsupport ζ, F z = 0) : ∫ z in S, F z = ∫ z, F z :=
   setIntegral_eq_integral_of_forall_compl_eq_zero fun z hz => hF z fun h => hz (hS h)
 
-/-- **Uniqueness of the spatial weak gradient.** Filled gap for AKM.txt 30672–30676: two fields
+/-- **Uniqueness of the spatial weak gradient.** Filled gap for p. 508: two fields
 `G`, `G'`, integrable on the open set `O`, which are both spatial weak gradients of `u` in `O`,
 agree a.e. in `O`. -/
 theorem ae_eq_of_isSpaceGradOn {u : Vec d × ℝ → ℝ} {G G' : Vec d × ℝ → Vec d}
@@ -122,7 +122,7 @@ theorem memLp_of_grad_eq {R t₀ t₁ : ℝ} (v : PDE.ParH1Function (ball (0 : V
   (MemLp.of_eval v.gradMemL2).ae_eq
     ((ae_restrict_iff' (measurableSet_cyl R t₀ t₁)).2 (Eventually.of_forall hv))
 
-/-- **Weak limits on a cylinder along subsequences.** Filled gap for AKM.txt 30672–30676: on
+/-- **Weak limits on a cylinder along subsequences.** Filled gap for p. 508: on
 `C = B_R × [t₀, t₁]` (`0 < t₀`), every subsequence `Dw ∘ σ` has a further subsequence converging
 weakly in `L²(C)` to some `G ∈ L²(C)` which is the spatial weak gradient of `u` in
 `B_R × (t₀, t₁)`. -/
@@ -196,7 +196,7 @@ theorem mem_openCyl_cylIndex {z : Vec d × ℝ} (hz : 0 < z.2) : z ∈ openCyl d
 theorem isOpen_openCyl (n : ℕ) : IsOpen (openCyl d n) :=
   (isOpen_ball 0 _).prod isOpen_Ioo
 
-/-- **The glued gradient.** Filled gap for AKM.txt 30672–30676: there is one `Du` such that on
+/-- **The glued gradient.** Filled gap for p. 508: there is one `Du` such that on
 every cylinder `C = B_R × [t₀, t₁]` (`0 < t₀ < t₁`), `Du ∈ L²(C)`, `Du` is the spatial weak
 gradient of `u` in `B_R × (t₀, t₁)`, and every subsequence of `Dw` has a further subsequence
 converging weakly in `L²(C)` to `Du`. Construction: weak limits `G_n` on the cylinders

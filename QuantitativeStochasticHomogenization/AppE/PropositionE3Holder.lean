@@ -1,17 +1,17 @@
 import QuantitativeStochasticHomogenization.AppE.Statements
 
 /-!
-# Proposition E.3, card E3-6: parabolic Hölder continuity from oscillation decay
+# Proposition E.3: parabolic Hölder continuity from oscillation decay
 
-FILL (library; the proof of Proposition E.3, AKM.txt 30286-30300, is "based on the parabolic
-De Giorgi–Nash–Moser theory", without details). This file is the abstract iteration of the plan
-(ref e3plan, step 5): no equation is used. For a measurable `Ω ⊆ ℝ^d × ℝ`, functions `u, ψ`, and
+Library filled gap (the proof of Proposition E.3, pp. 501–502, is "based on the parabolic
+De Giorgi–Nash–Moser theory", without details). This file is the abstract iteration:
+no equation is used. For a measurable `Ω ⊆ ℝ^d × ℝ`, functions `u, ψ`, and
 `θ ∈ (0, 1)`, assume the oscillation decay on the cylinders `Q_ρ(z) ∩ Ω`,
 `Q_ρ(z) = B_ρ(x) × (t - ρ², t)` (`backwardCylinder`), for every center `z = (x, t)` with
 `t ≤ t₀` and `ρ ≤ r/4`:
 `essOsc (Q_{ρ/8}(z) ∩ Ω) u ≤ (1 - θ) essOsc (Q_ρ(z) ∩ Ω) u + osc_{Q_ρ(z) ∩ Ω} ψ`.
-(The ratio `1/8` is the one given by the weak Harnack inequality near the lateral boundary, card
-E3-5, AppE/PropositionE3Oscillation.lean.) Then, with `γ = log(1 - θ) / (2 log(1/8))`
+(The ratio `1/8` is the one given by the weak Harnack inequality near the lateral boundary,
+AppE/PropositionE3Oscillation.lean.) Then, with `γ = log(1 - θ) / (2 log(1/8))`
 (`decayExponent`, so `(1/8)^{2γ} = 1 - θ`) and `α = γ ∧ β`,
 `r^α [u]_{C^{0,α}_par(Q_r(x₀, t₀) ∩ Ω)}`
 `≤ C(θ) (‖u‖_{L^∞(Q_{3r/2} ∩ Ω)} + r^β [ψ]_{C^{0,β}_par(Q_{3r/2} ∩ Ω)})`
@@ -461,8 +461,8 @@ theorem parEssOsc_le_of_decay {θ β : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hβ
   refine hit.trans (mul_le_mul' le_rfl (add_le_add ?_ le_rfl))
   exact parEssOsc_mono (hsub 0) u
 
-/-- **Parabolic Hölder continuity from oscillation decay** (Proposition E.3, card E3-6; library
-FILL for the De Giorgi–Nash–Moser step of AKM.txt 30298-30300): for `θ ∈ (0, 1)` there is `C(θ)`
+/-- **Parabolic Hölder continuity from oscillation decay** (Proposition E.3; library
+filled gap for the De Giorgi–Nash–Moser step of p. 502): for `θ ∈ (0, 1)` there is `C(θ)`
 such that, for `β ∈ (0, 1]`, a measurable `Ω`, functions `u, ψ` and `r > 0`, the decay
 `essOsc (Q_{ρ/8}(z) ∩ Ω) u ≤ (1 - θ) essOsc (Q_ρ(z) ∩ Ω) u + osc_{Q_ρ(z) ∩ Ω} ψ` for all `z`
 with `z_t ≤ t₀` and `ρ ≤ r/4` gives, with `α = γ ∧ β`, `γ = decayExponent θ`,

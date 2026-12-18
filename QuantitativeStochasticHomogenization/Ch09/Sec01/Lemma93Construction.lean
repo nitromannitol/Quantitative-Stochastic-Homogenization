@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppE.Statements
 /-!
 # Lemma 9.3, Step 3: the construction of `P̃_r`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 3 (AKM.txt 21848-21858): "We now define
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 3 (p. 353): "We now define
 `P̃_r(t, x, y) := ∑_{z ∈ rℤ^d} ψ(x − z) ζ(y − z) P_{z,6r}(t, x, y)`. [...] It is easy to check from
 the construction that `P_r(t, x, y)` is `F(x + 15r□₀)`-measurable".
 
@@ -76,8 +76,8 @@ theorem localizationBox_subset_ball {r : ℝ} (hr : 0 < r) {x : Vec d} {k : Latt
     _ < 9 * (d + 1) * r := by nlinarith
 
 /-- **`P̃_r(t, x, y)` is `F(B_{9(d+1)r}(x))`-measurable**, jointly in `(a, y)` (in place of the
-book's `F(x + 15r□₀)`, AKM.txt 21857-21858: the library's σ-algebras are indexed by balls, so a
-ball `B_{9(d+1)r}(x) ⊇ x + 12r□₀` windows; the reindexing of `r`, 21712-21716, absorbs the factor
+book's `F(x + 15r□₀)`, p. 353: the library's σ-algebras are indexed by balls, so a
+ball `B_{9(d+1)r}(x) ⊇ x + 12r□₀` windows; the reindexing of `r` (p. 350) absorbs the factor
 `9(d+1)`). -/
 theorem measurable_preLocalizedGreen (hΛ : 1 ≤ Λ)
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -97,7 +97,7 @@ theorem measurable_preLocalizedGreen (hΛ : 1 ≤ Λ)
       (localizationBox_subset_ball hr hk) hG t x)
 
 /-- **`P̃_r(t, x, ·)` is supported in `x + 12r□₀`** (inside the book's `x + 15r□₀`,
-AKM.txt 21857-21858):
+p. 353):
 `ψ(x − z) ≠ 0` forces `|x_i − z_i| < 3r/4` and `ζ(y − z) ≠ 0` forces `|y_i − z_i| < 5r`. -/
 theorem preLocalizedGreen_eq_zero (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
     {r : ℝ} (hr : 0 < r) (a : CoefficientField d Λ) (t : ℝ) {x y : Vec d}
@@ -121,11 +121,11 @@ theorem preLocalizedGreen_eq_zero (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ �
       linarith
     rw [latticeCutoff_eq_zero hr h2, mul_zero, zero_mul]
 
-/-- **The localized Green function `P_r`**, AKM.txt 21852-21855: `P̃_r` normalized in `x` to unit
+/-- **The localized Green function `P_r`**, p. 353: `P̃_r` normalized in `x` to unit
 mass,
 `P_r(t, x, y) = (∫ P̃_r(t, x', y) dx')⁻¹ P̃_r(t, x, y)`.
 
-ROUTE DEVIATION (erratum L93-norm): the division by `N` is used only for `t ⩽ c(d, Λ) r²`, where
+Departure from the printed proof (erratum L93-norm): the division by `N` is used only for `t ⩽ c(d, Λ) r²`, where
 `|N − 1| ⩽ 1/2` by `abs_integral_preLocalizedGreen_sub_one_le`; for larger `t` (up to the
 reindexed range) `P_r` is replaced by the deterministic kernel `φ_R(x − y)` (`bumpKernel`). -/
 def localizedGreen (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ)
@@ -160,7 +160,7 @@ theorem abs_sub_lt_of_latticePartition_ne_zero {r : ℝ} (hr : 0 < r) {x : Vec d
   by_contra h
   exact hk (latticePartition_eq_zero hr (not_lt.1 h))
 
-/-- **(9.18), pointwise part** (AKM.txt 21860-21866): from (E.7) for `P` and (9.15) for each
+/-- **(9.18), pointwise part** (p. 353): from (E.7) for `P` and (9.15) for each
 `P_{z,6r}` with `ψ(x − z) ≠ 0`,
 `|P(t, x, y) − P̃_r(t, x, y)| ⩽ C t^{-d/2} exp(−(r² + |x − y|²)/(Ct))`.
 Since `∑_z ψ(x − z) = 1`, `P − P̃_r = ∑_z ψ(x − z)((1 − ζ(y − z)) P + ζ(y − z)(P − P_{z,6r}))`; the
@@ -293,11 +293,11 @@ theorem integral_green_fst {a : CoefficientField d Λ} {P : ℝ → Vec d → Ve
     funext x'; rw [abs_of_nonneg (hP.nonneg t ht x' y)]
   rw [this, h, ENNReal.toReal_one]
 
-/-- **The normalizer is close to one** (AKM.txt 21945-21958): if `|P − P̃_r| ⩽ B t^{-d/2}
+/-- **The normalizer is close to one** (p. 354): if `|P − P̃_r| ⩽ B t^{-d/2}
 exp(−(r² + |x' − y|²)/(Mt))` for every `x'`, then
 `|∫ P̃_r(t, x', y) dx' − 1| ⩽ B (πM)^{d/2} exp(−r²/(Mt))`.
 
-ROUTE DEVIATION (erratum L93-norm): this keeps `N` in `[1/2, 3/2]` only for `t ⩽ c(d, Λ) r²`; the
+Departure from the printed proof (erratum L93-norm): this keeps `N` in `[1/2, 3/2]` only for `t ⩽ c(d, Λ) r²`; the
 proof uses the division by `N` there and the deterministic kernel `φ_R(x − y)` for larger `t`. -/
 theorem abs_integral_preLocalizedGreen_sub_one_le (hΛ : 1 ≤ Λ)
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ) (r : ℝ) (a : CoefficientField d Λ)
@@ -353,7 +353,7 @@ theorem abs_integral_preLocalizedGreen_sub_one_le (hΛ : 1 ≤ Λ)
                 (t ^ (-(d : ℝ) / 2) * t ^ ((d : ℝ) / 2)) := by ring
           _ = _ := by rw [htt, mul_one]
 
-/-- **(9.20), the normalization step** (AKM.txt 21900-21906): when the normalizer
+/-- **(9.20), the normalization step** (p. 354): when the normalizer
 `N = ∫ P̃_r(t, x', y) dx'` satisfies `|N − 1| ⩽ 1/2`,
 `|P̃_r(t, x, y) − P_r(t, x, y)| ⩽ 2 |N − 1| |P̃_r(t, x, y)|`. -/
 theorem abs_preLocalizedGreen_sub_localizedGreen_le (hΛ : 1 ≤ Λ)

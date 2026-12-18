@@ -14,18 +14,18 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianCorrectorBounds
 /-!
 # Lemma 9.9, Step 2: the cover and the pairing against `∇P̄(s, x − ·)`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 2 ((9.43), AKM.txt 22563-22566), with the fill
-(F2) of erratum L99-step2 and its refinement (ruling L99-F2far, lc-chk2, confirmed by lc-coord2).
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 2 ((9.43), pp. 364–365), with the fill
+(F2) of erratum L99-step2 and its refinement for the far region.
 
-ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
-(F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
+(F2) far region corrected: (F1) does not control X_σ(z′), so ∇φ_k and the
 corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
 centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
 
 * `lintegral_lintegral_ball_eq`: the cover by all balls `B_ρ(z′)` (Fubini; overlap exactly one), the
 form
-  of (F2)'s "cover with bounded overlap" confirmed in ruling L99-F2far;
+  of (F2)'s "cover with bounded overlap";
 * `lintegral_mul_le_of_ball`: the `L¹`–sup pairing on each ball of the cover;
 * `gaussianDecay_add_le`: the ball shift of the Gaussian, `|w|² ⩽ (1+η)|w+u|² + (1+η⁻¹)|u|²`;
 * `lintegral_pairing_le`: with `ρ = √t/8` and `t ⩽ s` (L99-ts), an `L̲²` bound `A G_{α₁}(t, z′ − y)`
@@ -34,17 +34,14 @@ on every
   convolution `lintegral_heatKernel_mul_gaussianDecay`);
 * `lintegral_near_le`: the near balls, (8.71) at `r = √t/2` restricted to `B_{√t/8}(z′)` (not (8.71)
 at
-  `r = √t/8`), as ruling L99-F2far requires;
+  `r = √t/8`);
 * `euclideanNorm_greenTwoScaleExpansionGrad_le`, `exists_far_gradH_le`: `∇ₓH` on the far balls
-  `B_{√t/8}(z′) ⊆ B_R(y)`, `R ⩾ √t ⩾ X_σ(y)`, by (3.86) and Lemma 3.17 at the centre `y` (ruling
-  L99-F2far);
+  `B_{√t/8}(z′) ⊆ B_R(y)`, `R ⩾ √t ⩾ X_σ(y)`, by (3.86) and Lemma 3.17 at the centre `y`;
 * `exists_one_add_pow_mul_exp_le`, `exists_exp_neg_le_rpow_l99s`: the polynomial factors absorbed by
   the Gaussian and the far gain `e^{−ct} ⩽ C t^{−p}`, as printed in (F2);
-* `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7) (ruling
-L99-F2far);
+* `exists_far_gradP_le`: `∇P` on the far balls by Lemma 8.2 at the time slice and (E.7);
 * `exists_far_ball_le`: the far balls `|z′ − y| > R₀`, far threshold `K ⩾ 1/2` (`R₀ ⩾ √t/2`, so
-  `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`; condition of lc-coord2 in ruling
-  L99-F2far): `∇P` and `∇ₓH` combined, the polynomial factors absorbed and the far gain;
+  `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`): `∇P` and `∇ₓH` combined, the polynomial factors absorbed and the far gain;
 * `abs_integral_le_of_ball`: the pairing against `∇P̄(s, x − ·)`;
 * `exists_step2_bound`: Step 2, `|∫ (a − ā)(∇ₓP − ∇ₓH)(t, ·, y) · ∇P̄(s, x − ·)|` bounded by the
 right side of
@@ -92,7 +89,7 @@ theorem lintegral_lintegral_ball_eq {ρ : ℝ} (hρ : 0 < ρ) {h : Vec d → ℝ
   rw [lintegral_indicator (measurableSet_ball' z ρ), setLIntegral_const, E8.volume_ball_center z hρ,
     mul_comm]
 
-/-- **The `L¹`–sup pairing on the cover** (the near and far regions of (F2), ruling L99-F2far):
+/-- **The `L¹`–sup pairing on the cover** (the near and far regions of (F2)):
 if `∫_{B_ρ(z')} F² ⩽ |B_ρ| M(z')²` and `g ⩽ N(z')` on `B_ρ(z')` for every centre `z'`, then
 `∫ F g ⩽ ∫ M N`. -/
 theorem lintegral_mul_le_of_ball {ρ : ℝ} (hρ : 0 < ρ) {F g M N : Vec d → ℝ} (hF : Measurable F) (hF0
@@ -174,7 +171,7 @@ theorem gaussianDecay_add_le {γ τ η : ℝ} (hγ : 0 ≤ γ) (hτ : 0 < τ) (h
     div_nonneg (mul_nonneg hγ (by linarith)) (by positivity)
   linarith
 
-/-- **The pairing against `∇P̄(s, x − ·)` on the cover** (Step 2, (F2) with ruling L99-F2far, fixed
+/-- **The pairing against `∇P̄(s, x − ·)` on the cover** (Step 2, (F2), fixed
 radius `ρ = √t/8`): if on every ball `B_ρ(z')` the `L̲²` norm of `F` is at most
 `A G_{α₁}(t, z' − y)` and `g ⩽ B G_{(1+η)α₁}(s, x − ·)`, then for `t ⩽ s`,
 `∫ F g ⩽ A B e^{(1+η)α₁/(256η)} (4π/α₁)^{d/2} G_{α₁}(t + s, y − x)`. -/
@@ -242,7 +239,7 @@ theorem lintegral_pairing_le {t s α₁ η A B : ℝ} (ht : 0 < t) (hts : t ≤ 
     lintegral_heatKernel_mul_gaussianDecay hα₁ ht hs x y,
     ← ENNReal.ofReal_mul (mul_nonneg (mul_nonneg (mul_nonneg hA hB) hE0) hK0)]
 
-/-- **`∇P` on the far balls** ((F2) far region, ruling L99-F2far: "∇P by Lemma 8.2 + (E.7)"):
+/-- **`∇P` on the far balls** ((F2) far region: "∇P by Lemma 8.2 + (E.7)"):
 Lemma 8.2 at the time slice (`exists_lintegral_ball_slice_le_of_osc`) on `B_{√t/8}(z′)`, with the
 sup of `|P|` on `B_{√t/2}(z′) × [3t/4, t]` from the Aronson bound (E.7)
 (`Lemma918Bridges.green_gaussian_bound`) and the ball shift; written for `∇_yP(t, y, ·)`, which is
@@ -349,7 +346,7 @@ theorem volume_ball_four_mul {ρ : ℝ} (hρ : 0 < ρ) :
     ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity), mul_pow]
   ring
 
-/-- **The near balls** ((F2) near region, ruling L99-F2far): (8.71) at `r = √t/2` restricted to
+/-- **The near balls** ((F2) near region): (8.71) at `r = √t/2` restricted to
 `B_{√t/8}(z′) ⊆ B_{√t/2}(z′)`, at the cost `4^{d/2}` in `L̲²`. -/
 theorem lintegral_near_le {t m : ℝ} (ht : 0 < t) (hm0 : 0 ≤ m) {f : Vec d → Vec d} (z' : Vec d)
     (hf : ∀ i, MemLp (fun z => f z i) 2 (volume.restrict (ball z' (Real.sqrt t / 2))))
@@ -458,7 +455,7 @@ theorem volume_ball_scale {ρ R : ℝ} (hρ : 0 < ρ) (hR : 0 < R) :
     ENNReal.toReal_ofReal (by positivity), div_pow]
   field_simp
 
-/-- **`∇ₓH` on the far balls** ((F2) far region, ruling L99-F2far): for `B_{√t/8}(z′) ⊆ B_R(y)` with
+/-- **`∇ₓH` on the far balls** ((F2) far region): for `B_{√t/8}(z′) ⊆ B_R(y)` with
 `R ⩾ √t ⩾ X`, `∇φ_k` by (3.86) at the centre `y` (Caccioppoli,
 `corrector_grad_bound_of_correctorL2`) and the increment `φ_k − (φ_k ∗ Φ(t))(y)` by Lemma 3.17 at
 `y` (`exists_ballAverage_sq_sub_le_l99`), with the pointwise bound of `∇ₓH` and the ball shift. -/
@@ -795,7 +792,7 @@ theorem euclideanNorm_sub_mulVec_le_l99s {Λ : ℝ} (hΛ : 0 ≤ Λ) (a : Coeffi
   rw [euclideanNorm_smul, abs_neg, abs_one, one_mul]
   linarith
 
-/-- **The pairing of Step 2** ((F2), ruling L99-F2far): an `L̲²` bound `A G_{α₁}(t, z′ − y)` of `f`
+/-- **The pairing of Step 2** ((F2)): an `L̲²` bound `A G_{α₁}(t, z′ − y)` of `f`
 on every ball `B_{√t/8}(z′)` of the cover and `|∇P̄(s, x − ·)| ⩽ B G_{(1+η)α₁}(s, x − ·)` give
 `|∫ (a − ā) f · ∇P̄(s, x − ·)| ⩽ 2Λ A B e^{(1+η)α₁/(256η)} (4π/α₁)^{d/2} G_{α₁}(t + s, y − x)`. -/
 theorem abs_integral_le_of_ball {Λ : ℝ} (hΛ : 0 ≤ Λ) (a : CoefficientField d Λ) {ā : Mat d}
@@ -982,7 +979,7 @@ theorem lintegral_sq_sub_le {s : Set (Vec d)} {D H : Vec d → Vec d} (hD : Meas
         congr 1
         ring
 
-/-- **The far balls** ((F2) far region, ruling L99-F2far; far threshold `K ⩾ 1/2`): for
+/-- **The far balls** ((F2) far region; far threshold `K ⩾ 1/2`): for
 `|z′ − y| > R₀ ⩾ √t/2` (so `B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y)` and `2|z′ − y| ⩾ √t ⩾ X_σ(y)`), the
 bounds of `∇_yP(t, y, ·)` (`exists_far_gradP_le`, Lemma 8.2 + (E.7)) and of `∇ₓH(t, ·, y)`
 (`exists_far_gradH_le`, (3.86) and Lemma 3.17 at the centre `y`), the polynomial factors absorbed by
@@ -1156,18 +1153,18 @@ theorem exists_far_ball_le (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : pro
 /-- **Step 2 of Lemma 9.9** ((9.43) read as the right side of (9.40), erratum L99-step2;
 deterministic, for one field `a`).
 
-ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
-(F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
+(F2) far region corrected: (F1) does not control X_σ(z′), so ∇φ_k and the
 corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
 centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
-Far threshold `K ⩾ 1/2` (condition of lc-coord2, ruling L99-F2far): the far balls are
+Far threshold `K ⩾ 1/2`: the far balls are
 `|z′ − y| > R₀ ⩾ √t/2`.
 
  The cover by the balls `B_{√t/8}(z′)` (fill (F2)): near balls `|z′ − y| ⩽ R₀` by (8.71) at
 `r = √t/2` restricted to `B_{√t/8}(z′)` (hypothesis `hnear`, from Theorem 8.20 with the reach
 envelope (F1)); far balls `|z′ − y| > R₀` by `exists_far_ball_le`, with the far threshold `K ⩾ 1/2`,
-i.e. `R₀ ⩾ √t/2` (ruling L99-F2far, condition of lc-coord2), and `κt² ⩽ 4R₀²` for the far gain; then
+i.e. `R₀ ⩾ √t/2`, and `κt² ⩽ 4R₀²` for the far gain; then
 the pairing `abs_integral_le_of_ball` against `|∇P̄(s, x − ·)| ⩽ C s^{−1/2} G_{(1+η)α₁}(s, x − ·)`
 and `t ⩽ s`. -/
 theorem exists_step2_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositionE1_statement d Λ)

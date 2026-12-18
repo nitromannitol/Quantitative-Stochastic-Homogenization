@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Majorant
 /-!
 # Proposition 5.21: the cell majorants `X(z)` and the majorant on `B̄₈` on one probability space
 
-Armstrong–Kuusi–Mourrat, proof of Proposition 5.21. Step 1 (AKM 13396-13399) uses a random
+Armstrong–Kuusi–Mourrat, proof of Proposition 5.21. Step 1 (p. 212) uses a random
 variable `X ≤ O₂(C)` "by Proposition 5.14" with `|W(g)| ≤ X ‖g‖` for the tests supported near the
-origin; Step 2 (AKM 13438-13445) uses, for every `z ∈ ℤ^d`,
+origin; Step 2 (p. 213) uses, for every `z ∈ ℤ^d`,
 
   `X(z) := sup {W(f) : ‖f‖_{W^{d,1}} ≤ 1 and supp f ⊆ supp θ(· − z)}`,  `X(z) ≤ O₂(C)`,
 
@@ -330,8 +330,8 @@ theorem exists_vecWhiteNoise_cell_majorants (hd : 0 < d) {R : ℝ} (hR : 0 ≤ R
 
 /-! ## The majorants of Steps 1 and 2 on one probability space -/
 
-/-- **The majorants `X` of (5.54) and `X(z)` of (5.55) on one probability space** (AKM 13396-13399
-and 13438-13445, both "by Proposition 5.14"). A joint law `P` of a vector white noise `W` of
+/-- **The majorants `X` of (5.54) and `X(z)` of (5.55) on one probability space** (pp. 212–213,
+both "by Proposition 5.14"). A joint law `P` of a vector white noise `W` of
 covariance `Q` and of a family `X(β, z)` such that, for every `θ > C(β)|Q|^{1/2}`,
 `X(β, z) ≤ O₂(θ)`, and, for each `β > d/2`, almost surely:
 * `|W(g)| ≤ X(β, 0) ‖g‖_{W^{β,1}}` for every vector test `g` supported in the closed Euclidean

@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.Front.Notation
 # The smooth maximum of the construction of `Ũ` (proof of Lemma 7.15)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 7.2, proof of Lemma 7.15: the choice of the auxiliary set `Ũ` (AKM 18109-18113), which the
+Section 7.2, proof of Lemma 7.15: the choice of the auxiliary set `Ũ` (p. 291), which the
 book asserts without proof. This module is the generic part of the step "the smooth maximum and `Ũ`"
-of the construction of `Ũ` (plan `plans/qsh-7-15-utilde.md`, §2.5, row U6).
+of the construction of `Ũ`.
 
-Filled gap (AKM 18109-18113; plan qsh-7-15-utilde §2.5, ruling lc-coord 8 Dec): the print selects
+Filled gap (p. 291): the print selects
 `Ũ` without construction.
 
 * **The smooth absolute value** `m = |·| ∗ φ`, with `φ` an even normalized bump supported in
@@ -41,7 +41,7 @@ namespace QSH
 
 /-! ## The smooth absolute value -/
 
-/-- **A smooth absolute value at scale `η`** (plan §2.5): `m` is `C^∞`, `|t| ≤ m(t) ≤ |t| + η/2`,
+/-- **A smooth absolute value at scale `η`**: `m` is `C^∞`, `|t| ≤ m(t) ≤ |t| + η/2`,
 `m(t) = |t|` for `|t| ≥ η/2`, and `m` is `1`-Lipschitz. -/
 structure IsSmoothAbs (η : ℝ) (m : ℝ → ℝ) : Prop where
   contDiff : ContDiff ℝ ∞ m
@@ -218,7 +218,7 @@ end IsSmoothAbs
 
 /-! ## The smooth maximum -/
 
-/-- **The smooth maximum** `smax_η(a, b) = (a + b + m(a - b))/2` (plan §2.5). -/
+/-- **The smooth maximum** `smax_η(a, b) = (a + b + m(a - b))/2`. -/
 def smoothMax (m : ℝ → ℝ) (a b : ℝ) : ℝ := (a + b + m (a - b)) / 2
 
 /-- **The weight of the gradient formula**: `λ = (1 + m'(a - b))/2`, so that
@@ -295,7 +295,7 @@ theorem smoothMaxWeight_eq_zero {a b : ℝ} (h : a - b < -(η / 2)) :
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- **The gradient formula** (plan §2.5): `D smax_η(f, g) = λ Df + (1 - λ) Dg`,
+/-- **The gradient formula**: `D smax_η(f, g) = λ Df + (1 - λ) Dg`,
 `λ = (1 + m'(f - g))/2`. -/
 theorem hasFDerivAt_smoothMax {f g : E → ℝ} {f' g' : E →L[ℝ] ℝ} {x : E}
     (hf : HasFDerivAt f f' x) (hg : HasFDerivAt g g' x) :
@@ -429,7 +429,7 @@ theorem euclideanSq_convexComb {d : ℕ} (a b : Vec d) (w : ℝ) :
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-/-- **The lower bound of (iii)** (plan §2.5): for `|a|, |b| ≥ m₀ ≥ 0`, `a · b ≥ -(1 - θ)|a||b|`,
+/-- **The lower bound of (iii)**: for `|a|, |b| ≥ m₀ ≥ 0`, `a · b ≥ -(1 - θ)|a||b|`,
 `θ ∈ [0, 1]` and `λ ∈ [0, 1]`, `|λ a + (1 - λ) b|² ≥ θ m₀²/2`. -/
 theorem euclideanSq_convexComb_ge {d : ℕ} {a b : Vec d} {w m₀ θ : ℝ} (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
     (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) (hm₀ : 0 ≤ m₀) (ha : m₀ ≤ euclideanNorm a)
@@ -493,7 +493,7 @@ Where `f - g > η/2`, `H = f` near `x` (so `f(x) = 0`) and `λ = 1`; where `f - 
 `∇H = ∇g`; otherwise `∇H = λ∇f + (1 - λ)∇g` with the lower bound `θ m₀²/2` of
 `euclideanSq_convexComb_ge`. In the construction `f = G`, `g = ψ = |· - c|² - r²`: the first
 hypothesis is (g), the second is `∇ψ = 2(x - c) ≠ 0`, and the third holds near
-`T = {G = 0} ∩ ∂B_r(c)` by the choice of `c` (plan §2.4); the third case of (iii) of the plan
+`T = {G = 0} ∩ ∂B_r(c)` by the choice of `c`; the third case of (iii)
 (`G < -δ₁/2`) falls in the case `f - g < -η/2` (`le_sub_of_smoothMax_eq_zero`). -/
 theorem gradient_smoothMax_ne_zero {η : ℝ} {m : ℝ → ℝ} (hm : IsSmoothAbs η m) {d : ℕ}
     {f g : Vec d → ℝ} {x : Vec d} (hf : DifferentiableAt ℝ f x) (hg : DifferentiableAt ℝ g x)

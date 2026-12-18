@@ -33,8 +33,8 @@ variable {d : ℕ}
 theorem intVec_add (z c : Fin d → ℤ) : intVec (z + c) = intVec z + intVec c :=
   funext fun i => by simp [intVec]
 
-/-- **The majorants of Proposition 5.14 on the balls `{‖y − c‖ ≤ 9}`, `c ∈ ℤ^d`** (AKM 13396-13399
-and 13438-13445, "by Proposition 5.14"). A joint law `P` of a vector white noise `W` of covariance
+/-- **The majorants of Proposition 5.14 on the balls `{‖y − c‖ ≤ 9}`, `c ∈ ℤ^d`** (pp. 212–213,
+"by Proposition 5.14"). A joint law `P` of a vector white noise `W` of covariance
 `Q` and of a family `X(β, c)` with `X(β, c) ≤ O₂(θ)` for every `θ > C(β)|Q|^{1/2}` and, for each
 `β > d/2`, almost surely `|W(g)| ≤ X(β, c) ‖g‖_{W^{β,1}}` for every `c ∈ ℤ^d` and every vector test
 `g` supported in `{‖y − c‖ ≤ 9}`. -/
@@ -102,7 +102,7 @@ section Series
 variable {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
 
-/-- **The dyadic series majorant of (5.50) and (5.51) at every center** (AKM 13366-13371 with the
+/-- **The dyadic series majorant of (5.50) and (5.51) at every center** (p. 212 with the
 translation-invariance remark; filled gap). For `α > d/2` there is `C` such that, for every
 `Q ⪰ 0` with `|Q| ≤ 1`, a joint law `P` of a vector white noise `W` of covariance `Q` (the first
 coordinate) and of the majorants carries, for every center `p ∈ ℝ^d`, a random variable

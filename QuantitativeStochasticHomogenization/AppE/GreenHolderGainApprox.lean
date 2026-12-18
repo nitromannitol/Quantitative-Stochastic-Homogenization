@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Oscillation
 
 Steps 1-2 of the proof of the interior Hölder gain of the parabolic Green function
 (`greenHolderGain_statement`, AppE/GreenHolderGainStatement.lean). The book's tool is the
-interior estimate inside the proof of Lemma E.8 (AKM.txt 30671-30672, "by Lemma E.4 and
+interior estimate inside the proof of Lemma E.8 (p. 508, "by Lemma E.4 and
 Proposition E.3 the norm of u_δ in the spaces indicated in (E.28) is uniformly bounded", applied
 on interior cylinders where `ψ = 0`). The gain inequality itself is not printed.
 
@@ -52,7 +52,7 @@ theorem spaceTimeMeanLpNorm_le_of_ae_bound {V : Set (Vec d × ℝ)} {f : Vec d �
 theorem sqrt_half_sq {s : ℝ} (hs : 0 ≤ s) : (Real.sqrt s / 2) ^ 2 = s / 4 := by
   rw [div_pow, Real.sq_sqrt hs]; norm_num
 
-/-- **Step 1: the oscillation of `u_δ` on an interior cylinder** (AKM.txt 30671-30672: "by
+/-- **Step 1: the oscillation of `u_δ` on an interior cylinder** (p. 508: "by
 Lemma E.4 and Proposition E.3 the norm of u_δ in the spaces indicated in (E.28) is uniformly
 bounded", on a cylinder where the datum `ψ` vanishes). For `r = √s/4`, if
 `Q_{2r}(s, y) ⊆ B_{1/δ} × (3s/4, s)` and `M` bounds `|u_δ|` (its continuous representative) on
@@ -164,7 +164,7 @@ theorem uDelta_osc_le {Λ γ₃ CE α C : ℝ} (hE3 : propositionE3_balls_statem
   rw [le_div_iff₀ hrβ, mul_comm]
   exact h2
 
-/-- **Step 2: the oscillation of the limit** (AKM.txt 30672-30676, the locally uniform limit
+/-- **Step 2: the oscillation of the limit** (p. 508, the locally uniform limit
 of `u_{δ_k}`): the inequality of `uDelta_osc_le` passes to the limit `u`, for a bound `M` of `|u|`
 on `Q_{√s/2}(s, y)`. -/
 theorem limit_osc_le {Λ γ₃ CE α C : ℝ} (hE3 : propositionE3_balls_statement d Λ)

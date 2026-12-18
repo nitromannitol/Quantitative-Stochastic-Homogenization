@@ -12,14 +12,14 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Inputs
 # Proposition 4.27, Step 6 of the gap erratum: the localized commutator average
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27 (AKM 11642-12095), `d = 2`, Step 6 (AKM 11950-12030), replaced by the
-gap erratum E-4.27-S6 (drafts qa-244, §3 item 8; conditions N1, N2, N4).
+proof of Proposition 4.27 (pp. 181–188), `d = 2`, Step 6 (pp. 186–187), replaced by the
+gap erratum E-4.27-S6.
 
-ROUTE DEVIATION (erratum E-4.27-S6): the printed Step 6 localizes `Φ(T) ∗ ∇φ_e` through (4.164)-
+Departure from the printed proof (erratum E-4.27-S6): the printed Step 6 localizes `Φ(T) ∗ ∇φ_e` through (4.164)-
 (4.165), and (4.165) is (4.140), which fails. The replacement localizes the commutator average
 `𝕏 = Φ(T) ∗ Ξ_e` through the fixed combination `𝕏̂ = (Bᵀ − āP_qq)ā` of values of `J₁` of item 6
 (`Proposition427Blocks.lean`), each value replaced by the localized `J₁^{(δ)}` of Theorem 4.6 (iv)
-as printed (AKM 8669-8674), at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`.
+as printed (p. 132), at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`.
 
 Defined and proved here:
 * `p427HatPqq`, `p427HatB`, `p427HatX`: the matrices `P_qq`, `B` and `𝕏̂` read off a function `J`
@@ -31,7 +31,7 @@ Defined and proved here:
   `F(B_{T^{(1+δ)/2}}(x))`-measurable, and the hat combination of `J₁(Φ_{x,√T}, ·, ·)` differs from
   `S(T, x)` by `O_s(C T^{-(1 + 3δ/2)/2})` for `1 + 2δ ≤ 2/s`, `ε = δ/2` (the book's exponent of
   (4.166)) (`p427_step6_localization`);
-* **item 7 applied** (fill): almost surely `J₁(Φ_{x,r}, ·, ·) = blockJ1 𝔾 𝔽 M⁻¹` and
+* **item 7 applied** (filled gap): almost surely `J₁(Φ_{x,r}, ·, ·) = blockJ1 𝔾 𝔽 M⁻¹` and
   `𝕏 = 𝔽 − ā𝔾` (`p427_ae_blocks`); the quadratic bound on `Σ|𝔾 − I| ≤ 1/2`
   (`p427_abs_sub_hatX_le`); `𝕏̂(J̄) = 0`, `P_qq(J̄) = ā⁻¹` for `J̄ = homogenizedJ1 ā`
   (`p427HatX_homogenizedJ1`); and `|𝕏 − 𝕏̂(J₁)| = O_s(C T^{-(1+δ₃)/2})` (`p427_step6_quadratic`).
@@ -55,20 +55,20 @@ variable {d : ℕ}
 
 /-! ## The block matrices read off the values of `J` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6: `P_qq` read off the values of `J` at the loads
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6: `P_qq` read off the values of `J` at the loads
 `(0, e_i/2)`, `(0, e_j/2)` and `(0, (e_i + e_j)/4)` (polarization, `blockJ1_polar_qq_half_l263`
 at `e_j/2`, `e_i/2`). -/
 def p427HatPqq (J : Vec d → Vec d → ℝ) : Mat d := fun i j =>
   16 * J 0 ((1 / 4 : ℝ) • (unitVector i + unitVector j)) - 4 * J 0 ((1 / 2 : ℝ) • unitVector j) -
     4 * J 0 ((1 / 2 : ℝ) • unitVector i)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6: `B` read off the values of `J` at the loads
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6: `B` read off the values of `J` at the loads
 `(e_j/2, 0)`, `(0, e_i/2)` and `(e_j/2, e_i/2)` (polarization, `blockJ1_polar_pq_l263`). -/
 def p427HatB (J : Vec d → Vec d → ℝ) : Mat d := fun i j =>
   4 * (J ((1 / 2 : ℝ) • unitVector j) 0 + J 0 ((1 / 2 : ℝ) • unitVector i) -
     J ((1 / 2 : ℝ) • unitVector j) ((1 / 2 : ℝ) • unitVector i))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6: `𝕏̂ = (Bᵀ − āP_qq)ā` of the values of `J`. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6: `𝕏̂ = (Bᵀ − āP_qq)ā` of the values of `J`. -/
 def p427HatX (J : Vec d → Vec d → ℝ) (abar : Mat d) : Mat d :=
   ((p427HatB J)ᵀ - abar * p427HatPqq J) * abar
 
@@ -78,7 +78,7 @@ private theorem half_smul_dotProduct_l369 (A : Mat d) (i j : Fin d) :
     smul_eq_mul]
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6: for `J = blockJ1 𝔾 𝔽 N`, `N` symmetric,
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6: for `J = blockJ1 𝔾 𝔽 N`, `N` symmetric,
 `p427HatPqq J = 𝔾N𝔾ᵀ`. -/
 theorem p427HatPqq_blockJ1 {G F N : Mat d} (hN : Nᵀ = N) :
     p427HatPqq (blockJ1 G F N) = G * N * Gᵀ := by
@@ -94,7 +94,7 @@ theorem p427HatPqq_blockJ1 {G F N : Mat d} (hN : Nᵀ = N) :
   simp only [p427HatPqq]
   linarith
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6: for `J = blockJ1 𝔾 𝔽 N`, `N` symmetric,
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6: for `J = blockJ1 𝔾 𝔽 N`, `N` symmetric,
 `p427HatB J = 𝔾N𝔽ᵀ`. -/
 theorem p427HatB_blockJ1 {G F N : Mat d} (hN : Nᵀ = N) :
     p427HatB (blockJ1 G F N) = G * N * Fᵀ := by
@@ -105,7 +105,7 @@ theorem p427HatB_blockJ1 {G F N : Mat d} (hN : Nᵀ = N) :
   simp only [p427HatB]
   linarith
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6: for `J = blockJ1 𝔾 𝔽 N`, `N` symmetric,
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6: for `J = blockJ1 𝔾 𝔽 N`, `N` symmetric,
 `p427HatX J ā = ((𝔾N𝔽ᵀ)ᵀ − ā𝔾N𝔾ᵀ)ā`, the `𝕏̂` of `commutator_sub_hat_eq_l263`. -/
 theorem p427HatX_blockJ1 {G F N : Mat d} (hN : Nᵀ = N) (abar : Mat d) :
     p427HatX (blockJ1 G F N) abar = ((G * N * Fᵀ)ᵀ - abar * (G * N * Gᵀ)) * abar := by
@@ -171,12 +171,12 @@ private theorem abs_mul_entry_le_l369 {M N : Mat d} {a b : ℝ} (hM : ∀ i k, |
         exact mul_le_mul (hM i k) (hN k j) (abs_nonneg _) ((abs_nonneg _).trans (hM i k))
     _ = d * (a * b) := by simp
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 7: `P_qq` is linear in the values of `J`. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 7: `P_qq` is linear in the values of `J`. -/
 theorem p427HatPqq_sub (J J' : Vec d → Vec d → ℝ) :
     p427HatPqq J - p427HatPqq J' = p427HatPqq (J - J') := by
   ext i j; simp only [p427HatPqq, Matrix.sub_apply, Pi.sub_apply]; ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 8: `𝕏̂` is linear in the values of `J`. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 8: `𝕏̂` is linear in the values of `J`. -/
 theorem p427HatX_sub (J J' : Vec d → Vec d → ℝ) (abar : Mat d) :
     p427HatX J abar - p427HatX J' abar = p427HatX (J - J') abar := by
   have hP := p427HatPqq_sub J J'
@@ -187,7 +187,7 @@ theorem p427HatX_sub (J J' : Vec d → Vec d → ℝ) (abar : Mat d) :
   congr 1
   abel
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 8: **`𝕏̂` is Lipschitz in the values of `J`** on
+/-- Departure from the printed proof (erratum E-4.27-S6), item 8: **`𝕏̂` is Lipschitz in the values of `J`** on
 the loads: for `|ā_{ij}| ≤ A`,
 `|𝕏̂(J)_{ij} − 𝕏̂(J')_{ij}| ≤ d (12 + 24 d A) A · Σ_{loads} |J − J'|`. -/
 theorem p427_abs_hatX_sub_le (J J' : Vec d → Vec d → ℝ) {abar : Mat d} {A : ℝ}
@@ -278,7 +278,7 @@ private theorem aeOsBound_loadSum_l369 {Ω : Type*} [MeasurableSpace Ω] {P : Me
   simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 8: **`S(T, x)`**, the matrix `𝕏̂` of item 6 with
+/-- Departure from the printed proof (erratum E-4.27-S6), item 8: **`S(T, x)`**, the matrix `𝕏̂` of item 6 with
 every value of `J₁` replaced by the localized `J₁^{(δ)}(x, √T, ·, ·)` of Theorem 4.6 (iv). New:
 the printed Step 6 localizes `Φ(T) ∗ ∇φ_e` instead. -/
 def p427LocalS {Λ : ℝ} (Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ)
@@ -291,7 +291,7 @@ private theorem sqrt_rpow_l369 {T : ℝ} (hT : 0 ≤ T) (δ : ℝ) :
   congr 1
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 8** (Theorem 4.6 (iv) as printed, AKM 8669-8674,
+/-- Departure from the printed proof (erratum E-4.27-S6), **item 8** (Theorem 4.6 (iv) as printed, p. 132,
 at the scale `ρ = √T` with range `ρ^{1+δ} = T^{(1+δ)/2}`, `ε = δ/2`): for `1 ≤ s < 2`, `δ > 0`
 with `1 + 2δ ≤ 2/s` (so that the exponent of (iv) is `γ = 1 + 3δ/2`, the book's exponent of
 (4.166)), there are `C` and the localized energies `J₁^{(δ)}` such that for every law, every
@@ -400,7 +400,7 @@ theorem p427_step6_localization {Λ : ℝ} (hΛ : 1 < Λ) {s δ : ℝ} (hs1 : 1 
 
 /-! ## Item 7: the quadratic error `|𝕏 − 𝕏̂(J₁)|`
 
-ROUTE DEVIATION (erratum E-4.27-S6), item 7 (fill): on the event `|𝔾 − I| ≤ 1/2`,
+Departure from the printed proof (erratum E-4.27-S6), item 7 (filled gap): on the event `|𝔾 − I| ≤ 1/2`,
 `|𝕏 − 𝕏̂| ≤ C|𝕏|(|𝔾 − I| + |P_qq − ā⁻¹|)` (`p427_abs_sub_hatX_le`); off it
 `|𝕏 − 𝕏̂| ≤ |𝕏| + C|J₁ − J̄|` on the loads, where `J̄ = homogenizedJ1 ā` has `𝕏̂(J̄) = 0`,
 `P_qq(J̄) = ā⁻¹`. The three factors are `O_s(C T^{-1/2})` by (4.2), (4.3) and Theorem 4.6
@@ -443,7 +443,7 @@ private theorem abs_le_norm_l369 (A : Mat d) (i j : Fin d) : |A i j| ≤ ‖A‖
   rw [h3]
   exact_mod_cast h1.trans h2
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 7: **the quadratic error on the event
+/-- Departure from the printed proof (erratum E-4.27-S6), item 7: **the quadratic error on the event
 `Σ|𝔾 − I| ≤ 1/2`**, entrywise: for `N` symmetric and `ā` invertible,
 `|(𝕏 − 𝕏̂)_{ij}| ≤ 2d Σ|𝕏| (Σ|𝔾 − I| + Σ|P_qq − ā⁻¹| Σ|ā|)` with `𝕏 = 𝔽 − ā𝔾`,
 `𝕏̂ = p427HatX (blockJ1 𝔾 𝔽 N) ā` and `P_qq = 𝔾N𝔾ᵀ` (`norm_sub_hat_le_l263` in the `ℓ^∞`
@@ -497,7 +497,7 @@ private theorem homogenizedJ1_eq_blockJ1_l369 {A : Mat d} (hs : Aᵀ = A) (hA : 
     dotProduct_sub, e2, e3, e4]
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 7: `𝕏̂(J̄) = 0` and `P_qq(J̄) = ā⁻¹` for
+/-- Departure from the printed proof (erratum E-4.27-S6), item 7: `𝕏̂(J̄) = 0` and `P_qq(J̄) = ā⁻¹` for
 `J̄ = homogenizedJ1 ā`. -/
 theorem p427HatX_homogenizedJ1 {A : Mat d} (hs : Aᵀ = A) (hA : IsUnit A.det) :
     p427HatX (homogenizedJ1 A) A = 0 ∧ p427HatPqq (homogenizedJ1 A) = A⁻¹ := by
@@ -526,7 +526,7 @@ def p427GradAvg (S : HomogenizationData P) (a : CoefficientField d Λ) (x : Vec 
 def p427FluxAvg (S : HomogenizationData P) (a : CoefficientField d Λ) (x : Vec d) (r : ℝ) :
     Mat d := fluxMatrix a (heatKernel x r) (correctorColumn S a)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): `𝕏`, the `i`-th column is `∫ Φ_{x,r} Ξ_{eᵢ}`. -/
+/-- Departure from the printed proof (erratum E-4.27-S6): `𝕏`, the `i`-th column is `∫ Φ_{x,r} Ξ_{eᵢ}`. -/
 def p427XiAvg (S : HomogenizationData P) (a : CoefficientField d Λ) (x : Vec d) (r : ℝ) :
     Mat d := fun k i => ∫ y, heatKernel x r y * p427Xi S a (unitVector i) y k
 
@@ -544,7 +544,7 @@ private theorem dot_comm_l369 (u v : Vec d) : dot u v = dot v u := by
   unfold dot
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 6 at the heat kernel: almost surely, the Gram
+/-- Departure from the printed proof (erratum E-4.27-S6), item 6 at the heat kernel: almost surely, the Gram
 matrix of `Φ_{x,r}` is symmetric, `J₁(Φ_{x,r}, ·, ·) = blockJ1 𝔾 𝔽 N` with `N` its inverse (the
 formula (4.8), `ae_J1Heat_eq_half_dot_inv`), and `𝕏 = 𝔽 − ā𝔾`. -/
 theorem p427_ae_blocks (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
@@ -554,7 +554,7 @@ theorem p427_ae_blocks (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
       p427XiAvg S a x r = p427FluxAvg S a x r - S.homogenized * p427GradAvg S a x r := by
   have hgood := ae_all_iff.2 fun i : Fin d =>
     ae_corrector_good_t41 hd hΛ hP S (unitVector i) x hr
-  filter_upwards [ae_J1Heat_eq_half_dot_inv firstOrderLiouville hd hΛ hP S, hgood] with a hJ hg
+  filter_upwards [ae_J1Heat_eq_half_dot_inv firstOrderLiouville_printed hd hΛ hP S, hgood] with a hJ hg
   have hW : ∀ i, Integrable fun y => heatKernel x r y • correctorColumn S a i y := fun i => by
     have h := ((integrable_heatKernel x hr).smul_const (unitVector i)).add (hg i).2.2.1
     refine h.congr (Filter.Eventually.of_forall fun y => ?_)
@@ -668,7 +668,7 @@ theorem p427_abs_homogenized_le {Λ : ℝ} {A : Mat d} (hs : Aᵀ = A)
   linarith
 
 /-- The exponent conditions of `osBound_of_split_l262` for `s₁ = (s + 2)/2`, `σ = s₁/2`,
-`κ = s₁/(2s)`, `δ₃ = (2 − s)/8` and `ς = s₁` (gap §3 item 7, condition N2). -/
+`κ = s₁/(2s)`, `δ₃ = (2 − s)/8` and `ς = s₁` (E-4.27-S6, item 7). -/
 private theorem p427_split_exponents_l369 {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
     (2 - s) / 8 * ((s + 2) / 2) ≤ (s + 2) / 2 / (2 * s) * ((s + 2) / 2 - s) ∧
     (s + 2) / 2 / (2 * s) * (s - (s + 2) / 2 / 2) ≤ (1 - (2 - s) / 8) * ((s + 2) / 2 / 2) ∧
@@ -689,7 +689,7 @@ private theorem p427_split_exponents_l369 {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) 
     rw [e]
     linarith
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 7 (fill): the three inputs of
+/-- Departure from the printed proof (erratum E-4.27-S6), item 7 (filled gap): the three inputs of
 `p427_step6_quadratic` at `r = √T`, each `O_{s₁}(C T^{-1/2})`: `Σ|𝕏|` ((4.3) at `e_l/2`,
 `p427_xi_heat_large_l267`), a variable `Z_G = Σ_l 4|∫Φ_{x,r} ∇φ_{e_l/2}|` dominating `Σ|𝔾 − I|`
 ((4.2), `theorem_4_1_gradient`), and `Σ_{loads}|J₁ − J̄|` (Theorem 4.6 (ii)-(iii),
@@ -784,7 +784,7 @@ private theorem p427_step6_inputs_l369 {Λ : ℝ} (hΛ : 1 < Λ) {s₁ : ℝ} (h
     rw [hcJ]; push_cast; ring
   exact ⟨hZX, ⟨ZG, hZG, hG2⟩, hZJ⟩
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), **item 7** (fill; gap §3 item 7, conditions N2): in
+/-- Departure from the printed proof (erratum E-4.27-S6), **item 7** (filled gap): in
 `d = 2`, for `0 < s < 2` there are `C` and `δ₃ > 0` such that for every law, every `x` and
 `T ≥ 1`, the commutator average `𝕏 = Φ(T) ∗ Ξ(x)` (columns `∫Φ_{x,√T} Ξ_{eⱼ}`, correctors of
 `S.doubleHalf`) and the combination `𝕏̂` of the values of `J₁(Φ_{x,√T}, ·, ·)` (`p427HatX`)
@@ -945,7 +945,7 @@ theorem p427_step6_quadratic {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (
 
 /-! ## Item 9: the measurability of `S_k` and the linearity of `Ξ_e` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **the measurability lemma for `S_k`**. If
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: **the measurability lemma for `S_k`**. If
 `(a, x) ↦ 1_U(x) F(a, x)` is `F(V) ⊗ Borel`-measurable (for `F = S(T, ·)_{ij}`: the joint clause of
 `p427_step6_localization`) and `g` is measurable and vanishes off `U`, then `a ↦ ∫ g F(a, ·)` is
 `F(V)`-measurable. It is to be applied with `g = ∂_iΨ_k`, `U = supp ∇Ψ_k` and `V = Ã_k` to
@@ -967,7 +967,7 @@ theorem p427_measurable_integral_mul_of_joint {Λ : ℝ} {U V : Set (Vec d)}
   rw [he]
   exact ((hg.comp measurable_snd).mul hF).stronglyMeasurable.integral_prod_right'.measurable
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: almost surely, `Ξ_e = Σ_j e_j Ξ_{e_j}` almost
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: almost surely, `Ξ_e = Σ_j e_j Ξ_{e_j}` almost
 everywhere for the correctors of `S.doubleHalf` (linearity of the corrected fields in the slope,
 `ae_corrector_ae_eq_correctedField_l417`); so `Φ(T) ∗ Ξ_e(x) = 𝕏(x) e` with the columns of
 `p427XiAvg`. -/

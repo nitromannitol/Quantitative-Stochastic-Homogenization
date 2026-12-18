@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Energy
 import QuantitativeStochasticHomogenization.AppC.LipschitzKappa
 
 /-!
-# Proposition E.3, card E3-8: the inputs
+# Proposition E.3: the inputs
 
-FILL (library; the proof of Proposition E.3, AKM.txt 30267-30288, is "based on the parabolic
-De Giorgi–Nash–Moser theory", without details). Plan ref e3plan, steps 3 and 6. This file proves
+Library filled gap (the proof of Proposition E.3, p. 501, is "based on the parabolic
+De Giorgi–Nash–Moser theory", without details). This file proves
 two of the three inputs collected in `PropositionE3Inputs` (AppE/PropositionE3Of.lean):
 
 * `exteriorDensity_of_isLipschitzDomain`: the exterior density `ExteriorDensity` for
@@ -16,11 +16,11 @@ two of the three inputs collected in `PropositionE3Inputs` (AppE/PropositionE3Of
   `B_{ρ/2}(z_x) \ U` contains `B_{ρ/8}(p) \ U` for a point `p` with `B_{ρ/8}(p) ∩ U = ∅` or
   `p ∈ ∂U` (a frontier point on a segment).
 * `localLinftyBound_of_crossingEnergy`: the local `L^∞` bound `LocalLinftyBound`, from the
-  De Giorgi bound (card E3-4, `E3.deGiorgi_essSupNorm_le`) applied to the extensions by zero of
-  `(±u - k)₊`, `k = sup_{Q_ρ(z) ∩ Ω} |ψ|`, whose energy inequalities are card E3-3
+  De Giorgi bound (`E3.deGiorgi_essSupNorm_le`) applied to the extensions by zero of
+  `(±u - k)₊`, `k = sup_{Q_ρ(z) ∩ Ω} |ψ|`, whose energy inequalities are
   (`E3.hasDeGiorgiEnergy_posPart`, `E3.hasDeGiorgiEnergy_negPart`) on cylinders above `t₀`.
   The cylinders that cross `t₀` enter as the named hypothesis `CrossingTruncationEnergy`
-  (the energy inequalities there need the initial trace of `u`; card E3-3e).
+  (the energy inequalities there need the initial trace of `u`).
 -/
 
 open MeasureTheory Set Filter
@@ -225,7 +225,7 @@ theorem exteriorDensity_of_isLipschitzDomain {U : Set (Vec d)} (hUL : IsLipschit
 
 /-! ## The local `L^∞` bound -/
 
-/-- **The local `L^∞` bound on one cylinder** (card E3-4 applied to `(±u - k)₊` extended by
+/-- **The local `L^∞` bound on one cylinder** (the De Giorgi bound applied to `(±u - k)₊` extended by
 zero off `Ω`): if both extensions satisfy the De Giorgi energy inequalities on `Q_ρ(x, t)` and
 `k ≥ 0`, then a.e. on `Q_{ρ/2}(x, t) ∩ Ω`,
 `|u| ≤ k + 2C (|Q_ρ|⁻¹ ∫_{Q_ρ ∩ Ω} u²)^{1/2}`, since `(±u - k)₊ ≤ |u|`. -/
@@ -458,11 +458,11 @@ theorem localLinftyBound_of_energy (hd : 0 < d) (C₀ : ℝ) :
     exact mem_iUnion.2 ⟨n, mem_backwardCylinder_iff.2 ⟨hn1, hn3, hn2⟩, hwΩ⟩
   exact ae_restrict_of_ae_restrict_of_subset hcov ((ae_restrict_iUnion_iff _ _).2 hn)
 
-/-- **The energy inequalities on cylinders crossing `t₀`** (the hook for card E3-3e): for every
+/-- **The energy inequalities on cylinders crossing `t₀`** for every
 level `k` with `ψ ≤ k` on `Q_ρ(x, t) ∩ Ω`, `Ω = U × (t₀, t₁)`, the extension by zero of
 `(u - k)₊` off `Ω` satisfies the De Giorgi energy inequalities on `Q_ρ(x, t)` when
-`t - ρ² ≤ t₀` and `t < t₁`. On the cylinders above `t₀` these are card E3-3
-(`E3.hasDeGiorgiEnergy_posPart`). -/
+`t - ρ² ≤ t₀` and `t < t₁`. On the cylinders above `t₀` these are those of
+`E3.hasDeGiorgiEnergy_posPart`. -/
 def CrossingTruncationEnergy (U : Set (Vec d)) (t₀ t₁ : ℝ) (u ψ : Vec d × ℝ → ℝ) (C₀ : ℝ) :
     Prop :=
   ∀ (k : ℝ) (x : Vec d) (t ρ : ℝ), 0 < ρ → t - ρ ^ 2 ≤ t₀ → t < t₁ →
@@ -470,7 +470,7 @@ def CrossingTruncationEnergy (U : Set (Vec d)) (t₀ t₁ : ℝ) (u ψ : Vec d �
     E3.HasDeGiorgiEnergy ((U ×ˢ Ioo t₀ t₁).indicator fun z => max (u z - k) 0) x t ρ C₀
 
 /-- **The local `L^∞` bound for Proposition E.3** (input of `PropositionE3Inputs`), from the
-energy inequalities of card E3-3 on the cylinders above `t₀` and the hook
+energy inequalities of `E3.hasDeGiorgiEnergy_posPart` on the cylinders above `t₀` and the hook
 `CrossingTruncationEnergy` for `(u, ψ)` and `(-u, -ψ)` on the cylinders crossing `t₀`. The
 constant depends only on `d` and `Λ`. -/
 theorem localLinftyBound_of_crossingEnergy (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :

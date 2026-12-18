@@ -13,11 +13,11 @@ For `d ≥ 2` and `Λ ≥ 1`, the printed (random) forms at `(d, Λ)` follow fro
 forms `proposition_6_19`, `theorem_6_17` and the stochastic input of Section 6.4 at `(d, Λ)`:
 
 * `proposition619RandomAt_of_section64StochasticInputAt`: `X_ε = R(ε)^{1/2} Y_{3R(ε),ε} Z_ε`
-  (AKM 16995-17012), a product, `O_{s/2}` resp. `O_{1+δ}` by `OsBound.mul`; `Y_{3R(ε),ε}` at the
+  (p. 272), a product, `O_{s/2}` resp. `O_{1+δ}` by `OsBound.mul`; `Y_{3R(ε),ε}` at the
   dual exponents is `O(1)` by the calculus of Proposition 6.18 (`RandomForms.lean`) and `Z_ε` has
   the rate of (6.44) run with `β₁₃ = max(β - 1/2, b₀)` in (6.43) (`solutionBeta`);
 * `theorem617RandomAt_of_section64StochasticInputAt`: `X_ε = ε^α (1 + X_{ε,p}(U))` plus the
-  random variable of Proposition 6.19 at `β = α`, a sum (AKM 17057-17127).
+  random variable of Proposition 6.19 at `β = α`, a sum (pp. 273–274).
 
 The `∀ d` statements follow (`proposition_6_19_random_of_stochastic_input`,
 `theorem_6_17_random_of_stochastic_input`).
@@ -101,10 +101,10 @@ private theorem productIntegrabilityExponent_half {s δ : ℝ} :
   unfold productIntegrabilityExponent twoScaleIntegrabilityExponent
   split_ifs <;> ring
 
-/-- **The `β` of Lemma 6.13 in Proposition 6.19**: "By Lemma 6.13 and (6.63)" (AKM 16998) needs
+/-- **The `β` of Lemma 6.13 in Proposition 6.19**: "By Lemma 6.13 and (6.63)" (p. 272) needs
 `R(ε)^{1/2} Z_ε = O(ε^β ...)`, that is Lemma 6.13 at some `β₁₃` in (6.43) with `1/2 + β₁₃ ≥ β`;
 the print leaves it implicit, and `β₁₃ = max(β - 1/2, b₀)`, `b₀ = 1/4 ∧ (1/2 + α - 1/p)/2`, is in
-(6.43) (lc-chk3 coord-check-wcR4-form.md (a′)); `ip = 1/p`. -/
+(6.43); `ip = 1/p`. -/
 private def solutionBeta (ip α β : ℝ) : ℝ := max (β - 1 / 2) (min (1 / 4) ((1 / 2 + α - ip) / 2))
 
 /-- `solutionBeta` is in (6.43): `0 < β₁₃ ≤ 1/2` and `β₁₃ < 1/2 + α - 1/p`. -/
@@ -377,22 +377,21 @@ end Assembly
 
 /-- **Proposition 6.19**, the printed form (6.70)-(6.71) at `(d, Λ)`, from the deterministic
 form and the stochastic input: `X_ε` is `C` times the majorant of
-`R(ε)^{1/2} Y_{3R(ε),ε} Z_ε` (AKM 16995-17012), with `Y_{3R(ε),ε}` at the dual exponents and
-`Z_ε` with the exponent of Lemma 6.13 run with `solutionBeta` (AKM 16998). The exponent is
+`R(ε)^{1/2} Y_{3R(ε),ε} Z_ε` (p. 272), with `Y_{3R(ε),ε}` at the dual exponents and
+`Z_ε` with the exponent of Lemma 6.13 run with `solutionBeta` (p. 272). The exponent is
 `O_{s/2}` (`d = 2`) or `O_{1 + δ/2}` (`d > 2`), the product of two `O_s` resp. `O_{2+δ}`
 variables (Lemma A.3 (ii)).
 
-The `β` of Lemma 6.13 in "By Lemma 6.13 and (6.63), we see that" (AKM 16998) is left implicit by
+The `β` of Lemma 6.13 in "By Lemma 6.13 and (6.63), we see that" (p. 272) is left implicit by
 the print; it is taken as `max(β - 1/2, b₀)`, `b₀ = 1/4 ∧ (1/2 + α - 1/p)/2`, in (6.43)
-(`solutionBeta`, coord-check-wcR4-form.md (a′)). The hypothesis `0 < β` is not used.
+(`solutionBeta`). The hypothesis `0 < β` is not used.
 
-Difference of form (DEVIATIONS row "Lemma 6.13, Theorems 6.11, 6.15 (and, with R56, Propositions
-6.18, 6.19, Theorem 6.17), printed forms", coord-check-wcR4-form.md (a)): Step 1 of Lemma 6.13
-"selecting `σ > 0` such that `β = 1/2 + α - 1/p - 3σ`" (AKM 16433-16436) can give `α - σ ≤ 0`;
+Difference of form (DEVIATIONS row "Lemma 6.13, Theorems 6.11, 6.15 (and Propositions
+6.18, 6.19, Theorem 6.17), printed forms"): Step 1 of Lemma 6.13
+"selecting `σ > 0` such that `β = 1/2 + α - 1/p - 3σ`" (p. 262) can give `α - σ ≤ 0`;
 the exponent of Lemma 6.14 is clamped at `0` (`layerGamma`).
 
-Difference of form (DEVIATIONS row "Sections 6.3, 6.4, printed forms", coord-check-wcR4-form.md
-(b)): the printed random variables are nonnegative (`X_ε`, AKM 16995-17012); the input's
+Difference of form (DEVIATIONS row "Sections 6.3, 6.4, printed forms"): the printed random variables are nonnegative (`X_ε`, p. 272); the input's
 real-valued variables enter through `max (·) 0` (`OsBound.max_zero`, `osBound_linear`). -/
 theorem proposition619RandomAt_of_section64StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hin : section64StochasticInputAt d Λ) : proposition619RandomAt d Λ := by
@@ -470,18 +469,17 @@ theorem proposition619RandomAt_of_section64StochasticInputAt {Λ : ℝ} (hd : 2 
 open RandomRateCalculus in
 /-- **Theorem 6.17**, the printed form (6.59)-(6.60) at `(d, Λ)`, from the deterministic form and
 the stochastic input: `X_ε` is `C` times `ε^α (1 + X_{ε,p}(U))` plus the majorant of the random
-variable of Proposition 6.19 at `β = α` (AKM 17057-17127).
+variable of Proposition 6.19 at `β = α` (pp. 273–274).
 
-"According to Proposition 6.19" (AKM 17088) is Proposition 6.19 at `β = α`, with its `β` of
+"According to Proposition 6.19" (p. 273) is Proposition 6.19 at `β = α`, with its `β` of
 Lemma 6.13 (`solutionBeta`, the print leaves it implicit).
 
-Difference of form (DEVIATIONS row "Lemma 6.13, Theorems 6.11, 6.15 (and, with R56, Propositions
-6.18, 6.19, Theorem 6.17), printed forms", coord-check-wcR4-form.md (a)): Step 1 of Lemma 6.13
-"selecting `σ > 0` such that `β = 1/2 + α - 1/p - 3σ`" (AKM 16433-16436) can give `α - σ ≤ 0`;
+Difference of form (DEVIATIONS row "Lemma 6.13, Theorems 6.11, 6.15 (and Propositions
+6.18, 6.19, Theorem 6.17), printed forms"): Step 1 of Lemma 6.13
+"selecting `σ > 0` such that `β = 1/2 + α - 1/p - 3σ`" (p. 262) can give `α - σ ≤ 0`;
 the exponent of Lemma 6.14 is clamped at `0` (`layerGamma`).
 
-Difference of form (DEVIATIONS row "Sections 6.3, 6.4, printed forms", coord-check-wcR4-form.md
-(b)): the printed random variables are nonnegative (`X_ε`, AKM 17057-17127); the input's
+Difference of form (DEVIATIONS row "Sections 6.3, 6.4, printed forms"): the printed random variables are nonnegative (`X_ε`, pp. 273–274); the input's
 real-valued variables enter through `max (·) 0` (`osBound_one_add_posPart`, `OsBound.max_zero`). -/
 theorem theorem617RandomAt_of_section64StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hin : section64StochasticInputAt d Λ) : theorem617RandomAt d Λ := by

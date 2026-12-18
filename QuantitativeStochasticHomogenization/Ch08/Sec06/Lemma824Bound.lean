@@ -6,14 +6,13 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.HomogenizedHeatKernelUnif
 # Section 8.6, Lemma 8.24: the pointwise form of the bound (8.84)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 8.24, the bound (8.84) (AKM.txt 20925-20957). The print bounds the fields
+proof of Lemma 8.24, the bound (8.84) (pp. 337–338). The print bounds the fields
 
 `F_i(t, x, y) = ∑_{j,k} ∂_{x_j}∂_{x_k}P̄(t, x - y) (S̃_{e_k,ij}(t, x, y) - a_{ij}(x) φ̃_{e_k}(t, x, y))`,
 `f(t, x, y) = ∂ₜ(∑_k φ̃_{e_k}(t, x, y) ∂_{x_k}P̄(t, x - y))`
 
 with "the last three displays": the `L²` bounds on `S̃`, `φ̃`, `∂ₜφ̃` (step 1, the file
-`CorrectorHeatAverage.lean`) and the Gaussian bound on the derivatives of `P̄` (AKM.txt
-20942-20953):
+`CorrectorHeatAverage.lean`) and the Gaussian bound on the derivatives of `P̄`:
 `max_{k ∈ {1,2,3}} t^k |∇^kP̄(t, x − y)|² exp(α|x − y|²/(2t)) ⩽ C t^{-d} exp(−(Λ⁻¹ − α)|x − y|²/(4t))`.
 
 This file proves:
@@ -46,7 +45,7 @@ variable {d : ℕ}
 /-! ## The display on the derivatives of `P̄`, uniform in the matrix -/
 
 /-- **The Gaussian bound on the derivatives of `P̄` with a constant uniform in the matrix**
-(AKM.txt 20942-20953, coordinatewise): there is `C(α, d, Λ)` such that for every symmetric `A`
+(p. 338, coordinatewise): there is `C(α, d, Λ)` such that for every symmetric `A`
 with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²`, `t > 0`, `x` and `i, j, k`,
 `t^m |∂^mP̄(t, x)|² exp(α|x|²/(2t)) ⩽ C t^{-d} exp(−(Λ⁻¹ − α)|x|²/(4t))`, `m = 1, 2, 3`. -/
 def HomogenizedKernelWeightedBound (d : ℕ) (Λ α : ℝ) : Prop :=

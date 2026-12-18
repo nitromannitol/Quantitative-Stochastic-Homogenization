@@ -7,12 +7,12 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Gradient
 /-!
 # Lemma 9.14, the estimate (9.64) on `∂ₜm`
 
-AKM.txt 23166–23256. By (9.67), `∂ₜm(t, y)·e_k = Λ u_k(t, y)` with `u_k` the solution (9.2) of
+pp. 373–375. By (9.67), `∂ₜm(t, y)·e_k = Λ u_k(t, y)` with `u_k` the solution (9.2) of
 (9.68) with the datum `Λ⁻¹ a(·)e_k` (`Lemma914.hasDerivAt_greenMoment`). Theorem 9.1 applied to
 these `d` data gives (9.64).
 
 Two data of Theorem 9.1 are not part of the hypotheses of Section 9.2 as printed and are
-**filled** here (batch c64, lc-team-c ruling):
+**filled** here:
 
 * Filled gap: the datum `a(·)e_k` is taken at the Lebesgue points of `a`
   (`momentDatum`, the limit superior of smooth averages of the entries over shrinking balls).

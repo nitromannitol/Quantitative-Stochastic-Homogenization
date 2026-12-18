@@ -11,7 +11,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.SubadditiveLimit
 /-!
 # Lemma 3.16 by the printed route: the correctors
 
-Armstrong–Kuusi–Mourrat, Lemma 3.16 (AKM 6925-6969). The two parts of the formalization are
+Armstrong–Kuusi–Mourrat, Lemma 3.16 (pp. 99–100). The two parts of the formalization are
 joined here into the corrector of Definition 3.14 in every direction `e`:
 * S2 (`ae_exists_isSlopeCorrected_of_slope`, (ii)_1 of Theorem 3.8): almost surely there is
   `u ∈ A_1` with `u − ℓ_e` sublinear; `φ_e := u − ℓ_e`;

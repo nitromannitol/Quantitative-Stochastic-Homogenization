@@ -12,7 +12,7 @@ oscillation of an `H¹` function on `□_n` is bounded by the `L²` norm of its 
 Euclidean root mean squares of the averages of the gradient over the descendants of `□_n`.
 
 This follows the printed proof: the book states (1.46) as an immediate corollary of
-Proposition 1.12 and Lemma 1.13 (AKM.txt 2596–2597); `exists_originCube_multiscalePoincare` is
+Proposition 1.12 and Lemma 1.13 (p. 23); `exists_originCube_multiscalePoincare` is
 `corollary_1_14` (Lemma 1.13, (1.44), and Proposition 1.12 for each component of `∇u`) with the
 conventions translated, and the same constant `C(d)`:
 * the library cube `originCube d n` is `□_n` (`openCubeSet_originCube_eq`), its descendant of

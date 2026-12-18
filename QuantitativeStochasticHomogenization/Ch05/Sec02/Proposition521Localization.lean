@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.GradientGFFCutoff
 /-!
 # Proposition 5.21: the localization `G_r(f) := ∇_r(χ f)`
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21 (AKM 13359-13362): "By the
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21 (p. 212): "By the
 translation invariance of the law of `∇_r`, we may localize the field `∇_r` in a neighborhood of the
 origin by setting `G_r(f) := ∇_r(χ f)`", with `χ` the cutoff of the proof (`χ ≡ 1` on `B₁`,
 `χ ≡ 0` outside `B₂`, `euclideanCutoff 1`).
@@ -49,7 +49,7 @@ section Localization
 variable {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
 
-/-- **The localized field** `G_r(f) := ∇_r(χ f)` (AKM 13361). -/
+/-- **The localized field** `G_r(f) := ∇_r(χ f)` (p. 212). -/
 def localizedField {r : ℝ} (hr : 0 < r) (w : VecNoiseSample d) (f : Fin d → NoiseTest d) : ℝ :=
   cutoffGradientField hd hsym ha hr w (cutoffVecTest f)
 

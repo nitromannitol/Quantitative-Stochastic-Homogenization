@@ -9,7 +9,7 @@ instead of part (i), we also have" that replacing each cube `□_{r^κ}(z)` by t
 `□̃_{r^κ}(z)` in `Σ_z g(z, r) ∫_{□_{r^κ}(z)} J₁^{(δ)}(y, r^{η₁}) dy` costs `O_s(C r^{d/2 - ε})`
 before the normalization `r^{-d/2}`.
 
-The trimming is that of the ruling (`TrimmedBlocks.lean`): each side is moved in by
+The trimming is that of `TrimmedBlocks.lean`: each side is moved in by
 `w = trimWidth δ t₁ = 2 t₁^{1+δ} + 2`, so that the trimmed blocks are independent. The removed
 frame `□_L(Lk) \ □̃` has width at most `L^β` when `2w ≤ L^β`, and Lemma 5.29 (ii)
 (`blockBoundary_holds`) bounds its block by `O_s(C L^{-d/2 - (1-β)/2})`. As in step 7
@@ -73,7 +73,7 @@ private theorem rpow_mul_rpow_frame_sq_526 {L : ℝ} (hL : 0 < L) (e : ℝ) :
   push_cast
   ring
 
-/-- **(5.125)**, step 8 of the proof of Theorem 5.26, with the trimming of the ruling: for
+/-- **(5.125)**, step 8 of the proof of Theorem 5.26, with the trimming of `TrimmedBlocks.lean`: for
 `β ∈ [0, 1]`, `L^{βη₁} ≤ t₁ ≤ L^{β/(1+δ)}` (Lemma 5.29 (ii)) and a trimming width `w` with
 `2w ≤ L^β`, the sum over the cells of `g(Lk, r) ∫_{□_L(Lk) \ □̃} J̄₁^{(δ)}(·, t₁, p, q)` converges
 for every field and is `O_s(C L^{-(1-β)/2} (r^d ∫ f²)^{1/2})`. The hypotheses

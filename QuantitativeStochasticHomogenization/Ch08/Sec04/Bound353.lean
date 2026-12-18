@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Bound353
 /-!
 # Section 8.4: the estimate (3.53) on parabolic cylinders
 
-Armstrong–Kuusi–Mourrat, Theorem 8.12 (AKM.txt 19806-19814: the proof is that of Theorem 3.8 with
-balls replaced by parabolic cylinders), Step 1 of the proof of (3.46), AKM.txt 6054-6116, on the
+Armstrong–Kuusi–Mourrat, Theorem 8.12 (p. 320: the proof is that of Theorem 3.8 with
+balls replaced by parabolic cylinders), Step 1 of the proof of (3.46), pp. 85–86, on the
 cylinders `Q_r = B_r × (-r², 0]`. For `q ∈ Ā_k` parabolically homogeneous of degree `k ≥ 1`
 (`q(t x, t² s) = t^k q(x, s)`) and the radii `r_m = θ^{-m} r₀`, let `u_m ∈ A(Q_{r_m})` be close
 to `q` as in (3.52) (in the parabolic proof: Theorem 8.3, here a hypothesis), `w_m = u_{m+1} - u_m`,

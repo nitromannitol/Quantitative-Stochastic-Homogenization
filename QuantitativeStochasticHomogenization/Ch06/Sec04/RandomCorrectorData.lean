@@ -5,6 +5,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorStationaryUn
 import QuantitativeStochasticHomogenization.Ch06.Sec01.LatticeCellNorms
 import QuantitativeStochasticHomogenization.Ch04.Sec06.HeatScaleSummation
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Section 6.4: one measurable choice of correctors for the random statements
@@ -276,7 +277,7 @@ theorem exists_stationaryCorrectorFields_of_one_lt (hd : 3 ≤ d) (hΛ : 1 < Λ)
   -- (6.14) for the coordinate correctors.
   choose T _ hTst _ hTint hTos _ using fun i : Fin d =>
     h614 P hP (unitVector i) (hunit i) (H.corrector (unitVector i))
-      (Classical.choice (nonempty_fluxCorrector hd2 hΛ hP (hunit i) (H.corrector (unitVector i))))
+      (Classical.choice (nonempty_fluxCorrector_printed hd2 hΛ hP (hunit i) (H.corrector (unitVector i))))
   -- (3.87) on unit lattice cells.
   obtain ⟨W, -, hWos, hWcell⟩ := h387 P hP
   -- The corrector `φ_{e_k} = 2 ψ_k` has the gradient of the coordinate corrector.

@@ -22,7 +22,7 @@ since the maximizer and its flux have `⨍_{□_m} |S - c|² ≤ C J(□_m, X, 0
 (`hatNegativeBlockNorm_responseMaximizer_le_const`); this gives `E'(ε) ≤ C(d, Λ)`, the analogue
 of `E(m) ≤ C(d, Λ)` in the proof of Theorem 2.18.
 
-The proof is the book's (25425-25496): the maximizer `S = S(·, □_{n+1}, X_e/K, 0)` with
+The proof is the book's (pp. 413–414): the maximizer `S = S(·, □_{n+1}, X_e/K, 0)` with
 `X_e = -(e, ā e)` and `K = 2(1 + C₁₇)` (`X_e/K ∈ B₁`), `G = ½(π₁S + π₂AS)`, `aG = ½(π₂S + π₁AS)`
 (`exists_corrector_of_responseField`, (10.64)-(10.65)), `Dφ = K G - e`, the additive constant
 chosen so that `(φ_{e,n})_{□_n} = 0`, and Proposition 10.19 on `□_{n+1}` with the limits
@@ -294,7 +294,7 @@ theorem volume_triadicCube_succ_div (m : ℕ) :
   have : (0 : ℝ) < ((3 : ℝ) ^ m) ^ d := by positivity
   field_simp
 
-/-- **(10.70) from (10.69)**, as printed (25494-25496): "By the previous two displays, Lemma 1.13
+/-- **(10.70) from (10.69)**, as printed (p. 414): "By the previous two displays, Lemma 1.13
 and `(φ_{e,n})_{□_n} = 0`": for `φ ∈ H¹(□_{m+1})` with `(φ)_{□_m} = 0`, Lemma 1.13 on `□_{m+1}`
 bounds `‖φ - (φ)_{□_{m+1}}‖_{L̲²(□_{m+1})}` by `C ‖∇φ‖_{Ĥ⁻¹(□_{m+1})}`; on `□_m`,
 `‖·‖_{L̲²(□_m)} ≤ 3^{d/2} ‖·‖_{L̲²(□_{m+1})}`, and `(φ)_{□_m} = 0` gives

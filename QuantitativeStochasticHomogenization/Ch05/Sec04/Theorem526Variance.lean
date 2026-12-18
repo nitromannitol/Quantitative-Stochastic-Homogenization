@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526Remark531
 # Theorem 5.26, step 9 (b): the variance of the blocks
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.26, step 1 (AKM 14542-14545): "We know from Proposition 5.25 that, as
+proof of Theorem 5.26, step 1 (p. 231): "We know from Proposition 5.25 that, as
 `r → ∞`, the random variable `r^{d/2} ⨍_{□_r} J̄₁^{(δ)}(·, r^{η₁})` converges in law to a centered
 Gaussian; we let `σ²` be the variance of this Gaussian."
 

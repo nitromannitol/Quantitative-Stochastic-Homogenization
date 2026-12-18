@@ -139,7 +139,7 @@ private theorem measurable_gatedMollifiedEntry (z : Vec d) (T : ℝ) (i j : Fin 
         (closedBall_subset_ball_of_ballGateMv_ne_zero hx)) i j).const_mul _
 
 /-- Library lemma (no book step): locality of the measurable version, used for the
-`F(B)`-measurability of the cube integrals in Step 2 of Lemma 9.10 (AKM 22704-22790, erratum
+`F(B)`-measurability of the cube integrals in Step 2 of Lemma 9.10 (pp. 366–367, erratum
 L910-S2). Entrywise: `(a, y) ↦ 1_{B_R(z)}(y) coefficientVersionEntry i j a y` is
 `F(B_{R+1}(z)) ⊗ Borel`-measurable. -/
 theorem measurable_coefficientVersionEntry_local (z : Vec d) (R : ℝ) (i j : Fin d) :
@@ -180,7 +180,7 @@ theorem measurable_coefficientVersionEntry_local (z : Vec d) (R : ℝ) (i j : Fi
   exact hlim.indicator hset
 
 /-- Library lemma (no book step): locality of the measurable version, used for the
-`F(B)`-measurability of the cube integrals in Step 2 of Lemma 9.10 (AKM 22704-22790, erratum
+`F(B)`-measurability of the cube integrals in Step 2 of Lemma 9.10 (pp. 366–367, erratum
 L910-S2): `(a, y) ↦ 1_{B_R(z)}(y) coefficientVersion a y` is
 `F(B_{R+1}(z)) ⊗ Borel`-measurable. -/
 theorem measurable_coefficientVersion_local (z : Vec d) (R : ℝ) :

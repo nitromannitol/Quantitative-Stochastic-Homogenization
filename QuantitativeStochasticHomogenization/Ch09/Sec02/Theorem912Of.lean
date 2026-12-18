@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.MeasurableCorrectors
 # Theorem 9.12 from the induction step (9.73): the end of the printed proof
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 9.12, AKM.txt 24197-24204:
+proof of Theorem 9.12, p. 390:
 
 "According to the Nash–Aronson estimate, for each fixed T ⩾ 1, there exists C(T, σ, α, d, Λ) < ∞
 such that S(T, C, σ, α) is valid. We therefore deduce by induction that, for some constant
@@ -18,8 +18,8 @@ the estimates (9.66) and (9.71) and the validity of S(∞, C, σ, α)."
 (`lemma_9_15_statement`, which is (9.71)), (9.66), (9.70), the Nash–Aronson estimate (E.7)
 (`propositionE1_statement`) and the uniqueness of the parabolic Green function give the bound (9.51)
 for every law and every family of first-order correctors `φ_{e_k}` with measurable potentials.
-`theorem_9_12_of`: with correctors from `measurableCorrectors_statement` (batch b19), Theorem 9.12.
-Printed step proved; inputs open. The uniqueness and b19 are discharged in `theorem_9_12_of_inputs`
+`theorem_9_12_of`: with correctors from `measurableCorrectors_statement`, Theorem 9.12.
+Printed step proved; inputs open. The uniqueness and the correctors are discharged in `theorem_9_12_of_inputs`
 (`MeasurableCorrectorsProof.lean`).
 -/
 
@@ -110,9 +110,9 @@ theorem abs_sub_le_base {g k q cE c70 T0 t L e : ℝ} (ht : 1 ≤ t) (htT : t �
         gcongr
     _ = _ := by ring
 
-/-- **The base case of the induction** (AKM.txt 24197-24199): for `T₀ ⩾ 1`, `S(T₀, C, σ, α)` holds
+/-- **The base case of the induction** (p. 390): for `T₀ ⩾ 1`, `S(T₀, C, σ, α)` holds
 for every `C` above a constant built from the constants of (E.7), (9.70) and Lemma 9.15 and `T₀`.
-FILL: the book cites only the Nash–Aronson estimate (E.7), for `P`; `K = Q + ∑ₖ(φ_{e_k} −
+Filled gap: the book cites only the Nash–Aronson estimate (E.7), for `P`; `K = Q + ∑ₖ(φ_{e_k} −
 (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q` is bounded by (9.70) for `Q` and by Lemma 9.15 for `K − Q`. -/
 theorem greenExpansionBound_base {Λ σ α C₁₅ C₇₀ CE T0 C : ℝ} (hσ : 0 < σ) (hT0 : 1 ≤ T0)
     {P : Measure (CoefficientField d Λ)} {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -179,7 +179,7 @@ theorem greenExpansionBound_base {Λ σ α C₁₅ C₇₀ CE T0 C : ℝ} (hσ :
           Real.exp (-α * euclideanSq (x - y) / (4 * t))) := mul_le_mul_of_nonneg_right hcoef hW
     _ = _ := by ring
 
-/-- **The induction** (AKM.txt 24199-24201): from `S(T₀, C, σ, α)` with `T₀, C ⩾ C₀` and the
+/-- **The induction** (p. 390): from `S(T₀, C, σ, α)` with `T₀, C ⩾ C₀` and the
 induction step (9.73), `S(2ⁿT₀, C, σ, α)` for every `n`, hence `S(∞, C, σ, α)`: the bound at every
 `t ⩾ 1`. -/
 theorem greenExpansionBound_all {Λ σ α C₀ T0 C : ℝ} {P : Measure (CoefficientField d Λ)}
@@ -208,7 +208,7 @@ end Theorem912
 open Theorem912 in
 /-- **Theorem 9.12 for every family of correctors with measurable potentials**, from (9.73),
 Lemma 9.15, (9.66), (9.70), Proposition E.1 (E.7) and the uniqueness of the parabolic Green
-function (AKM.txt 24197-24204): printed step proved; inputs open. The base case (Nash–Aronson,
+function (p. 390): printed step proved; inputs open. The base case (Nash–Aronson,
 `greenExpansionBound_base`), the induction (`greenExpansionBound_all`), and (9.62) with the triangle
 inequality, (9.66) and (9.71). The correctors `φ_{e_k}` are a parameter here: the statement of
 Theorem 9.12 has none, and the existence of correctors with jointly measurable potentials is not in
@@ -305,11 +305,11 @@ theorem theorem_9_12_of_correctors (h973 : induction_9_73_statement)
             Real.exp (-α * euclideanSq (x - y) / (4 * t))) := mul_le_mul_of_nonneg_right hcoef hW
       _ = _ := by ring
 
-/-- **Theorem 9.12** (AKM.txt 22920-22936; proof AKM.txt 24197-24204): printed step proved; inputs
+/-- **Theorem 9.12** (pp. 369–370; proof p. 390): printed step proved; inputs
 open: (9.73), Lemma 9.15, (9.66), (9.70), Proposition E.1, the uniqueness of the parabolic Green
-function, and the correctors with jointly measurable potentials of batch b19, which supply the
+function, and the correctors with jointly measurable potentials, which supply the
 `φ_{e_k}` of `S(T, C, σ, α)` and (9.59) (`theorem_9_12_of_correctors`). The uniqueness
-(`parabolicGreenFunction_unique`) and b19 (`measurableCorrectors`) are discharged in
+(`parabolicGreenFunction_unique`) and the correctors (`measurableCorrectors`) are discharged in
 `theorem_9_12_of_inputs` (`MeasurableCorrectorsProof.lean`). -/
 theorem theorem_9_12_of (h973 : induction_9_73_statement)
     (h915 : lemma_9_15_statement) (h966 : estimate_9_66_statement)

@@ -1,4 +1,4 @@
-import QuantitativeStochasticHomogenization.Ch02.Sec01.DualMaximizer
+import QuantitativeStochasticHomogenization.Ch02.Sec01.LipschitzDualMaximizer
 
 /-!
 # Lemma 2.1: the variational formula for `J`
@@ -9,10 +9,11 @@ Section 2.1, Lemma 2.1: for every `p, q ∈ ℝ^d`,
 `v(·, U, p, q)` is the difference between the maximizer of `μ*(U, q)` in (2.1) and the minimizer
 `v(·, U, p) = ℓ_p + u` of `μ(U, p)` in (1.7) (`lemma_2_1`).
 
-The book states the lemma for bounded Lipschitz domains. Here `U` is a bounded open convex
-nonempty set: the existence of the maximizer of (2.1), which the book calls routine, comes from the
-coarse-graining library for convex domains (`exists_isDualMaximizer`). The suprema (2.3) and (2.9)
-are over `A(U) ∩ H¹(U)` (`IsAHarmonic`), where the integrals are defined.
+As in the book, `U` is a bounded Lipschitz domain. The existence of the maximizer of (2.1), which
+the book calls routine, is `exists_isDualMaximizer_of_isLipschitzDomain` (the direct method with
+the Poincaré inequality of Proposition B.11). The statement for bounded open convex nonempty sets
+is `lemma_2_1_convex`. The suprema (2.3) and (2.9) are over `A(U) ∩ H¹(U)` (`IsAHarmonic`), where
+the integrals are defined.
 
 The proof follows the printed proof:
 * the maximizer of (2.1) lies in `A(U)`, so the supremum (2.1) may be restricted to `A(U)`: (2.3)
@@ -91,13 +92,13 @@ theorem IsAHarmonic.add {a : CoefficientField d Λ} {U : Set (Vec d)} (hU : volu
 
 /-- **(2.3)**: the maximizer of (2.1) lies in `A(U)`, so
 `μ*(U, q) = sup_{u ∈ A(U)} ⨍_U (-½ ∇u·a∇u + q·∇u)`, the supremum of a set bounded above. -/
-theorem equation_2_3 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) (q : Vec d) :
+theorem equation_2_3 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (q : Vec d) :
     dualEnergy a U q = sSup {E : ℝ | ∃ (u : Vec d → ℝ) (g : Vec d → Vec d),
         IsAHarmonic a U u g ∧ E = dualTrialEnergy a U q g} ∧
       BddAbove {E : ℝ | ∃ (u : Vec d → ℝ) (g : Vec d → Vec d),
         IsAHarmonic a U u g ∧ E = dualTrialEnergy a U q g} := by
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have hle : ∀ E ∈ {E : ℝ | ∃ (u : Vec d → ℝ) (g : Vec d → Vec d),
       IsAHarmonic a U u g ∧ E = dualTrialEnergy a U q g}, E ≤ dualEnergy a U q := by
@@ -105,7 +106,7 @@ theorem equation_2_3 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (h
     exact dualTrialEnergy_le_dualEnergy a hU0 hU q hu.1
   have hbdd : BddAbove {E : ℝ | ∃ (u : Vec d → ℝ) (g : Vec d → Vec d),
       IsAHarmonic a U u g ∧ E = dualTrialEnergy a U q g} := ⟨_, hle⟩
-  obtain ⟨uN, gN, hN⟩ := exists_isDualMaximizer a hUo hUb hUc hne q
+  obtain ⟨uN, gN, hN⟩ := exists_isDualMaximizer_of_isLipschitzDomain a hUL hUb q
   refine ⟨le_antisymm ?_ (csSup_le ⟨_, uN, gN, hN.isAHarmonic hU0 hU, rfl⟩ hle), hbdd⟩
   rw [← hN.2]
   exact le_csSup hbdd ⟨uN, gN, hN.isAHarmonic hU0 hU, rfl⟩
@@ -209,22 +210,22 @@ theorem bddAbove_defectSet (a : CoefficientField d Λ) {U : Set (Vec d)}
 /-- **Existence of the maximizer `v(·, U, p, q)` of (2.9)**: the maximizer of (2.1) minus the
 minimizer of (1.7) (`IsDualMaximizer.isDefectMaximizer_sub_of_equation_2_10`). -/
 theorem exists_isDefectMaximizer [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (p q : Vec d) : ∃ (v : Vec d → ℝ) (g : Vec d → Vec d), IsDefectMaximizer a U p q v g := by
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  obtain ⟨uN, gN, hN⟩ := exists_isDualMaximizer a hUo hUb hUc hne q
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
+  obtain ⟨uN, gN, hN⟩ := exists_isDualMaximizer_of_isLipschitzDomain a hUL hUb q
   obtain ⟨u, g, hD⟩ := exists_isDirichletMinimizer a hUb hU0 p
   exact ⟨_, _, hN.isDefectMaximizer_sub_of_equation_2_10 hUb hU0 hD⟩
 
-/-- **Lemma 2.1.** For a bounded open convex nonempty set `U ⊆ ℝ^d` and `p, q ∈ ℝ^d`:
+/-- **Lemma 2.1.** For a bounded Lipschitz domain `U ⊆ ℝ^d` and `p, q ∈ ℝ^d`:
 
 * (2.9): `J(U, p, q) = sup_{w ∈ A(U)} ⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w)`, a supremum of a set
   bounded above;
 * the maximizer of `μ*(U, q)` in (2.1) exists, and for every such maximizer `(u_*, g_*)` and every
   minimizer `v(·, U, p) = ℓ_p + u` of `μ(U, p)` in (1.7) (of gradient `p + g`), the difference
   `u_* - ℓ_p - u` is a maximizer of (2.9). -/
-theorem lemma_2_1 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) (p q : Vec d) :
+theorem lemma_2_1 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (p q : Vec d) :
     (dualityDefect a U p q = sSup {E : ℝ | ∃ (w : Vec d → ℝ) (h : Vec d → Vec d),
         IsAHarmonic a U w h ∧ E = defectTrialEnergy a U p q h} ∧
       BddAbove {E : ℝ | ∃ (w : Vec d → ℝ) (h : Vec d → Vec d), IsAHarmonic a U w h ∧
@@ -233,14 +234,14 @@ theorem lemma_2_1 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo 
     ∀ (uN : Vec d → ℝ) (gN : Vec d → Vec d) (u : Vec d → ℝ) (g : Vec d → Vec d),
       IsDualMaximizer a U q uN gN → IsDirichletMinimizer a U p u g →
       IsDefectMaximizer a U p q (fun x => uN x - (dot p x + u x)) (fun x => gN x - (p + g x)) := by
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   -- the minimizer `v = ℓ_p + u_D` of `μ(U, p)`, fixed; `v ∈ A(U)`
   obtain ⟨uD, gD, hD⟩ := exists_isDirichletMinimizer a hUb hU0 p
   have hvA := hD.isAHarmonic hUb
   -- (2.3)
-  obtain ⟨h23, hbdd3⟩ := equation_2_3 a hUo hUb hUc hne q
-  obtain ⟨uN, gN, hN⟩ := exists_isDualMaximizer a hUo hUb hUc hne q
+  obtain ⟨h23, hbdd3⟩ := equation_2_3 a hUL hUb q
+  obtain ⟨uN, gN, hN⟩ := exists_isDualMaximizer_of_isLipschitzDomain a hUL hUb q
   set S := {E : ℝ | ∃ (w : Vec d → ℝ) (h : Vec d → Vec d), IsAHarmonic a U w h ∧
     E = defectTrialEnergy a U p q h} with hS
   -- every value of (2.9) at `w ∈ A(U)` is (2.10) at `u = w + v ∈ A(U)`, at most `J` by (2.3)
@@ -269,9 +270,39 @@ theorem lemma_2_1 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo 
       linarith
     unfold dualityDefect
     linarith
-  obtain ⟨v, g, hM⟩ := exists_isDefectMaximizer a hUo hUb hUc hne p q
+  obtain ⟨v, g, hM⟩ := exists_isDefectMaximizer a hUL hUb p q
   refine ⟨⟨le_antisymm hJle (csSup_le ⟨_, v, g, hM.1, rfl⟩ hleJ), hbdd⟩,
     ⟨uN, gN, hN⟩, fun uN' gN' u g hN' hD' =>
       hN'.isDefectMaximizer_sub_of_equation_2_10 hUb hU0 hD'⟩
+
+/-! ## Bounded open convex nonempty sets
+
+The statements of this file for bounded open convex nonempty sets, which are bounded Lipschitz
+domains (`isLipschitzDomain_of_convex`). -/
+
+section Convex
+
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+  (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+include hUo hUb hUc hne
+
+theorem exists_isDefectMaximizer_convex (p q : Vec d) :
+    ∃ (v : Vec d → ℝ) (g : Vec d → Vec d), IsDefectMaximizer a U p q v g :=
+  exists_isDefectMaximizer a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb p q
+
+/-- **Lemma 2.1** for a bounded open convex nonempty set `U` (the statement of `lemma_2_1`
+for convex `U`). -/
+theorem lemma_2_1_convex (p q : Vec d) :
+    (dualityDefect a U p q = sSup {E : ℝ | ∃ (w : Vec d → ℝ) (h : Vec d → Vec d),
+        IsAHarmonic a U w h ∧ E = defectTrialEnergy a U p q h} ∧
+      BddAbove {E : ℝ | ∃ (w : Vec d → ℝ) (h : Vec d → Vec d), IsAHarmonic a U w h ∧
+        E = defectTrialEnergy a U p q h}) ∧
+    (∃ (u : Vec d → ℝ) (g : Vec d → Vec d), IsDualMaximizer a U q u g) ∧
+    ∀ (uN : Vec d → ℝ) (gN : Vec d → Vec d) (u : Vec d → ℝ) (g : Vec d → Vec d),
+      IsDualMaximizer a U q uN gN → IsDirichletMinimizer a U p u g →
+      IsDefectMaximizer a U p q (fun x => uN x - (dot p x + u x)) (fun x => gN x - (p + g x)) :=
+  lemma_2_1 a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb p q
+
+end Convex
 
 end QSH

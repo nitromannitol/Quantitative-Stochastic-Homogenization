@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxShortPotenti
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatPotentialShortTimeProduct
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxPotentialTimeProduct
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxPotentialStationaryRepresentative
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # The full-time stationary flux corrector
@@ -43,7 +44,7 @@ theorem Corrector.ae_integrable_prod_heatGradConv {d : ℕ} (hd : 3 ≤ d)
       exact ENNReal.toReal_pos (volume_ball_zero_pos (d := d) (by positivity)).ne'
         (volume_ball_zero_lt_top (d := d) _).ne
     exact φ.ae_integrable_prod_largeTime_heatGradConv hd hK hP he i k le_rfl (μ n) hm
-  filter_upwards [hlarge, hY e he φ, ae_heatFormulaHypotheses_representativeFlux hd₂ hK hP he φ]
+  filter_upwards [hlarge, hY e he φ, ae_heatFormulaHypotheses_representativeFlux_printed hd₂ hK hP he φ]
     with a ha hya hm
   intro r i k
   obtain ⟨n, hn⟩ := exists_nat_ge r
@@ -92,7 +93,7 @@ def FluxCorrector.fullHeatRepresentative {d : ℕ} (hd : 3 ≤ d)
     {e : Vec d} (he : euclideanNorm e = 1) {φ : Corrector P e} (S : FluxCorrector φ) :
     FluxCorrector φ :=
   S.stationaryHeatRepresentative (by omega)
-    (ae_heatFormulaHypotheses_representativeFlux (by omega) hK hP he φ)
+    (ae_heatFormulaHypotheses_representativeFlux_printed (by omega) hK hP he φ)
     (φ.ae_integrable_prod_heatGradConv hd hK hP he)
 
 end QSH

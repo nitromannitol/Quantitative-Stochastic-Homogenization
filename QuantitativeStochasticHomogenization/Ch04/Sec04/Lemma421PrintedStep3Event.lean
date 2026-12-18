@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianCorrectorBounds
 # Lemma 4.21 by the printed route: Step 3 on one event of full measure
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10319-10376).
+Section 4.4, proof of Lemma 4.21, Step 3 (pp. 159–160).
 * `Step3Event`: the realizations on which the printed tools of Step 3 hold above the scale `X`:
   - Theorem 3.8 (i)_m, (3.40);
   - Theorem 3.8 (iii)_m;
@@ -112,7 +112,7 @@ private theorem lintegral_ball_sq_lt_top_s3e {T : ℝ} {g : Vec d → ℝ}
   rw [lintegral_ball_sq_eq_scalarRms hg]
   exact ENNReal.ofReal_lt_top
 
-/-- **(4.99) on the event of Step 3** (AKM.txt 10329-10376): on `Step3Event` above `X`, for
+/-- **(4.99) on the event of Step 3** (pp. 159–160): on `Step3Event` above `X`, for
 `X ≤ S ≤ T`, `w = w_j ∈ K` (`‖∇w‖_{L̲²(B_T)} ≤ C_w`), `v ∈ A_1` normalized by `c` ((4.96)) and
 (4.94) in the form `I[w - (v - c)] ≤ B` (`estimate_4_94` with
 `localizationObjective_le_sq_of_sqrt_le`), there is `ũ ∈ A_m` ((4.100))

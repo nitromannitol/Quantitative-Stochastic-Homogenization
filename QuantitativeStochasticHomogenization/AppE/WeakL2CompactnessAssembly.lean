@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppE.WeakL2CompactnessSlices
 /-!
 # The limit of solutions in `ℝ^d × (0, ∞)` (part 4 of the proof of `weakL2Compactness_statement`)
 
-Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
-30672–30676: "u_δ → u weakly in H¹par((ε², ∞) × Rd), and hence u ... is a continuous weak
+Filled gap (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (p. 508:
+"u_δ → u weakly in H¹par((ε², ∞) × Rd), and hence u ... is a continuous weak
 solution").
 
 With the glued gradient `Du` of `WeakL2Glue.exists_glued_gradient` and its slices
@@ -343,7 +343,7 @@ theorem tendsto_integral_mul_of_unif {w : ℕ → Vec d × ℝ → ℝ} {u : Vec
     · simp only [hg0 z hz, mul_zero]
       exact tendsto_const_nhds
 
-/-- **The equation passes to the limit.** Filled gap for AKM.txt 30672–30676: on a cylinder
+/-- **The equation passes to the limit.** Filled gap for p. 508: on a cylinder
 `C = B_R × [t₀, t₁]` (`0 < t₀`), if for `k` large `w k` agrees a.e. on `C` with a solution whose
 gradient is `Dw k`, `w k → u` locally uniformly and `Dw (s k) ⇀ Du` weakly in `L²(C)`, then
 `∫_C (-u ∂ₜφ + a Du · ∇φ) = 0` for every `C¹` test `φ` (and the integrand is integrable). -/
@@ -463,7 +463,7 @@ theorem flux_limit (a : CoefficientField d Λ) {R t₀ t₁ : ℝ} (ht₀ : 0 < 
 
 /-! ### The energy -/
 
-/-- **Lower semicontinuity of the energy.** Filled gap for AKM.txt 30672–30676: for `U` open and
+/-- **Lower semicontinuity of the energy.** Filled gap for p. 508: for `U` open and
 bounded and `0 < t₀`, `∫_{U × [t₀, t₁]} |Du|² ≤ liminf ∫_{U × [t₀, t₁]} |Dw k|²`. Proof: if the
 `liminf` were below a value `b < ∫ |Du|²`, a subsequence with energies below `b` has a further
 subsequence with `Dw ⇀ Du` in `L²`; testing with `Du 1_{U × [t₀, t₁]}` and
@@ -576,7 +576,7 @@ theorem lintegral_le_liminf {w : ℕ → Vec d × ℝ → ℝ} {Dw : ℕ → Vec
 
 end WeakL2Assembly
 
-/-- **The limit of solutions in `ℝ^d × (0, ∞)`.** Library FILL for AKM.txt 30672–30676 (the limit
+/-- **The limit of solutions in `ℝ^d × (0, ∞)`.** Filled gap for p. 508 (the limit
 `δ → 0` in the proof of Lemma E.8): proof of `weakL2Compactness_statement`. The gradient `Du` is
 the glued weak `L²` limit of `WeakL2Glue.exists_glued_gradient`; its slices are weak gradients
 by `WeakL2Slices.ae_hasWeakGradient_slice`; the equation and the energy bound are

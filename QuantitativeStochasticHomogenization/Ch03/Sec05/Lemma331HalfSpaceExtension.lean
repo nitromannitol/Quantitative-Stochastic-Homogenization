@@ -5,10 +5,10 @@ import QuantitativeStochasticHomogenization.AppB.C11Flattening
 /-!
 # Lemma 3.31 at the half space: the extension `g ∘ π_e` of the boundary data
 
-Filled gap (AKM 7679-7687, the boundary Meyers estimate of the printed proof of Lemma 3.31 at
+Filled gap (p. 112, the boundary Meyers estimate of the printed proof of Lemma 3.31 at
 `U = H_e`). The library's proof of the boundary Meyers estimate replaces `g` by `g̃ = g ∘ π`, `π`
-the projection onto the graph of a boundary chart (`exists_chartExtension`, for bounded `U` and
-small scales, with a constant depending on `U`). For `U = H_e` the chart is flat and `π = π_e`,
+the projection onto the graph of a boundary chart (`exists_chartExtension`, at small scales, with a
+constant depending on `U`). For `U = H_e` the chart is flat and `π = π_e`,
 `π_e(x) = x − (x·e) e`, the orthogonal projection onto `∂H_e`, at every scale `t` and with the
 constant `1`:
 * `π_e(B_{15t/16}) ⊆ B_t ∩ ∂H_e`, `|∇(g ∘ π_e)(x)| = |π_e ∇g(π_e x)| ≤ |∇g(π_e x)|`;

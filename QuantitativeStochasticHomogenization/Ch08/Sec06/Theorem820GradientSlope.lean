@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Gradient
 /-!
 # Theorem 8.20, (8.71), Step 3: the slope `ξ` against `∇P̄(t, x - y)`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21310-21345), for one realization
-(plan row G10, part G10b). `green_corrected_slope` (Theorem820Gradient) bounds `r |q - ξ|` given a
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (pp. 343–344), for one realization.
+`green_corrected_slope` (Theorem820Gradient) bounds `r |q - ξ|` given a
 Taylor bound for `P̄` on `Q_r(t + δ, x)` and a bound on `P - P̄` from (8.70). This file:
 
 * the Taylor bound (the print's display "sup_{Q_r(t,x)} |P̄(s, z - y) - P̄(t, x - y) + …| ⩽ C r²
@@ -161,7 +161,7 @@ private theorem gaussianDecay_shift_le_g10 {α α₁ ε t τ : ℝ} (hα : 0 ≤
   simp only [sub_zero] at h
   exact h
 
-/-- **The Taylor bound for `P̄`** (AKM 21330-21336, "sup_{Q_r(t,x)} |P̄(s, z - y) - P̄(t, x - y) -
+/-- **The Taylor bound for `P̄`** (p. 343, "sup_{Q_r(t,x)} |P̄(s, z - y) - P̄(t, x - y) -
 (z - x)·∇P̄(t, x - y)| ⩽ C r² ‖∇²P̄(·, y)‖_{L^∞}", the `L^∞` norms by (8.92)): for
 `α₁ ∈ (0, Λ⁻¹)`, `α(1 + ε)² ≤ α₁`, `0 ≤ δ ≤ min(εt, r²)` and `0 < r ≤ √t/8`, on `Q_r(t + δ, x)`,
 `|P̄(t, x - y) + ∇P̄(t, x - y)·(z - x) - P̄(s, z - y)|
@@ -293,7 +293,7 @@ theorem exists_homogenizedHeatKernel_taylor_le {Λ α α₁ ε : ℝ} (hα₁ : 
 
 /-! ## The bound on `P̄ - P` from (8.70) -/
 
-/-- **(8.70) on `Q_{√t/8}(t + δ, x)`** (the term "(8.70)" of AKM 21323-21328): if
+/-- **(8.70) on `Q_{√t/8}(t + δ, x)`** (the term "(8.70)" of p. 343): if
 `Y(y) ≤ √(t/2)` and `0 ≤ δ ≤ εt`, then at every `(s, z)` of the cylinder,
 `|P̄(s, z - y) - P(s, z, y)| ≤ c (t/2)^{-δ'(d-σ)} c(d, α, ε) t^{-d/2} e^{-α|x-y|²/(4t)}`. -/
 theorem homogenized_sub_green_le_on_cylinder {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
@@ -333,7 +333,7 @@ theorem homogenized_sub_green_le_on_cylinder {Λ : ℝ} {Pr : Measure (Coefficie
 /-! ## The absorption of `|ξ|` and the choice of `r` -/
 
 /-- **The absorption of `|ξ|`** (Filled gap: the print bounds `‖φ_ξ - (φ_ξ)_{B_r}‖` by
-`C r^{1-γ(d-σ)} |ξ|` and then uses `|ξ| ≲ t^{-1/2-d/2} e^{…}` without saying so, AKM 21364-21368).
+`C r^{1-γ(d-σ)} |ξ|` and then uses `|ξ| ≲ t^{-1/2-d/2} e^{…}` without saying so, p. 344).
 Here `∑ₖ |ξₖ| ≤ d (|q| + |q - ξ|)`, and when `2^{d+1} d K r^{-θ} ≤ ½` the `|q - ξ|` part is
 absorbed: from `r |q - ξ| ≤ 2^{d+1} (R + ∑ₖ |ξₖ| K r^{1-θ})`,
 `|q - ξ| ≤ 2^{d+2} (R/r + d K r^{-θ} |q|)`. -/
@@ -379,7 +379,7 @@ theorem euclideanNorm_sub_le_of_absorb {r R K θ : ℝ} {q ξ : Vec d} (hr : 0 <
     linarith
   exact le_of_mul_le_mul_left h5 hr
 
-/-- **`|∇P̄(t, x - y) - ξ|` with `r = ½ t^{(1-θ)/2}`** (AKM 21336-21364), for one realization,
+/-- **`|∇P̄(t, x - y) - ξ|` with `r = ½ t^{(1-θ)/2}`** (pp. 343–344), for one realization,
 with the two exponents of the print: `θ` of Step 1 for the radius `r₀ = ½ t^{(1-θ)/2}` and the
 exponent `γ` of the `L²` oscillation (3.85) of the correctors at `x` (the print's `γ(d-σ)`,
 `CorrectorL2Above … x X γ K`). Under the hypotheses of `green_corrected_slope` with `P = P(a)` and

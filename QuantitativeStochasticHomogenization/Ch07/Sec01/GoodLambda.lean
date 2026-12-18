@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 proof of Lemma 7.2, the good-λ inequality (7.10). The function `G` stands for `ε⁻¹ g`, and `E` is
 the `ℓ²` combination `E(z, ρ) = (‖f‖²_{L̲²(B_ρ(z))} + ‖G‖²_{L̲²(B_ρ(z))})^{1/2}` (erratum E-b:
 the printed equality of (7.12) holds for this `E`). The hypotheses are (7.6) and (7.7) in the
-form the proof uses (AKM 17446-17447, 17451-17452), on every ball `B_{2ρ}(z) ⊆ B_R`:
+form the proof uses (p. 280), on every ball `B_{2ρ}(z) ⊆ B_R`:
 `‖h‖_{L̲^q(B_ρ(z))} ≤ A (1 + ε) E(z, 2ρ)` and `‖f - h‖_{L̲²(B_ρ(z))} ≤ η E(z, 2ρ)` for some `h`,
 with `η = εA + δ`; at the call site they follow from (7.6) and (7.7) by
 `‖f‖_{L̲²}, ‖G‖_{L̲²} ≤ E` (`le_rpow_half_sq_add_sq_left`, `le_rpow_half_sq_add_sq_right`).
@@ -192,7 +192,7 @@ theorem le_rpow_half_sq_add_sq_right (a b : ℝ≥0∞) : b ≤ (a ^ 2 + b ^ 2) 
   rw [add_comm]
   exact le_rpow_half_sq_add_sq_left b a
 
-/-- **(7.13) from (7.6)** (AKM 17446-17447): if `X ≤ A (ε ‖G‖ + ‖f‖)`, that is `X ≤ A (‖g‖ + ‖f‖)`
+/-- **(7.13) from (7.6)** (p. 280): if `X ≤ A (ε ‖G‖ + ‖f‖)`, that is `X ≤ A (‖g‖ + ‖f‖)`
 with `g = εG`, then `X ≤ A (1 + ε) E`, since `‖f‖, ‖G‖ ≤ E = (‖f‖² + ‖G‖²)^{1/2}`. -/
 theorem le_ofReal_mul_one_add_mul_rpow_half {X nf nG : ℝ≥0∞} {A ε : ℝ} (hA : 0 ≤ A)
     (hε : 0 ≤ ε) (h : X ≤ ENNReal.ofReal A * (ENNReal.ofReal ε * nG + nf)) :
@@ -205,7 +205,7 @@ theorem le_ofReal_mul_one_add_mul_rpow_half {X nf nG : ℝ≥0∞} {A ε : ℝ} 
         rw [ENNReal.ofReal_mul hA, ENNReal.ofReal_add zero_le_one hε, ENNReal.ofReal_one]
         ring
 
-/-- **(7.14) from (7.7)** (AKM 17451-17452): if `Y ≤ A ε ‖G‖ + δ ‖f‖`, that is
+/-- **(7.14) from (7.7)** (p. 280): if `Y ≤ A ε ‖G‖ + δ ‖f‖`, that is
 `Y ≤ A ‖g‖ + δ ‖f‖` with `g = εG`, then `Y ≤ (εA + δ) E`, since
 `‖f‖, ‖G‖ ≤ E = (‖f‖² + ‖G‖²)^{1/2}`. -/
 theorem le_ofReal_add_mul_rpow_half {Y nf nG : ℝ≥0∞} {A ε δ : ℝ} (hA : 0 ≤ A) (hε : 0 ≤ ε)
@@ -227,7 +227,7 @@ theorem rpow_half_le_ofReal_of_le_sq {s : ℝ≥0∞} {l : ℝ} (hl : 0 ≤ l)
   rw [ENNReal.ofReal_rpow_of_nonneg (by positivity) (by norm_num), ← Real.sqrt_eq_rpow,
     Real.sqrt_sq hl]
 
-/-- ROUTE DEVIATION (erratum E-b): AKM 17436-17441 prints
+/-- Departure from the printed proof (erratum E-b): p. 280 prints
 `λ²|B_{r_x}| = μ_f(B_{r_x}(x)) + ε⁻²μ_g(B_{r_x}(x))
   ⩽ μ_f({|f| > λ/2} ∩ B) + ε⁻²μ_g({|g| > ελ/2} ∩ B) + ½λ²|B|`
 with `E` the sum of the two normalized norms; the printed equality of (7.12) holds for the `ℓ²`

@@ -10,12 +10,12 @@ import EllipticRegularity.Parabolic.Energy.Slab
 /-!
 # Lemma 9.19, setup (seventh part): the flux of `K̄` against `∇P`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23716-23718: "Since K̄(·) is independent of
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, p. 382: "Since K̄(·) is independent of
 t′ and ∇z · a∇z K̄(z) = 0 by the equation for the first-order correctors, we have that ...". In the
 weak form of `lemma_9_19_statement` the term of `K̄` in the integrand of (9.84) for `K̃` is
 `(1 − τ(t′)) ∫ a(z)∇K̄(z) · ∇zP(t + s − t′, x, z) dz`, and the book's sentence says that it vanishes.
 
-Filled gap (c95g): the corrector equation `∇ · a(e_k + ∇φ_{e_k}) = 0` (`Corrector.harmonic`) is
+Filled gap: the corrector equation `∇ · a(e_k + ∇φ_{e_k}) = 0` (`Corrector.harmonic`) is
 tested only against smooth compactly supported functions, and `P(r, x, ·)` is neither. The
 identity `∫ a∇K̄ · ∇zP(r, x, z) dz = 0` is obtained here from the corrector equation tested against
 the cut-offs `χ(·/R)P(r, x, ·)` and `R → ∞` (`integral_mul_dot_grad_eq_neg`), which needs
@@ -23,7 +23,7 @@ the cut-offs `χ(·/R)P(r, x, ·)` and `R → ∞` (`integral_mul_dot_grad_eq_ne
   `P(·, x, ·)` on cylinders (`IsParabolicGreenFunction.solves_snd`) and Fubini
   (`ae_memLp_greenGradY_slice`); so the identity is proved for almost every `t′`, which is all
   that the time integral of (9.84) sees;
-* the integrability of `a∇K̄ · ∇zP(r, x, ·)` (the conclusion of b20 for the coefficients of `K̄`)
+* the integrability of `a∇K̄ · ∇zP(r, x, ·)` (the conclusion of `duhamelTwoScale_statement` for the coefficients of `K̄`)
   and of `P(r, x, ·) a∇K̄` (the Gaussian bound (E.7) and the Gaussian integrability of the
   gradients of the correctors, `HeatCalculusData.integrable_grad`).
 -/
@@ -76,7 +76,7 @@ theorem ae_memLp_greenGradY_slice {Λ : ℝ} {a : CoefficientField d Λ}
       _ = r := inv_inv r
   · linarith [le_max_left r r⁻¹]
 
-/-- **Filled gap (c95g): a divergence-free field against `∇_yP`**. Let `q` be weakly
+/-- **Filled gap: a divergence-free field against `∇_yP`**. Let `q` be weakly
 divergence-free in `ℝ^d` and in `L²_loc` (the flux `a∇K̄` of `K̄`, by the equation for the
 first-order correctors). For almost every `r > 0`: if `q · ∇_yP(r, x, ·)` and `P(r, x, ·) q` are
 integrable, then `∫ q(z) · ∇_yP(r, x, z) dz = 0`. The corrector equation is tested against the
@@ -144,7 +144,7 @@ theorem terminalGrad_eq (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : 
     (gradient (fun x' => firstMomentHeatKernel A G T x' y) x)]
   rfl
 
-/-- **`∇ · a∇K̄ = 0`**, AKM.txt 23717 ("by the equation for the first-order correctors"): the
+/-- **`∇ · a∇K̄ = 0`**, p. 382 ("by the equation for the first-order correctors"): the
 flux `a(∑_k b_k(e_k + ∇φ_{e_k}))` is weakly divergence-free when each `a(e_k + ∇φ_{e_k})` is. -/
 theorem hasWeakDivergence_terminalFlux {Λ : ℝ} (a : CoefficientField d Λ) (b : Fin d → ℝ)
     (hharm : ∀ k, HasWeakDivergence univ (fun z => (a z).mulVec (unitVector k + Dφ k z))

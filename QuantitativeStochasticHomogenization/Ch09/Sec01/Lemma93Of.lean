@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Measurable
 /-!
 # Lemma 9.3 (Localization of `P`) from (9.15)
 
-The assembly of Lemma 9.3 (AKM.txt 21688-21975) from the pieces of `Lemma93Construction`,
+The assembly of Lemma 9.3 (pp. 350–355) from the pieces of `Lemma93Construction`,
 `Lemma93Gradient`, `Lemma93Step2`, `Lemma93Step3Grad`, `Lemma93Measurable` and `Lemma93Bump`, with
-the estimate (9.15) of Step 1 (AKM.txt 21733-21790) as the hypothesis
+the estimate (9.15) of Step 1 (pp. 351–352) as the hypothesis
 `greenLocalization_statement`.
 
 The constants: `ρ = r / (36(d + 1))` is the lattice scale of the construction, so that
@@ -23,7 +23,7 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **(9.15)**, the estimate of Step 1 of the proof of Lemma 9.3 (AKM.txt 21726-21790), for the
+/-- **(9.15)**, the estimate of Step 1 of the proof of Lemma 9.3 (pp. 351–352), for the
 modified fields `a_{rk, 6r}` (equal to `a` on `rk + 12r□₀`) of the lattice points `k` with
 `ψ(x − rk) ≠ 0`: for `t ∈ (0, r²]` and every `z`,
 `|P(t, x, z) − P_{rk,6r}(t, x, z)| ⩽ C₁ t^{-d/2} exp(−(r² + |x − z|²)/(C₁ t))`, with `C₁(d, Λ)`.
@@ -85,7 +85,7 @@ theorem continuous_bumpKernel_prod (r : ℝ) :
 
 /-! ## The slice bound of `∇_yP` on `B_√t(y)` from (9.9) -/
 
-/-- **(9.9) on `B_√t(y)`** (AKM.txt 21712-21716 and (9.9)): for the Green function `P` of any field,
+/-- **(9.9) on `B_√t(y)`** (p. 350 and (9.9)): for the Green function `P` of any field,
 `∫_{B_√t(y)} |∇_yP(t, x, ·)|² ⩽ |B_√t| (K t^{-1/2-d/2} e^{-|x−y|²/(Kt)})²`, from
 `exists_greenGradient_ball_bound` on the balls `B_{√t/8}(z)` and the covering
 `lintegral_ball_sqrt_le_of_small`. -/
@@ -312,7 +312,7 @@ theorem integrableOn_greenGrad_of_green (hE1 : propositionE1_statement d Λ)
             -((2 * Λ)⁻¹ / (4 * t)) * euclideanSq (x' - z) by ring]
         ring_nf
 
-/-- **`∇N = ∫ (∇_yP̃_ρ − ∇_yP) dx'`** a.e. on a compact `K` (AKM.txt 21962-21966: `∫ ∇_yP dx' = 0`,
+/-- **`∇N = ∫ (∇_yP̃_ρ − ∇_yP) dx'`** a.e. on a compact `K` (p. 354: `∫ ∇_yP dx' = 0`,
 the `y`-gradient of `∫ P dx' = 1`). -/
 theorem normalizerGrad_ae_eq_integral_sub (hE1 : propositionE1_statement d Λ)
     (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -369,7 +369,7 @@ theorem two_mul_add_two_mul_le_l93 (V : ℝ≥0∞) {u v : ℝ} (hu : 0 ≤ u) (
         rw [ENNReal.ofReal_add (by positivity) (by positivity)]
     _ ≤ _ := mul_le_mul_right (ENNReal.ofReal_le_ofReal (by nlinarith [mul_nonneg hu hv])) V
 
-/-- **(9.14) for `P_ρ = P̃_ρ / N`** (AKM.txt 21880-21975), in `L²(B_√t(y))`: from (9.19) at `x`
+/-- **(9.14) for `P_ρ = P̃_ρ / N`** (pp. 353–355), in `L²(B_√t(y))`: from (9.19) at `x`
 (`a₁`) and at every `x'` (`b(x')`), the slice bound of `∇_yP` (`aₛ`), `|N − 1| ⩽ η ⩽ 1/2`,
 `|P̃_ρ(t, x, ·)| ⩽ p` on the ball, and `∇N = ∫ (∇_yP̃_ρ − ∇_yP) dx'`:
 `∇P − ∇P_ρ = (∇P − ∇P̃_ρ) − (∇P_ρ − ∇P̃_ρ)`, the second term by (9.21) with
@@ -527,7 +527,7 @@ theorem exp_le_of_mem_ball_sqrt_l93 {M t : ℝ} (hM : 0 < M) (ht : 0 < t) (x y :
     div_nonneg (by linarith) (by positivity)
   linarith
 
-/-- **(9.12)-(9.14) for the printed division, `t ⩽ c₀ρ²`** (AKM.txt 21838-21975): from (9.15)
+/-- **(9.12)-(9.14) for the printed division, `t ⩽ c₀ρ²`** (pp. 353–355): from (9.15)
 (hypothesis, constant `C₁`), (E.7), (9.9) and (9.19): the normalizer is in `[1/2, 3/2]`,
 `|P̃_ρ| ⩽ K₀ t^{-d/2}`, and (9.13), (9.14) hold for `P_ρ = P̃_ρ/N` with the factor
 `exp(−(ρ² + |x − y|²)/(Kt))`. -/
@@ -817,21 +817,20 @@ theorem lintegral_rpow_two_eq_l93 (U : Set (Vec d)) (F : Vec d → Vec d) :
     rw [euclideanNorm, ENNReal.ofReal_rpow_of_nonneg (Real.sqrt_nonneg _) (by norm_num),
       Real.rpow_two, Real.sq_sqrt (euclideanSq_nonneg' _)]
 
-/-- **Lemma 9.3 (Localization of `P`)**, AKM.txt 21688-21975, from Proposition E.1 and the estimate
+/-- **Lemma 9.3 (Localization of `P`)**, pp. 350–355, from Proposition E.1 and the estimate
 (9.15) of Step 1 (`greenLocalization_statement`).
 
 `P_r(t, x, y)` is, with `ρ = r/(36(d + 1))`: for `t ⩽ c r²` the printed normalized kernel
-`P̃_ρ(t, x, y) / ∫ P̃_ρ(t, x', y) dx'` of Step 3 (AKM.txt 21838-21858; `ρ` in place of the printed
-`r`, the reindexing of AKM.txt 21712-21716), and for `t ∈ (c r², r²]` the deterministic kernel
+`P̃_ρ(t, x, y) / ∫ P̃_ρ(t, x', y) dx'` of Step 3 (p. 353; `ρ` in place of the printed
+`r`, the reindexing of p. 350), and for `t ∈ (c r², r²]` the deterministic kernel
 `φ_R(x − y)` (`bumpKernel`).
 
-ROUTE DEVIATION (erratum L93-norm): the printed normalization is used only for `t ⩽ c r²`, where
+Departure from the printed proof (erratum L93-norm): the printed normalization is used only for `t ⩽ c r²`, where
 `|N − 1| ⩽ 1/2`; for larger `t` the deterministic kernel replaces it (`Lemma93Bump`).
 
-ROUTE DEVIATION (errata 9.16-t, 9.16-t2): Step 1 ((9.15), AKM.txt 21733-21790) uses the Duhamel
-formula (9.16) with the time argument `t − s` (the book prints `s`), and the bound after it (AKM.txt
-21750-21770) is computed as printed on `s ∈ (0, t/2]`, and on `(t/2, t)` with balls of radius
-`√(t − s)/16` and the Hölder gain of the Green function (row 9.16-t2). Here (9.15) enters as the
+Departure from the printed proof (errata 9.16-t, 9.16-t2): Step 1 ((9.15), pp. 351–352) uses the Duhamel
+formula (9.16) with the time argument `t − s` (the book prints `s`), and the bound after it is computed as printed on `s ∈ (0, t/2]`, and on `(t/2, t)` with balls of radius
+`√(t − s)/16` and the Hölder gain of the Green function. Here (9.15) enters as the
 hypothesis `greenLocalization_statement`. -/
 theorem lemma_9_3_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (h915 : ∀ (d : ℕ) (Λ : ℝ) (hΛ : 1 ≤ Λ), greenLocalization_statement d Λ hΛ) :

@@ -214,7 +214,7 @@ theorem exists_ball_zero_subset_of_isBounded {U : Set (Vec d)} (hUb : Bornology.
   have : (d : ℝ) * ‖x‖ ≤ d * max R 0 := mul_le_mul_of_nonneg_left hx' (Nat.cast_nonneg d)
   linarith
 
-/-- ROUTE DEVIATION (erratum E-C.9): printed step AKM Appendix C, proof of Corollary C.9
+/-- Departure from the printed proof (erratum E-C.9): printed step AKM Appendix C, proof of Corollary C.9
 (after (C.19)): "If `B_r(z) ⊄ U`, then we can find a point `z' ∈ ∂U ∩ B_r(z)`, which implies that
 `B_r(z) ⊆ B_{2r}(z')`. We may then apply the result of Lemma C.8 in the ball `B_{4r}(z')` and
 follow the rest of the proof" (there "of Corollary C.9" means Corollary C.3); this fails because

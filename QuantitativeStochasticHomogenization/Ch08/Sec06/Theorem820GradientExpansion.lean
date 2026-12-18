@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma823
 /-!
 # Theorem 8.20, (8.71), Step 3: the comparison with `∇ₓH`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21366-21420), for one realization
-(plan row G10, part G10c). With `ξ` of (8.94) and the slope bound `|∇P̄(t, x - y) - ξ|`
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (pp. 344–345), for one realization.
+With `ξ` of (8.94) and the slope bound `|∇P̄(t, x - y) - ξ|`
 (`green_slope_le`), on `B_r(x)`:
 `‖∇ₓP(t, ·, y) - ∇ₓH(t, ·, y)‖_{L̲²(B_r(x))} ⩽ ‖∇ₓP - (ξ + ∇φ_ξ)‖ + ‖(ξ + ∇φ_ξ) - ∇ₓH‖`, and
 pointwise
@@ -13,7 +13,7 @@ pointwise
   - ∑ₖ (φ_{e_k}(z) - (φ_{e_k} ∗ Φ(t, ·))(y)) ∇∂ₖP̄(t, z - y)`.
 The first two terms are the print's `|∇P̄(t, x - y) - ξ| (1 + sup_e ‖∇φ_e‖)` and
 `sup_z |∇P̄(t, x - y) - ∇P̄(t, z - y)| (1 + sup_e ‖∇φ_e‖)`. The last term is part of `∇ₓH`
-((8.68), `greenTwoScaleExpansionGrad`) but is left out of the print's display (AKM 21410-21418).
+((8.68), `greenTwoScaleExpansionGrad`) but is left out of the print's display (pp. 344–345).
 Filled gap: it is bounded by (8.82) (the book's estimate in the proof of Lemma 8.23,
 `hasHeatAverage_and_ae_abs_sub_heatKernelConvolution_le`) and the Gaussian bound of `∇²P̄`, the
 factor `1 + |z - y|/√t` being absorbed by a smaller Gaussian exponent.
@@ -133,7 +133,7 @@ theorem correctedAffineGrad_sub_greenTwoScaleExpansionGrad {Λ : ℝ}
 
 /-! ## The comparison with `∇ₓH` -/
 
-/-- **`‖∇ₓP(t, ·, y) - ∇ₓH(t, ·, y)‖_{L̲²(B_r(x))}`** (AKM 21366-21420), for one realization and
+/-- **`‖∇ₓP(t, ·, y) - ∇ₓH(t, ·, y)‖_{L̲²(B_r(x))}`** (pp. 344–345), for one realization and
 `0 < r ≤ √t`: from (8.94) (`‖∇ₓP - (ξ + ∇φ_ξ)‖_{L̲²(B_r(x))} ≤ B₉₄`), the slope
 `|∇P̄(t, x - y) - ξ| ≤ B_s`, the corrector gradients `‖∇φ_{e_k}‖_{L̲²(B_r(x))} ≤ L` (the print's
 `sup_e ‖∇φ_e‖_{L²(B_r(x))} ⩽ C`), the Hessian bound `t |∇²P̄(t, ·)| ≤ C_H t^{-d/2} e^{-α₁|·|²/(4t)}`

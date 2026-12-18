@@ -45,7 +45,7 @@ its gradient, `greenInitialValueApprox` (`Q` of (8.77), by Duhamel's formula (8.
 
 Points of space-time are written `(t, x)` in the arguments of `P`, as in the book.
 
-Audit q28d (existence rule): every integral, average and `L²` norm with a default value in a
+Existence rule: every integral, average and `L²` norm with a default value in a
 statement comes with its existence: `HasHeatAverage` for the heat averages `(φ ∗ Φ(t, ·))(y)`,
 `HasEllipticGreenOf` for `G`, `HasHomogenizedEllipticGreen` for `Ḡ`, `Integrable` for the Duhamel integrands of `Q` and `v`,
 `IntegrableOn`/`MemLp` inside the hypotheses (3.85), (3.94), (6.8), (8.52) and (8.49)/(8.50), and
@@ -70,7 +70,7 @@ def gaussianDecay (α t : ℝ) (x : Vec d) : ℝ :=
 /-! ## The inputs from Appendix E and from the minimal scales -/
 
 /-- **The semigroup property** `P(t + s, x, y) = ∫ P(t, x, z) P(s, z, y) dz` for `t, s > 0`, used
-throughout Section 8.6 ("by the semigroup property", AKM 20883, (8.91)). For the Green function
+throughout Section 8.6 ("by the semigroup property", p. 337, (8.91)). For the Green function
 it follows from the uniqueness of the Cauchy problem (`parabolicGreenFunction_unique_statement`
 of Appendix E); it is a separate hypothesis until that is proved. -/
 def HasGreenSemigroupProperty (P : ℝ → Vec d → Vec d → ℝ) : Prop :=
@@ -229,15 +229,15 @@ every `x, y`, `s ≥ X(y)²` and `t ≥ 3s`,
 `|Q(t, x, s, y) - P(t, x, y)| ≤ C (s/t)^{1/2} t^{-d/2} exp(-α|x - y|²/(4t))`.
 
 Differences with the print: `DP(t, ·, x)` is the weak gradient of `P(t, ·, x)` at every
-time `t` (audit q28d: the Poincaré step of the proof uses it at the time `t - s`, and
+time `t` (the Poincaré step of the proof uses it at the time `t - s`, and
 `IsParabolicGreenFunction` fixes `DP` only for almost every time); `X_σ(y)` of Remark 8.14 is replaced by any `1`-Lipschitz `X` above
 which (8.52) holds (Theorem 8.15 gives this for `X_σ`), and `C` depends on `CA`, `CG` (which depend
 on `σ, α, d, Λ`); `Q` is given by Duhamel's formula (8.43) (`greenInitialValueApprox`), which is the
 solution of (8.77) with Gaussian bounds; the print's ranges `t ∈ [3X², ∞)`, `s ∈ [X², t/3]` are
 `X(y)² ≤ s` and `3s ≤ t`. The proof uses (8.65) of Lemma 8.19 at the centres `z ∈ B_R(y)`
 with the correction of erratum 8.5-e (only `X(z) ≤ 2R` holds there).
-(8.65) uses (E.8) of Proposition E.1 (AKM 30205-30215), which holds for every `α' ∈ (0, Λ⁻¹)`: it is the
-hypothesis `GreenGradientEnergyBound` with constant `CE α'` (ruling lc-coord 9 Dec 23:47Z). -/
+(8.65) uses (E.8) of Proposition E.1 (p. 500), which holds for every `α' ∈ (0, Λ⁻¹)`: it is the
+hypothesis `GreenGradientEnergyBound` with constant `CE α'`. -/
 def lemma_8_22_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → ∀ α : ℝ, 0 < α → α < Λ⁻¹ → ∀ CA CG CE : ℝ → ℝ,
   ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (aBar : Mat d), aBar.transpose = aBar →
@@ -369,8 +369,7 @@ satisfying (0.10)–(0.11), its homogenization data `S` (correctors `φ_e` and `
 family of parabolic Green functions `P_a` (Green functions of `a` with the semigroup property and a uniform
 (8.47)), there is a random field `Y_σ(y) ≤ O_σ(C)`, jointly measurable and continuous in `y`, with `Y_σ ≥ 1` and
 `y ↦ Y_σ(y)^{1/(1+θ)}` 1-Lipschitz (Euclidean) for a `θ(σ, d, Λ) > 0` (the print's `Y_σ := X_{(σ+d)/2}^{1+θ}`,
-AKM 21125, with `X` 1-Lipschitz by Remark 8.14; the exposure used by Lemma 9.9 Step 2, ruling lc-coord 10 Dec
-00:42Z-00:47Z), such
+p. 341, with `X` 1-Lipschitz by Remark 8.14; the exposure used by Lemma 9.9 Step 2), such
 that for every `α ∈ (0, Λ⁻¹)`, with `C(α, σ, d, Λ)` (and `CA`) chosen before the law, almost surely, for every `x, y` and
 `t > 0`:
 * if `√t ≥ Y_σ(y)`: `|H(t, x, y) - P(t, x, y)| + |P(t, x, y) - P̄(t, x - y)| ≤
@@ -381,14 +380,14 @@ that for every `α ∈ (0, Λ⁻¹)`, with `C(α, σ, d, Λ)` (and `CA`) chosen 
   exp(-α|x - y|²/(4t))`, (8.76).
 
 Differences with the print: `Λ > 1` (the library's corrector bounds); the joint measurability and
-continuity of `Y_σ`, which the print gets from Remark 8.14 and Chapter 9 uses (AKM 22046, 23529);
+continuity of `Y_σ`, which the print gets from Remark 8.14 and Chapter 9 uses (pp. 356, 379);
 `P_a` is any family of Green functions (`IsParabolicGreenFunction`, unique by Appendix E) with the semigroup property and (8.47) as hypotheses (see the module docstring); the gradient in (8.71) is the
 weak gradient `DP_a`; `aBar = homogenizedMatrix`.
 
-Audit q28d: the constants `C(α)` are chosen before the law (as `theorem_6_11_random_statement`),
+The constants `C(α)` are chosen before the law (as `theorem_6_11_random_statement`),
 after the Nash–Aronson constant function `CA` of the hypothesis (8.47) (as in the lemmas); the
 potentials `φ_e` are the continuous representatives (De Giorgi–Nash, the "true pointwise estimate"
-of AKM 20663–20664), since (8.70) evaluates `φ_e` at the point `x`; `DP_a(t, ·, y)` is the weak
+of p. 333), since (8.70) evaluates `φ_e` at the point `x`; `DP_a(t, ·, y)` is the weak
 gradient of `P_a(t, ·, y)` at every time `t` (the predicate `IsParabolicGreenFunction` fixes it only
 for almost every `t`, and (8.71) is at a fixed `t`). -/
 def theorem_8_20_statement : Prop :=
@@ -429,9 +428,9 @@ def theorem_8_20_statement : Prop :=
           C α * t ^ (-δ * ((d : ℝ) - σ)) * gaussianDecay α t (x - y))
 
 /-- **Corollary 8.21**, (8.74)–(8.75), stated together with Theorem 8.20 under its random scale:
-erratum E3 (approved): in d = 2, G − Ḡ for G of (8.50) equals a constant c(y) in x, not small; same source as 8.5-a.
+erratum E3: in d = 2, G − Ḡ for G of (8.50) equals a constant c(y) in x, not small; same source as 8.5-a.
 
-AKM 20695–20705: "Corollary 8.21 (Homogenization of the elliptic Green function) Fix σ ∈ (0, d) and
+p. 334: "Corollary 8.21 (Homogenization of the elliptic Green function) Fix σ ∈ (0, d) and
 α ∈ (0, Λ⁻¹) and let Y_σ(y) be as in Theorem 8.20. There exist constants δ(d, Λ) > 0 and
 C(σ, α, d, Λ) < ∞ such that, for every x, y ∈ ℝ^d with |x − y| ⩾ Y_σ(y),
 |G(x, y) − Ḡ(x − y)| ⩽ C|x − y|^{−δ}|x − y|^{2−d} (8.74) and, if r ∈ [Y_σ(x), ½|x − y|], then we also
@@ -458,14 +457,14 @@ proof chooses `δ` after `σ`: its exponent is `δ(d - σ)` of Theorem 8.20), so
 
 Other differences with the print: the print fixes `α ∈ (0, Λ⁻¹)`, which does not enter
 (8.74)–(8.75) and is dropped from `C'`; `Λ > 1`; `G = ellipticGreenOf P_a` and
-`Ḡ = homogenizedEllipticGreen ā` are (8.49)/(8.50) (lc-team-c's definition); erratum E3 in `d = 2`:
+`Ḡ = homogenizedEllipticGreen ā` are (8.49)/(8.50); erratum E3 in `d = 2`:
 with (8.50) for both `G` and `Ḡ`, for `a ≡ Id` (so `P = P̄`, `aBar = Id`),
 `G(x, y) - Ḡ(x - y) = ∫_0^∞ (Φ(t + 1, 0) - Φ(t + 1, y)) dt`, a positive constant in `x` for
 `y ≠ 0`, while the right side of (8.74) tends to `0` as `|x| → ∞`; the gradient in (8.75)
 freezes the scale `|x - y|²` of the heat average at the center `x`
 (`ellipticGreenTwoScaleExpansionGrad`).
 
-Audit q28d: as in `theorem_8_20_statement`, the constants are chosen before the law and after `CA`,
+As in `theorem_8_20_statement`, the constants are chosen before the law and after `CA`,
 and the hypotheses on `φ_e` (continuous representatives) and on `DP_a` (weak gradient at every
 time) are those of Theorem 8.20. -/
 def corollary_8_21_statement : Prop :=

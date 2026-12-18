@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 # Corollary 8.21, (8.75), regime L: the elliptic Lemma 8.24 on `B_{R/2}(x)`, `d ⩾ 2`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-the proof of (8.75) for large radii (AKM 21418-21432: "Caccioppoli, (8.70) and Lemma 8.24") in its
+the proof of (8.75) for large radii (p. 345: "Caccioppoli, (8.70) and Lemma 8.24") in its
 elliptic form, with `R = |x - y|`. Filled gap (the print leaves (8.75) to the reader, AKM
-21443-21445; Lemma 8.24 is AKM 20885-20960): on `B_{R/2}(x)` the frozen expansion
+p. 345; Lemma 8.24 is pp. 337–338): on `B_{R/2}(x)` the frozen expansion
 
 `F̃(z) = Ḡ(z - y) + ∑_k (φ_k(z) - m_k) ∂_kḠ(z - y)`
 

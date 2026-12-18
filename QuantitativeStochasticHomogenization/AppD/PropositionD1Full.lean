@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1FractionalUpperSta
 # Appendix D: Proposition D.1 as one statement
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proposition D.1 (AKM.txt 29087-29106): `propositionD1_statement`, the conjunction of
+Appendix D, Proposition D.1 (p. 481): `propositionD1_statement`, the conjunction of
 the four printed inequalities, in the book's order, built from the statements on main:
 the first and second inequalities of (D.1) (`propositionD1_integer_lower_statement`,
 `propositionD1_integer_upper_statement`), the first inequality of (D.2) (the type of
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **Proposition D.1** (AKM.txt 29087-29106), verbatim:
+/-- **Proposition D.1** (p. 481), verbatim:
 "Let p ∈ (1, ∞) and α ∈ (0, ∞). There exists C(α, p, d) < ∞ such that for every
 u ∈ W^{−α,p}(R^d), we have the following:
 • If α ∈ N, then

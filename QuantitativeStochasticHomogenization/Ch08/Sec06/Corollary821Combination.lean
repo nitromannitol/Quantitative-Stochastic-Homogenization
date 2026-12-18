@@ -18,11 +18,11 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329FlatDecay
 # Corollary 8.21, (8.75): the combination of small and large radii for one coefficient field
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6. The print (AKM.txt 21443–21445): "Alternatively, we can obtain (8.75) from (8.74) by
+Section 8.6. The print (p. 345): "Alternatively, we can obtain (8.75) from (8.74) by
 repeating the argument of Step 2 in the proof of Theorem 8.20 above, using the (elliptic) `C^{1,1}`
 regularity estimate. The details are left to the reader." Step 3 of the proof of Theorem 8.20
-(the gradient step, AKM.txt 21270–21432) splits the radii at `r = t^{1/2−δ(d−σ)/2}` (`δ₁` here)
-(AKM.txt 21418–21432): small radii by the `C^{1,1}` estimate and the two-scale expansion, large
+(the gradient step, pp. 343–345) splits the radii at `r = t^{1/2−δ(d−σ)/2}` (`δ₁` here)
+(p. 345): small radii by the `C^{1,1}` estimate and the two-scale expansion, large
 radii by "the Caccioppoli inequality, (8.70) and Lemma 8.24". In elliptic form the split is at
 `r = R^{1 - δ₁}`, `R = |x - y|`.
 
@@ -564,7 +564,7 @@ theorem vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le (hd : 2 ≤ d) 
       _ ≤ (CS + 2 * CL) * R ^ (-e) * R ^ (1 - (d : ℝ)) := by gcongr; linarith
 
 /-- **(8.75) for one coefficient field, `d > 2`** (filled gap: the combination of Step 3 in
-elliptic form, AKM.txt 21443–21445). Constants `K₀`, `C` depending on `d, Λ, θ, θ', δ, δ₁, K, C_E`
+elliptic form, p. 345). Constants `K₀`, `C` depending on `d, Λ, θ, θ', δ, δ₁, K, C_E`
 and the `C^{1,1}` constant. Data: a `CorrectorData` with (3.94), (3.85), (6.13) above a scale
 `X ⩾ 1` at every centre; a scale `X₁₁` of the `C^{1,1}` estimate (Theorem 3.8 (iii)₁) at the
 centres `z` with `|w - z| ⩽ √d`, `X₁₁(z) ⩽ X(w)` (the lattice); first-order Liouville for `D.φ`;

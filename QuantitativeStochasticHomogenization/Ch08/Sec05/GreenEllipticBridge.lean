@@ -9,7 +9,7 @@ import EllipticRegularity.Parabolic.WeakSlice.Result
 # The elliptic Green function `G = ellipticGreenOf P` and the hypotheses of Theorem 8.16 (`d ≥ 3`)
 
 Armstrong–Kuusi–Mourrat, Section 8.5, (8.49) and the identification `∇G = ∫_0^∞ ∇_x P dt`
-(AKM.txt 20070). Plan task M10 (part a).
+(p. 324). Plan task M10 (part a).
 
 For `d ≥ 3`, `G(x, y) = ∫_0^∞ P(t, x, y) dt` and `DG(x, y) = ∫_0^∞ ∇_x P(t, x, y) dt`. The analytic
 input is a weighted space-time bound on annuli `A = B_M(y) \ B_δ(y)` around the pole,
@@ -205,7 +205,7 @@ theorem volume_poleAnnulus_lt_top (y : Vec d) (δ M : ℝ) : volume (poleAnnulus
 /-! ## The time integrals -/
 
 /-- `DG(x, y) = ∫_0^∞ ∇_x P(t, x, y) dt` (componentwise), the gradient of `G` for `d ≥ 3`
-(AKM.txt 20070). -/
+(p. 324). -/
 def greenGradOf (DxP : ℝ → Vec d → Vec d → Vec d) (x y : Vec d) : Vec d :=
   fun i => ∫ t in Ioi (0 : ℝ), DxP t x y i
 
@@ -478,7 +478,7 @@ theorem integrable_greenGradOf_mul (hP : IsParabolicGreenFunction a P DxP DyP) {
   ((integrable_greenDxP_mul hP hT hδ i hψm hψC hψ0).integral_prod_left).congr
     (ae_of_all _ fun x => integral_mul_const (ψ x) _)
 
-/-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d ≥ 3`, AKM.txt 20070),
+/-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d ≥ 3`, p. 324),
 given the weighted time bound `GreenGradientTimeSq`: Fubini in `(x, t)` and the weak gradient of
 every slice `P(t, ·, y)`; (8.47) dominates `P` on the support of the test function. -/
 theorem hasWeakGradient_ellipticGreenOf (hd : 2 < d) {α K : ℝ}

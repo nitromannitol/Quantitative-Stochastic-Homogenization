@@ -6,26 +6,24 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 /-!
 # Lemma 9.9 from Theorem 8.20 (the assembly)
 
-Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), AKM.txt 22415-22427; printed proof AKM.txt
-22430-22566. `lemma_9_9_of`: `theorem_8_20_statement → lemma_9_9_statement`, with Proposition E.1
+Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), p. 362. `lemma_9_9_of`: `theorem_8_20_statement → lemma_9_9_statement`, with Proposition E.1
 (`propositionE1_holds`) for the Aronson bound (E.7).
 
 * `Λ = 1`: `Lemma99Of.statement_one`.
 * `Λ > 1` (`Lemma99Of.statement_gt`): Theorem 8.20 for the data of Section 9.1
   (`theorem_8_20_semigroupData`) at `σ₈ = (σ + d)/2` gives the homogenization data `S` and the scale
   `Y₈`; the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre
-  (`Lemma99Scale.exists_scale_X_sigma`, Remark 8.14 lattice-supremum form, ruling L99-Q Q2) is taken
+  (`Lemma99Scale.exists_scale_X_sigma`, Remark 8.14 lattice-supremum form) is taken
   for that `S`; the scale of Lemma 9.9 is `Y = Lemma99Of.scale (max(√t₀, X_σ)) Y₈ (2c₁)` (the reach
-  envelope (F1) of erratum L99-step2; the floor `√t₀`, `t₀ = t₀(d, σ, Λ, α)`, for R4 of ruling
-  L99-F2far); `δ = min(δ₈/2, β/2)` with `β` the exponent of `X_σ` (taken `⩽ 1/d`, so that
+  envelope (F1) of erratum L99-step2; the floor `√t₀`, `t₀ = t₀(d, σ, Λ, α)`, for the far region of (F2)); `δ = min(δ₈/2, β/2)` with `β` the exponent of `X_σ` (taken `⩽ 1/d`, so that
   `β(d − σ) ⩽ 1`). The split (9.41) of `(a − ā)∇ₓP` into `(a − ā)∇ₓH` (Step 1,
   `Lemma99Step1.exists_step1_bound`) and `(a − ā)(∇ₓP − ∇ₓH)` (Step 2,
   `Lemma99Step2.exists_step2_bound`).
 
-ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
 (9.43) is a misprint: read as the right side of (9.40).
-(F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
+(F2) far region corrected: (F1) does not control X_σ(z′), so ∇φ_k and the
 corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
 centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7).
 Far threshold `K ⩾ 1/2`: the far balls are `|z′ − y| > R₀` with `R₀ = t/(4c₁²) − √d ⩾ √t/2` for
@@ -276,13 +274,13 @@ theorem statement_gt (h820 : theorem_8_20_statement) {Λ : ℝ} (hd : 2 ≤ d) (
 
 end Lemma99Of
 
-/-- **Lemma 9.9 from Theorem 8.20** (AKM.txt 22415-22566), with Proposition E.1
+/-- **Lemma 9.9 from Theorem 8.20** (pp. 362–365), with Proposition E.1
 (`propositionE1_holds`); statement repair L99-ts (`t ⩽ s`).
 
-ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
 Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
 (9.43) is a misprint: read as the right side of (9.40).
-(F2) far region corrected (lc-chk2 ruling L99-F2far): (F1) does not control X_σ(z′), so ∇φ_k and the
+(F2) far region corrected: (F1) does not control X_σ(z′), so ∇φ_k and the
 corrector increment are bounded on B_{√t/8}(z′) ⊆ B_{2|z′−y|}(y) by (3.86) and Lemma 3.17 at the
 centre y, above X_σ(y) ⩽ √t; fixed radius √t/8 on the whole cover; ∇P by Lemma 8.2 + (E.7). -/
 theorem lemma_9_9_of (h820 : theorem_8_20_statement) : lemma_9_9_statement := by

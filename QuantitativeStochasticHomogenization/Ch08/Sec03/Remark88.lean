@@ -2,12 +2,13 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Equation826
 import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricAffineImprovement
 import QuantitativeStochasticHomogenization.Ch08.Sec01.Lemma81
 import QuantitativeStochasticHomogenization.Ch08.Sec01.Lemma82
+import QuantitativeStochasticHomogenization.Ch08.Sec03.InteriorParabolicCaccioppoli
 
 /-!
 # Remark 8.8: the deterministic step
 
 Armstrong, Kuusi and Mourrat, *Quantitative Stochastic Homogenization and Large-Scale
-Regularity*, Section 8.3, Remark 8.8 and its proof, AKM 19502-19588: from (8.24) at the scales
+Regularity*, Section 8.3, Remark 8.8 and its proof, pp. 315–316: from (8.24) at the scales
 `r ∈ [X, R]`, the estimate (8.25),
 `sup_{t ∈ (−¼r², 0)} ‖∇u(t, ·)‖_{L̲²(B_{r/2})} ⩽ C ‖∇u‖_{L̲²(Q_R)}` for `r ∈ [X, ½R]`.
 
@@ -15,15 +16,15 @@ The printed proof, in its order:
 
 * "we first use Lemmas 8.1 and 8.2 to get
   `sup_t ‖∇u(t, ·)‖_{L̲²(B_{r/2})} ⩽ C ‖∇u‖_{L̲²(Q_r)} ⩽ C r⁻¹ ‖u − (u)_{Q_{2r}}‖_{L̲²(Q_{2r})}`"
-  (AKM 19517-19522): `lemma_8_2` at the radius `r/2` for the restriction of `u` to `Q_r`, and
+  (p. 315): `lemma_8_2` at the radius `r/2` for the restriction of `u` to `Q_r`, and
   (8.8) of `lemma_8_1` on `Q_r ⊆ Q_{2r}` for `u − (u)_{Q_{2r}}` restricted to `Q_{2r}`. That the
   restriction to a smaller cylinder and the subtraction of a constant give weak solutions is a
   filled gap (`isParabolicSolution_restrict`, `isParabolicSolution_subAffineParH1_const`);
 * "the left-hand side of (8.25) can be estimated by the left-hand side of (8.24) (up to replacing
-  `r` by `2r`)" (AKM 19523-19524): the hypothesis (8.24) at the scale `2r ∈ [X, R]`;
+  `r` by `2r`)" (p. 315): the hypothesis (8.24) at the scale `2r ∈ [X, R]`;
 * "it suffices by the Poincaré inequality in `B_R` to show that
   `‖u − (u)_{Q_R}‖² ⩽ C R⁻² ∫ ‖u(t, ·) − (u(t, ·))_{B_R}‖² dt + C R² ‖∇u‖²`. By the triangle
-  inequality, this reduces simply to the statement (8.26)" (AKM 19525-19536): for almost every
+  inequality, this reduces simply to the statement (8.26)" (p. 315): for almost every
   time, `∫_{B_R} |u(t) − (u)_{Q_R}|² ≤ 2 ∫_{B_R} |u(t) − (u(t))_{B_R}|²
   + 2 |B_R| |(u(t))_{B_R} − (u)_{Q_R}|²`, the first term by the Poincaré inequality on the ball
   (`integral_sq_sub_setAverage_ball_le`), the second, integrated in time, by `equation_8_26`
@@ -41,30 +42,6 @@ namespace QSH
 variable {d : ℕ}
 
 /-! ## Restriction to a smaller cylinder and subtraction of a constant -/
-
-/-- A weak solution of `∂ₜu = ∇·G` restricts to every sub-cylinder `V × J ⊆ U × I`. -/
-theorem isParabolicFluxSolution_restrict {U V : Set (Vec d)} {I J : Set ℝ} (hVU : V ⊆ U)
-    (hJI : J ⊆ I) {u : PDE.ParH1Function U I} {G : Vec d × ℝ → Vec d}
-    (hu : IsParabolicFluxSolution U I u G) :
-    IsParabolicFluxSolution V J (PDE.Parabolic.NashLower.restrictParH1 hVU hJI u) G := by
-  intro φ
-  let φ' : PDE.ParTestFunction U (interior I) :=
-    ⟨φ.toFun, φ.contDiff, φ.hasCompactSupport,
-      φ.tsupport_subset.trans (prod_mono hVU (interior_mono hJI))⟩
-  obtain ⟨hint, hzero⟩ := hu φ'
-  have hsub : V ×ˢ J ⊆ U ×ˢ I := prod_mono hVU hJI
-  refine ⟨hint.mono_set hsub, ?_⟩
-  have hKm : MeasurableSet (tsupport φ.toFun) := (isClosed_tsupport _).measurableSet
-  have hKS : tsupport φ.toFun ⊆ V ×ˢ J :=
-    φ.tsupport_subset.trans (prod_mono subset_rfl interior_subset)
-  have heq := PDE.Parabolic.NashLower.setIntegral_eq_of_zero_off'
-    (μ := (volume : Measure (Vec d × ℝ))) hsub hKm hKS
-    (F := fun z => -(u.toFun z * PDE.parTimeDeriv φ.toFun z) +
-      dot (G z) (PDE.parSpaceGrad φ.toFun z))
-    (fun z hz => by
-      have h0 : fderiv ℝ φ.toFun z = 0 := fderiv_of_notMem_tsupport (𝕜 := ℝ) hz
-      simp [PDE.parTimeDeriv, PDE.parSpaceGrad, h0, dot])
-  exact heq.trans hzero
 
 /-- A weak solution of `∂ₜu − ∇·(a∇u) = 0` restricts to every sub-cylinder. -/
 theorem isParabolicSolution_restrict {Λ : ℝ} (a : CoefficientField d Λ) {U V : Set (Vec d)}
@@ -92,7 +69,7 @@ private theorem integral_parTimeDeriv_eq_zero_r88 {φ : Vec d × ℝ → ℝ} (h
   simpa [PDE.parTimeDeriv] using h
 
 /-- Subtracting a constant preserves weak solutions of `∂ₜu − ∇·(a∇u) = 0` (the step
-"`u − (u)_{Q_{2r}}`" of AKM 19519-19522): the constant is paired with `∫ ∂ₜφ = 0`. -/
+"`u − (u)_{Q_{2r}}`" of p. 315): the constant is paired with `∫ ∂ₜφ = 0`. -/
 theorem isParabolicSolution_subAffineParH1_const {Λ : ℝ} (a : CoefficientField d Λ) {ρ : ℝ}
     (w : PDE.ParH1Function (ball (0 : Vec d) ρ) (Ioc (-(ρ ^ 2)) 0)) (c : ℝ)
     (hw : IsParabolicSolution a (ball 0 ρ) (Ioc (-(ρ ^ 2)) 0) w (fun _ => 0)) :
@@ -142,7 +119,7 @@ theorem isParabolicSolution_subAffineParH1_const {Λ : ℝ} (a : CoefficientFiel
 
 /-! ## The Poincaré inequality in `B_R` and on `Q_R` -/
 
-/-- **The Poincaré inequality in `B_R`** (AKM 19525): for `v ∈ H¹(B_R)` with gradient `G`,
+/-- **The Poincaré inequality in `B_R`** (p. 315): for `v ∈ H¹(B_R)` with gradient `G`,
 `∫_{B_R} |v − (v)_{B_R}|² ≤ (2^d · 2R)² ∫_{B_R} |G|²`. -/
 theorem integral_sq_sub_setAverage_ball_le {R : ℝ} (hR : 0 < R) {v : Vec d → ℝ}
     {G : Vec d → Vec d} (hv : H1 (ball (0 : Vec d) R) v G) :
@@ -202,7 +179,7 @@ private theorem poincare_algebra_r88 {b R Q Ei Y W2 s2 K C : ℝ} (hb : 0 < b) (
         rw [← hW]
         linarith
 
-/-- **The parabolic Poincaré inequality on `Q_R` for weak solutions** (AKM 19525-19536): "it
+/-- **The parabolic Poincaré inequality on `Q_R` for weak solutions** (p. 315): "it
 suffices by the Poincaré inequality in `B_R` to show that
 `‖u − (u)_{Q_R}‖²_{L̲²(Q_R)} ⩽ C R⁻² ∫_{−R²}^0 ‖u(t, ·) − (u(t, ·))_{B_R}‖²_{L̲²(B_R)} dt
 + C R² ‖∇u‖²_{L̲²(Q_R)}`. By the triangle inequality, this reduces simply to the statement
@@ -353,7 +330,7 @@ theorem scalarRms_sub_average_le_of_parabolicSolution (hd : 0 < d) {Λ : ℝ} (h
 
 /-! ## The deterministic step of Remark 8.8 -/
 
-/-- **The deterministic step of Remark 8.8**, (8.25) from (8.24), AKM 19517-19536, with
+/-- **The deterministic step of Remark 8.8**, (8.25) from (8.24), p. 315, with
 `C = C₂ C₁ · 2 C₀ C_P`: `C₂` the constant of `lemma_8_2`, `C₁` that of `lemma_8_1`, `C₀` that of
 (8.24) and `C_P` that of the parabolic Poincaré inequality on `Q_R`
 (`scalarRms_sub_average_le_of_parabolicSolution`). For almost every `t ∈ (−r²/4, 0)`,

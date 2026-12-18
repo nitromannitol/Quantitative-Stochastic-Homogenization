@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.AppE.WeakL2CompactnessSlices
 /-!
 # Proposition E.1, (E.9): the identities of the difference quotients on slices
 
-Filled gap for AKM.txt 30801-30803 (the identification of the limit of the difference quotients
-in the pole, condition 1 of coord-check-c60fix-F1). For a test `φ` in `z` and a test `ψ` in
+Filled gap for p. 510 (the identification of the limit of the difference quotients
+in the pole). For a test `φ` in `z` and a test `ψ` in
 `(x, s)`:
 
 * for fixed `(x, s)`, `∫ ∇_z wᵢʰ φ = -∫ D_h^{x_i}P ∂φ` (`integral_poleQuotGrad_mul`: the weak

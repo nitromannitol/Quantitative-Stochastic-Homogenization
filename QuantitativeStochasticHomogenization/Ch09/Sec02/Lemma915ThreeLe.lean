@@ -7,10 +7,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 /-!
 # Lemma 9.15 in dimensions `d ≥ 3` (and `Λ = 1`), and the conclusion from (9.70)
 
-Armstrong–Kuusi–Mourrat, Lemma 9.15 (AKM.txt 23271-23312): printed step proved; inputs open
+Armstrong–Kuusi–Mourrat, Lemma 9.15 (pp. 375–376): printed step proved; inputs open
 ((9.70) via Lemma 9.14). The case `d = 2` (with `Λ > 1`) is in `Lemma915Two.lean`.
 
-## Route table (AKM.txt 23291-23312)
+## Route table (p. 376)
 
 * "`K − Q = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q`": `twoScaleFirstMoment_sub`.
 * "In dimensions `d > 2`, Theorem 4.1 and Remark 3.19 imply ... `⩽ O_{2+δ}(C)`": the bound
@@ -330,7 +330,7 @@ theorem one_add_mul_exp_le {α α' t : ℝ} (hαα : α < α') (ht : 0 < t) (v :
     _ = max 2 δ⁻¹ * (Real.exp (δ * w) * Real.exp (-α' * q / (4 * t))) := by ring
 
 /-- **The conclusion of Lemma 9.15 from a bound of the corrector term** (the last sentence of the
-printed proof, AKM.txt 23310-23312): if `|φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)| ≤
+printed proof, p. 376): if `|φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)| ≤
 O_{s₁}(M L(t)(1 + |x − y|/√t))` with `s₁ = max σ 1`, then (9.70) for `∂_{x_k}Q` gives (9.71) with
 the factor `L(t)`. -/
 theorem assemble (h970 : estimate_9_70_statement) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {σ : ℝ}

@@ -6,18 +6,19 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitHarmonic
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Sup
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma918Bridges
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Lemma 9.19, Step 1: (9.87) almost surely, for almost every time
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23743-23771: "by Lemma 6.7 ... we
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383: "by Lemma 6.7 ... we
 obtain, for each t′ ∈ (t, t + s − 1), [(9.87)]", with the flux correctors `S_{e_k}` of Section 6.1.
 
-Filled gap (c95j): the inputs of `abs_integral_le_9_87_time` hold almost surely, and for almost
+Filled gap: the inputs of `abs_integral_le_9_87_time` hold almost surely, and for almost
 every `t′`:
 * the flux-corrector equations (6.5), (6.6) and the square integrability of `S_{e_k}` against the
   Gaussian weight (`FluxHyps`): for `Λ > 1` with `S_{e_k}` a flux corrector of `φ_{e_k}`
-  (`nonempty_fluxCorrector`; `FluxCorrector.ae_hasWeakDivergence_homogenized` with the homogenized
+  (`nonempty_fluxCorrector_printed`; `FluxCorrector.ae_hasWeakDivergence_homogenized` with the homogenized
   matrix of `homogenizationDataExists`, `FluxCorrector.ae_add_transpose_eq_const`,
   `FluxCorrector.ae_heatCalculusData`); for `Λ = 1` with `S = 0` (`a = Id`, `ā = Id`,
   `∇φ_{e_k} = 0`: `Corrector.ae_grad_eq_zero_of_unit_ellipticity`, `Lemma918Bridges.homogenizedMatrix_eq_one`);
@@ -93,13 +94,13 @@ theorem exists_ae_fluxHyps (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
   · subst h
     exact ⟨fun _ _ _ => 0, ae_fluxHyps_unit hd hP φ⟩
   · have T : ∀ k, FluxCorrector (φ k) := fun k =>
-      (nonempty_fluxCorrector hd h hP (euclideanNorm_unitVector k) (φ k)).some
+      (nonempty_fluxCorrector_printed hd h hP (euclideanNorm_unitVector k) (φ k)).some
     exact ⟨fun a k => (T k).potential a, ae_fluxHyps_of_fluxCorrector hd h hP φ T⟩
 
 /-- **(9.87) almost surely, for almost every time** `t′ ∈ (0, T)`, in the objects of
 `lemma_9_19_statement`, with `r = T − t′` (the book takes `T = t + s` and `t′ ∈ (t, t + s − 1)`),
 for flux correctors `S` with `FluxHyps` and every choice of the constants `c′_k` of (9.88).
-Filled gap (c95j). -/
+Filled gap. -/
 theorem ae_abs_integral_le_9_87 {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hE1 : propositionE1_statement d Λ) (P : Measure (CoefficientField d Λ))
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)

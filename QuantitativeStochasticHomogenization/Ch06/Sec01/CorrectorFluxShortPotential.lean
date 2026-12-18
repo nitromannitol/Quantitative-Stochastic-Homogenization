@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatPotentialUntruncated
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxWindowInputs
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorExistence
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Short-time potentials of corrector fluxes
@@ -107,7 +108,7 @@ theorem exists_corrector_flux_short_time_energy (d : ℕ) (hd : 2 ≤ d)
   obtain ⟨Y, hY, hgrowth⟩ := hgrowth P hP
   refine ⟨Y, hY, ?_⟩
   intro e he φ
-  filter_upwards [hgrowth e he φ, ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ]
+  filter_upwards [hgrowth e he φ, ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ]
     with a ha hm
   refine ⟨ha.1, ?_⟩
   intro i k

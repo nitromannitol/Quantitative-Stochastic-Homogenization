@@ -6,10 +6,10 @@ import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 /-!
 # A jointly measurable version of `∇_yP`
 
-Filled gap (batch c64, Lemma 9.14, AKM.txt 23166–23180): the book uses `∇_yP(t, x, ·)` and
+Filled gap (Lemma 9.14, pp. 373–374): the book uses `∇_yP(t, x, ·)` and
 `∇ₓP(t, ·, y)` as functions of `(t, x, y)` (integrals in time of (9.67) and Lemma A.4). The
 hypothesis `IsGreenFamily` pins the slices `DyG t x ·` as weak gradients but carries no joint
-measurability of `DyG`. Ruling of the team director (c64, Q2): no statement change; a measurable
+measurability of `DyG`. No hypothesis is added to the statement; a measurable
 version is built.
 
 For `t > 0` the slice `y ↦ P(t, x, y)` has the locally integrable weak gradient `DyG t x`. Its

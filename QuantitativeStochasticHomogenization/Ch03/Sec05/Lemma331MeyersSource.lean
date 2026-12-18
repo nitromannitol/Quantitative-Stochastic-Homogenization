@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 /-!
 # Lemma 3.31: the source terms of the cut-off Meyers estimate
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, proof of Lemma 3.31 (AKM 7678-7687),
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, proof of Lemma 3.31 (p. 112),
 the first display: `‖∇u‖_{L^{2+δ}(B_{εR/2} ∩ U)} ≤ C (‖∇u‖_{L²(B_{3εR/4} ∩ U)} + ‖∇g‖_{L^∞})` from
 the global Meyers estimate (Theorem C.7). Theorem C.7 is applied to the cut-off solution
 `v = φ (u - g̃)` on a domain `D`, which solves `-∇·(a∇v) = f + ∇·F` with

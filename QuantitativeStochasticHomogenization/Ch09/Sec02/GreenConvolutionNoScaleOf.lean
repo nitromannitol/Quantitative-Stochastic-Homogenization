@@ -3,18 +3,17 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionNoScaleSt
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GreenInputs
 
 /-!
-# (8.60) without the scale, with `(t ∧ s)^{1/2}`: the proofs of b26 (FILL c95f)
+# (8.60) without the scale, with `(t ∧ s)^{1/2}`: the proofs
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 8.19 (AKM.txt 20338-20603), used in Lemma 9.19, Step 1
-(AKM.txt 23792-23794) for the weight times `t′ < X_σ(y)²`. Filled gap (c95f; checked by lc-chk2,
-coord-check-c95f): the printed proof of Lemma 8.19 with Steps 1-2 unchanged ((8.61)-(8.62),
+Armstrong–Kuusi–Mourrat, proof of Lemma 8.19 (pp. 328–332), used in Lemma 9.19, Step 1
+(p. 383) for the weight times `t′ < X_σ(y)²`. Filled gap: the printed proof of Lemma 8.19 with Steps 1-2 unchanged ((8.61)-(8.62),
 `heatKernel_layerCake`; (8.63), `heatKernel_div_le_of_mem_ball_left/right`), and in Steps 3-4 the
 bound (8.52), which needs the scale, replaced by Lemma 8.2 (time slices) and (E.8) at radius
 `ρ ≤ √t` (as in (8.67), Remark 8.18, (9.9)); in Step 4, for `s < t`, the balls `B_{√t/4}(z)` replaced
 by `B_{√s/4}(z)`. The factor `t^{1/2}` of (8.60) becomes `(t ∧ s)^{1/2}`; for `s ≥ t` it is (8.60).
 
 * `noScale_near_green`, `noScale_near_grad`: Step 3, the balls `B_{r√s}(y)` of `Γ_p` (the `P` term
-  "using directly the Nash–Aronson bound", AKM 20461-20462; the gradient term by (8.64)-(8.65)
+  "using directly the Nash–Aronson bound", p. 330; the gradient term by (8.64)-(8.65)
   with `average_near_grad_noScale`).
 * `noScale_far_grad`: Step 4, the balls `B_{r√t}(x)`, the gradient term ((8.66)-(8.67) with
   `average_far_grad_noScale`); the `P` term is `lemma819_far_green` (main, as printed).
@@ -113,7 +112,7 @@ theorem prefactor_top_ns (u v : ℝ) :
 section Near
 
 /-- **The `P` term, Step 3** ("the term involving `P(t, x, ·)` has the same estimate using directly
-the Nash–Aronson bound", AKM 20461-20462): no scale is used. For `p ∈ [2, ∞]`,
+the Nash–Aronson bound", p. 330): no scale is used. For `p ∈ [2, ∞]`,
 `∫ Φ(s/β, y - z) |g(z)| |P(t, x, z)| dz ≤ C ((t+s)/t)^{d/(2p)} (t + s)^{-d/2}
   e^{-α|x-y|²/(4(t+s))} greenTailLpNorm p (β - α) √s y g`, by
 `|P(t, x, w)| ≤ K (4π/α)^{d/2} Φ(t/α, x - w)` and the end of Step 3. -/
@@ -178,7 +177,7 @@ theorem noScale_near_green (hd : 1 ≤ d) {α β α₁ K : ℝ} {p : ℝ≥0∞}
     congr 2
     ring
 
-/-- **The gradient term, Step 3, without the scale** (Filled gap (c95f)): for `p ∈ [2, ∞]`,
+/-- **The gradient term, Step 3, without the scale** (Filled gap): for `p ∈ [2, ∞]`,
 `∫ Φ(s/β, y - z) |g(z)| (t ∧ s)^{1/2} |∇_y P(t, x, z)| dz ≤ C ((t+s)/t)^{d/(2p)} (t + s)^{-d/2}
   e^{-α|x-y|²/(4(t+s))} greenTailLpNorm p (β - α) √s y g`: (8.64) and the end of Step 3 with
 (8.65) in the form `average_near_grad_noScale` (Lemma 8.2 and (E.8) in place of (8.52)). -/
@@ -259,7 +258,7 @@ end Near
 
 section Far
 
-/-- **The gradient term, Step 4, without the scale** (AKM 20538-20603; Filled gap (c95f) for
+/-- **The gradient term, Step 4, without the scale** (pp. 331–332; Filled gap for
 `s < t`): for `p ∈ [2, ∞]`,
 `∫ Φ(s/β, y - z) |g(z)| (t ∧ s)^{1/2} |∇_y P(t, x, z)| dz ≤ C ((t+s)/s)^{d/(2p)} (t + s)^{-d/2}
   e^{-α|x-y|²/(4(t+s))} greenTailLpNorm p (β - α) √t x g`: the factorization of Step 4
@@ -384,7 +383,7 @@ theorem add_le_ofReal_mul_ns {A B X : ℝ≥0∞} {a b E : ℝ} (ha : 0 ≤ a) (
   ring_nf
 
 /-- **(8.60) without the scale, with `(t ∧ s)^{1/2}`, from the weak gradients of the time slices**
-(Filled gap (c95f), Lemma 9.19 Step 1 below `X_σ(y)²`; as in (8.67), Remark 8.18, (9.9)): the
+(Filled gap, Lemma 9.19 Step 1 below `X_σ(y)²`; as in (8.67), Remark 8.18, (9.9)): the
 printed proof of Lemma 8.19, Steps 1-2 unchanged, Steps 3-4 with Lemma 8.2 and (E.8) at radius
 `ρ ≤ √t` in place of (8.52) (`noScale_near_green`, `noScale_near_grad`, `lemma819_far_green`,
 `noScale_far_grad`), combined by the minimum in `Γ_p` (`lemma819Gamma`). Of
@@ -479,7 +478,7 @@ theorem lemma_8_19_noScale_core (d : ℕ) (Λ α β α₁ K : ℝ) (p : ℝ≥0�
   · rw [min_eq_right hyx]
     exact hx
 
-/-- **`lemma_8_19_noScale_statement`** (batch b26; Filled gap (c95f)): (8.60) for every `t, s > 0`,
+/-- **`lemma_8_19_noScale_statement`** (Filled gap): (8.60) for every `t, s > 0`,
 with no scale and `(t ∧ s)^{1/2}` in place of `t^{1/2}`, by the printed proof of Lemma 8.19 with
 Lemma 8.2 and (E.8) in place of (8.52), as in (8.67), Remark 8.18, (9.9)
 (`lemma_8_19_noScale_core`, with the weak gradients of the slices from `IsParabolicGreenRegular`). -/
@@ -525,7 +524,7 @@ theorem green_bounds_E1_ns {Λ : ℝ} (hE1 : propositionE1_statement d Λ) :
           mul_le_mul_of_nonneg_right (by linarith [abs_nonneg (CN α₁)]) hS
       _ = _ := by ring
 
-/-- **`greenConvolution_8_19_noScale` from Proposition E.1** (batch b26; Filled gap (c95f)): for the
+/-- **`greenConvolution_8_19_noScale` from Proposition E.1** (Filled gap): for the
 data of Section 9.2, `lemma_8_19_noScale_core` at `α₁ = ½(β + Λ⁻¹)`, with (E.7) and (E.8) for every
 Green function `G a` from Proposition E.1 and the uniqueness of the parabolic Green function
 (`greenBounds_of_propositionE1`, `greenGradientEnergyBound_of_propositionE1`), and the weak

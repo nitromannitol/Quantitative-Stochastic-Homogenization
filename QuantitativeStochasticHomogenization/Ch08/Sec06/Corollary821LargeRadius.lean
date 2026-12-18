@@ -7,12 +7,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenSliceLargeRadius
 import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenEllipticBridge
 
 /-!
-# Corollary 8.21, (8.75) for large radii (regime L, item L4)
+# Corollary 8.21, (8.75) for large radii
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6, the last step of Step 3 in the proof of Theorem 8.20 in elliptic form (AKM.txt
-21428–21432: "For `r ∈ [X ∨ t^{1/2−δ(d−σ)/2}, ½√t]` … follows from the Caccioppoli inequality,
-(8.70) and Lemma 8.24"), as used for (8.75) (AKM.txt 21443–21445). Filled gap: the details,
+Section 8.6, the last step of Step 3 in the proof of Theorem 8.20 in elliptic form ("For `r ∈ [X ∨ t^{1/2−δ(d−σ)/2}, ½√t]` … follows from the Caccioppoli inequality,
+(8.70) and Lemma 8.24"), as used for (8.75) (p. 345). Filled gap: the details,
 deterministic, for a fixed coefficient field and `d ⩾ 2` (the `_of_two_le` statements; the
 statements without the suffix are their cases `d > 2`). For `d = 2`, `Ḡ` is the limit (8.50)
 and its derivatives obey the same bounds (`Corollary821GreenBar.lean`), and the combination applies
@@ -22,15 +21,15 @@ these bounds to `G(·, y) − c(y)`, which has the same weak gradient (erratum E
 With `R = |x − y|`, constants `m_k` and skew matrices `c_k`, the frozen expansion
 `F̃ = Ḡ(· − y) + ∑_k (φ_k − m_k) ∂_kḠ(· − y)` has the weak gradient `regLFrozenGrad` and
 `∇·(a∇F̃ + 𝐅) = 0` on `B_{|z−y|/2}(z)` for every centre `z ≠ y`, `𝐅 = regLFrozenFlux`
-(`regL_frozenExpansion_ball_correctorData_of_two_le`, the elliptic Lemma 8.24, items L1-L2). With
+(`regL_frozenExpansion_ball_correctorData_of_two_le`, the elliptic Lemma 8.24). With
 the equation of `G(·, y)` (`greenGradient_equation_of_nashAronson`), `v = G(·, y) − F̃` solves
 `−∇·(a∇v) = ∇·𝐅` there, and the Caccioppoli inequality with a right side
-(`vectorRms_le_caccioppoli_of_flux`, item L3) bounds `∇v` on `B_s(z)` by `s⁻¹ sup|v| + ‖𝐅‖`.
+(`vectorRms_le_caccioppoli_of_flux`) bounds `∇v` on `B_s(z)` by `s⁻¹ sup|v| + ‖𝐅‖`.
 
 * `vectorRms_grad_sub_frozen_ball_le`: that bound on one ball `B_s(z)` with `4s ⩽ |z − y|`;
 * `vectorRms_ball_le_of_small_balls`: from balls `B_{R/16}(z)`, `|z − x| < 9R/16`, to `B_r(x)`,
   `r ⩽ R/2`: the balls of the lattice cover of `B_{R/2}(x)` that meet `B_r(x)` (their outer balls
-  `B_{R/8}(z)` stay at distance `⩾ 5R/16` from `y`; audit ra170 N1), and monotonicity for
+  `B_{R/8}(z)` stay at distance `⩾ 5R/16` from `y`), and monotonicity for
   `r < R/16`;
 * `vectorRms_grad_sub_frozen_smallBall_le`: on each `B_{R/16}(z)`, with `m_k = (φ_{e_k})_{B_R(y)}`
   and `c_k = (S_{e_k})_{B_{2R}(y)}` (skew): `|u − F̃| ⩽ V` from the bound of `u − Ḡ(· − y)`
@@ -141,7 +140,7 @@ theorem vectorRms_grad_sub_frozen_ball_le_of_two_le (hd : 2 ≤ d) {Λ : ℝ} (h
   simp only [sub_zero]
   exact scalarRms_le_of_ae_abs_le_const (by positivity) hV hVb
 
-/-- **From small balls to `B_r(x)`** (the cover of audit ra170 N1): if `0 < r ⩽ R/2` and every ball
+/-- **From small balls to `B_r(x)`**: if `0 < r ⩽ R/2` and every ball
 `B_{R/16}(z)` with `|z − x| < 9R/16` carries `‖G‖_{L̲²} ⩽ M` (with `G ∈ L²` there), then
 `‖G‖_{L̲²(B_r(x))} ⩽ √((16d+1)^d) √((R/r)^d) M`. For `r ⩾ R/16`, the balls `B_{R/16}(c_i)` of the
 lattice cover of `B_{R/2}(x)` (`ball_subset_iUnion_latticeCentre`) that meet `B_r(x)` have
@@ -224,7 +223,7 @@ theorem vectorRms_ball_le_of_small_balls (hd : 0 < d) {x : Vec d} {R r M : ℝ} 
           rw [mul_assoc]
           exact le_mul_of_one_le_left (mul_nonneg (Real.sqrt_nonneg _) hM) hN1
 
-/-! ## The bounds on the balls `B_{R/8}(z)` and the assembly on `B_r(x)` (L4, second part) -/
+/-! ## The bounds on the balls `B_{R/8}(z)` and the assembly on `B_r(x)` -/
 
 private theorem norm_sub_comm_c821m (v w : Vec d) :
     euclideanNorm (v - w) = euclideanNorm (w - v) := by
@@ -403,7 +402,7 @@ private theorem memLp_frozenGreenGrad_c821m {Λ : ℝ} {a : CoefficientField d �
   exact memLp_mul_of_abs_le_right_c821m ((hφ k).sub (memLp_const (m k)))
     (hm (coordinateDerivative k (homogenizedEllipticGreen A)) i) (hb2.mono fun w hw => hw i k)
 
-/-- **L4 on one ball `B_{R/16}(z)`, `|z − x| < 9R/16`** (`d ⩾ 2`). The constant `C` depends on
+/-- **(8.75) on one ball `B_{R/16}(z)`, `|z − x| < 9R/16`** (`d ⩾ 2`). The constant `C` depends on
 `d, Λ, Λ', α, θ, K, C_E` only. Let `R = |x − y| > 0`, `X ⩽ R`, the correctors and flux correctors of
 `D` satisfy (3.94) and (6.13) at `y` above `X` (exponent `θ ⩾ 0`, constant `K ⩾ 0`), `u` have the
 weak gradient `g ∈ L²` on `B_{11R/16}(x)` with `∇·(a g) = 0` there and
@@ -690,7 +689,7 @@ theorem vectorRms_grad_sub_frozen_smallBall_le_of_two_le (hd : 2 ≤ d) {Λ : �
           R ^ (1 - (d : ℝ)) := by positivity
         nlinarith [h1, h2, h3]
 
-/-- **L4: (8.75) for large radii, per realization** (`d ⩾ 2`; AKM.txt 21428–21432 in elliptic
+/-- **(8.75) for large radii, per realization** (`d ⩾ 2`; p. 345 in elliptic
 form). The constant `C` depends on `d, Λ, Λ', α, θ, K, C_E` only. Let `R = |x − y| > 0`,
 `X ⩽ R/2`, `0 < r ⩽ R/2`; the correctors and flux correctors of `D` satisfy (3.94) and (6.13) at `y`
 above `X` (exponent `θ ∈ [0, 1]`, constant `K ⩾ 0`), the correctors are measurable; `u` has the

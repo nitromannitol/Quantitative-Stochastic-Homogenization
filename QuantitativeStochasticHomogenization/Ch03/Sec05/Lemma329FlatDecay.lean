@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicTaylorBall
 /-!
 # Lemma 3.29, Step 4 in the flat coordinates: the decay of the flat excess
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 4 (AKM 7637-7642): "Since `w̃ = 0` on `∂E⁰_r`,
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 4 (p. 111): "Since `w̃ = 0` on `∂E⁰_r`,
 we may use Lemma 3.30 to obtain
   `inf_{p∈L_g} ‖w̃ − p‖_{L̲²(E_{θr})} ⩽ Cθ² inf_{p∈L_g} ‖w̃ − p‖_{L̲²(E_r)}`."
 
@@ -26,7 +26,7 @@ and `w` for `w̃`.
   vanishes.
 * Taylor at the flat boundary: with `z = s e_i`, `|v(y) − ∇v(z)·y| ≤ 2 L s + M (|y| + s)²` for
   `y ∈ E_{r/2}`; letting `s → 0`, `inf_p ‖w − p‖_{L̲²(E_{tr})} ≤ C t² ‖f‖_{L̲²(E_r)}` for `t ≤ 1/4`.
-* Filled gap (tangential `q`, qa-272f question): Lemma 3.30 only applies to `w − q_i y_i`, while
+* Filled gap (tangential `q`): Lemma 3.30 only applies to `w − q_i y_i`, while
   the infimum is over all `q`. With `ℓ(y) = q'·y'` (the tangential part, constant in `y_i`) and
   `g = f − ℓ = w − q·y`: on the flattened half ball `σ_δ E_{r/2}` (`σ_δ` multiplies `y_i` by
   `δ`) `|f| ≤ L δ r / 2`, while `∫_{σ_δ E_{r/2}} ℓ² = δ ∫_{E_{r/2}} ℓ²` and
@@ -798,7 +798,7 @@ theorem scalarRms_le_of_tangential {r K L : ℝ} (hr : 0 < r) (hK : 0 ≤ K) (hL
 theorem dot_add_left_apply (a b y : Vec d) : dot (a + b) y = dot a y + dot b y := by
   unfold dot; simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
 
-/-- **Step 4 of Lemma 3.29 in the flat coordinates** (AKM 7637-7642): `FlatDecayStatement`.
+/-- **Step 4 of Lemma 3.29 in the flat coordinates** (p. 111): `FlatDecayStatement`.
 
 "Since `w̃ = 0` on `∂E⁰_r`, we may use Lemma 3.30 to obtain
 `inf_{p∈L_g} ‖w̃ − p‖_{L̲²(E_{θr})} ⩽ Cθ² inf_{p∈L_g} ‖w̃ − p‖_{L̲²(E_r)}`."
@@ -811,7 +811,7 @@ Filled gap (the values on the flat part): `|v(y)| ≤ L y_i` for the smooth repr
 `f` (`abs_le_mul_coord_of_zeroExtension`), used at the base point `s e_i → 0` of the Taylor
 expansion.
 
-Filled gap (tangential `q`, qa-272f question): `‖f‖_{L̲²(E_r)} ≤ C ‖w̃ − q·y‖_{L̲²(E_r)}`
+Filled gap (tangential `q`): `‖f‖_{L̲²(E_r)} ≤ C ‖w̃ − q·y‖_{L̲²(E_r)}`
 (`scalarRms_le_of_tangential`), since `w̃ − q·y = f − q'·y'` with `q' = q − q_i e_i`.
 
 For `t ≥ 1/4` the volume ratio `|E_r|/|E_{tr}| = t^{-d} ≤ 4^d` suffices. -/

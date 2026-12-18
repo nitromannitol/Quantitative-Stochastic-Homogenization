@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticSeries
 /-!
 # Lemma 9.10, Step 2: the dyadic sum
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, (9.47) and AKM.txt 22800-22810 ("Combining the
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, (9.47) and p. 368 ("Combining the
 previous two displays and (9.47)"): the integral is the sum of the `f(r, ·)` family and the `g_k`
 families, `k ⩾ 0`; each centred family is `O_σ`, the `g_k` with geometric scales.
 

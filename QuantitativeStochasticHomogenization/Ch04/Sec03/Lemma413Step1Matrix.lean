@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearCombinatio
 /-!
 # Lemma 4.13, Step 1: the matrix `a_{x,r}`, (4.35) and (4.36)
 
-Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 1 (AKM 8829-8848). By (4.28)
+Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 1 (p. 135). By (4.28)
 and the fact that `(p, q) ↦ E[J₁(Φ_{x,r}, p, q)]` is quadratic, the linear map
 `q ↦ E[∫ Φ_{x,r} ∇v(·, Φ_{x,r}, 0, q)]` is invertible for `r ≥ r₀`; `ā_{x,r}` is the matrix of its
 inverse, `b_{x,r}` the matrix of `q ↦ E[-D_p J₁(Φ_{x,r}, 0, q)]`, and `a_{x,r} := b_{x,r} ā_{x,r}`.
@@ -185,7 +185,7 @@ end Polarization
 
 section Quadratic
 
-/-- `J₁` is quadratic in the loads (the fact used in Step 1, AKM 8836): almost surely, for every
+/-- `J₁` is quadratic in the loads (the fact used in Step 1, p. 135): almost surely, for every
 center and radius `r > 0`, `J₁(Φ_{z,r}, p, q) = ½ (Vp + Uq)·M(Vp + Uq)`, by (4.8)
 (`ae_J1Heat_eq_half_dot_inv`) and the linearity of the load `bᵢ = ∫ Φ_{z,r}(-p·aWᵢ + q·Wᵢ)`. -/
 theorem ae_J1Heat_quadratic (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (CoefficientField d Λ)}
@@ -193,7 +193,7 @@ theorem ae_J1Heat_quadratic (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (Coeffici
     ∀ᵐ a ∂P, ∀ (z : Vec d) (r : ℝ), 0 < r → ∃ V U M : Mat d, ∀ p q : Vec d,
       J1Heat a z r p q =
         1 / 2 * dot (V.mulVec p + U.mulVec q) (M.mulVec (V.mulVec p + U.mulVec q)) := by
-  filter_upwards [ae_J1Heat_eq_half_dot_inv firstOrderLiouville hd hΛ hP S,
+  filter_upwards [ae_J1Heat_eq_half_dot_inv firstOrderLiouville_printed hd hΛ hP S,
     ae_integrable_heatKernel_mul_euclideanSq_correctorColumn hd hΛ hP S] with a hF hW
   intro z r hr
   have hb := fun p q => (integrable_heatKernel_gram_load S a z hr (fun i => hW i z r hr) p q).2
@@ -291,19 +291,19 @@ theorem integrable_fluxPolarizationVectorOf_l413 [IsProbabilityMeasure P]
   simp only [fluxPolarizationVectorOf]
   exact (((hI _ _).sub (hI _ _)).sub (hI _ _)).const_mul (-4)
 
-/-- The matrix of `q ↦ E[∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, q)]` (AKM 8838-8843), in the polarization
+/-- The matrix of `q ↦ E[∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, q)]` (p. 135), in the polarization
 form (4.20): its columns are `E[polarizationVectorOf J · z r 0 eⱼ]`. Its inverse is `ā_{z,r}`. -/
 def expectedGradMatrix (P : Measure (CoefficientField d Λ))
     (J : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) (z : Vec d) (r : ℝ) : Mat d :=
   fun i j => ∫ a, polarizationVectorOf J a z r 0 (unitVector j) i ∂P
 
-/-- The matrix `b_{z,r}` of `q ↦ E[-D_p J₁(Φ_{z,r}, 0, q)]` (AKM 8843-8844), in the polarization
+/-- The matrix `b_{z,r}` of `q ↦ E[-D_p J₁(Φ_{z,r}, 0, q)]` (p. 135), in the polarization
 form (4.16): its columns are `E[fluxPolarizationVectorOf J · z r 0 eⱼ]`. -/
 def expectedFluxMatrix (P : Measure (CoefficientField d Λ))
     (J : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) (z : Vec d) (r : ℝ) : Mat d :=
   fun i j => ∫ a, fluxPolarizationVectorOf J a z r 0 (unitVector j) i ∂P
 
-/-- The matrix `a_{z,r} := b_{z,r} ā_{z,r}` of Step 1 (AKM 8845). -/
+/-- The matrix `a_{z,r} := b_{z,r} ā_{z,r}` of Step 1 (p. 135). -/
 def lemma413Matrix (P : Measure (CoefficientField d Λ))
     (J : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) (z : Vec d) (r : ℝ) : Mat d :=
   expectedFluxMatrix P J z r * (expectedGradMatrix P J z r)⁻¹
@@ -358,7 +358,7 @@ theorem dot_expectedGradMatrix_mulVec [IsProbabilityMeasure P]
     _ = ∫ a, 2 * J a z r 0 q ∂P := integral_congr_ae hae
     _ = 2 * ∫ a, J a z r 0 q ∂P := integral_const_mul _ _
 
-/-- **Invertibility** (AKM 8836-8840): if `E[J₁(Φ_{z,r}, 0, q)] ≥ ¼ q·ā⁻¹q` (4.28), the matrix
+/-- **Invertibility** (p. 135): if `E[J₁(Φ_{z,r}, 0, q)] ≥ ¼ q·ā⁻¹q` (4.28), the matrix
 of `q ↦ E[∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, q)]` is invertible, and its inverse `ā_{z,r}` has norm at
 most `2Λ`, since `q·ā_{z,r}⁻¹q = 2 E[J₁(Φ_{z,r}, 0, q)] ≥ |q|²/(2Λ)`. -/
 theorem isUnit_det_expectedGradMatrix [IsProbabilityMeasure P]
@@ -391,7 +391,7 @@ theorem isUnit_det_expectedGradMatrix [IsProbabilityMeasure P]
   have := euclideanNorm_inv_mulVec_le_of_coercive hpos hco v
   rwa [inv_inv] at this
 
-/-- **(4.35)** (AKM 8829-8846): when the expected gradient matrix is invertible,
+/-- **(4.35)** (p. 135): when the expected gradient matrix is invertible,
 `E[∫ Φ_{z,r} a∇v(·, Φ_{z,r}, 0, q)] = a_{z,r} E[∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, q)]` for every `q`,
 that is `E[∫ Φ_{z,r}(a - a_{z,r})∇v(·, Φ_{z,r}, 0, q)] = 0`, the averages in the polarization
 forms (4.16), (4.20). -/
@@ -512,7 +512,7 @@ theorem abs_expectedFluxMatrix_sub_le [IsProbabilityMeasure P] (hJ : IsBoundedJo
   rw [abs_le] at e1 e2 e3 ⊢
   constructor <;> linarith [e1.1, e1.2, e2.1, e2.2, e3.1, e3.2]
 
-/-- **(4.36) at a scale** (AKM 8847-8848; fill: the printed proof gives no argument here). Under
+/-- **(4.36) at a scale** (p. 135; fill: the printed proof gives no argument here). Under
 (4.28) and `|E[J₁(Φ_{z,r}, p, q)] - (½ p·āp + ½ q·ā⁻¹q - p·q)| ≤ E(|p|² + |q|²)`,
 `|(a_{z,r} - ā)v| ≤ 24 d Λ(1 + Λ) E |v|`, from `a_{z,r} - ā = (b_{z,r} - 1)ā_{z,r} +
 ā_{z,r}(ā⁻¹ - ā_{z,r}⁻¹)ā` and the entry bounds. -/
@@ -565,7 +565,7 @@ theorem lemma413Matrix_sub_le [IsProbabilityMeasure P] (hJ : IsBoundedJointVersi
     _ = 24 * d * Λ * (1 + Λ) * E * euclideanNorm v := by
       linear_combination (24 * Λ * (1 + Λ) * E * euclideanNorm v) * hs
 
-/-- **Lemma 4.13, Step 1** (AKM 8829-8848): with the random scale `X = O_τ(C')` of Proposition 4.3
+/-- **Lemma 4.13, Step 1** (p. 135): with the random scale `X = O_τ(C')` of Proposition 4.3
 above which `|J₁ - (½ p·āp + ½ q·ā⁻¹q - p·q)| ≤ 7C r^{-μ}(|p|² + |q|²)`, there is a deterministic
 `r₀ ≥ 1` such that for every `z` and `r ≥ r₀`: the matrix of `q ↦ E[∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, q)]`
 is invertible (by (4.28)); (4.35) holds for `a_{z,r} := b_{z,r} ā_{z,r}`; and (4.36)

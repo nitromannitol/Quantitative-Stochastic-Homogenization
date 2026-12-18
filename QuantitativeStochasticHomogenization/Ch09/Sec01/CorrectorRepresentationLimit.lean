@@ -2,12 +2,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationCu
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma914Derivative
 
 /-!
-# The representation (9.3) of the corrector: removing the cutoff (library, piece P3 of card c80)
+# The representation (9.3) of the corrector: removing the cutoff (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
-b23 in its restated form (b23r, RULING b23-R4): the limit `T → ∞` in probability
-(`TendstoInMeasure`) for every `x, s, s'`; the integrability conjuncts almost surely, as before.
+`correctorRepresentation_9_3_statement` (named input, p. 348), whose statement is the limit
+`T → ∞` in probability (`TendstoInMeasure`) for every `x, s, s'` and the integrability
+conjuncts almost surely.
 Letting `R → ∞` in the cutoff identity (`cutoff_identity_corrector`) gives, for `0 < t₁ < t₂`,
 
 `∫ P(t₂, y, ·) φ - ∫ P(t₁, y, ·) φ = ∫_{(t₁, t₂]} ∫ a(z)e · ∇_zP(t, y, z) dz dt`

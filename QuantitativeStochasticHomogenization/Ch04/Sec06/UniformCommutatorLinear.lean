@@ -10,8 +10,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.UniformCorrectorEstimates
 # The commutator estimate for the corrected coordinates from Lemma 4.13
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, Lemma 4.13, (4.34) (AKM 8821-8826), with Lemma 3.17, (3.86) (as in Step 4,
-AKM 8957-8960).
+Section 4.3, Lemma 4.13, (4.34) (p. 135), with Lemma 3.17, (3.86) (as in Step 4,
+p. 137).
 
 `exists_uniform_commutatorEstimateAt_of_lemma_4_13`: the commutator estimate for the corrected
 coordinates `eⱼ + ∇φ_{eⱼ}` (`CommutatorEstimateAt`, not normalized in `L²(Φ_{z,r})`) with a

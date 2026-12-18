@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch04.Opening.Theorem41
+import QuantitativeStochasticHomogenization.Ch02.Sec01.Lemma27
 
 /-!
 # Section 4.6: Gaussian averages of rescaled fields
@@ -23,10 +24,6 @@ namespace QSH
 variable {d : ℕ} {Λ : ℝ}
 
 open BaseExponent
-
-theorem euclideanSq_smul_eq (c : ℝ) (v : Vec d) : euclideanSq (c • v) = c ^ 2 * euclideanSq v := by
-  simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
 
 /-- `Φ_{εz, εr}(εy) = ε^{-d} Φ_{z,r}(y)`. -/
 theorem heatKernel_smul (z y : Vec d) {r ε : ℝ} (hε : 0 < ε) (hr : 0 < r) :

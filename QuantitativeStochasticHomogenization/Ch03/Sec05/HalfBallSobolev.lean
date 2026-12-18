@@ -3,12 +3,11 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.HalfBallNormal
 /-!
 # Lemma 3.30, fifth step: the Sobolev inequality on boxes
 
-Armstrong–Kuusi–Mourrat, Section 3.5, the proof of Lemma 3.30 (AKM 7508): "Applying Morrey's
+Armstrong–Kuusi–Mourrat, Section 3.5, the proof of Lemma 3.30 (p. 109): "Applying Morrey's
 inequality for sufficiently large m then finishes the proof."
 
-Filled gap (AKM 7509): Morrey's inequality for sufficiently large m, in the form of the Sobolev
-inequality on boxes (W^{d,1} ⊂ L^∞ with mixed derivatives) and Cauchy–Schwarz, m ⩾ d (lc-chk3,
-coord-check-qa-341-form). The inequality on a box `Q = ∏_j [a_j, a_j + ℓ]` for a function `f`
+Filled gap (p. 109): Morrey's inequality for sufficiently large m, in the form of the Sobolev
+inequality on boxes (W^{d,1} ⊂ L^∞ with mixed derivatives) and Cauchy–Schwarz, m ⩾ d. The inequality on a box `Q = ∏_j [a_j, a_j + ℓ]` for a function `f`
 smooth on a neighborhood of `Q`: for `x ∈ Q`,
 `|f(x)| ≤ ∑_{S ⊆ \{1, …, d\}} ℓ^{|S| - d} ∫_Q |∂_S f|`, `∂_S = ∏_{j ∈ S} ∂_j`.
 It follows from the one-dimensional bound `|h(t₀)| ≤ ℓ⁻¹ ∫_a^{a+ℓ} |h| + ∫_a^{a+ℓ} |h'|`

@@ -19,7 +19,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec05.ConvexBoundaryDensity
 /-!
 # Lemma 9.2 from Proposition E.1: the printed steps
 
-Lemma 9.2 (AKM.txt 21661-21665), proof AKM.txt 21667-21678. Printed step proved; inputs open
+Lemma 9.2 (p. 350), proof p. 350. Printed step proved; inputs open
 (Proposition E.1, Lemmas 8.1, 8.2 as in the library).
 
 Library pieces (no numbered result of the book):
@@ -689,7 +689,7 @@ private theorem integrableOn_euclideanSq_grad {U : Set (Vec d)} {I : Set ℝ}
   simpa [euclideanSq, dot, Finset.sum_apply] using this
 
 /-- **Lemma 8.2 at a fixed time, for a solution in `(0, ∞) × ℝ^d`** (library form of the step
-"Lemma 8.2" of AKM.txt 21667-21678): if `(∂ₜ - ∇·a∇)v = 0` in `(0, ∞) × ℝ^d` with a measurable
+"Lemma 8.2" of p. 350): if `(∂ₜ - ∇·a∇)v = 0` in `(0, ∞) × ℝ^d` with a measurable
 gradient `Dv`, `(2R)² < t` and `Dv(·, t)` is the weak gradient of `v(·, t)`, then
 `∫_{B_R(y)} |∇v(t, ·)|² ≤ |B_R| (C₂ ‖∇v‖_{L̲²(Q_{2R}(t, y))})²`, with `C₂` the constant of
 Lemma 8.2. -/
@@ -891,7 +891,7 @@ section GreenBall
 
 variable {Λ : ℝ}
 
-/-- **(9.9)**, AKM.txt 21667-21675, in the form used below: from (E.8) for the Green function
+/-- **(9.9)**, p. 350, in the form used below: from (E.8) for the Green function
 (`greenBounds_of_propositionE1`, with `α = (2Λ)⁻¹`) and Lemma 8.2 at the time `t`
 (`exists_lintegral_ball_slice_le`), for every `t > 0` and `x, y`,
 `∫_{B_{√t/4}(y)} |∇_yP(t, x, ·)|² ≤ |B_{√t/4}| (K t^{-d/2} exp(-α|x - y|²/(4t)) / √t)²`, i.e.
@@ -1035,7 +1035,7 @@ private theorem integrable_exp_gaussian (x : Vec d) {β t : ℝ} (hβ : 0 < β) 
   rw [integral_exp_gaussian x hβ ht]
   exact (Real.rpow_pos_of_pos (by positivity) _).ne'
 
-/-- **The time-slice `L¹` bound on the Green gradient** (from (9.9), AKM.txt 21667-21677): for
+/-- **The time-slice `L¹` bound on the Green gradient** (from (9.9), p. 350): for
 every `t > 0` and `x`, `∫ |∇_yP(t, x, y)| dy ≤ C t^{-1/2}`, with `C` depending only on `d, Λ`.
 From (9.9) on the balls `B_{√t/4}(y)` (`exists_greenGradient_ball_bound`, i.e. (E.8) of
 Proposition E.1 and Lemma 8.2), Cauchy–Schwarz on each ball, the average over the centres `y`
@@ -1107,7 +1107,7 @@ theorem exists_lintegral_greenGradient_le (hE1 : propositionE1_statement d Λ) (
     Real.rpow_neg ht.le]
   field_simp
 
-/-- **The `L∞` bound on `u` in (9.8)**, AKM.txt 21676-21677: "Since we assume that
+/-- **The `L∞` bound on `u` in (9.8)**, p. 350: "Since we assume that
 `‖g‖_{L∞(ℝ^d)} ⩽ 1`, we obtain the `L∞` bound on `u` in (9.8) from the previous line and (9.2)."
 `|u(t, x)| ≤ ∫ |∇_yP(t, x, y)| dy ≤ C t^{-1/2}` (`exists_lintegral_greenGradient_le`) for every
 `t > 0` and `x`. -/
@@ -1193,7 +1193,7 @@ theorem lintegral_ball_le_of_local (f : Vec d → ℝ≥0∞) (hf : Measurable f
         linarith)) _
     exact (setLIntegral_congr_fun (isOpen_ball y ρ).measurableSet hz).trans_le (by simp)
 
-/-- **The gradient on small balls**, AKM.txt 21677-21678 ("By the Caccioppoli inequality
+/-- **The gradient on small balls**, p. 350 ("By the Caccioppoli inequality
 (Lemma 8.1) and Lemma 8.2, we deduce the gradient bound on u in (9.8)"), with the `L∞` bound on `u`:
 with `R = √t/6`, Lemma 8.2 at the time `t` on `B_R(y)` (`exists_lintegral_ball_slice_le`), the
 Caccioppoli inequality (8.8) of Lemma 8.1 on `Q_{4R}(t, y)` (`(4R)² < t`) and the bound
@@ -1354,7 +1354,7 @@ theorem exists_solutionGradient_eLpMeanNorm_le (hE1 : propositionE1_statement d 
 
 end Gradient
 
-/-- **Lemma 9.2 from Proposition E.1** (AKM.txt 21661-21678). The printed step is proved: (9.9)
+/-- **Lemma 9.2 from Proposition E.1** (p. 350). The printed step is proved: (9.9)
 from (E.8) and Lemma 8.2 (`exists_greenGradient_ball_bound`), the `L∞` bound on `u` from
 `|g| ≤ 1` and (9.9) (`exists_abs_semigroupSolution_le`; the passage from (9.9) on balls to the
 `L¹` norm of `∇_yP(t, x, ·)` is done by averaging over the centres of the balls), and the gradient

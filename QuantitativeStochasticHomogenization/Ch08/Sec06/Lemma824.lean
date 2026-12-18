@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 # Section 8.6: Lemma 8.24
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 8.24 and its proof (AKM.txt 20895-20960), assembled:
+Lemma 8.24 and its proof (pp. 337–338), assembled:
 
 * the weak identity `(∂ₜ − ∇·a∇)H = ∇·F + f` on `ℝ^d × (1, ∞)` is G6's
   `lemma824_weak_identity`;
@@ -217,7 +217,7 @@ theorem memLp_greenExpansion_cyl {Λ : ℝ} {a : CoefficientField d Λ} {aBar : 
 
 /-! ## Lemma 8.24 -/
 
-/-- **Lemma 8.24** (AKM.txt 20895-20960). -/
+/-- **Lemma 8.24** (pp. 337–338). -/
 theorem lemma_8_24 : lemma_8_24_statement := by
   intro d Λ hd θ hθ0 hθ1 α hα0 hαΛ K
   obtain ⟨C, hC, hb⟩ := lemma_8_24_bound hd hθ0 hθ1 hα0 hαΛ K

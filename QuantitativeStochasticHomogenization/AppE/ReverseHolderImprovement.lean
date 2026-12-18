@@ -95,7 +95,7 @@ theorem mul_rpow_mul_rpow_le_half_add {h B X Y : ℝ} (h0 : 0 < h) (h1 : h < 1) 
   rw [lhs, rhs] at hamgm
   exact hamgm
 
-/-- ROUTE DEVIATION (erratum E.6-Young): Appendix E, Lemma E.6, proof, AKM.txt 30433-30450. The
+/-- Departure from the printed proof (erratum E.6-Young): Appendix E, Lemma E.6, proof, p. 504. The
 printed Young step
 `A(σ - σ')^a ‖f‖_{L^q(σU)} ≤ ½‖f‖_{L^r(σU)} + 2^{h/(1-h)} A(σ - σ')^{a/(1-h)} ‖f‖_{L^p(U)}` and the display after it carry the power `1/(1 - h)` (twice), which is wrong (with weight `h` on
 `‖f‖_{L^p}` Young's inequality gives the power `1/h`; e.g. `p = 1`, `q = 4`, `r = ∞`, `U = [0, 1]`,
@@ -237,7 +237,7 @@ theorem reverseHolder_improvement {p q r : ℝ≥0∞} (hp : 0 < p) (hpq : p < q
         ENNReal.ofReal_mul hc0
     _ = _ := by rw [hXdef, ENNReal.ofReal_toReal hfp.eLpNorm_ne_top]; rfl
 
-/-- ROUTE DEVIATION (erratum E.6-Young): Appendix E, Lemma E.6, proof, AKM.txt 30433-30450. The
+/-- Departure from the printed proof (erratum E.6-Young): Appendix E, Lemma E.6, proof, p. 504. The
 printed Young step
 `A(σ - σ')^a ‖f‖_{L^q(σU)} ≤ ½‖f‖_{L^r(σU)} + 2^{h/(1-h)} A(σ - σ')^{a/(1-h)} ‖f‖_{L^p(U)}` and the display after it carry the power `1/(1 - h)` (twice), which is wrong (with weight `h` on
 `‖f‖_{L^p}` Young's inequality gives the power `1/h`; e.g. `p = 1`, `q = 4`, `r = ∞`, `U = [0, 1]`,

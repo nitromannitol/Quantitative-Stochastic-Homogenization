@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Gradient
 /-!
 # Lemma 9.3, Step 3: the gradient estimate (9.19)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 3 (AKM.txt 21860-21880): "It is straightforward
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 3 (p. 353): "It is straightforward
 to obtain from the construction above, (9.15), (9.17) and the triangle inequality that ...
 `‖∇P(t, x, ·) − ∇P̃_r(t, x, ·)‖_{L̲²(B_√t(y))} ⩽ C t^{-1/2-d/2} exp(−(r² + |x − y|²)/(Ct))` (9.19)".
 
@@ -79,7 +79,7 @@ end Algebra
 
 section Cutoff
 
-/-- **`|∇ζ(· − rk)| ⩽ C/r`** with `C` independent of `r` and `k` (AKM.txt 21843-21845:
+/-- **`|∇ζ(· − rk)| ⩽ C/r`** with `C` independent of `r` and `k` (p. 353:
 "`‖∇ζ‖_{L∞} ⩽ Cr⁻¹`"). -/
 theorem exists_euclideanSq_gradient_shiftedCutoff_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ r : ℝ, 0 < r → ∀ (k : LatticeIndex d) (y : Vec d),
@@ -163,7 +163,7 @@ theorem rpow_neg_half_sub_eq {t : ℝ} (ht : 0 < t) :
     Real.rpow_add ht, Real.rpow_neg ht.le, ← Real.sqrt_eq_rpow,
     div_eq_mul_inv (t ^ (-(d : ℝ) / 2)) (Real.sqrt t)]
 
-/-- **`∇P` on `{|y' − x| > 3r}`** ((9.9), AKM.txt 21803-21813): on the balls `B_{√t/8}(z)`, the
+/-- **`∇P` on `{|y' − x| > 3r}`** ((9.9), p. 352): on the balls `B_{√t/8}(z)`, the
 part of `|∇_yP(t, x, ·)|²` on `{|y' − x| > 3r}` carries the factor
 `exp(−(r² + |x − z|²)/(Kt))`: it vanishes for `z ∈ B_{2r}(x)`, and otherwise `|x − z| ⩾ 2r`. -/
 theorem exists_lintegral_ball_greenGradient_outer_le (hE1 : propositionE1_statement d Λ)
@@ -261,7 +261,7 @@ theorem exists_lintegral_ball_greenGradient_outer_le (hE1 : propositionE1_statem
                   (2 ^ d * K₉ * T * Real.exp (-(r ^ 2 + X) / (10 * Λ * t))) ^ 2 := by ring
             _ ≤ _ := mul_le_mul_of_nonneg_left hF2 hV0
 
-/-- **`P_k ∇ζ_k`** (AKM.txt 21843-21848 and (E.7)): `∇ζ(· − rk)` vanishes unless `|y' − x| > 3r`
+/-- **`P_k ∇ζ_k`** (p. 353 and (E.7)): `∇ζ(· − rk)` vanishes unless `|y' − x| > 3r`
 (for `ψ(x − rk) ≠ 0`), where (E.7) for the Green function `P` of any field gives the factor
 `exp(−r²/(Ct))`, and `|∇ζ| ⩽ C/r ⩽ C/√t`; centred at `y` for `y' ∈ B_√t(y)`. -/
 theorem exists_euclideanSq_green_smul_gradient_cutoff_le (hE1 : propositionE1_statement d Λ)
@@ -357,7 +357,7 @@ end Terms
 
 section Estimate919
 
-/-- **(9.19)** (AKM.txt 21860-21880): for `t ∈ (0, r²]` and every `y`,
+/-- **(9.19)** (p. 353): for `t ∈ (0, r²]` and every `y`,
 `∫_{B_√t(y)} |∇_yP(t, x, ·) − ∇_yP̃_r(t, x, ·)|² ⩽ |B_√t| (K t^{-1/2-d/2} e^{-(r²+|x−y|²)/(Kt)})²`,
 from (9.15) for the `P_{rk,6r}` with `ψ(x − rk) ≠ 0` (hypothesis, in the form of
 `abs_green_sub_preLocalizedGreen_le`), (9.17) (`exists_greenGradient_sub_ball_sqrt_le`; `a = a_k` on

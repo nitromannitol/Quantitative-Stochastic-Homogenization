@@ -13,8 +13,8 @@ named input (`lemma_9_9_of`, `lemma_9_6_of_inputs`, `lemma_9_18_of_inputs`) are 
 and so are those that depended on it through Lemmas 9.6 and 9.9:
 
 * `lemma_9_9`, `lemma_9_6`, `lemma_9_5`, `lemma_9_10`, `theorem_9_1`: proved;
-* `Lemma914.lemma_9_14_of_open_inputs`: Lemma 9.14 proved from b23b and (4.147) (named inputs);
-* `Lemma919.lemma_9_19_of_proved_inputs`: Lemma 9.19 proved from b23b, b20 and (4.147) (named
+* `Lemma914.lemma_9_14_of_open_inputs`: Lemma 9.14 proved from Remark 4.28 and (4.147) (named inputs);
+* `Lemma919.lemma_9_19_of_proved_inputs`: Lemma 9.19 proved from Remark 4.28, `duhamelTwoScale_statement` and (4.147) (named
   inputs);
 * `lemma_9_18_of_open_inputs`: Lemma 9.18 proved from Lemma 9.15 and (9.70) (named inputs).
 -/
@@ -55,7 +55,7 @@ theorem lemma_9_18_of_open_inputs (h915 : lemma_9_15_statement)
 
 namespace Lemma914
 
-/-- **Lemma 9.14** proved from b23b and (4.147) (named inputs): `lemma_9_14_of_inputs` with
+/-- **Lemma 9.14** proved from Remark 4.28 and (4.147) (named inputs): `lemma_9_14_of_inputs` with
 Theorem 9.1 and Lemma 9.6 supplied (`theorem_9_1`, `lemma_9_6`). The hypothesis `h427` is
 that of `lemma_9_14_of`. -/
 theorem lemma_9_14_of_open_inputs (h428 : remark_4_28_statement)
@@ -76,7 +76,7 @@ end Lemma914
 
 namespace Lemma919
 
-/-- **Lemma 9.19** proved from b23b, b20 and (4.147) (named inputs):
+/-- **Lemma 9.19** proved from Remark 4.28, `duhamelTwoScale_statement` and (4.147) (named inputs):
 `lemma_9_19_of_open_inputs` with Theorem 9.1 and Lemma 9.6 supplied (`theorem_9_1`,
 `lemma_9_6`). -/
 theorem lemma_9_19_of_proved_inputs (h428 : remark_4_28_statement)

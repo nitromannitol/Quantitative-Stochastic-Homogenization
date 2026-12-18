@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec01.Lemma52
 # Theorem 5.26, steps 1-2: the reductions to the localized energy and to one weighted sum
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.26, p. 231 (AKM 14540-14570).
+proof of Theorem 5.26, p. 231 (p. 231).
 
 * **Step 1**: "By (5.85), in order to prove (5.77), it suffices to show" the convergence for
   `J₁^{(δ)}` in place of `J₁(Φ)`. For a weight `f` write
@@ -24,10 +24,10 @@ proof of Theorem 5.26, p. 231 (AKM 14540-14570).
   generated), and the polarization of the quadratic form `(p, q) ↦ J₁^{(δ)}(·, p, q)` into its
   entries `J_b` (`sum_mul_weightedFluct526_eq`):
   `Σ_k t_k fluct(f_k, p_k, q_k) = Σ_b fluct_b(F_b)` with `F_b = Σ_k t_k c_b(p_k, q_k) f_k`.
-  ROUTE DEVIATION (erratum E-5.26-S2): the print reduces to one weight `f` ((5.119)), which covers
+  Departure from the printed proof (erratum E-5.26-S2): the print reduces to one weight `f` ((5.119)), which covers
   only combinations with one `f` or one `(p, q)`; with different `f_k` the combination is
   `Σ_b ∫ F_b J_b` with one weight per entry, and the reduction is to these vector weights
-  (`tendstoInDistribution_of_entryWeights_526`), as approved (STATEMENTS.md, E-5.26-S2).
+  (`tendstoInDistribution_of_entryWeights_526`).
 
 The fields are abstract here (jointly measurable, bounded by `M`); the assembly takes them from
 the joint version of `J₁` (`HasJointHeatVersion`) and `LocalizedFieldInput`.
@@ -360,9 +360,9 @@ theorem sum_mul_weightedFluct526_eq {κ β : Type*} [Fintype κ] [Fintype β]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun k _ => by ring
 
-/-- ROUTE DEVIATION (erratum E-5.26-S2): Theorem 5.26, step 2 (AKM 14565-14583). The print reduces
+/-- Departure from the printed proof (erratum E-5.26-S2): Theorem 5.26, step 2 (p. 231). The print reduces
 the joint convergence to one weight `f` ((5.119)), which covers only combinations with one `f` or
-one `(p, q)`; the approved replacement reduces to the vector weights `(F_b)_b`.
+one `(p, q)`; the replacement reduces to the vector weights `(F_b)_b`.
 
 **Step 2 of the proof of Theorem 5.26**: for fields `H_r^k = Σ_b c_{kb} J_r^b` (the quadratic forms
 at `(p_k, q_k)` in terms of their entries), the vector `(fluct(H_r^k, f_k))_k` converges in law to

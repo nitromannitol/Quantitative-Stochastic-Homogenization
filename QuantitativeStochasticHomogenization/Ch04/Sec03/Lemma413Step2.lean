@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step1Matrix
 /-!
 # Lemma 4.13, Step 2: (4.37), (4.38), (4.39)
 
-Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 2 (AKM 8850-8903): for `q ∈ B₁`
+Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 2 (pp. 135–136): for `q ∈ B₁`
 and `r ≥ r₀`, `|∫ Φ_{x,r}(a - a_{x,r})∇v(·, Φ_{x,r}, 0, q)| = O_s(C r^{-α})` (4.37). By (4.35) it
 suffices that the averages of the gradient (4.38) and of the flux (4.39) are within `O_s(C r^{-α})`
 of their expectations; for the flux,
@@ -157,7 +157,7 @@ theorem ae_norm_fluxPolarizationVectorOf_sub_le [IsProbabilityMeasure P]
   exact mul_le_of_le_one_left (euclideanNorm_nonneg _)
     ((abs_apply_le_euclideanNorm_l413 q j).trans hq)
 
-/-- **(4.37) at a scale** (AKM 8850-8903): under `Fluc(s, α)`, if the expected gradient matrix is
+/-- **(4.37) at a scale** (pp. 135–136): under `Fluc(s, α)`, if the expected gradient matrix is
 invertible and `|a_{z,r} v| ≤ K₀ |v|`, then for `|q| ≤ 1`,
 `|∫ Φ_{z,r} a∇v(·, Φ_{z,r}, 0, q) - a_{z,r} ∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, q)| = O_s(C r^{-α})`. By
 (4.35) the difference is the fluctuation of the flux (4.39) minus `a_{z,r}` times that of the
@@ -242,7 +242,7 @@ theorem lemma_4_13_step_2_at [IsProbabilityMeasure P] (hJ : IsBoundedJointVersio
     rw [hσ]
     exact le_of_eq (by ring)
 
-/-- **Lemma 4.13, Step 2** (AKM 8850-8903): with the inputs of Step 1 (`lemma_4_13_step_1`) and
+/-- **Lemma 4.13, Step 2** (pp. 135–136): with the inputs of Step 1 (`lemma_4_13_step_1`) and
 `Fluc(s, α)`, there is a deterministic `r₀ ≥ 1` such that for every `z`, `r ≥ r₀` and `|q| ≤ 1`,
 (4.37) `|∫ Φ_{z,r}(a - a_{z,r})∇v(·, Φ_{z,r}, 0, q)| = O_s(C r^{-α})`, with `C` depending only on
 `d, Λ, s, C_F` and the constants of Proposition 4.3. The bound `|a_{z,r}| ≤ Λ + K` comes from (4.36)

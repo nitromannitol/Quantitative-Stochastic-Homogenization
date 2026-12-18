@@ -3,8 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletPairing
 /-!
 # The Cauchy–Dirichlet problem on `(0, T) × B_R`: the `L²` energy bound
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667). For a solution `u` of `(∂ₜ - ∇·a∇)u = 0` on `(0, T) × B_R` (`PDE.ParH1Function`,
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1. For a solution `u` of `(∂ₜ - ∇·a∇)u = 0` on `(0, T) × B_R` (`PDE.ParH1Function`,
 `IsParabolicSolution`) whose slices lie in `H¹₀(B_R)` for almost every time, and every convex `C²`
 profile `F ≥ 0` with `F(0) = 0` and bounded `F'`, `F''`, `|F'(s)| ≤ C|s|`:
 `∫_{B_R} F(u(·, t)) ≤ ∫_{B_R} F(u(·, 0))` for every `t ∈ [0, T]` (`lintegral_F_le_initial`). This is

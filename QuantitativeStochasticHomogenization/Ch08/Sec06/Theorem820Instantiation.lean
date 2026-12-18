@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec03.HomogenizedInverse
 /-!
 # Theorem 8.20: (8.70) above the random scale, for one realization
 
-Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (AKM.txt 21119-21153, 21262-21265).
+Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (pp. 340–343).
 The deterministic form of (8.70) (`theorem_8_20_pointwise_of_scale`, Steps 1-2) holds above a
 scale `X` with `X² ⩽ t^{1-κ}`, `κ = θ/(2(d + 2))` (`theorem820SplitExponent`). This file gives the
 input `Theorem820PointwiseAbove` of `theorem_8_20_of_inputs` for one realization `a`, with the
@@ -226,19 +226,18 @@ def Theorem820ScaleAt {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)} (S : Hom
   ∀ α' : ℝ, 0 < α' → α' < Λ⁻¹ → GreenGradientEnergyBound (DPg a) (DyPg a) α' (CE α')
 
 /-- **Named input: the lattice family** (the minimal scales of Remark 3.19, Lemma 3.17,
-Proposition 6.2 and Theorem 8.15 at the lattice points, AKM 19935-19960, and (E.8) of
+Proposition 6.2 and Theorem 8.15 at the lattice points, pp. 322–323, and (E.8) of
 Proposition E.1). For `d ⩾ 2`, `Λ > 1` there is `β ∈ (0, 1/d]` such that for `σ ∈ (0, d)` there
 are `C₀, K` and, after the Nash–Aronson constants `CA`, constants `CG, CE`, such that for every law
 and family `P_a` as in `theorem_8_20_statement` there is a lattice family `Yl ⩾ 1`,
 `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, with `Theorem820ScaleAt` almost surely at the corrector exponent
 `θ = β(d - σ)` (the print's `δ(d - σ)` read at the scale `X_{(σ+d)/2}`).
 
-When this input was introduced, three of its parts were not consequences of the hypotheses of
-`theorem_8_20_statement` in the library: (3.94) at every centre (Remark 3.19), (8.52) (Theorem
-8.15 and the scale of Theorem 8.7) and (E.8) (Proposition E.1, the construction of `P`). (3.94)
-and (8.52) are now proved (`theorem820NamedScaleInputs_of_green`,
+Of its parts, (3.94) at every centre (Remark 3.19) and (8.52) (Theorem
+8.15 and the scale of Theorem 8.7) are proved (`theorem820NamedScaleInputs_of_green`,
 `theorem820LipschitzScaleInput_holds`), and `theorem820ScaleInputs_of`
-(`Theorem820ScaleInputsProved.lean`) reduces the whole input to `propositionE1_statement`. -/
+(`Theorem820ScaleInputsProved.lean`) reduces the whole input to `propositionE1_statement`, which
+carries (E.8) (Proposition E.1, the construction of `P`). -/
 def Theorem820ScaleInputs : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ β : ℝ, 0 < β ∧ β * d ≤ 1 ∧ ∀ σ : ℝ, 0 < σ → σ < d →
   ∃ C₀ K : ℝ, 0 < C₀ ∧ ∀ CA : ℝ → ℝ, ∃ CG CE : ℝ → ℝ,
@@ -254,7 +253,7 @@ def Theorem820ScaleInputs : Prop :=
     (∀ z, OsBound Pr (fun a => Yl a z) (((σ + d) / 2 + d) / 2) C₀) ∧
     ∀ᵐ a ∂Pr, Theorem820ScaleAt S DPg DyPg Yl (β * ((d : ℝ) - σ)) K CG CE a
 
-/-- **Named input: (8.71) above the scale** (Theorem 8.20, Step 3, AKM 21266-21300, plan row G10,
+/-- **Named input: (8.71) above the scale** (Theorem 8.20, Step 3, p. 343,
 which needs Theorem 8.12): for every realization with the bounds `Theorem820ScaleAt` above a
 lattice family and with `Y_σ = X^p`, `p(1 - κ) ⩾ 1`, `δ(d - σ) ⩽ κ/(2(d + 2))`, the gradient bound
 `Theorem820GradientAbove` holds, with a constant `Cg(α)` chosen before the law. -/
@@ -303,7 +302,7 @@ theorem Theorem820GradientAbove.mono {Λ : ℝ} {Pr : Measure (CoefficientField 
 `theorem_8_20_statement` (`theorem_8_20_of_inputs`). The constants: `δ = β/(4(d + 2)²)` before
 `σ`; for `σ`, the corrector exponent `θ = β(d - σ) ⩽ 1`, `κ = θ/(2(d + 2)) ⩽ (d - σ)/(2d)` and the
 power `p = 1/(1 - κ)` (`exists_theorem820Power`), so that `δ(d - σ) = κ/(2(d + 2))` (the print's
-"after shrinking δ", AKM 21225); `C(α)` is the constant of `theorem820PointwiseAbove_of_scale` plus
+"after shrinking δ", p. 342); `C(α)` is the constant of `theorem820PointwiseAbove_of_scale` plus
 the constant of the (8.71) input. Almost surely: the lattice supremum is finite (Remark 8.14), and
 the correctors are continuous (a hypothesis of the statement). -/
 theorem theorem820Inputs_of_lemmas (h822 : lemma_8_22_statement) (h825 : lemma_8_25_statement)

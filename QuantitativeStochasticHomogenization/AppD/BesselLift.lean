@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppD.LaplacianLiftStatement
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Appendix D, the estimate (D.25) of the proof of Proposition D.1 in the form of ERRATUM E-D.25
-(`besselLift_statement`), piece B6 of the filled gap bsl: the assembly.
+(`besselLift_statement`): the assembly.
 
 For `u = ∑_{l ∈ S} ∂^l f_l` with `N = ‖u‖_{W^{-(m+β),p}} < ∞` and `k ≤ 2M < k + 2`, `m < k`,
 `F = (1 - Δ)^{-M} u` is `besselFamily M S f []`, with the family `G = besselFamily M S f` of its
@@ -16,8 +16,8 @@ weak derivatives up to the order `n = 2M - m - 1` (`exists_besselFamily`). Then:
 * `(1 - Δ)^M F = u` on tests: `∫ F (1 - Δ)^M g = ⟨u, B_M ∗ (1 - Δ)^M g⟩ = ⟨u, g⟩`
   (`besselSmooth_besselBinomial`);
 * for `|w| = 2M`, `‖∂_w F‖_{W^{-(m+β),p}} ≤ C N`: `∫ F ∂_w ψ = ⟨u, B_M ∗ ∂_w ψ⟩`, the test
-  `B_M ∗ ∂_w ψ` has `‖B_M ∗ ∂_w ψ‖_{W^{m+β,p'}} ≤ C ‖ψ‖_{W^{m+β,p'}}` (the operator of order `0`
-  of piece B4) and the pairing is bounded by the cutoff of piece B1
+  `B_M ∗ ∂_w ψ` has `‖B_M ∗ ∂_w ψ‖_{W^{m+β,p'}} ≤ C ‖ψ‖_{W^{m+β,p'}}` (the operator of order `0`)
+  and the pairing is bounded by the cutoff
   (`exists_negativeFractionalSobolevNormDeriv_besselFamily_le`);
 * `‖F‖_{W^{n + (1-β),p}} ≤ C (‖F‖_{L^p} + ∑_{|w| = 2M} ‖∂_w F‖_{W^{-(m+β),p}})` is the observation
   of Proposition D.5 (`liftingObservation_fractional` at `(q, m, β, k) = (p, n, 1 - β, 2M)`).
@@ -94,11 +94,11 @@ theorem exists_negativeFractionalSobolevNormDeriv_besselFamily_le {p : ℝ} (hp 
         rw [mul_one, ENNReal.ofReal_mul hCD]
         ring
 
-/-- **The corrected (D.25)** (ERRATUM E-D.25, AKM.txt 29967-29973): `besselLift_statement d` for
+/-- **The corrected (D.25)** (ERRATUM E-D.25, p. 495): `besselLift_statement d` for
 every `d`, `d = 0` included.
 
 Filled gap (ERRATUM E-D.25: the corrected (D.25) is a cited result, the lifting property of
-`W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]); no printed proof; FILL ROUTE check lc-chk2 bslp):
+`W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]); no printed proof):
 `F = B ∗ u` with the Bessel kernel `B = Γ(M)^{−1}∫_0^∞ t^{M−1}e^{−t}Φ(t) dt`; `(1−Δ)^M F = u` by
 integration by parts in t; the `L^p` bounds of the family by duality and heat-kernel bounds; the
 fractional norm by the observation of Proposition D.5 (`liftingObservation_fractional`), with

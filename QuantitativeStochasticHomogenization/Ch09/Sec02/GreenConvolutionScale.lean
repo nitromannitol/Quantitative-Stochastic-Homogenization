@@ -1,12 +1,12 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815RandomScale
 
 /-!
-# Section 9.2: the scale `X_σ` of Remark 8.14 for Lemma 8.19 (b25, Step B)
+# Section 9.2: the scale `X_σ` of Remark 8.14 for Lemma 8.19
 
-Armstrong–Kuusi–Mourrat, Remark 8.14 (AKM.txt 19935-20010): for `σ ∈ (0, d)`,
+Armstrong–Kuusi–Mourrat, Remark 8.14 (pp. 322–323): for `σ ∈ (0, d)`,
 `X_σ(x) := sup_{z ∈ ℤ^d} (2d X_{(σ+d)/2}(z) − |x − z|)`, 1-Lipschitz, with `X_σ(x) ≤ O_σ(C)`, and the
-estimates of the minimal scale hold above `X_σ(x)` at every `x`. Lemma 8.19 (AKM.txt 20338-20375)
-uses it through (8.24) of Theorem 8.7 (AKM.txt 19483-19499) above `X_σ(x)` (in the proof, by (8.52)
+estimates of the minimal scale hold above `X_σ(x)` at every `x`. Lemma 8.19 (pp. 328–329)
+uses it through (8.24) of Theorem 8.7 (p. 314) above `X_σ(x)` (in the proof, by (8.52)
 of Theorem 8.15). This is the scale `X` asked for in `greenConvolution_8_19`
 (`Ch09/Sec02/GreenConvolutionStatement.lean`).
 
@@ -27,7 +27,7 @@ Filled gaps:
 * (i) the statement wants a real scale `≥ 1` everywhere, jointly measurable and 1-Lipschitz for every
   field (not only almost surely); the scale is `max 1 (latticeSupScale Y x)`, which equals Remark
   8.14's `X_σ(x)` where the supremum is finite, so almost surely;
-* (ii) `Λ = 1` (the print fixes `Λ ≥ 1`, AKM 523, and does not single it out;
+* (ii) `Λ = 1` (the print fixes `Λ ≥ 1`, p. xvii, and does not single it out;
   `theorem_8_7_statement` is stated for `1 < Λ`): the fields with `Λ = 1` are fields with `Λ = 2`
   (`coefficientFieldWiden`, the same matrix field), the law is carried over
   (`lawHypotheses_map_widen`) and the scale for `Λ = 2` is pulled back; (8.24) for a field does not
@@ -47,8 +47,8 @@ open Theorem815RandomScale
 
 variable {d : ℕ}
 
-/-- **The scale of Remark 8.14 for Lemma 8.19, `1 < Λ`** (AKM 19935-20010, with Theorem 8.7,
-AKM 19483-19499): with the lattice family `Y ≥ 1` of the scales of Theorem 8.7,
+/-- **The scale of Remark 8.14 for Lemma 8.19, `1 < Λ`** (pp. 322–323, with Theorem 8.7,
+p. 314): with the lattice family `Y ≥ 1` of the scales of Theorem 8.7,
 `Y(z) ≤ O_{(σ+d)/2}(C₁)`, the scale is `X(x) = max 1 (latticeSupScale Y x)`. It is 1-Lipschitz
 (Remark 8.14), `X(y) ≤ O_σ(C₀)` (Remark 8.14, `osBound_theorem820Scale` at `p = 1`), and (8.24)
 holds above it almost surely. Filled gap (i): the `max 1` makes `X` real, `≥ 1`, jointly measurable
@@ -96,7 +96,7 @@ theorem exists_scale_8_19_of_one_lt {Λ σ : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ) 
     rw [he]
     exact h1 h2
 
-/-- **The scale `X_σ` of Remark 8.14 for Lemma 8.19** (AKM 19935-20010; b25, Step B): for `d ≥ 2`,
+/-- **The scale `X_σ` of Remark 8.14 for Lemma 8.19** (pp. 322–323): for `d ≥ 2`,
 `Λ ≥ 1` and `σ ∈ (0, d)` there are `CL, C₀ > 0` such that every law satisfying (0.10)-(0.11) has a
 jointly measurable random scale `X ≥ 1`, 1-Lipschitz in `x` for every field, with
 `X(y) ≤ O_σ(C₀)` for every `y`, above which (8.24) holds with constant `CL` almost surely. For

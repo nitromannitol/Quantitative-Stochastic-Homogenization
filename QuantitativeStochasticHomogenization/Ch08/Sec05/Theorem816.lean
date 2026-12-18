@@ -11,7 +11,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec01.BallScaling
 /-!
 # Theorem 8.16, (8.55) and (8.56): the gradient of the elliptic Green function
 
-(8.55) by the printed proof (AKM 20258-20278) with the replacement of erratum 8.5-d: the
+(8.55) by the printed proof (pp. 327–328) with the replacement of erratum 8.5-d: the
 `C^{0,1}` estimate (3.17) (`LipschitzEstimateAbove`) on `B_{¾|x-y|}(x)`, Caccioppoli from
 `B_r(x)` to `B_{3r/2}(x)`, and the oscillation (8.59) of `G(·, y)` on
 `B_{2|x-y|}(y) \ B_{¼|x-y|}(y)` (`ellipticGreenOf_osc_annulus_le`, task M7). (8.56) is (8.55)
@@ -149,7 +149,7 @@ section Green
 variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
   {DxP DyP : ℝ → Vec d → Vec d → Vec d}
 
-/-- ROUTE DEVIATION (erratum 8.5-d): (3.17) on `B_{¾|x-y|}(x)`, Caccioppoli from `B_r(x)` to
+/-- Departure from the printed proof (erratum 8.5-d): (3.17) on `B_{¾|x-y|}(x)`, Caccioppoli from `B_r(x)` to
 `B_{3r/2}(x)`, and the oscillation of `G(·, y)` on `B_{2|x-y|}(y) \ B_{¼|x-y|}(y)` in place of
 the printed `B_{|x-y|}(x)` (which reaches the pole).
 

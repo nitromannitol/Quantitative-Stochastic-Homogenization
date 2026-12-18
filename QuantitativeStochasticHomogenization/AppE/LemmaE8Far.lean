@@ -5,13 +5,12 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.WeakRestriction
 /-!
 # Appendix E: Lemma E.8, (E.28) — `u ∈ H¹_par` away from the pole down to `t = 0`
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660), Step 1 of the proof (AKM.txt
-30671-30676): "This, in turn, gives by Lemma E.4 and Proposition E.3 that the norm of u_δ in the
+Armstrong–Kuusi–Mourrat, Lemma E.8 (pp. 507–508), Step 1 of the proof: "This, in turn, gives by Lemma E.4 and Proposition E.3 that the norm of u_δ in the
 spaces indicated in (E.28) is uniformly bounded in δ. This implies that there is a u satisfying
 (E.28) ...".
 
 The two `H¹_par` clauses of (E.28) at the pole `0`, as the body of `lemmaE8_statement` at `y = 0` states them
-(local in space, AKM.txt 18748-18754):
+(local in space, p. 302):
 * on `B_R × [t₀, t₁]` with `0 < t₀ < t₁`: the witness of the equation (`IsHalfSpaceParabolicSolution`);
 * on `(B_R \ B̄_ε) × (0, t₁]` (`limit_far_H1`): the gradient energy of `u_δ` there is bounded
   uniformly in `δ` by the first term of (E.35), since the weight `ψ_{α,δ}` is bounded below away
@@ -338,7 +337,7 @@ theorem limit_far_H1 {Λ α K : ℝ} (hα : 0 < α) (hK : 0 ≤ K) {a : Coeffici
 `B_R × [t₀, t₁]` with `ε² < t₀ < t₁` (the witnesses of the equation, Step 1), on every
 `(B_R \ B̄_ε) × (0, t₁]` (`limit_far_H1`, `limit_energy_far`), with gradient `Du`, and
 `u ∈ C^{0,β'}_par((ℝ^d × (0, ∞)) \ (B_ε × (0, ε²)))` with `β' = min γ₃ ½`
-(`limit_isParabolicHolder`). AKM.txt 30671-30676. -/
+(`limit_isParabolicHolder`). p. 508. -/
 theorem limit_E28 {Λ γ₃ CE α C K : ℝ} (hγ₃ : 0 < γ₃) (hC : propositionE3_balls_inner d Λ γ₃ CE)
     (hα : 0 < α) (hC0 : 0 ≤ C) (hK : 0 ≤ K) (δs : ℕ → ℝ) (hδs : ∀ k, 0 < δs k)
     (hlim : Tendsto δs atTop (𝓝 0)) (hδ2 : ∀ k, δs k ≤ 1 / 2) (a : CoefficientField d Λ)

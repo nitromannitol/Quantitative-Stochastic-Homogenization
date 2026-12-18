@@ -3,20 +3,20 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Lemma84
 /-!
 # Section 8.2: Lemma 8.6
 
-Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.6 (AKM 19363-19456): the difference `w^ε - u` in
+Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.6 (pp. 312–314): the difference `w^ε - u` in
 weak norms, from the identity `∇w^ε - ∇u = ∑_k (ψ_k ∇φ_{e_k}(·/ε) + εφ̃^ε_k ∇ψ_k)` of the proof
 of Lemma 8.4 (`ae_grad_eq_lemma84Gradient`), the multipliers `ψ_k = η ∂_{x_k} u` of (8.15) and
 (8.16) (`exists_lemma84_multipliers`), the definition of `E(ε)` and (8.19), and the global
 Meyers estimate (8.17) as a hypothesis.
 
 The steps of the printed proof, in its order:
-* step 1 (AKM 19372-19385): at one time, the `H̲⁻¹(U)` norm of a coordinate of `∇w^ε - ∇u` is at
+* step 1 (pp. 312–313): at one time, the `H̲⁻¹(U)` norm of a coordinate of `∇w^ε - ∇u` is at
   most `∑_k ‖ψ_k‖_{L^∞(W^{1,∞})} ‖∂_i φ_{e_k}(·/ε)‖_{H̲⁻¹(□₀)} + ∑_k ‖∇ψ_k‖_{L^∞} ‖εφ̃^ε_k‖_{L̲²(U)}`
   (`negativeSobolevOneNorm_lemma86GradSlice_le`), then over time
   (`timeVectorNegativeSobolevNorm_lemma86Grad_le`);
-* step 2 (AKM 19386-19388), route deviation by erratum E7: `w^ε - u = ∑_k ψ_k εφ̃^ε_k` bounded
+* step 2 (p. 313), departure from the printed proof by erratum E7: `w^ε - u = ∑_k ψ_k εφ̃^ε_k` bounded
   directly (`ofReal_scalarRms_lemma86_le`);
-* the fluxes (AKM 19389-19453): the identity of the print with the third term
+* the fluxes (pp. 313–314): the identity of the print with the third term
   `(1 - η)(a^ε - aBar)∇u` (`ae_flux_sub_eq_lemma86`), the first two terms at one time
   (`negativeSobolevOneNorm_lemma86Flux_le`), the third by Hölder's inequality and (8.17)
   (`timeMeanL2_lemma84Term4_le`), over time (`timeVectorNegativeSobolevNorm_lemma86Flux_le`);
@@ -52,7 +52,7 @@ theorem negativeSobolevOneNorm_mul_le_of_abs_le {U : Set (Vec d)} (hU0 : volume 
   gcongr
   exact ENNReal.ofReal_toReal_le.trans (eLpMeanNormOn_mul_le_of_abs_le hUm hΦ.aestronglyMeasurable hm hB)
 
-/-- **Step 1 of the proof of Lemma 8.6, at one time** (AKM 19372-19385). With `g_k` the slice of
+/-- **Step 1 of the proof of Lemma 8.6, at one time** (pp. 312–313). With `g_k` the slice of
 `ψ_k` (`C¹` on `ℝ^d`, `|g_k| ≤ M₀`, `|∂_j g_k| ≤ M₁` on `U`), `D_k` the coordinate `∂_iφ_{e_k}(·/ε)`
 (in `L²(□₀)`), `Φ_k = εφ̃^ε_k` and `h_k` the coordinate `∂_iψ_k` of the slice (`|h_k| ≤ B` on `U`),
 `‖∑_k (g_k D_k + Φ_k h_k)‖_{H̲⁻¹(U)} ≤ ∑_k C(U)(2M₀ + dM₁) ‖D_k‖_{H̲⁻¹(□₀)}
@@ -100,12 +100,11 @@ theorem negativeSobolevOneNorm_lemma86GradSlice_le {U : Set (Vec d)} (hU0 : volu
         · exact negativeSobolevOneNorm_mul_le_of_abs_le hU0 hUt hUm (hΦ k) (hh k) hB0 (hB k)
 
 /-- **The `H̲⁻¹` norm of the corrector gradient**, the term `‖∇φ_{e_k}(·/ε)‖_{H⁻¹}` of step 1 bounded
-as in (8.19) by the definition of `E(ε)` (ruling 3 of the section plan: the printed term is at most
+as in (8.19) by the definition of `E(ε)` (the printed term is at most
 the oscillation term of `E(ε)`): `∂_iφ_{e_k}(·/ε)` is the weak derivative of `Φ_k = εφ̃^ε_k`
 (`hasWeakGradient_lemma84Corrector`), so `‖∂_iφ_{e_k}(·/ε)‖_{H̲⁻¹(V)} ≤ ‖Φ_k‖_{L̲²(V)}`.
 
-FORM (checked lc-chk3, ra73-1): "the definition of E(ε)" (AKM 19376, 19383) with the approved `E(ε)`
-of RULING-8-2 item 3 (oscillation term): the printed `‖∇φ_{e_k}(·/ε)‖_{H⁻¹}` is bounded by
+Difference of form: "the definition of E(ε)" (pp. 312–313) with `E(ε)` (oscillation term): the printed `‖∇φ_{e_k}(·/ε)‖_{H⁻¹}` is bounded by
 `‖εφ̃^ε_k‖_{L̲²}`, the weak derivative bound. -/
 theorem negativeSobolevOneNorm_correctorGrad_le {Λ : ℝ} {a : CoefficientField d Λ}
     {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
@@ -126,10 +125,10 @@ theorem negativeSobolevOneNorm_correctorGrad_le {Λ : ℝ} {a : CoefficientField
     setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by rw [hDψ0 x hx, mul_zero], h,
     neg_neg]
 
-/-- ROUTE DEVIATION (erratum E7): the print (AKM 19386-19388) bounds `‖w^ε - u‖_{L²(I×U)}` by
+/-- Departure from the printed proof (erratum E7): the print (p. 313) bounds `‖w^ε - u‖_{L²(I×U)}` by
 "`‖w^ε - u‖_{L²(I×U)} ⩽ C‖∇w^ε - ∇u‖_{L²(I;H⁻¹(U))}`", which does not hold with `C` independent of
 `r` (for `g ∈ H¹₀(U)`, `‖∇g‖_{H⁻¹(U)} ≤ √d ‖g - (g)_U‖_{L²(U)}`, which is `O(r^{1/2})` for a cutoff
-`g = ζ_r` while `‖g‖_{L²} ≥ c`). Replacement (plan E7): `w^ε - u = ∑_k ψ_k Φ_k` with
+`g = ζ_r` while `‖g‖_{L²} ≥ c`). Replacement: `w^ε - u = ∑_k ψ_k Φ_k` with
 `ψ_k = η∂_{x_k}u` and `Φ_k = εφ̃^ε_k`, so `‖w^ε - u‖ ≤ ∑_k ‖ψ_k‖_{L^∞} ‖Φ_k‖`, which (8.16) and the
 definition of `E(ε)` bound by `C r^{-(2+d)/2} E(ε) ‖f‖`.
 
@@ -179,7 +178,7 @@ private theorem sum_smul_mulVec_unitVector_l86 (M : Mat d) (v : Vec d) (c : ℝ)
   rw [mulVec_eq_sum_l86 M v, Finset.smul_sum]
   exact Finset.sum_congr rfl fun k _ => by rw [hp k, mul_smul]
 
-/-- **The flux identity of the proof of Lemma 8.6** (AKM 19392-19405), at a point where
+/-- **The flux identity of the proof of Lemma 8.6** (p. 313), at a point where
 `ψ_k = η ∂_{x_k}u`: with `∇w^ε = ∇u + ∑_k (ψ_k ∇φ_{e_k}(·/ε) + εφ̃^ε_k ∇ψ_k)`,
 `a^ε∇w^ε - aBar∇u = ∑_k ψ_k (a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k) + ∑_k εφ̃^ε_k a^ε∇ψ_k
 + (1 - η)(a^ε - aBar)∇u`. The third term is `(1 - η)(a^ε - aBar)∇u` (the print:
@@ -200,7 +199,7 @@ theorem mulVec_lemma84Gradient_sub {Λ : ℝ} (a : CoefficientField d Λ) (aBar 
   abel
 
 /-- **The flux identity of the proof of Lemma 8.6**, almost everywhere in `U × I`
-(AKM 19392-19405). -/
+(p. 313). -/
 theorem ae_flux_sub_eq_lemma86 {Λ : ℝ} {a : CoefficientField d Λ} (aBar : Mat d)
     {φ : Vec d → Vec d → ℝ} {Dφ : Vec d → Vec d → Vec d} (hφ : IsCoordinateCorrectorFamily a φ Dφ)
     {ε : ℝ} (hε : 0 < ε) {U : Set (Vec d)} (hU : IsOpen U) {t₀ t₁ : ℝ}
@@ -294,7 +293,7 @@ theorem negativeSobolevOneNorm_congr_ae_zero {U : Set (Vec d)} {s : ℝ} {f g : 
   unfold distributionPairing
   exact average_congr (h.mono fun x hx => by simp only [hx])
 
-/-- **Step 1 of the proof of Lemma 8.6 at a time, in terms of `E(ε)`** (AKM 19372-19385). Let
+/-- **Step 1 of the proof of Lemma 8.6 at a time, in terms of `E(ε)`** (pp. 312–313). Let
 `t ∈ I`, let the slice `ψ_k(·, t)` be `C¹` on `ℝ^d` with `|ψ_k|`, `|∂_jψ_k| ≤ M` on `U`, and let
 `f = ∑_k (ψ_k ∂_iφ_{e_k}(·/ε) + εφ̃^ε_k ∂_iψ_k)` almost everywhere on `U` (the `i`-th coordinate
 of `∇w^ε - ∇u` at the time `t`). Then `‖f‖_{H̲⁻¹(U)} ≤ (3 + d) M |U|⁻¹ E(ε)`: the product bound
@@ -396,7 +395,7 @@ theorem negativeSobolevOneNorm_lemma86Grad_le (hd : 0 < d) {Λ : ℝ} {a : Coeff
         ring
     _ ≤ _ := mul_le_mul' (ENNReal.ofReal_le_ofReal key) le_self_add
 
-/-- **Step 1 of the proof of Lemma 8.6** (AKM 19372-19385), over time: with the multipliers
+/-- **Step 1 of the proof of Lemma 8.6** (pp. 312–313), over time: with the multipliers
 `ψ_k = η∂_{x_k}u` (almost everywhere), `C¹` on `U × I`, with `C¹` slices and `|ψ_k|`,
 `|∂_jψ_k| ≤ M` on `U × I`,
 `‖∇w^ε - ∇u‖_{L̲²(I; H̲⁻¹(U))} ≤ d (3 + d) M |U|⁻¹ E(ε)`. -/
@@ -454,9 +453,9 @@ theorem ofReal_scalarRms_eq_spaceTimeMeanLpNorm {V : Set (Vec d × ℝ)} (hV0 : 
     ENNReal.ofNat_ne_top, integral_smul_measure, ENNReal.toReal_ofNat, hint, scalarRms,
     setAverage_eq, ENNReal.toReal_inv, ← measureReal_def, Real.sqrt_eq_rpow, one_div]
 
-/-- ROUTE DEVIATION (erratum E7): the print (AKM 19386-19388) deduces the bound of
+/-- Departure from the printed proof (erratum E7): the print (p. 313) deduces the bound of
 `‖w^ε - u‖_{L²(I×U)}` from "`‖w^ε - u‖_{L²(I×U)} ⩽ C‖∇w^ε - ∇u‖_{L²(I;H⁻¹(U))}`", which does not
-hold with `C` independent of `r` (see `spaceTimeMeanLpNorm_sum_mul_le`). Replacement (plan E7):
+hold with `C` independent of `r` (see `spaceTimeMeanLpNorm_sum_mul_le`). Replacement:
 `w^ε - u = ∑_k ψ_k Φ_k` (`parabolicTwoScaleExpansion_sub`) with `|ψ_k| ≤ M`, so
 `‖w^ε - u‖_{L̲²(U × I)} ≤ ∑_k M ‖Φ_k‖_{L̲²(U)}`, and (8.19) on `U`.
 
@@ -560,7 +559,7 @@ private theorem abs_mulVec_apply_le_l86 {A : Mat d} {v : Vec d} {Λ M : ℝ}
         exact mul_le_mul (hA i j) (hv j) (abs_nonneg _) ((abs_nonneg _).trans (hA i j))
     _ = d * (Λ * M) := by simp
 
-/-- **The fluxes at a time** (AKM 19406-19453, first and second terms at a time). Let `t ∈ I`, the
+/-- **The fluxes at a time** (pp. 313–314, first and second terms at a time). Let `t ∈ I`, the
 slice `ψ_k(·, t)` be `C¹` on `ℝ^d` with `|ψ_k|`, `|∂_jψ_k| ≤ M` on `U`, `T ∈ L²(U)`, and
 `f = ∑_k (ψ_k (a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k)_i + εφ̃^ε_k (a^ε∇ψ_k)_i) + T` almost everywhere
 on `U` (the `i`-th coordinate of `a^ε∇w^ε - aBar∇u` at the time `t`, by
@@ -722,7 +721,7 @@ theorem negativeSobolevOneNorm_lemma86Flux_le (hd : 0 < d) {Λ : ℝ} {a : Coeff
     exact (ENNReal.ofReal_le_ofReal (mul_le_of_le_one_left ENNReal.toReal_nonneg h1)).trans
       ENNReal.ofReal_toReal_le
 
-/-- **The fluxes over time** (AKM 19406-19453). With the multipliers `ψ_k = η∂_{x_k}u` (almost
+/-- **The fluxes over time** (pp. 313–314). With the multipliers `ψ_k = η∂_{x_k}u` (almost
 everywhere), `C¹` on `U × I`, with `C¹` slices and `|ψ_k|`, `|∂_jψ_k|`, `|∂ₜψ_k| ≤ M` on `U × I`,
 a continuous cutoff with `|1 - η| ≤ 1` and a measurable time norm `P(t)` of the third term,
 `‖a^ε∇w^ε - aBar∇u‖_{L̲²(I; H̲⁻¹(U))} ≤ d (3 + d + d²Λ) M |U|⁻¹ E(ε) +
@@ -835,7 +834,7 @@ private theorem final_algebra_l86 {Ca Cb CE CH ρ ρe N : ℝ} (hCa : 0 ≤ Ca) 
     _ = ENNReal.ofReal (Ca * CE + (Cb + 1) * CH) * (ENNReal.ofReal ρe + ENNReal.ofReal ρ * E) *
           F := by ring
 
-/-- **Lemma 8.6** (AKM 19363-19456), from the global Meyers estimate (8.17), as Lemma 8.4
+/-- **Lemma 8.6** (pp. 312–314), from the global Meyers estimate (8.17), as Lemma 8.4
 (`lemma_8_4_of_inputs`): `δ₀` is the exponent of (8.17); the multipliers `ψ_k = η∂_{x_k}u` with
 the bounds (8.16) (`exists_lemma84_multipliers_slices`), all at most
 `M = C r^{-2-(2+d)/2} ‖∇u‖_{L̲²(I × U)}` for `r < 1`; step 1

@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakCongruence
 # Corollary 8.21: the equation of `G(·, y)` away from the pole, from Lemma 8.1 and (8.47)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6, proof of Corollary 8.21, (8.75) (AKM.txt 21443–21445). The `C^{1,1}` argument behind
+Section 8.6, proof of Corollary 8.21, (8.75) (p. 345). The `C^{1,1}` argument behind
 (8.75) uses that `G(·, y)` solves `-∇·(a∇G(·, y)) = 0` in `ℝ^d \ {y}` with `∇G(·, y)` the weak
 gradient `DG(·, y)` of the statement; the print takes this for granted (the definition (8.50) of
 `G` and (E.1)). Filled gap, for `d ≥ 3`, under the hypotheses of `corollary_8_21_statement` only
@@ -41,7 +41,7 @@ of (E.8) from Lemma 8.1 + (8.47)):
 * `greenGradient_equation_of_holder_two`: the same for `d = 2`, with the time bound from (E.8) and
   the oscillation `NashHolderOscillationPar` (`greenGradientTimeSq_of_holder_of_weakGradient`) and
   `∇G(·, y) = ∫_0^∞ ∇ₓP(t, ·, y) dt` from `hasWeakGradient_ellipticGreenOf_two_of_weakGradient`
-  (filled gap, ruling lc-coord 10 Dec 2026 09:24Z, option (1)).
+  (filled gap).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -484,7 +484,7 @@ theorem greenGradient_equation_of_nashAronson (hd : 2 < d) (hΛ : 1 < Λ) {CA : 
 (`hasWeakGradient_ellipticGreenOf_two_of_weakGradient`, with the spatial oscillation from
 `nashHolderOscillation_of_par`); and `∇·(a DG(·, y)) = 0` weakly on `ℝ^d \ {y}`
 (`hasWeakDivergence_greenGradOf`). Filled gap (the print uses the equation of `G(·, y)` without
-comment; ruling lc-coord 10 Dec 2026 09:24Z, option (1)). -/
+comment). -/
 theorem greenGradient_equation_of_holder_two (hd : d = 2) (hΛ : 1 < Λ) {CA : ℝ → ℝ}
     {α₁ K₁ γp Kp : ℝ} (hP : IsParabolicGreenFunction a P DxP DyP)
     (hR1 : ∀ t, 0 < t → ∀ y, HasWeakGradient univ (fun x => P t x y) (fun x => DxP t x y))

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Increment
 /-!
 # Proposition 5.21, Step 1: the majorant `X` on `B̄₈` "by Proposition 5.14"
 
-Armstrong–Kuusi–Mourrat, proof of Proposition 5.21, Step 1 (AKM 13389-13399): the random variable
+Armstrong–Kuusi–Mourrat, proof of Proposition 5.21, Step 1 (p. 212): the random variable
 `X` of (5.54) satisfies, "by Proposition 5.14", `X ≤ O₂(C)`. In (5.54) it bounds `|W(g)|` by
 `X ‖g‖_{W^{α,1}}` for the vector tests `g` supported in `B̄₈` (the support of
 `χ₄ P_ā (χ Φ(t, · − x))` is in `B₈`).
@@ -344,7 +344,7 @@ theorem exists_vecWhiteNoise_normBall_majorant (hd : 0 < d) (α : ℝ) (hα : (d
         have hd' : (d : ℝ) ≠ 0 := by exact_mod_cast hd.ne'
         field_simp
 
-/-- **The majorant `X` of (5.54) "by Proposition 5.14"** (AKM 13396-13399): a joint law of a
+/-- **The majorant `X` of (5.54) "by Proposition 5.14"** (p. 212): a joint law of a
 vector white noise `W` of covariance `Q` and `X ≤ O₂(θ)` for every `θ > C|Q|^{1/2}` such that, on
 one event, `|W(g)| ≤ X ‖g‖_{W^{α,1}}` for every vector test `g` supported in the closed Euclidean
 ball `B̄₈`. This is the hypothesis on `(w, X)` of `exists_abs_cutoffGradientField_cutoffHeat_sub_le`

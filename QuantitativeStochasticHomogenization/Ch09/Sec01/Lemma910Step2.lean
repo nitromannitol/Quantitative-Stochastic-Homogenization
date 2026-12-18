@@ -5,10 +5,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma98Of
 /-!
 # Lemma 9.10, Step 2 on the `z`-side: the representation
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22704-22815.
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 366–368.
 
-ROUTE DEVIATION (erratum L910-S2). Step 2 runs on the `z`-side (check coord-check-L910-S1S2,
-ruling lc-coord2 10 Dec 02:24Z): with `W(z) = ∫ (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy`,
+Departure from the printed proof (erratum L910-S2). Step 2 runs on the `z`-side: with `W(z) = ∫ (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy`,
 `∫ (ā − a(y))∇u(t, y)·∇P̄(s, x − y) dy = ∫ u(t/2, z) W(z) dz`, and the printed localization,
 centring and summation (Lemma A.12) are applied to `h(z) = u(t/2, z) W(z)`.
 
@@ -290,7 +289,7 @@ theorem dot_mulVec_eq_sum_l910 (M : Mat d) (v w : Vec d) :
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
 
-/-- ROUTE DEVIATION (erratum L910-S2): Step 2 on the `z`-side, through this representation.
+/-- Departure from the printed proof (erratum L910-S2): Step 2 on the `z`-side, through this representation.
 
 **The representation of Step 2**: for every coefficient field `a`, `t, s > 0`
 and `x`, with `A` a matrix whose heat kernel gradient has a Gaussian bound,

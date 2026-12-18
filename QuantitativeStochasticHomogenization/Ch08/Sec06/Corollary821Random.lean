@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Assembly
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Instantiation
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Random
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820CorrectorScale
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38RoundIII
 import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationProof
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Bridge
@@ -14,12 +15,12 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GreenInputs
 # Corollary 8.21, (8.75): the random layer
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6, proof of Corollary 8.21 (AKM.txt 21443–21445): "Alternatively, we can obtain (8.75)
+Section 8.6, proof of Corollary 8.21 (p. 345): "Alternatively, we can obtain (8.75)
 from (8.74) by repeating the argument of Step 2 in the proof of Theorem 8.20 above, using the
 (elliptic) `C^{1,1}` regularity estimate." The deterministic argument is
 `vectorRms_grad_sub_ellipticTwoScale_le_uniform` (`Corollary821Combination.lean`). This module
 places it above a random scale, as the random layer of Theorem 8.20 does
-(`theorem820Inputs_of_lemmas`, the scale `Y_σ = X^p` of AKM 21128–21137; the print writes
+(`theorem820Inputs_of_lemmas`, the scale `Y_σ = X^p` of p. 341; the print writes
 `X^{1+θ}`, and `p = 1/(1 − θ')` is that exponent with `θ = θ'/(1 − θ')`).
 
 * `Corollary821GradientInputsAt`: the body of `Corollary821GradientInputs` at fixed `d, Λ, σ`;
@@ -34,7 +35,7 @@ places it above a random scale, as the random layer of Theorem 8.20 does
     (Theorem 3.8 `(iii)₁` with Remark 3.13, `theorem_3_8_iii_one_at`) at the lattice points, and
     `X = latticeSupScale Y'` (Remark 8.14); the bounds above `latticeSupScale Y_l` hold above `X`;
     `X₁₁(z) ⩽ X(w)` at the lattice point `z` nearest to `w`, `|w − z| ⩽ √d`;
-  - first-order Liouville (`firstOrderLiouville`, Theorem 3.8 for `k = 1`) for the elements of `A₁`
+  - first-order Liouville (`firstOrderLiouville_printed`, Theorem 3.8 for `k = 1`) for the elements of `A₁`
     (`exists_harmonicA1_of_mem_solutionGrowthSpace`);
   - the equation of `G(·, y)` off `y` and `DG ∈ L²` of the balls away from `y`
     (`greenGradient_equation_of_nashAronson`, `memLp_greenGradOf_ball`);
@@ -47,7 +48,7 @@ places it above a random scale, as the random layer of Theorem 8.20 does
   - `δ₁ = min(δ₇₄, θ)/d`, so `δ₁ d/2 < min(δ₇₄, θ)`, and the exponent
     `δ_g = corollary821Exponent d θ θ' δ₇₄ δ₁ > 0`;
   - the weak gradients of the correctors of `S` and of the `CorrectorData` agree almost everywhere.
-* `corollary821GradientInputsTwo_of_holder` (ROUTE DEVIATION, erratum E3): the case `d = 2` from
+* `corollary821GradientInputsTwo_of_holder` (departure from the printed proof, erratum E3): the case `d = 2` from
   the same inputs, Proposition E.1 and `NashHolderOscillationPar`, by the `d > 2` proof with the
   combination `…_uniform_of_two_le` applied to `u = G(·, y) − c(y)` (erratum E3), (8.74) up to
   `c(y)` and the equation `greenGradient_equation_of_holder_two`;
@@ -167,7 +168,7 @@ private theorem bddAbove_supTerm_mono_c821r {Y Y' : LatticeIndex d → ℝ} (hYY
   linarith
 
 /-- **`Corollary821GradientInputs` from Theorem 8.20, the named lattice family and `d = 2`**
-(the random layer of (8.75), AKM.txt 21443–21445; see the module docstring). `d > 2`: the
+(the random layer of (8.75), p. 345; see the module docstring). `d > 2`: the
 deterministic combination `vectorRms_grad_sub_ellipticTwoScale_le_uniform` above the scale
 `Y_g = max(R₀, X^p, 4 Y₂₀^q)`, with the `C^{1,1}` scale (Theorem 3.8 `(iii)₁`) placed on the lattice
 of `Theorem820ScaleInputs`, first-order Liouville, the equation of `G(·, y)` and (8.74) at every
@@ -310,7 +311,7 @@ theorem corollary821GradientInputs_of_scaleInputs (h820 : theorem_8_20_statement
   have hwg : ∀ᵐ a ∂Pr, ∀ k : Fin d, HasWeakGradient univ
       ((S.corrector (unitVector k)).potential a) ((S.corrector (unitVector k)).grad a) :=
     ae_all_iff.2 fun k => (S.corrector (unitVector k)).weak_gradient
-  have hLv := firstOrderLiouville d hd Λ hΛ Pr hLaw S
+  have hLv := firstOrderLiouville_printed d hd Λ hΛ Pr hLaw S
   have hsymm := homogenizedMatrix_transpose hLaw hΛ0.le
   have hbd : HomogenizedMatrixBounds (homogenizedMatrix Pr) Λ := fun ξ =>
     ⟨euclideanSq_le_dot_homogenizedMatrix hLaw hΛ0.le ξ,
@@ -585,7 +586,7 @@ private theorem corollary821GradientInputsAt_two_c821r (hd2 : d = 2) {Λ σ : �
   have hwg : ∀ᵐ a ∂Pr, ∀ k : Fin d, HasWeakGradient univ
       ((S.corrector (unitVector k)).potential a) ((S.corrector (unitVector k)).grad a) :=
     ae_all_iff.2 fun k => (S.corrector (unitVector k)).weak_gradient
-  have hLv := firstOrderLiouville d hd Λ hΛ Pr hLaw S
+  have hLv := firstOrderLiouville_printed d hd Λ hΛ Pr hLaw S
   have hsymm := homogenizedMatrix_transpose hLaw hΛ0.le
   have hbd : HomogenizedMatrixBounds (homogenizedMatrix Pr) Λ := fun ξ =>
     ⟨euclideanSq_le_dot_homogenizedMatrix hLaw hΛ0.le ξ,
@@ -721,10 +722,10 @@ private theorem corollary821GradientInputsAt_two_c821r (hd2 : d = 2) {Λ σ : �
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (by linarith) hRe) hP0
 
 
-/-- ROUTE DEVIATION (erratum E3 of Section 8.6, erratum 8.21-small): **(8.75) in dimension
+/-- Departure from the printed proof (erratum E3 of Section 8.6, erratum 8.21-small): **(8.75) in dimension
 `d = 2`, `Corollary821GradientInputsTwo`, from Theorem 8.20, the named lattice family of
 Theorem 8.20, Proposition E.1 and the oscillation of `P` on parabolic cylinders.** The random layer
-of `corollary821GradientInputs_of_scaleInputs` for `d = 2` (AKM.txt 21443–21445), with three
+of `corollary821GradientInputs_of_scaleInputs` for `d = 2` (p. 345), with three
 replacements:
 - the deterministic combination `vectorRms_grad_sub_ellipticTwoScale_le_uniform_of_two_le`;
 - (8.74) up to the constant `c(y) = ellipticGreenConstantTwo` (erratum E3,
@@ -735,7 +736,7 @@ replacements:
 
 Named inputs: `hE1`, Proposition E.1 (for (E.8), `greenGradientEnergyBound_of_propositionE1`), and
 `hHp`, `NashHolderOscillationPar` for every parabolic Green function with constants depending only
-on `Λ` (team C's `greenHolderGain_statement` with the symmetry (E.3),
+on `Λ` (`greenHolderGain_statement` with the symmetry (E.3),
 `nashHolderOscillationPar_of_holderGain`). -/
 theorem corollary821GradientInputsTwo_of_holder (h820 : theorem_8_20_statement)
     (hS : Theorem820ScaleInputs) (hE1 : ∀ Λ : ℝ, 1 < Λ → propositionE1_statement 2 Λ)
@@ -745,14 +746,14 @@ theorem corollary821GradientInputsTwo_of_holder (h820 : theorem_8_20_statement)
     Corollary821GradientInputsTwo := fun Λ hΛ σ hσ hσd =>
   corollary821GradientInputsAt_two_c821r rfl hΛ hσ (by exact_mod_cast hσd) h820 hS (hE1 Λ hΛ)
     (hHp Λ hΛ)
-/-- ROUTE DEVIATION (erratum 8.21-small): the scale and (8.74) as in
+/-- Departure from the printed proof (erratum 8.21-small): the scale and (8.74) as in
 `corollary_8_21_of_gradientInputs`. **Corollary 8.21 from Theorem 8.20, the named lattice family of
 Theorem 8.20 and the named case `d = 2` of (8.75).** -/
 theorem corollary_8_21_of_scaleInputs (h820 : theorem_8_20_statement)
     (hS : Theorem820ScaleInputs) (h2 : Corollary821GradientInputsTwo) : corollary_8_21_statement :=
   corollary_8_21_of_gradientInputs h820 (corollary821GradientInputs_of_scaleInputs h820 hS h2)
 
-/-- ROUTE DEVIATION (erratum 8.21-small, and erratum E3 of Section 8.6 for `d = 2`): **Corollary
+/-- Departure from the printed proof (erratum 8.21-small, and erratum E3 of Section 8.6 for `d = 2`): **Corollary
 8.21 from Theorem 8.20, the named lattice family of Theorem 8.20, Proposition E.1 in `d = 2` and
 the oscillation `NashHolderOscillationPar` in `d = 2`**: `corollary_8_21_of_scaleInputs` with the
 case `d = 2` from `corollary821GradientInputsTwo_of_holder`. -/

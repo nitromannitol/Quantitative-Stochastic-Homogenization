@@ -6,21 +6,21 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1IntegerUpper
 # Appendix D: the observation of the proof of Proposition D.5, `α ∈ ℕ`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, the observation of the proof of Proposition D.5 (AKM.txt 30018-30020),
+Appendix D, the observation of the proof of Proposition D.5 (p. 496),
 `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C ‖u‖_{L^q(ℝ^d)} + ‖∇^k u‖_{W^{α−k,q}(ℝ^d)}`, for `α ∈ ℕ`: the first conjunct
 of the named input `liftingObservation_statement` (AppD/LiftingObservation.lean), proved here from
 the second inequality of (D.1) (`propositionD1_integer_upper_statement`), taken as a hypothesis
 (`liftingObservation_integer_of_upper`), then with it supplied (`propositionD1_integer_upper`,
 AppD/PropositionD1IntegerUpper.lean): `liftingObservation_integer`.
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the mark is on
+Filled gap: the mark is on
 `liftingObservation_integer_of_upper`.
 
-Route checked by lc-chk2 (batches/d5l-route.md, '### Simpler route'): duality
+Route: duality
 `eLpNorm_restrict_le_testSup`, Taylor formula `distribPairing_eq_taylor` (through
 `enorm_distribPairing_le_taylor`), Proposition D.1 for `∂_w u` at the order `k − α`
 (`propositionD1_integer_upper_statement`), and (D.3) at order `0` for the test
-(`propositionD2_integer`, `heatSquare_test_le`). lc-chk2's alternative, without Proposition D.1:
+(`propositionD2_integer`, `heatSquare_test_le`). An alternative, without Proposition D.1:
 the borderline order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides.
 
 The steps, for `u ∈ W^{α,q}(ℝ^d)` with its weak derivatives `G`, a word `v` with `|v| ≤ α` and a
@@ -641,25 +641,25 @@ theorem eLpNorm_family_le_of_upper (hU : propositionD1_integer_upper_statement d
           (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_right hCR0)) le_rfl)
           (mul_le_mul' (ENNReal.ofReal_le_ofReal (le_add_of_nonneg_left hCT)) le_rfl)
 
-/-- **The observation of the proof of Proposition D.5, `α ∈ ℕ`** (AKM.txt 30018-30020), the first
+/-- **The observation of the proof of Proposition D.5, `α ∈ ℕ`** (p. 496), the first
 conjunct of `liftingObservation_statement`, from Proposition D.1 (the second inequality of (D.1),
 `propositionD1_integer_upper_statement`) taken as a hypothesis.
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the observation
-`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (AKM.txt 30018-30020) is stated without proof;
+Filled gap: the observation
+`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (p. 496) is stated without proof;
 it is part of the heat kernel characterization of Sobolev spaces that the book cites from
-Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119). Proved here (case `α ∈ ℕ`) with the
+Triebel [127] (Theorems 1.8.1, 1.8.3; pp. 481–482). Proved here (case `α ∈ ℕ`) with the
 book's Appendix D tools instead of Triebel's Fourier-analytic proof: duality over `C_c^∞` tests;
 the heat-flow Taylor formula (D.21), whose remainder carries `k` derivatives onto `u`;
 Cauchy–Schwarz in time and Hölder in space as in (D.23); Proposition D.1 (second inequality of
 (D.1)) for each `∂_w u`, `|w| = k`, on the side of `u`; and (D.3) with `α = 0`, i.e. (D.8), on the
 side of the test.
 
-Route checked by lc-chk2 (batches/d5l-route.md, '### Simpler route'): duality
+Route: duality
 `eLpNorm_restrict_le_testSup`, Taylor formula `distribPairing_eq_taylor` (through
 `enorm_distribPairing_le_taylor`), Proposition D.1 for `∂_w u` at the order `k − α`
 (`propositionD1_integer_upper_statement`), and (D.3) at order `0` for the test
-(`propositionD2_integer`, `heatSquare_test_le`). lc-chk2's alternative, without Proposition D.1:
+(`propositionD2_integer`, `heatSquare_test_le`). An alternative, without Proposition D.1:
 the borderline order by `Φ(s) = Φ(s/2) ∗ Φ(s/2)` and (D.8) on both sides. -/
 theorem liftingObservation_integer_of_upper (hU : propositionD1_integer_upper_statement d) :
     ∀ q : ℝ, 1 < q → ∀ k : ℕ, ∀ α : ℕ, 1 ≤ α → α < k →
@@ -695,21 +695,21 @@ theorem liftingObservation_integer_of_upper (hU : propositionD1_integer_upper_st
     exact Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   exact hC _ hj' u G hS
 
-/-- **The observation of the proof of Proposition D.5, `α ∈ ℕ`** (AKM.txt 30018-30020): the first
+/-- **The observation of the proof of Proposition D.5, `α ∈ ℕ`** (p. 496): the first
 conjunct of `liftingObservation_statement`, with Proposition D.1, the second inequality of (D.1),
 supplied (`propositionD1_integer_upper`).
 
-Filled gap (d5l; FILL ROUTE check lc-chk2 d5l: SOUND): the observation
-`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (AKM.txt 30018-30020) is stated without proof;
+Filled gap: the observation
+`‖u‖_{W^{α,q}} ⩽ C‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}` (p. 496) is stated without proof;
 it is part of the heat kernel characterization of Sobolev spaces that the book cites from
-Triebel [127] (Theorems 1.8.1, 1.8.3; AKM.txt 29108-29119). Proved here (case `α ∈ ℕ`) with the
+Triebel [127] (Theorems 1.8.1, 1.8.3; pp. 481–482). Proved here (case `α ∈ ℕ`) with the
 book's Appendix D tools instead of Triebel's Fourier-analytic proof: duality over `C_c^∞` tests;
 the heat-flow Taylor formula (D.21), whose remainder carries `k` derivatives onto `u`;
 Cauchy–Schwarz in time and Hölder in space as in (D.23); Proposition D.1 (second inequality of
 (D.1)) for each `∂_w u`, `|w| = k`, on the side of `u`; and (D.3) with `α = 0`, i.e. (D.8), on the
 side of the test.
 
-Route checked by lc-chk2 (batches/d5l-route.md); the proof is `liftingObservation_integer_of_upper`
+The proof is `liftingObservation_integer_of_upper`
 with `propositionD1_integer_upper`. -/
 theorem liftingObservation_integer :
     ∀ q : ℝ, 1 < q → ∀ k : ℕ, ∀ α : ℕ, 1 ≤ α → α < k →

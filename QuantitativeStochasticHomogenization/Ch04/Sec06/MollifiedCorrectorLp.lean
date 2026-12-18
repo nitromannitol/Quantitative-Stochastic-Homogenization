@@ -155,7 +155,7 @@ theorem lintegral_expWeight_mul_heatKernel_le_const {t : ℝ} (ht : 0 < t) (ht1 
 
 /-! ## Young's inequality with the weight -/
 
-/-- ROUTE DEVIATION (erratum E-4.143-t1): AKM 11436-11445 prints
+/-- Departure from the printed proof (erratum E-4.143-t1): p. 178 prints
 ‖f_ε ∗ Φ(t)‖_{L^p(Ψ)} ≤ ‖f_ε‖_{L^p(Ψ)}‖Φ(t)‖_{L^1(Ψ)} for every t > 0; the weight on the kernel
 must be e^{|y|} = 1/Ψ, bounded for t ≤ 1, which is every use.
 
@@ -473,7 +473,7 @@ section Estimate
 
 variable {Λ : ℝ}
 
-/-- ROUTE DEVIATION (erratum E-4.143-t1): AKM 11436-11445 prints
+/-- Departure from the printed proof (erratum E-4.143-t1): p. 178 prints
 ‖f_ε ∗ Φ(t)‖_{L^p(Ψ)} ≤ ‖f_ε‖_{L^p(Ψ)}‖Φ(t)‖_{L^1(Ψ)} for every t > 0; the weight on the kernel
 must be e^{|y|} = 1/Ψ, bounded for t ≤ 1, which is every use.
 

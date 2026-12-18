@@ -9,8 +9,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 `parabolicGreenFunction_translate`: if `P` is a parabolic Green function of `a` and `P'` one of the
 translated field `T_z a = a(z + ·)` (`translate`), then `P'(t, x, y) = P(t, z + x, z + y)` for every
 `t > 0` and all `x, y`. This is a LIBRARY theorem (no numbered result of the book). Filled gap:
-the proof of Lemma 9.7 uses, without proof, that `y ↦ E[u(t, y)]` is `ℤ^d`-periodic (AKM.txt 22210)
-and that `y ↦ u(t, y)` is `ℤ^d`-stationary (AKM.txt 22221); both rest on this covariance of the
+the proof of Lemma 9.7 uses, without proof, that `y ↦ E[u(t, y)]` is `ℤ^d`-periodic (p. 358)
+and that `y ↦ u(t, y)` is `ℤ^d`-stationary (p. 358); both rest on this covariance of the
 Green function under the translations (0.9) of the coefficient field.
 
 Proof: `(t, x, y) ↦ P(t, z + x, z + y)`, with the shifted gradients, satisfies every clause of
@@ -296,8 +296,8 @@ theorem isParabolicGreenFunction_translate (a : CoefficientField d Λ) (z : Vec 
 /-- **Translation covariance of the parabolic Green function** (library theorem): if `P` is a
 parabolic Green function of `a` and `P'` one of `T_z a = a(z + ·)`, then
 `P'(t, x, y) = P(t, z + x, z + y)` for every `t > 0` and all `x, y`. Filled gap: the book uses it
-without proof for the `ℤ^d`-periodicity of `y ↦ E[u(t, y)]` (AKM.txt 22210) and the
-`ℤ^d`-stationarity of `y ↦ u(t, y)` (AKM.txt 22221) in the proof of Lemma 9.7. Proof: the
+without proof for the `ℤ^d`-periodicity of `y ↦ E[u(t, y)]` (p. 358) and the
+`ℤ^d`-stationarity of `y ↦ u(t, y)` (p. 358) in the proof of Lemma 9.7. Proof: the
 translate of `P` is a Green function of `T_z a` (`isParabolicGreenFunction_translate`), and the
 Green function is unique (`parabolicGreenFunction_unique`). -/
 theorem parabolicGreenFunction_translate (a : CoefficientField d Λ) (z : Vec d)

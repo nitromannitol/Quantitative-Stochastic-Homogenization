@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppA.OsNotation
 /-!
 # Interpolation of `O_s` bounds: a coarse bound and a fine bound on a likely event
 
-ROUTE DEVIATION (erratum E-4.27-S6): this file is a fill of the gap erratum E-4.27-S6 to
+Departure from the printed proof (erratum E-4.27-S6): this file is a fill of the gap erratum E-4.27-S6 to
 Proposition 4.27, Step 6, item 7 of the replacement (the quadratic error). It is not a step of
 the printed proof.
 
@@ -175,7 +175,7 @@ def splitScale_l262 (ς s' κ K₃ m : ℝ) : ℝ :=
 def splitConstant_l262 (s₁ σ ς s' δ κ K K₃ m : ℝ) : ℝ :=
   max (4 ^ σ⁻¹ * K) (4 ^ s₁⁻¹ * K * splitScale_l262 ς s' κ K₃ m ^ (-δ))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): **interpolation of a coarse and a fine `O_s` bound**,
+/-- Departure from the printed proof (erratum E-4.27-S6): **interpolation of a coarse and a fine `O_s` bound**,
 the fill of item 7 of the erratum to Proposition 4.27, Step 6.
 
 If `X ≤ Y₁` with `Y₁ ≤ O_{s₁}(K θ)`, and `X ≤ Y₂` on `E` with `Y₂ ≤ O_σ(K θ²)` and

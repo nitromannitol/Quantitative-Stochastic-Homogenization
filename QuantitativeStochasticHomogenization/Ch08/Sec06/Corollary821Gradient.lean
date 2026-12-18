@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821
 # Section 8.6: Corollary 8.21, the derivatives of `Ḡ` as time integrals
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-(8.49) (AKM.txt 19906–19911) and the passage from (8.71) to (8.75) in the proof of Corollary 8.21
-(AKM.txt 21436–21443), which integrates (8.71) in time. That passage uses, for `d > 2` and
+(8.49) (p. 322) and the passage from (8.71) to (8.75) in the proof of Corollary 8.21
+(p. 345), which integrates (8.71) in time. That passage uses, for `d > 2` and
 `w ≠ 0`,
 
 `∂_kḠ(w) = ∫_0^∞ ∂_kP̄(t, w) dt` and `∂_i∂_kḠ(w) = ∫_0^∞ ∂_i∂_kP̄(t, w) dt`,

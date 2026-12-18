@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.GlobalMeyersReverseHolder
 # Section 8.2, (8.17): the reverse Hölder inequality at the boundary
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19157).
+Section 8.2, the global Meyers estimate (8.17) (p. 309).
 
-Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (AKM 19159-19162).
+Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (p. 309).
 No printed step is replaced. The interior case is `parabolicInteriorReverseHolder`
 (`GlobalMeyersReverseHolder.lean`). This file treats the cylinders `Q_r(x, t)` that meet the
 lateral boundary or the initial time, for the zero extensions (`zeroExt`) of `v`, `∇v` and `F`
@@ -203,7 +203,7 @@ theorem ae_setIntegral_zeroExt_sq_le_of_energy {U : Set (Vec d)} (hU : IsOpen U)
 `⨍_{Q_r} |∇v|₀² ≤ θ ⨍_{Q_{4r}} |∇v|₀² +`
 `C_θ ((⨍_{Q_{4r}} |∇v|₀^{2_*})^{2/2_*} + g² + ⨍_{Q_{4r}} |F|₀²)`.
 
-Filled gap (AKM 19150-19162): the proof of `parabolicInteriorReverseHolder` with `c = 0`, the
+Filled gap (p. 309): the proof of `parabolicInteriorReverseHolder` with `c = 0`, the
 global Caccioppoli inequality at `r`, and the energy term at `2r` from the energy inequality
 (`ae_setIntegral_zeroExt_sq_le`). -/
 theorem zeroExtReverseHolder_of_slice (h : parabolicDirichletZeroCutoffEnergy_statement)
@@ -449,7 +449,7 @@ there is `C_θ` such that for every cylinder with `|B_{4r}(x) \ U| ≥ a |B_{4r}
 extensions,
 `⨍_{Q_r} |∇v|₀² ≤ θ ⨍_{Q_{4r}} |∇v|₀² +`
 `C_θ ((⨍_{Q_{4r}} |∇v|₀^{2_*})^{2/2_*} + ⨍_{Q_{4r}} |F|₀²)`.
-Filled gap (AKM 19150-19162): `zeroExtReverseHolder_of_slice` with `g = 0` and the lateral slice
+Filled gap (p. 309): `zeroExtReverseHolder_of_slice` with `g = 0` and the lateral slice
 inequality `exists_parabolicSobolevPoincare_slice_lateral`, whose exponent `2d/(d+2)` is at most
 `2_*` (the normalized norms increase with the exponent). -/
 theorem parabolicLateralReverseHolder (h : parabolicDirichletZeroCutoffEnergy_statement)
@@ -521,7 +521,7 @@ such that for every cylinder with `B_{4r}(x) ⊆ U`, `t - 16r² ≤ t₀` and `t
 extensions, with `G = ā∇v + F`,
 `⨍_{Q_r} |∇v|₀² ≤ θ ⨍_{Q_{4r}} |∇v|₀² +`
 `C_θ ((⨍_{Q_{4r}} |∇v|₀^{2_*})^{2/2_*} + (⨍_{Q_{4r}} |G|₀)² + ⨍_{Q_{4r}} |F|₀²)`.
-Filled gap (AKM 19150-19162): `zeroExtReverseHolder_of_slice` with the initial slice inequality
+Filled gap (p. 309): `zeroExtReverseHolder_of_slice` with the initial slice inequality
 `exists_parabolicSobolevPoincare_slice_initial` at `s = t`; since `t - 16r² ≤ t₀ < t < t₁`,
 `(U × I) ∩ Q_{4r} = B_{4r} × (t₀, t]`, so its `G` term is `C 4r ⨍_{Q_{4r}} |G|₀`. -/
 theorem parabolicInitialReverseHolder (h : parabolicDirichletZeroCutoffEnergy_statement)

@@ -9,29 +9,29 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.DirichletZero
 /-!
 # Appendix E: Lemma E.8 from Proposition E.3 (the printed proof)
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 and its proof, AKM.txt 30603-30752. The printed step is
+Armstrong–Kuusi–Mourrat, Lemma E.8 and its proof, pp. 507–509. The printed step is
 proved; input: the ball case of Proposition E.3 (`propositionE3_balls_statement`, which has no
 printed proof). The Cauchy–Dirichlet problem (E.34) on a ball
-(`cauchyDirichletBall_existence_statement`, AKM.txt 30656-30667) is proved
+(`cauchyDirichletBall_existence_statement`, p. 508) is proved
 (`CauchyDirichlet.cauchyDirichletBall_existence`).
 
 This file is written step by step, in the order of the printed proof.
 
-## Step 1 (AKM.txt 30657-30677)
+## Step 1 (p. 508)
 "For each δ ∈ (0, ½], let u_δ solve the equation (E.34) where γδ is a smooth function with unit
 mass supported in Bδ such that 0 ⩽ γδ ⩽ 2|Bδ|⁻¹. Extend u_δ to be zero on
 (0, ∞) × (Rd \ B1/δ(y)). By the maximum principle, 0 ⩽ u_δ ⩽ 2|Bδ|⁻¹, and, by Proposition E.3,
 u_δ is continuous on [0, ∞) × Rd. Lemma E.7 then yields that, for every t > 0, (E.35)."
 
 * `gammaDelta`: the function `γ_δ`, a normalized smooth bump (`ContDiffBump.normed`) with outer
-  radius `δ` and inner radius `δ / 2^{1/(d+1)}`, so that `0 ⩽ γ_δ ⩽ 2|B_δ|⁻¹` (AKM.txt 30665-30666).
-* `exists_uDelta`: the solution `u_δ` of (E.34), extended by zero (AKM.txt 30656-30667).
-* `uDelta_bounds`: by the maximum principle, `0 ⩽ u_δ ⩽ 2|B_δ|⁻¹` (AKM.txt 30666-30667).
-* `uDelta_E35`: (E.35) by Lemma E.7 (AKM.txt 30668-30670).
+  radius `δ` and inner radius `δ / 2^{1/(d+1)}`, so that `0 ⩽ γ_δ ⩽ 2|B_δ|⁻¹` (p. 508).
+* `exists_uDelta`: the solution `u_δ` of (E.34), extended by zero (p. 508).
+* `uDelta_bounds`: by the maximum principle, `0 ⩽ u_δ ⩽ 2|B_δ|⁻¹` (p. 508).
+* `uDelta_E35`: (E.35) by Lemma E.7 (p. 508).
 * `uDelta_dirichletZero`: `u_δ - γ_δ ∈ H¹_par,⊔((0, T) × B_{1/δ})`, the boundary condition used by
-  Proposition E.3 (AKM.txt 30667).
+  Proposition E.3 (p. 508).
 * `uDelta_continuous`: by Proposition E.3, `u_δ` has a continuous representative on
-  `(0, ∞) × B_{1/δ}` (AKM.txt 30667; DEVIATION: interior only, see its docstring).
+  `(0, ∞) × B_{1/δ}` (p. 508; DEVIATION: interior only, see its docstring).
 -/
 
 open MeasureTheory Set Filter Module
@@ -76,7 +76,7 @@ def bumpDelta {δ : ℝ} (hδ : 0 < δ) : ContDiffBump (0 : EVec d) where
   rIn_lt_rOut := div_lt_self hδ one_lt_bumpRatio
 
 /-- **The datum `γ_δ` of (E.34)**: "a smooth function with unit mass supported in Bδ such that
-0 ⩽ γδ ⩽ 2|Bδ|⁻¹" (AKM.txt 30665-30666), centred at `0`: the normalized bump of `bumpDelta`
+0 ⩽ γδ ⩽ 2|Bδ|⁻¹" (p. 508), centred at `0`: the normalized bump of `bumpDelta`
 read through `toLp 2 : Vec d → EuclideanSpace ℝ (Fin d)`, so that it is supported in the Euclidean
 ball `B_δ`. -/
 def gammaDelta {δ : ℝ} (hδ : 0 < δ) (x : Vec d) : ℝ :=
@@ -170,7 +170,7 @@ theorem memLp_gammaDelta (p : ℝ≥0∞) (μ : Measure (Vec d)) [IsFiniteMeasur
   (gammaDelta_contDiff hδ).continuous.memLp_of_hasCompactSupport (hasCompactSupport_gammaDelta hδ)
 
 omit hδ in
-/-- **Step 1: the solution `u_δ` of (E.34)** (AKM.txt 30656-30667), centred at the pole `0`, on
+/-- **Step 1: the solution `u_δ` of (E.34)** (p. 508), centred at the pole `0`, on
 `[0, ∞) × B_{1/δ}`, extended by zero outside `B_{1/δ}`; from the solvability of the
 Cauchy–Dirichlet problem on a ball (`cauchyDirichletBall_existence_statement`, for `d ≥ 1`). -/
 theorem exists_uDelta {Λ : ℝ} (hd : 1 ≤ d) (hCD : cauchyDirichletBall_existence_statement d Λ)
@@ -207,7 +207,7 @@ theorem uDelta_init_bounds {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (I
   rw [hx]
   exact ⟨gammaDelta_nonneg hδ x, gammaDelta_le hδ x⟩
 
-/-- **"By the maximum principle, 0 ⩽ u_δ ⩽ 2|B_δ|⁻¹"** (AKM.txt 30666-30667): at every time `t ⩾ 0`,
+/-- **"By the maximum principle, 0 ⩽ u_δ ⩽ 2|B_δ|⁻¹"** (p. 508): at every time `t ⩾ 0`,
 almost everywhere in `B_{1/δ}`. The maximum and minimum principles on `[0, T] × B_{1/δ}`,
 `T = t + 1`, applied to the restriction of `u_δ`.
 Filled gap: the library maximum principle assumes `1 ⩽ Λ`, which the book does not mention; it holds
@@ -246,7 +246,7 @@ theorem uDelta_bounds {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
 omit hδ in
 /-- **(E.35)**: "Lemma E.7 then yields that, for every t > 0,
 ‖ψα,δ ∇u_δ‖_{L²((0,t)×B1/δ)} + ‖u_δ(t, ·)ψα,δ(t, ·)‖_{L²(B1/δ)} ⩽ C(t + δ²)^{d/4}"
-(AKM.txt 30668-30670),
+(p. 508),
 for `δ ⩽ δ₀(d, Λ)` and `α ∈ (0, Λ⁻¹)`; Lemma E.7 with `M = 2`.
 Filled gap: the book uses Lemma E.7 for its `δ ∈ (0, ½]`; Lemma E.7 holds for `δ ⩽ δ₀(d, Λ)`, and
 since `δ → 0` the restriction to `δ ⩽ min(δ₀, ½)` is harmless. -/
@@ -368,7 +368,7 @@ theorem parabolicHolderSeminorm_gammaDelta_lt_top (V : Set (Vec d × ℝ)) :
     unfold parabolicDist
     linarith [Real.sqrt_nonneg |z.2 - w.2|]
 
-/-- **"By Proposition E.3, u_δ is continuous"** (AKM.txt 30667), on `(0, ∞) × B_{1/δ}`:
+/-- **"By Proposition E.3, u_δ is continuous"** (p. 508), on `(0, ∞) × B_{1/δ}`:
 Filled gap: the book says continuous on [0, ∞) × ℝ^d; only the interior (0, ∞) × B_{1/δ} is
 proved (no boundary or initial-time regularity), which is what the limit δ → 0 on
 (0, ∞) × ℝ^d (E.28) uses.

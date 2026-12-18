@@ -28,7 +28,7 @@ ellipticity of `a` (`|ξ|² ≤ ξ·a ξ ≤ Λ |ξ|²`) one gets `(1 - δ)|ξ|�
 book's `½ Id ≤ a₀ ≤ 2Λ Id` for `δ ≤ 1/2`), which gives the existence of `v` for the rescaled
 matrix `(1 - δ)⁻¹ a₀`.
 
-The proof is the book's (AKM 17571-17599). Testing the equations of `u` and `v` with
+The proof is the book's (pp. 282–283). Testing the equations of `u` and `v` with
 `v - u ∈ H¹₀(B)` (`HasWeakDivergence.setIntegral_dot_eq_zero_of_H01`) and subtracting gives, for
 `e = ∇v - ∇u`, `∫ e·a e = ∫ ((a - a₀)∇v + F)·e` (the book writes it with `∇u - ∇v`; the sign of
 its `F` term is corrected). The left side is at least `∫ |e|²` by the ellipticity of `a`. Young's
@@ -138,7 +138,7 @@ private theorem vectorRms_le_mul_of_forall_le {U : Set (Vec d)} (hU : Measurable
 
 /-- The core of the freezing step: there is `w ∈ H¹₀(B)` such that `v = u + w` solves
 `∇·(a₀∇v) = 0`, and, with `e = ∇w = ∇v - ∇u`, `∫_B |e|² ≤ ∫_B |(a - a₀)∇v + F|²`. This is the
-book's computation (AKM 17571-17587): testing the two equations with `v - u` and subtracting gives
+book's computation (pp. 282–283): testing the two equations with `v - u` and subtracting gives
 `∫ e·a e = ∫ ((a - a₀)∇v + F)·e`; the left side is at least `∫ |e|²` (ellipticity of `a`), and
 Young's inequality bounds the right side by `½ ∫ |(a - a₀)∇v + F|² + ½ ∫ |e|²`. -/
 private theorem frozen_core {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : CoefficientField d Λ)

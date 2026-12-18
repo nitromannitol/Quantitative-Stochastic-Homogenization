@@ -7,8 +7,7 @@ import Mathlib.MeasureTheory.SpecificCodomains.Pi
 # A continuous linear functional on `𝓓_K` through an integral of tests
 
 Filled gap: the pairing of a distribution with a heat-represented test, used implicitly in D.1
-for `u ∈ W^{-α,p}` (AKM 29087-29105) and in Proposition 5.21 Step 1 (AKM 13375-13382); ruling
-FILL of lc-chk3 on qa-275e-form.
+for `u ∈ W^{-α,p}` (p. 481) and in Proposition 5.21 Step 1 (p. 212).
 
 Let `T` be a continuous linear functional on `𝓓_K = C_c^∞` functions supported in a compact `K`,
 and `(F x)_{x ∈ X}` a family in `𝓓_K` whose derivatives of every order are Bochner integrable as
@@ -132,7 +131,7 @@ theorem iteratedFDeriv_integral_eq {F : X → 𝓓_{K}(E, ℝ)}
 
 /-- **A continuous linear functional on `𝓓_K` commutes with the integral of a family of tests.**
 Filled gap: the pairing of a distribution with a heat-represented test, used implicitly in D.1 for
-`u ∈ W^{-α,p}` (AKM 29087-29105) and in Proposition 5.21 Step 1 (AKM 13375-13382). -/
+`u ∈ W^{-α,p}` (p. 481) and in Proposition 5.21 Step 1 (p. 212). -/
 theorem map_eq_integral_of_apply_eq_integral (T : 𝓓_{K}(E, ℝ) →L[ℝ] ℝ) {F : X → 𝓓_{K}(E, ℝ)}
     (hI : ∀ i, Integrable (fun x => testDerivBCF i (F x)) μ) {ψ : 𝓓_{K}(E, ℝ)}
     (hψ : ∀ z, ψ z = ∫ x, F x z ∂μ) :

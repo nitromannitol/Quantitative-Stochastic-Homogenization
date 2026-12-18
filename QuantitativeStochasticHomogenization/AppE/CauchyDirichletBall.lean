@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec01.SliceGradientEstimate
 /-!
 # The Cauchy–Dirichlet problem on `(0, ∞) × B_R`: existence
 
-Proof of `QSH.cauchyDirichletBall_existence_statement` (b15a), the existence input of Lemma E.8,
-Step 1 (AKM.txt 30656–30667, (E.34)); card 4 of the route of `AppE/CauchyDirichletMollified.lean`.
+Proof of `QSH.cauchyDirichletBall_existence_statement` the existence input of Lemma E.8,
+Step 1 (p. 508, (E.34)).
 
 * On `[0, n + 1]` the Lions construction of `AppE/CauchyDirichletTrace.lean`
   (`exists_domain_parH1_solution_initial`, datum `1_{B_R} γ`) gives a solution `sol n`
@@ -478,7 +478,7 @@ theorem glued_solves (hd : 0 < d) (hΛ : 1 ≤ Λ) (hR : 0 < R)
 
 end BallFamily
 
-/-- **The Cauchy–Dirichlet problem on a ball is solvable** (b15a). -/
+/-- **The Cauchy–Dirichlet problem on a ball is solvable**. -/
 theorem cauchyDirichletBall_existence (d : ℕ) (Λ : ℝ) :
     QSH.cauchyDirichletBall_existence_statement d Λ := by
   intro hd a R hR γ hγ

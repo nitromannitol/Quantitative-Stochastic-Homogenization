@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxWindowInputs
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorDivergenceProof
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatPotentialSmallTime
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 
 /-!
@@ -100,7 +101,7 @@ theorem exists_corrector_flux_heatGrad_energy_bound (d : ℕ) (hd : 2 ≤ d)
     apply (show OsBound P (fun a => (D * (Real.sqrt T)⁻¹) * (1 + Y a)) (2 + ε)
         ((D * (1 / L + C₀)) * (Real.sqrt T)⁻¹) by
       convert hbound using 1; ring).of_le_ae (hmeas z)
-    filter_upwards [hwin e he φ, ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ] with a ha hm
+    filter_upwards [hwin e he φ, ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ] with a ha hm
     let f : Vec d → ℝ := fun y => representativeFlux φ a y k + (meanFlux φ) k
     have hf : Measurable f := (hm.measurable k).add_const _
     have hf0 : ∀ᵐ y ∂(volume : Measure (Vec d)),

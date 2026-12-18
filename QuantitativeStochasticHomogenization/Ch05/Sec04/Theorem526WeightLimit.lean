@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffTestIdentity
 # `r^{-d} ∫ g²(·, r) → ‖f‖²_{L²}` in the proof of Theorem 5.26
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.26 (AKM 14745-14751): "and, for `r` sufficiently large,
+proof of Theorem 5.26 (p. 234): "and, for `r` sufficiently large,
 `|r^{-d} ∫_{ℝ^d} g²(·, r) - ‖f‖²_{L²(ℝ^d)}| ≤ c`."
 
 The book gives no argument. By the change of variables `x = r x'`, `y = r y'`, the weight
@@ -112,7 +112,7 @@ theorem tendsto_integral_sq_heatConv {f : Vec d → ℝ} (hfm : Measurable f)
   filter_upwards [self_mem_nhdsWithin] with ε hε
   exact sq_toReal_eLpNorm_two_eq (memLp_heatConv hε hfm hf)
 
-/-- **`r^{-d} ∫ g²(·, r) → ‖f‖²_{L²}`** (AKM 14745-14751), for any heat times `t(r)` with
+/-- **`r^{-d} ∫ g²(·, r) → ‖f‖²_{L²}`** (p. 234), for any heat times `t(r)` with
 `t(r)/r² → 0⁺`. -/
 theorem tendsto_integral_sq_weight526 {f : Vec d → ℝ} (hfm : Measurable f)
     (hf : MemLp f 2 volume) {τ : ℝ → ℝ} (hτ : Tendsto (fun r => τ r / r ^ 2) atTop (𝓝[>] 0)) :

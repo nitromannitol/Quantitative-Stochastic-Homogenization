@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearCombinatio
 # (4.149): the rescaled form of (4.126) used in Proposition 4.27
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, (4.149) (AKM 11699-11706): "We will use the following rescaled version
+proof of Proposition 4.27, (4.149) (p. 182): "We will use the following rescaled version
 of (4.126): for every `L ⩾ 1` and `f ∈ H²₀(B_L)`, `|∫ f ∇φ_e| ⩽ O_s(C L³) ‖f‖_{H²(B_L)}`."
 
 The rescaling (`negativeSobolevCorrectorRescaled_holds`), from (4.126) in the form
@@ -21,7 +21,7 @@ The rescaling (`negativeSobolevCorrectorRescaled_holds`), from (4.126) in the fo
   corrector in the direction `e/2` (`HomogenizationData.doubleHalf`), with the same homogenized
   matrix.
 
-The fills are marked in the docstrings.
+The filled gaps are marked in the docstrings.
 -/
 
 open MeasureTheory Filter Set
@@ -243,7 +243,7 @@ theorem scalarRms_originBall_eq {L : ℝ} {u f : Vec d → ℝ} (hf : tsupport f
     rw [hu x fun h => hx (hf h)]
     ring]
 
-/-- **Scaling of the normalized norm (0.26)** (fill): for `f` supported in `B_L`, `L ≥ 1` and
+/-- **Scaling of the normalized norm (0.26)** (filled gap): for `f` supported in `B_L`, `L ≥ 1` and
 `k ≥ 0`, `‖k f(3L ·)‖_{H^m(B₁)} ≤ k 3^m L^m ‖f‖_{H^m(B_L)}`. -/
 theorem integerSobolevTestNorm_rescale_le [NeZero d] {m : ℕ} {L k : ℝ} (hL : 1 ≤ L)
     (hk : 0 ≤ k) {f : Vec d → ℝ} (hf : IsSpatialTest (originBall d L) f) :
@@ -291,7 +291,7 @@ theorem isSpatialTest_rescale {L : ℝ} (hL : 1 ≤ L) (k : ℝ) {f : Vec d → 
   have hy1' : 1 ≤ euclideanNorm y := not_lt.mp hy1
   nlinarith [mul_le_mul_of_nonneg_left hy1' hc.le]
 
-/-- **The rescaled duality** (fills: change of variables `x = 3L y` and the duality (0.29) tested
+/-- **The rescaled duality** (filled gaps: change of variables `x = 3L y` and the duality (0.29) tested
 with `f(3L ·)/τ`, `τ > 3^m L^m ‖f‖_{H^m(B_L)}`): if `‖G(3L ·)‖_{H^{-m}(B₁)} ≤ Z`, then
 `|∫ f G| ≤ (3L)^d |B₁| 3^m L^m Z ‖f‖_{H^m(B_L)}` for every `f` supported in `B_L`. -/
 theorem abs_integral_le_rescaled [NeZero d] {m : ℕ} {L : ℝ} (hL : 1 ≤ L) {G f : Vec d → ℝ}
@@ -377,7 +377,7 @@ theorem abs_integral_le_rescaled [NeZero d] {m : ℕ} {L : ℝ} (hL : 1 ≤ L) {
 
 /-- The data whose corrector in the direction `e` is twice the corrector of `S` in the direction
 `e/2` (`Corrector.linearCombination` over one index, `Corrector.ofEq`), with the homogenized
-matrix of `S` (fill: the library form of (4.126) is for `|e| < 1`). -/
+matrix of `S` (filled gap: the library form of (4.126) is for `|e| < 1`). -/
 def HomogenizationData.doubleHalf {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) : HomogenizationData P where
   corrector e := (Corrector.linearCombination (fun _ : Fin 1 => S.corrector ((1 / 2 : ℝ) • e))
@@ -431,14 +431,13 @@ theorem rescaled_scale_eq {L V C : ℝ} (hL : 1 ≤ L) (m : ℕ) :
 supported in `B_L` (the book's `f ∈ H²_0(B_L)`), `L ≥ 1`, `|e| ≤ 1`:
 `|∫ f ∂_j φ_e| ≤ O_s(C L^{d/2 + m}) ‖f‖_{H^m(B_L)}` with the normalized `H^m(B_L)` norm
 `integerSobolevTestNorm` (for `d = 2`, `m = 2` the power is `L³`). One random factor serves
-every `f`. (Revised after review qa-049 — range `L ≥ 1` and `|e| ≤ 1` as used in
-Proposition 4.27 — and by the director: the first draft put `‖f‖` inside the `O_s` scale, which
-is `0` for `f = 0` and made the statement fail, since `O_s` requires a positive scale.) HELD:
-needed only by Proposition 4.27, whose status is under a ruling.
+every `f`. The norm `‖f‖` stays outside the `O_s` scale, which would be `0` for `f = 0`, while
+`O_s` requires a positive scale. The range `L ≥ 1`, `|e| ≤ 1` is the one used in Proposition 4.27,
+which is the only user.
 
 NOTE (scaling): from (4.126) at α = m > d/2 with g = f(L·) and ε = 1/L one gets
 O_s(C L^{d/2+m}) times the NORMALIZED H^m(B_L) norm `integerSobolevTestNorm` ((0.26)); for
-d = m = 2 this is O_s(C L³), which is how the book uses it (AKM 11860-11866:
+d = m = 2 this is O_s(C L³), which is how the book uses it (pp. 184–185:
 ‖η_k∇H‖_{H²} ≤ C r^{-3} gives C 2^{3k}). One random factor Z serves every f: this is the
 dual-norm form that (4.126) gives. -/
 def NegativeSobolevCorrectorRescaled : Prop :=

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Statements
 # The parabolic dilation `(x, t) ↦ (r x, r² t)` of energy functions and weak solutions
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, proof of Theorem 8.7 (AKM.txt 19589; the proof of Proposition 3.2, AKM.txt 5434–5457,
+Section 8.3, proof of Theorem 8.7 (p. 316; the proof of Proposition 3.2, p. 74,
 transposed). The proof works at the unit scale after the dilation `(x, t) ↦ (x/R, t/R²)` and
 carries the homogenized solution back to the scale `R`.
 

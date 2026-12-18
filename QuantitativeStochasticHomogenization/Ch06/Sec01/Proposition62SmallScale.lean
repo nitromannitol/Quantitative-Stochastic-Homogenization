@@ -3,15 +3,15 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62SmallScaleLa
 /-!
 # Proposition 6.2, (6.13): the small scales `Y₂`
 
-Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (AKM 15618-15620): "The bound (6.13) is
+Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (p. 250): "The bound (6.13) is
 proved by the same argument as Lemma 6.1, except that instead of appealing to Theorem 4.24 we
 instead use the corrector bounds in Proposition 3.21." In the oscillation bound (4.131)-(4.135)
 (`exists_ballOscillation_le_general`) the small scales enter through
 `Y₂ = ∫ W_R(x) ∫ Φ_{x,1} |∇S_{e,ij}|²`. This file bounds `Y₂ ≤ C (1 + log R)²` above a random
 scale `X = O_s(C)`.
 
-Filled gap (route (A) of fill (3), approved lc-coord2 2026-12-12): (6.13) small scales: Lemma 6.1
-Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per AKM 15618-15620.
+Filled gap: (6.13) small scales: Lemma 6.1
+Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per p. 250.
 - Lemma 6.1, Steps 1-2 stay deterministic: the shared unit-ball bound
   `exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments` is applied at every
   centre `z` to the translate `g(· + z)` (`IsHeatSelectedFluxGradient.translate`).
@@ -772,14 +772,14 @@ theorem lintegral_heat_mul_euclideanSq_centredFlux_le {Λ : ℝ} {P : Measure (C
   linarith
 
 /-- **(6.13), the small scales `Y₂`** (Lemma 6.1, Step 2, with Proposition 3.21 / (3.103) in place
-of (3.87), AKM 15618-15620). Given the rate `GaussianCorrectorRate` of Proposition 3.21 at the
+of (3.87), p. 250). Given the rate `GaussianCorrectorRate` of Proposition 3.21 at the
 exponent `τ > s`, above a random scale `X = O_s(C_s)`, every flux corrector `S` of the linearized
 homogenization data satisfies, for every `R ≥ X`, the Gaussian energy bound
 `∫ Φ(r, ·)|∇S_{e,ij}|² ≤ C (1 + log r)²` at the scales `r ≥ R²`, and
 `Y₂ = ∫ W_R(x) ∫ Φ_{x,1}|∇S_{e,ij}|² ≤ C (1 + log R)²` (with existence of the integral).
 
-Filled gap (route (A), fill (3), approved lc-coord2 2026-12-12): (6.13) small scales: Lemma 6.1
-Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per AKM 15618-15620. -/
+Filled gap: (6.13) small scales: Lemma 6.1
+Step 2 (deterministic) with Prop 3.21 / (3.103) in place of (3.87), per p. 250. -/
 theorem exists_fluxCorrector_smallScale_bound (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ)
     {C₀ μ₀ τ s : ℝ} (hC₀ : 0 < C₀) (hμ₀ : 0 < μ₀) (hs : 0 < s) (hsτ : s < τ) :
     ∃ C Cs : ℝ, 0 < C ∧ 0 < Cs ∧

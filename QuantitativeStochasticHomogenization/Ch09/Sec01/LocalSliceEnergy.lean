@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleIdentity
 /-!
 # The local slice energy of the difference of two solutions
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 2, the case `y ∈ B_{r/2}(x')` (AKM.txt
-21815-21835): "`(t, y) ↦ H(t, y) := P(t, x, y) − P_{x',r}(t, x, y)` is a solution of
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 2, the case `y ∈ B_{r/2}(x')`: "`(t, y) ↦ H(t, y) := P(t, x, y) − P_{x',r}(t, x, y)` is a solution of
 `∂ₜH − ∇·a∇H = 0` in `Q_{4√t}`. Thus we may apply the parabolic Caccioppoli inequality
 (Lemma 8.1), the gradient estimate for time slices (Lemma 8.2) and the estimate (9.15)".
 
@@ -260,7 +259,7 @@ private theorem add_mem_ball_l93 (y : Vec d) {x : Vec d} {ρ : ℝ} (hx : x ∈ 
   simpa [ball, sub_zero] using hx
 
 /-- **The difference of two solutions whose fields agree on a cylinder, on a ball at a fixed
-time**, AKM.txt 21815-21835 (Lemmas 8.1 and 8.2 applied to `H = P − P_{x',r}`): if
+time**, p. 352 (Lemmas 8.1 and 8.2 applied to `H = P − P_{x',r}`): if
 `(∂ₜ − ∇·a∇)v₁ = 0` and `(∂ₜ − ∇·b∇)v₂ = 0` in `(0, ∞) × ℝ^d` (measurable gradients `Dv₁`,
 `Dv₂`), `a = b` on `B_{4R}(y)`, `(4R)² < t`, `Dvᵢ(·, t)` is the weak gradient of `vᵢ(·, t)` and
 `|v₁ − v₂| ≤ M` on `B_{4R}(y) × [t − (4R)², t]`, then

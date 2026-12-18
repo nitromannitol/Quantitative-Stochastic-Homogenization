@@ -78,7 +78,7 @@ theorem memLp_coefficient_mulVec_apply_of_coord {Λ : ℝ} (hΛ : 0 ≤ Λ) (a :
   simp only [Real.norm_eq_abs, abs_of_nonneg hn]
   exact (abs_coord_le_euclideanNorm _ i).trans (euclideanNorm_coefficient_mulVec_le a hΛ x (G x))
 
-/-- ROUTE DEVIATION (erratum E-C.1-q): Lemma C.4 at `q = max(2_*, 3/2)`, as in
+/-- Departure from the printed proof (erratum E-C.1-q): Lemma C.4 at `q = max(2_*, 3/2)`, as in
 `theorem_C_7_zero_of_boundaryDensity` below.
 
 **Theorem C.7 for zero boundary data, with the constants before the domain** (Filled gap
@@ -263,11 +263,11 @@ theorem theorem_C_7_zero_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {c :
           ENNReal.ofReal_add hC₀.le hCB]
         ring
 
-/-- ROUTE DEVIATION (erratum E-C.1-q, approved 2026-12-10): the print applies Lemma C.4 with
-`q = 2_* = 2d/(d+2)` (AKM 28969-28970), which is `1` for `d = 2`, outside the range `(1, 2)` of
+/-- Departure from the printed proof (erratum E-C.1-q): the print applies Lemma C.4 with
+`q = 2_* = 2d/(d+2)` (p. 479), which is `1` for `d = 2`, outside the range `(1, 2)` of
 the lemma; `q = max(2_*, 3/2)` is used, and (C.7) at `q` follows from (C.6) at `2_*` by Hölder's
 inequality.
-The proof of Theorem C.7 follows that of Theorem C.1 (AKM 29067).
+The proof of Theorem C.7 follows that of Theorem C.1 (p. 480).
 
 **Theorem C.7 (global Meyers estimate) for zero boundary data**, on a domain with boundary
 density. For `d ≥ 2`, an open set `U ⊆ B_R` of positive measure with boundary density

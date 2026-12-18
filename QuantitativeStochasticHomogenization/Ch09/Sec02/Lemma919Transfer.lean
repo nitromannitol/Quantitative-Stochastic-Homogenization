@@ -8,17 +8,17 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakCongruence
 /-!
 # Lemma 9.19, setup (ninth part): the transfer to continuous correctors
 
-`lemma_9_19_statement` has no continuity hypothesis on the potentials `φ_{e_k}`, while b20
-(`duhamelTwoScale_statement`), hence (9.84) and (9.85), needs it (ruling L915-cont).
+`lemma_9_19_statement` has no continuity hypothesis on the potentials `φ_{e_k}`, while `duhamelTwoScale_statement`,
+hence (9.84) and (9.85), needs it.
 
-Filled gap (c95g): the random variable of `lemma_9_19_statement` does not depend on the choice of
+Filled gap: the random variable of `lemma_9_19_statement` does not depend on the choice of
 the correctors. Two correctors of the same slope have almost surely the same gradient
 (`Corrector.ae_grad_eq`), so their potentials differ by a constant `c` almost everywhere in space;
 the heat averages `(φ_{e_k} ∗ Φ(t′, ·))(y)` then differ by the same `c` (`∫ Φ = 1`), so
 `K(t′, z, y)`, `∂ₜK` and `∇zK` are unchanged at almost every `z` (the constants cancel in
 `φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)`), and so is the integrand in `z`. Hence the statement may be
 proved for the correctors with continuous, jointly measurable potentials of
-`measurableCorrectors` (b19, proved).
+`measurableCorrectors` (proved).
 
 * `integrand_eq_of_ae_sub_const`: at one coefficient field, the space integral of the integrand of
   `lemma_9_19_statement` at a time `t′ > 0` is unchanged under `φ_k ↦ φ_k + c_k` a.e. and
@@ -87,7 +87,7 @@ theorem correctorHeatAverage_eq_add_const {f g : Vec d → ℝ} {c τ : ℝ} {y 
   rw [integral_congr_ae e, integral_add hg ((integrable_euclideanHeatKernel_sub hτ y).const_mul c),
     integral_const_mul, integral_euclideanHeatKernel_sub hτ y, mul_one]
 
-/-- Filled gap (c95g). **The integrand of `lemma_9_19_statement` does not see the representative**: at one coefficient
+/-- Filled gap. **The integrand of `lemma_9_19_statement` does not see the representative**: at one coefficient
 field, if `f_k − g_k = c_k` and `Df_k = Dg_k` almost everywhere, then at every time `t′ > 0` the
 space integrals of the integrands for `(f, Df)` and `(g, Dg)` agree. -/
 theorem integrand_eq_of_ae_sub_const {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d)
@@ -127,7 +127,7 @@ theorem integrand_eq_of_ae_sub_const {Λ : ℝ} (a : CoefficientField d Λ) (A :
     exact Finset.sum_congr rfl fun k _ => by rw [hsh k t' ht', hz.2 k]
   simp only [hderiv, hgrad]
 
-/-- Filled gap (c95g). **The transfer, almost surely**: for two families of correctors `φ`, `ψ` of the coordinate
+/-- Filled gap. **The transfer, almost surely**: for two families of correctors `φ`, `ψ` of the coordinate
 slopes, almost surely, for every `0 < t`, `0 ≤ s` and `x`, `y`, the time integral of the
 statement of Lemma 9.19 is the same for `φ` and for `ψ`. -/
 theorem ae_integral_transfer (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)

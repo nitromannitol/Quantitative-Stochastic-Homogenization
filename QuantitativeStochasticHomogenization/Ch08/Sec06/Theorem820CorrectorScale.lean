@@ -1,16 +1,18 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Instantiation
 import QuantitativeStochasticHomogenization.Ch06.Sec02.Bridge
 import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBounds
-import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUniformOscillation
+import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62OscillationAssembly
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Proposition321Printed3
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPotentialTranslation
 import QuantitativeStochasticHomogenization.AppC.GehringBallEstimates
 import QuantitativeStochasticHomogenization.Ch04.Sec04.TranslatedCorrectorBoundsLemma317
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Theorem 8.20: (3.85) and (6.13) above the lattice scale, from the library
 
-Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (AKM.txt 21119-21153), with the minimal
-scales of Remark 8.14 (AKM 19935-19960). The proof of Theorem 8.20 uses (3.85) (Lemma 3.17) and
+Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (pp. 340–341), with the minimal
+scales of Remark 8.14 (pp. 322–323). The proof of Theorem 8.20 uses (3.85) (Lemma 3.17) and
 (6.13) (Proposition 6.2) at every centre `y`, above `X_{(σ+d)/2}(y)`. This file derives them for the
 given homogenization data `S`, which reduces the named input `Theorem820ScaleInputs` of
 `Theorem820Instantiation.lean` to (3.94), (8.52) and (E.8) (`Theorem820NamedScaleInputs`).
@@ -25,18 +27,21 @@ given homogenization data `S`, which reduces the named input `Theorem820ScaleInp
 * `exists_lattice_correctorL2Above`: (3.85) at every `y` above the lattice scale, from
   `exists_translated_corrector_bounds` (Lemma 3.17 at the lattice points `z`, radius `2r`, with
   `|y - z| ⩽ d ⩽ r`).
-* `exists_lattice_fluxCorrectorL2Above`: (6.13) at every `y` above the lattice scale, from the
-  common scale of the flux correctors (`exists_basis_fluxCorrector_common_scale`, (6.13) at the
-  origin for the given flux correctors), transported to the lattice points by stationarity
+* `exists_lattice_fluxCorrectorL2Above`: (6.13) at every `y` above the lattice scale, from (6.13)
+  at the origin by the printed route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`
+  for `S` itself, with the rate of Proposition 3.21 for every homogenization data,
+  `proposition_3_21_printed_rate_forall`), applied to the skew representatives of the given flux
+  correctors, transported to the lattice points by stationarity
   (`FluxCorrector.ae_potential_add_latticeShift`).
 * `theorem820ScaleInputs_of_named`: the three lattice families combined by their maximum.
 
-Inherited route: the two library inputs come from `sublinearCorrectors`
-(`Ch06/Sec01/CorrectorSublinear.lean`), where Lemma 3.17 and (6.13) are proved from the
-homogenization at a polynomial scale in high contrast, not from Chapters 3 and 4 as printed; for
-(6.13) this is the
-ROUTE DEVIATION (rework pending) recorded at `proposition_6_2_oscillation`. This file adds no route
-change of its own: the passage from the lattice points to every centre is the book's (Remark 8.14).
+Inputs: (3.85) comes from `exists_translated_corrector_bounds`, which is proved from the printed
+Lemma 3.17 (`exists_corrector_bounds`, `Ch03/Sec04/Lemma317AllCorrectors.lean`). (6.13) comes
+from the printed route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`, the assembly
+of `proposition_6_2_oscillation`, with the rate of `proposition_3_21_printed_rate_forall`). Known
+inputs of both still on the high-contrast route (Armstrong–Kuusi–Loher): see the DEVIATIONS row
+'Lemma 3.17, (3.85)-(3.86) as used downstream'. This file adds no route change of its own: the
+passage from the lattice points to every centre is the book's (Remark 8.14).
 -/
 
 open MeasureTheory Set Filter
@@ -314,14 +319,16 @@ theorem integrableOn_frobeniusNorm_sub_sq {F : Vec d → Mat d} (M : Mat d) {U :
   refine integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => ?_
   exact ((hF i j).sub (memLp_const (M i j))).integrable_sq
 
-/-- **(6.13) at every centre above the lattice scale** ((6.13) of Proposition 6.2 for the given flux
-correctors, `exists_basis_fluxCorrector_common_scale`, at the origin, transported to the lattice
-points by stationarity, `FluxCorrector.ae_potential_add_latticeShift`): there are `β, K > 0` such
-that for `s ∈ (0, d)`, every law, homogenization data `S` and flux correctors `T` of its coordinate
-correctors, there is a lattice family `Y ⩾ 1`, `Y(z) ≤ O_s(C₂)`, such that almost surely, if the
-lattice supremum is finite, (6.13) holds at every `y` above `latticeSupScale Y y` with exponent
-`β(d - s)` for every field of matrices equal to the skew representatives of `T` at the unit
-slopes. -/
+/-- **(6.13) at every centre above the lattice scale** ((6.13) of Proposition 6.2 at the origin by
+its printed route, `exists_fluxCorrector_oscillation_rate` with `H := S` and the rate of
+`proposition_3_21_printed_rate_forall`, for the flux correctors of `S.linearize` built from the skew
+representatives of `T`, whose potentials at the unit slopes are those of `(T k).skew`, transported
+to the lattice points by stationarity, `FluxCorrector.ae_potential_add_latticeShift`): there are
+`β, K > 0` such that for `s ∈ (0, d)`, every law, homogenization data `S` and flux correctors `T` of
+its coordinate correctors, there is a lattice family `Y ⩾ 1`, `Y(z) ≤ O_s(C₂)`, such that almost
+surely, if the lattice supremum is finite, (6.13) holds at every `y` above `latticeSupScale Y y`
+with exponent `β(d - s)` for every field of matrices equal to the skew representatives of `T` at the
+unit slopes. -/
 theorem exists_lattice_fluxCorrectorL2Above (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     ∃ β K : ℝ, 0 < β ∧ 0 < K ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C₂ : ℝ, 0 < C₂ ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ S : HomogenizationData P,
@@ -331,14 +338,30 @@ theorem exists_lattice_fluxCorrectorL2Above (hd : 2 ≤ d) (hΛ : 1 < Λ) :
         ∀ᵐ a ∂P, BddAbove (range fun z => 2 * d * Y a z - euclideanNorm (latticeShift z)) →
           ∀ Sf : Vec d → Vec d → Mat d, (∀ k, Sf (unitVector k) = (T k).skew.potential a) →
           ∀ y, FluxCorrectorL2Above Sf y (latticeSupScale (Y a) y) (β * ((d : ℝ) - s)) K := by
-  obtain ⟨β, C, hβ, hC, hB⟩ := exists_basis_fluxCorrector_common_scale d hd Λ hΛ
+  obtain ⟨c, hc, Cr, hCr, hrate⟩ := proposition_3_21_printed_rate_forall d hd Λ hΛ
+  obtain ⟨β, C, hβ, hC, Cs, hCs, hA5⟩ := exists_fluxCorrector_oscillation_rate d hd Λ hΛ hc hCr
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hd1 : 1 ≤ d := by omega
   refine ⟨β, 2 * 2 ^ d * C, hβ, by positivity, fun s hs hsd => ?_⟩
-  obtain ⟨Cs, hCs, hB1⟩ := hB s hs hsd
-  refine ⟨(1 + d) * Cs, by positivity, fun P hP S T => ?_⟩
-  obtain ⟨X, hXm, hXos, hXae⟩ :=
-    hB1 P hP (fun i => S.corrector (unitVector i)) (fun i => (T i).skew)
+  refine ⟨(1 + d) * Cs s, mul_pos (by positivity) (hCs s hs hsd), fun P hP S T => ?_⟩
+  have hunit (i : Fin d) : euclideanNorm (unitVector i) = 1 := by
+    simp [euclideanNorm, euclideanSq, dot, unitVector, Pi.single_apply]
+  obtain ⟨X, hXos, hX1, hX⟩ := hA5 P hP S (hrate P hP S) s hs hsd
+  have hXm : Measurable X := hXos.1
+  -- (6.13) at the origin for the skew representatives `(T k).skew`, as the flux correctors of
+  -- the linearized data `S.linearize` at the unit slopes
+  have hXae : ∀ᵐ a ∂P, 1 ≤ X a ∧ ∀ k : Fin d, ∀ r : ℝ, X a ≤ r →
+      Real.sqrt (⨍ x in ball 0 r, frobeniusNorm ((T k).skew.potential a x -
+        (Matrix.of fun j k' => ⨍ y in ball 0 r, (T k).skew.potential a y j k')) ^ 2) ≤
+          C * r ^ (1 - β * ((d : ℝ) - s)) := by
+    filter_upwards [hX1, ae_all_iff.mpr fun k => hX (unitVector k) (hunit k)
+      (S.linearizedFluxCorrector (fun i => (T i).skew) (unitVector k))] with a ha1 ha
+    refine ⟨ha1, fun k r hr => ?_⟩
+    have hpot : ∀ x, (S.linearizedFluxCorrector (fun i => (T i).skew) (unitVector k)).potential
+        a x = (T k).skew.potential a x := fun x => by
+      rw [HomogenizationData.linearizedFluxCorrector_potential]
+      exact sum_unitVector_smul_t820 k (fun i => (T i).skew.potential a x)
+    simpa only [hpot] using ha k r hr
   have hT : ∀ m : LatticeIndex d, MeasurePreserving (translate (latticeShift m)) P P :=
     fun m => ⟨measurable_translateCoefficient _, hP.2.1 m⟩
   refine ⟨fun a m => max (X (translate (latticeShift m) a)) 1 + d,
@@ -367,7 +390,7 @@ theorem exists_lattice_fluxCorrectorL2Above (hd : 2 ≤ d) (hΛ : 1 < Λ) :
   set ρ := 2 * r with hρ
   have hρ0 : 0 < ρ := by linarith
   have hXb : X b ≤ ρ := by linarith [le_max_left (X b) 1]
-  obtain ⟨-, -, hosc⟩ := h1 m
+  obtain ⟨-, hosc⟩ := h1 m
   have hos := hosc k ρ hXb
   set Mx : Mat d := Matrix.of fun j k' => ⨍ w in ball 0 ρ, (T k).skew.potential b w j k'
     with hMx
@@ -578,7 +601,7 @@ theorem theorem820ScaleInputs_of_named (h : Theorem820NamedScaleInputs) :
   have hunit (i : Fin d) : euclideanNorm (unitVector i) = 1 := by
     simp [euclideanNorm, euclideanSq, dot, unitVector, Pi.single_apply]
   let T : ∀ i : Fin d, FluxCorrector (S.corrector (unitVector i)) := fun i =>
-    Classical.choice (nonempty_fluxCorrector hd hΛ hLaw (hunit i) (S.corrector (unitVector i)))
+    Classical.choice (nonempty_fluxCorrector_printed hd hΛ hLaw (hunit i) (S.corrector (unitVector i)))
   obtain ⟨Y₂, hY₂1, hY₂os, hY₂ae⟩ := hFl' Pr hLaw S T
   set Ym : CoefficientField d Λ → LatticeIndex d → ℝ :=
     fun a z => max (max (Y₀ a z) (Y₁ a z)) (Y₂ a z) with hYm

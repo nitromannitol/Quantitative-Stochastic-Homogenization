@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTailKernel
 # Theorem 5.32: the potential of a field with Gaussian tails
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, (5.139) for `F_m` (AKM 15125-15137). Filled gap: (AKM 15134-15137) the
+proof of Theorem 5.32, (5.139) for `F_m` (p. 240). Filled gap: (p. 240) the
 arguments apply to `F_m` with Gaussian tails. The potential `u = u^ā_F` of
 `WhiteNoise.constantCoefficientPotential` is, for `F` with Gaussian tails, the sum
 `Σᵢ ∫ ∂ᵢΓ_ā(y) Fᵢ(x - y) dy` (`constantCoefficientPotential_eq_sum_kernelConv`); hence it is

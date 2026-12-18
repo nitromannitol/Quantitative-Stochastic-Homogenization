@@ -1,10 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationTest
 
 /-!
-# The representation (9.3) of the corrector: tails (library, piece P3 of card c80)
+# The representation (9.3) of the corrector: tails
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
+`correctorRepresentation_9_3_statement` (p. 348).
 Removing the cutoff `χ_R` from the tested identities needs integrable majorants of `φ_e ∇_zP`,
 where `φ_e` only has `∫ e^{-|z|} φ_e² < ∞`. This file proves the matching weighted bound for the
 Green gradient, uniform on compact time intervals:
@@ -99,7 +99,7 @@ section Green
 variable {Λ : ℝ}
 
 /-- **The exponentially weighted `L²` bound of the Green gradient** (from (9.9),
-AKM.txt 21667–21675): for `0 < t₁ ≤ t ≤ t₂`, `∫ e^{|z|} |∇_zP(t, y, z)|² dz ≤ M`, `M` depending
+p. 350): for `0 < t₁ ≤ t ≤ t₂`, `∫ e^{|z|} |∇_zP(t, y, z)|² dz ≤ M`, `M` depending
 on `y, t₁, t₂` (and `d, Λ`). -/
 theorem exists_lintegral_expWeight_gradY_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
     (a : CoefficientField d Λ) {G : ℝ → Vec d → Vec d → ℝ} {DxG D : ℝ → Vec d → Vec d → Vec d}

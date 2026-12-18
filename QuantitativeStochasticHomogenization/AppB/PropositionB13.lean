@@ -6,11 +6,11 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.SingularIntegrals
 # Proposition B.13: the corrected statement, and the case `q ≤ p`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix B, Proposition B.13 (embedding between fractional Sobolev spaces), AKM.txt 28478-28485:
+Appendix B, Proposition B.13 (embedding between fractional Sobolev spaces), p. 469:
 for a Lipschitz domain `U`, `α ∈ (0, 1)`, `β ∈ (0, α)`, `p ∈ (1, ∞)` and `q ∈ [1, ∞]` with
 `β ≤ α - d (1/p - 1/q)`, `[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}`.
 
-`proposition_B_13_statement` is the statement with the approved statement erratum E-B.13-bdd: `U`
+`proposition_B_13_statement` is the statement with the statement erratum E-B.13-bdd: `U`
 is a **bounded** Lipschitz domain. As printed (Definition B.1 does not make a Lipschitz domain
 bounded) the bound fails on `ℝ^d` and on half-spaces off the critical line: for `u_λ = u(·/λ)`
 the ratio of the two seminorms is `λ^{α - β - d(1/p - 1/q)} → ∞` as `λ → ∞` when
@@ -114,9 +114,9 @@ and `1 ≤ q ≤ p < ∞`. Then there is `C(α, β, p, q, U, d)` with
 `[u]_{W^{β,q}(U)} ≤ C [u]_{W^{α,p}(U)}` for every measurable `u`.
 
 Filled gap (cited result): the print gives no proof of Proposition B.13; it cites
-[1, Theorem 7.58] and the extension theorem, Proposition B.14 (AKM 28474-28476). For `q ≤ p` the
+[1, Theorem 7.58] and the extension theorem, Proposition B.14 (p. 469). For `q ≤ p` the
 library proves it directly, by Hölder's inequality on `U × U` for bounded `U`; no printed step is
-replaced (route check qa-r70). -/
+replaced. -/
 theorem proposition_B_13_of_le {U : Set (Vec d)} (hU : MeasurableSet U)
     (hUb : Bornology.IsBounded U) {α β p q : ℝ} (hβ : 0 < β) (hβα : β < α) (hα1 : α < 1)
     (hq : 1 ≤ q) (hqp : q ≤ p) :
@@ -251,8 +251,7 @@ domain `U ⊆ ℝ^d`, `α ∈ (0, 1)`, `β ∈ (0, α)`, `p ∈ (1, ∞)` and `q
 
 STATEMENT ERRATUM (E-B.13-bdd): the printed "Fix a Lipschitz domain U" is corrected to "Fix a
 bounded Lipschitz domain U"; as printed the bound fails on `ℝ^d` and on half-spaces off the
-critical line (dilation `u(·/λ)`, `λ → ∞`); approved lc-coord2 2026-12-13 (lc-chk2 REAL ERROR,
-qa-141). The `k` of the printed constant `C(α, β, p, q, k, U, d)` is a print slip, dropped.
+critical line (dilation `u(·/λ)`, `λ → ∞`). The `k` of the printed constant `C(α, β, p, q, k, U, d)` is a print slip, dropped.
 
 Proved for `q ≤ p` (`proposition_B_13_of_le_statement`); the case `q > p` is open. -/
 def proposition_B_13_statement : Prop :=

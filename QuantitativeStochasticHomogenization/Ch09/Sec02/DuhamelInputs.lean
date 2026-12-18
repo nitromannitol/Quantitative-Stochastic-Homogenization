@@ -2,20 +2,18 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.DuhamelTerminal
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationShift
 
 /-!
-# The Duhamel identity b20: the inputs of the statement (piece D6 of card c80p)
+# The Duhamel identity for the two-scale class: the inputs of the statement
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693), which the book states without proof.
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84), which the book states without proof.
 
-Step R6 of the plan (tasks/c80.report.md, 'c80p plan'):
 * `corrector_ae_classPotentials`: almost surely the correctors `φ_{e_k}` satisfy `ClassPotentials`
   (weak gradients, measurability, Gaussian-weighted `L²` bounds from `corrector_ae_expWeight` and
   `corrector_ae_gaussWeight_grad`);
 * `integrand_ae_eq_gradYVersion`: `∇_yP = DyG` enters the integrand of the statement only through
   its class in `z` at each time `τ > 0`, so it may be replaced by the jointly measurable version
-  `gradYVersion` (b23, `gradYVersion_data`), for which pieces D1–D4 hold. The joint measurability
-  of the diagonal integrands is in piece D3 (`class_green_sub_eq_integral`).
+  `gradYVersion` (`gradYVersion_data`). The joint measurability
+  of the diagonal integrands is in `class_green_sub_eq_integral`.
 -/
 
 open MeasureTheory Set Filter

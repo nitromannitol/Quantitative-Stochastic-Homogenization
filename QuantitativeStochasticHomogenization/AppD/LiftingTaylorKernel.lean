@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.AppD.LiftingObservationInteger
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: the Taylor remainder as a test
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 3 of the route.
+Part of the filled gap, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496).
 
 In (D.21) to order `n + 1` (`distribPairing_eq_taylor`), the remainder
 `∫_0^1 (-s)^n/n! ∫ (∂_v Φ(s) ∗ u) Δ^{n+1} g ds` is written as `∑_o ± ∫ u ∂_{A_o} Ψ_o` with ONE

@@ -94,7 +94,7 @@ theorem ofReal_le_eLpMeanNormOn_two {U : Set (Vec d)} (hU0 : volume U ≠ 0) (hU
 
 /-! ## Sobolev–Poincaré on balls with the exponent `2_*` -/
 
-/-- **The exponent `2_*` of (7.27)**, as printed (AKM 17790-17797): `2d/(d+2)` for `d > 2` and
+/-- **The exponent `2_*` of (7.27)**, as printed (p. 286): `2d/(d+2)` for `d > 2` and
 `3/2` for `d = 2`; for `d = 1` (outside the book) it is `1`. -/
 def lowerSobolevExponent (d : ℕ) : ℝ := if d = 2 then 3 / 2 else max 1 (2 * d / (d + 2))
 
@@ -302,7 +302,7 @@ private theorem sobolevPoincare_ball_one :
           ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos hB0 hBt), ENNReal.ofReal_toReal hBt,
           mul_assoc]
 
-/-- **Sobolev–Poincaré on balls with the exponent `2_*`** (AKM 17788-17797): for `d ≥ 1`,
+/-- **Sobolev–Poincaré on balls with the exponent `2_*`** (p. 286): for `d ≥ 1`,
 `‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C t ‖∇w‖_{L̲^{2_*}(B_t(y))}` for `w ∈ H¹(B_t(y))`, `C = C(d)`. -/
 theorem exists_sobolevPoincare_ball (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (y : Vec d) (t : ℝ), 0 < t → ∀ (w : Vec d → ℝ) (gw : Vec d → Vec d),
@@ -430,7 +430,7 @@ theorem eLpMeanNormOn_le_coarsenedMaximalFunction_rpow {s : ℝ} (hs : 0 < s) {G
       (mul_le_mul' (ENNReal.ofReal_le_ofReal ?_) le_rfl)
     exact pow_le_pow_left₀ (div_nonneg (ht.le.trans h) ht.le) ((div_le_iff₀ ht).2 hρt) d
 
-/-- **(7.27) on one ball, with the coarsened maximal function** (AKM 17798-17800): for
+/-- **(7.27) on one ball, with the coarsened maximal function** (p. 286): for
 `w ∈ H¹(B_1)`, `B_t(y) ⊆ B_1` and `ρ(y) ≤ 8t`,
 `t⁻¹ ‖w - (w)_{B_t(y)}‖_{L̲²(B_t(y))} ≤ C M_ρ(1_{B_1}|∇w|^{2_*})(y)^{1/2_*}`, `C = C(d)`
 (Sobolev–Poincaré with the exponent `2_*`). -/
@@ -760,7 +760,7 @@ theorem scaledOscillation_sub_le {u w : Vec d → ℝ} {y : Vec d} {t : ℝ} (ht
   exact mul_le_mul_of_nonneg_left (scalarRms_sub_le (hu.sub (memLp_const _))
     (hw.sub (memLp_const _))) (inv_nonneg.2 ht.le)
 
-/-- **(7.27), pointwise** (AKM 17784-17800; the triangle inequality on the oscillations, then
+/-- **(7.27), pointwise** (p. 286; the triangle inequality on the oscillations, then
 (7.27) for `w = u - v`): for `u, v ∈ H¹(B_1)` and `y ∈ B_{7/8}` with `0 < ρ(y) ≤ 1`, the oscillation
 parts `f_u - ‖∇u‖_{L̲²(B_1)}` and `f_v - ‖∇v‖_{L̲²(B_1)}` of `f` (the maxima over the radii) satisfy
 `|(f_u(y) - ‖∇u‖_{L̲²(B_1)}) - (f_v(y) - ‖∇v‖_{L̲²(B_1)})| ≤ C M_ρ(1_{B_1}|∇u - ∇v|^{2_*})(y)^{1/2_*}`,
@@ -826,7 +826,7 @@ theorem exists_ofReal_abs_lemma76F_sub_le (hd : 1 ≤ d) :
         ENNReal.ofReal_le_ofReal (abs_sub_le_iff.2 ⟨by linarith, by linarith⟩)
     _ = B := ENNReal.ofReal_toReal hB
 
-/-- **(7.23)** (AKM 17801-17821): (7.27), `M_ρ ≤ M` and the strong `(2/2_*, 2/2_*)` estimate of
+/-- **(7.23)** (p. 286): (7.27), `M_ρ ≤ M` and the strong `(2/2_*, 2/2_*)` estimate of
 Lemma D.4. For `u, v ∈ H¹(B_1)`, a positive 2-Lipschitz `ρ` and a ball `B_R(z) ⊆ B_{7/8}` on which
 `ρ ≤ 1`, the oscillation parts of `f_u` and `f_v` satisfy
 `‖(f_u - ‖∇u‖_{L̲²(B_1)}) - (f_v - ‖∇v‖_{L̲²(B_1)})‖_{L̲²(B_R(z))} ≤ C |B_R|^{-1/2} ‖∇u - ∇v‖_{L²(B_1)}`,

@@ -4,17 +4,16 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionNoScaleOf
 import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionScale
 
 /-!
-# (8.60) of Lemma 8.19 for the data of Section 9.2: the proof of b25 from Proposition E.1
+# (8.60) of Lemma 8.19 for the data of Section 9.2: the proof from Proposition E.1
 
-Armstrong–Kuusi–Mourrat, Lemma 8.19 (AKM.txt 20338-20603), with the scale `X_σ` of Remark 8.14
-(AKM.txt 19935-20010), for the data of Section 9.2. It is used in Lemma 9.19, Step 1
-(AKM.txt 23792-23794): "Each term appearing in (9.87) is a convolution with the parabolic Green
+Armstrong–Kuusi–Mourrat, Lemma 8.19 (pp. 328–332), with the scale `X_σ` of Remark 8.14
+(pp. 322–323), for the data of Section 9.2. It is used in Lemma 9.19, Step 1
+(p. 383): "Each term appearing in (9.87) is a convolution with the parabolic Green
 function ... can thus be estimated using Lemma 8.19".
 
 `greenConvolution_8_19_of` is the instantiation named in the docstring of `lemma_8_19_statement`:
 `α₁ = ½(β + Λ⁻¹)`, `K` of Proposition E.1, `X = X_σ`. The ingredients are:
-* the printed proof of Lemma 8.19 (`lemma_8_19_of_grad`, `Ch08/Sec05/Lemma819.lean`; route audits
-  ra119, ra129), in the form that takes only the weak gradients of the time slices of `P`, the
+* the printed proof of Lemma 8.19 (`lemma_8_19_of_grad`, `Ch08/Sec05/Lemma819.lean`), in the form that takes only the weak gradients of the time slices of `P`, the
   first two clauses of `IsParabolicGreenRegular` (the third is not used by the proof);
 * the scale `X_σ` of Remark 8.14, with (8.24) above it almost surely (`exists_scale_8_19`,
   `GreenConvolutionScale.lean`; filled gaps: `max 1`, and `Λ = 1` by widening);
@@ -32,9 +31,8 @@ noncomputable section
 
 namespace QSH
 
-/-- **(8.60) of Lemma 8.19 for the data of Section 9.2, from Proposition E.1** (b25; AKM.txt
-20338-20603, with `X = X_σ` of Remark 8.14, AKM.txt 19935-20010; used in Lemma 9.19, Step 1,
-AKM.txt 23792-23794). Lemma 8.19 (`lemma_8_19_of_grad`, the printed proof) is applied at
+/-- **(8.60) of Lemma 8.19 for the data of Section 9.2, from Proposition E.1** (with `X = X_σ` of Remark 8.14, pp. 322–323; used in Lemma 9.19, Step 1,
+p. 383). Lemma 8.19 (`lemma_8_19_of_grad`, the printed proof) is applied at
 `α₁ = ½(β + Λ⁻¹)` with `K` of Proposition E.1. (E.7) and (E.8) for every `G a` come from
 Proposition E.1 with uniqueness (`green_bounds_E1_ns`), and the slice gradients from
 `IsGreenFamily`. The scale is `X_σ` of `exists_scale_8_19`: 1-Lipschitz, `≥ 1`,

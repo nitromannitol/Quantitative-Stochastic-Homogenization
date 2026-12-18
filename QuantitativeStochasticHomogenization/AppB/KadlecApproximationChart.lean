@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.AppB.H2Energy
 /-!
 # Approximation of `H² ∩ H¹₀` in one chart and in the interior
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (AKM 28572-28586, which
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
 cite Grisvard 3.1.2.1). Plan row K3, step 2 (density), the route "flatten, odd reflection,
 mollify, unflatten" in one chart, and the interior piece.
 
-Filled gap (AKM 28572-28586 cite the result without proof).
+Filled gap (p. 471 cite the result without proof).
 
 * `IsW01p.h01_two`: `W^{1,2}_0` in the norm (B.1) is `H¹₀` in the sense of (1.7).
 * `IsW2p.ae_eq_hessian`: the weak second derivatives of a function are unique a.e.
@@ -179,7 +179,7 @@ theorem contDiffAt_chartFlatten_of_contDiffAt (Q : Mat d) {i : Fin d}
 
 /-! ## The chart step -/
 
-/-- **The approximation in one chart** (plan row K3, step 2: flatten, odd reflection, mollify,
+/-- **The approximation in one chart** (flatten, odd reflection, mollify,
 unflatten). Let `Φ = chartFlatten Q i γ` with `γ` smooth on `W`, `P = Φ⁻¹(B_r(z))` with `z_i = 0`,
 and `U = {(Φ x)_i > 0}` on `P`. For `u ∈ H² ∩ H¹₀(U)` and `ζ` smooth with compact support in `P`
 there are smooth compactly supported `φ_n` vanishing on `∂U` whose second derivatives converge in

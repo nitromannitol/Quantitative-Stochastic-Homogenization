@@ -7,9 +7,9 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletBall
 /-!
 # Appendix E: Lemma E.8
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660) and its proof (AKM.txt 30661-30752).
+Armstrong–Kuusi–Mourrat, Lemma E.8 (pp. 507–508) and its proof (pp. 508–509).
 The printed proof is written at a general pole `y` ("Extend u_δ to be zero on
-(0, ∞) × (Rd \ B1/δ(y))", AKM.txt 30665); `E8.exists_limit_with_column` carries it out at the pole
+(0, ∞) × (Rd \ B1/δ(y))", p. 508); `E8.exists_limit_with_column` carries it out at the pole
 `0`, with constants chosen before the coefficient field. Here the pole `y`: the limit for the
 translated field `T_y a = a(y + ·)` (0.9) at the pole `0`, shifted by `y`, `u(t, x) = v(t, x - y)`.
 Every clause of the statement is invariant under this shift (the equation by
@@ -189,8 +189,8 @@ theorem lemma_E_8_pos (hd : 1 ≤ d) {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ)
     simp only [neg_add_cancel_left] at this
     exact this
 
-/-- **Lemma E.8** (AKM.txt 30603-30660) from the Cauchy–Dirichlet problem on balls (E.34) and the
-ball case of Proposition E.3, the two inputs of the printed proof (AKM.txt 30656-30667); `d = 0`
+/-- **Lemma E.8** (pp. 507–508) from the Cauchy–Dirichlet problem on balls (E.34) and the
+ball case of Proposition E.3, the two inputs of the printed proof (p. 508); `d = 0`
 by `lemma_E_8_zero`. -/
 theorem lemma_E_8_of {Λ : ℝ} (hCD : cauchyDirichletBall_existence_statement d Λ)
     (hE3 : propositionE3_balls_statement d Λ) : lemmaE8_statement d Λ := by

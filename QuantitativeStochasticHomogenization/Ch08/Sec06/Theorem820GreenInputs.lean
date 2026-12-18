@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppE.GreenBoundsOfE1
 # Theorem 8.20: (8.52) and (E.8) in the form of the named input
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6, the inputs of the proof of Theorem 8.20 (AKM 21120-21127) taken from Theorem 8.15
+Section 8.6, the inputs of the proof of Theorem 8.20 (pp. 340–341) taken from Theorem 8.15
 and Proposition E.1.
 
 * `greenGradientDecayAbove_of_lipschitz` ((8.52) in the form `GreenGradientDecayAbove` of
@@ -14,8 +14,7 @@ and Proposition E.1.
   the weak gradient of `P(t, ·, y)` at every time (a hypothesis of `theorem_8_20_statement`), with
   the Nash–Aronson bound (8.47) and the parabolic estimate (8.24) above a scale `X ≥ 1`. The
   8.20 form `‖∇_y P(t, x, ·)‖_{L̲²(B_r(z))}` is written `w ↦ DxP(t, w, x)` (symmetry (E.3)), so it
-  is (8.51) at the centre `z` and the pole `x`: `theorem_8_15_first` (AKM 20014-20033, proof
-  20097-20131), which uses only the weak `x`-gradient at every time and not the other clauses of
+  is (8.51) at the centre `z` and the pole `x`: `theorem_8_15_first` (p. 324, proof on p. 325), which uses only the weak `x`-gradient at every time and not the other clauses of
   `IsParabolicGreenRegular`.
 * `greenGradientEnergyBound_of_propositionE1` ((E.8) in the form `GreenGradientEnergyBound`): for
   every parabolic Green function, from `propositionE1_statement` through
@@ -76,7 +75,7 @@ private theorem volume_backwardCylinder_ne_zero_t820 (x : Vec d) {t r : ℝ} (hr
 /-- **(E.8) of Proposition E.1 in the form of the named input of Theorem 8.20**: for every
 parabolic Green function `G`, every `α ∈ (0, Λ⁻¹)`, `t > 0`, `x, y` and `r ∈ (0, √t/2]`,
 `r (‖∇ₓG(·, ·, y)‖_{L̲²(Q_r(t, x))} + ‖∇_yG(·, x, ·)‖_{L̲²(Q_r(t, y))}) ≤ CE(α) t^{-d/2}
-exp(-α|x - y|²/(4t))`, from `propositionE1_statement` (AKM 30198-30237, (E.8)) through the
+exp(-α|x - y|²/(4t))`, from `propositionE1_statement` (pp. 500–501, (E.8)) through the
 uniqueness of the Green function (`greenBounds_of_propositionE1`), with `CE(α) = max(C(α), 0)`
 for the constant `C(α)` of E.1. -/
 theorem greenGradientEnergyBound_of_propositionE1 {Λ : ℝ} (hE1 : propositionE1_statement d Λ) :
@@ -116,7 +115,7 @@ theorem greenGradientEnergyBound_of_propositionE1 {Λ : ℝ} (hE1 : propositionE
 /-! ## (8.52) in the form `GreenGradientDecayAbove` -/
 
 /-- **(8.52) in the form of the named input of Theorem 8.20**, from (8.51) at the centre `z` and
-the pole `x` (`theorem_8_15_first`, AKM 20014-20033, proof 20097-20131, with erratum 8.5-c as
+the pole `x` (`theorem_8_15_first`, pp. 324–325, with erratum 8.5-c as
 there): for `d ≥ 2`, `Λ ≥ 1`, the Nash–Aronson constants `CA` and `CL > 0` there are constants
 `CG(α) > 0` such that for every Green function `P` whose `x`-gradient is the weak gradient at every
 time, with `|P(t, x, y)| ≤ CA(α) t^{-d/2} exp(-α|x - y|²/(4t))` for every `α ∈ (0, Λ⁻¹)` and the

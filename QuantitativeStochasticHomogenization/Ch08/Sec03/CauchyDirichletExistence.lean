@@ -11,11 +11,11 @@ import EllipticRegularity.Guerra.Field.Elliptic
 import EllipticRegularity.Parabolic.NashLower.Restrict
 
 /-!
-# Existence for the Cauchy–Dirichlet problem with a constant matrix (plan row T7)
+# Existence for the Cauchy–Dirichlet problem with a constant matrix
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.3: `cauchy_dirichlet_existence_statement`, the homogenized solution
-"`u ∈ f + H¹_par,⊔(I × U)`" presupposed by Theorem 8.3 (AKM 19061-19066) and used for Theorem 8.7.
+"`u ∈ f + H¹_par,⊔(I × U)`" presupposed by Theorem 8.3 (p. 308) and used for Theorem 8.7.
 
 Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem in the proof of
 Theorem 3.3).
@@ -23,9 +23,8 @@ Theorem 3.3).
 The reduction: for data `f` with `∂ₜf = ∇·G`, the function `w = f - u` must solve
 `∂ₜw = ∇·(A∇w + G - A∇f)` with zero lateral and initial data (`H¹_par,⊔`). Its existence is
 Lions' theorem with the source `∇·(G - A∇f)`: the open input `exists_domain_parH1_solution_source`
-below (the statement of team C's `exists_domain_parH1_solution` with a source `F`), an explicit
-hypothesis of `cauchy_dirichlet_existence` pending team C's source generalization (ruling lc-coord
-10 Dec 04:59Z). Its source parts that follow the source-free ones are proved in
+below (the statement of `exists_domain_parH1_solution` with a source `F`), an explicit
+hypothesis of `cauchy_dirichlet_existence`. Its source parts that follow the source-free ones are proved in
 `CauchyDirichletSource.lean`.
 
 * `isParabolicDirichletZero_of_icc`: zero weak initial value against the `C¹` tests of `U` and
@@ -44,7 +43,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **The Cauchy–Dirichlet problem on `U` with a source** (the statement of team C's
+/-- **The Cauchy–Dirichlet problem on `U` with a source** (the statement of
 `exists_domain_parH1_solution`, AppE, with the source `F`): for `U` open of finite measure,
 `s < T`, a parabolic coefficient field `A`, `f ∈ L²` and `F ∈ L²(U × [s, T])`, there is
 `w ∈ H¹_par(U × [s, T])` with
@@ -53,7 +52,7 @@ namespace QSH
 * `∂ₜw = ∇·(A∇w + F)` weakly in `U × (s, T)`.
 
 Proved: `exists_domain_parH1_solution_source_holds` (`Ch08/Sec04/CauchyDirichletFieldSource.lean`),
-from team C's source lemma of Appendix E (ruling lc-coord 10 Dec 04:59Z). -/
+from the source lemma of Appendix E. -/
 def exists_domain_parH1_solution_source (d : ℕ) : Prop :=
   ∀ U : Set (Vec d), IsOpen U → volume U ≠ ⊤ →
   ∀ lam Lam s T : ℝ, ∀ A : PDE.ParCoeffField d, s < T →
@@ -341,7 +340,7 @@ theorem cauchy_dirichlet_existence_of_zeroSource (hsrc : ∀ d : ℕ, CauchyDiri
 
 /-- **Existence for the Cauchy–Dirichlet problem with a constant matrix**
 (`cauchy_dirichlet_existence_statement`), given the open input
-`exists_domain_parH1_solution_source` (the source Lions lemma of team C).
+`exists_domain_parH1_solution_source` (the source Lions lemma).
 
 Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem in the proof of
 Theorem 3.3). -/

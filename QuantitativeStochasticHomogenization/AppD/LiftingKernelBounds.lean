@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.AppD.MarcinkiewiczInterpolation
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: kernel bounds
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 4 of the route:
+Part of the filled gap, the conjunct `α = m + β`, `β ∈ (0, 1)` of `liftingObservation_statement`
+(p. 496), step 4 of the route:
 * Minkowski's integral inequality in lower-integral form
   (`lintegral_rpow_lintegral_le`), by Hölder's inequality and truncation to sets of finite
   measure;

@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppB.W2pBasic
 /-!
 # Lemma 9.19, Step 1: the flux-corrector identity behind (9.87), at one coefficient field
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23766-23790:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383:
 "First, by an application of Lemma 6.7 with ε = (t′)^{−1/2} and some computations omitted for
 brevity, we obtain, for each t′ ∈ (t, t + s − 1), [(9.87)] where f(t′, z, y) := ∑_{i,j,k}
 |S_{e_k,ji}(z) − (S_{e_k,ji})_{E_{t′}}| (9.88), g(t′, z, y) := ∑_{i,j,k} |a_ij(z)(φ_{e_k}(z) −
@@ -16,7 +16,7 @@ S_{e_k,ji}(z) − (S_{e_k,ji} ∗ Φ(t′, ·))(0) rather than S_{e_k,ji}(z) −
 are free to make this replacement while keeping the validity of the lemma by the skew-symmetry of
 S_{e_k}."
 
-Difference of form (lc-chk2 L919-RQ2, FORCED): Lemma 6.7 cannot be applied literally to K (no
+Difference of form: Lemma 6.7 cannot be applied literally to K (no
 mollifier); its identity (6.30) is done for K. The ∂ₜ/ā∇Q computations the book omits are written
 out. Lemma 6.7 in the
 library (`lemma_6_7_statement`) is the ε-scaled, mollified expansion, which `K` (9.59) is not, so
@@ -458,7 +458,7 @@ heat equation `∇·ā∇Q = ∂ₜP̄ − ∇·ā∇²P̄ m` written as `divMul
 `|∫ (∂ₜK u + a∇K · g)| ≤ ∫ (f + g)|∇²Q||∇_zP| + |∫ W u| + |∫ (∂ₜK − ∂ₜP̄) u|`,
 with `f = ∑_{i,j,k} |S_{k,ij} − c'_{k,ij}|` (9.88) and `g = ∑_{i,j,k} |a_ij(φ_k − c_k)|` (9.89); the
 first term on the right is a `lintegral`, so no integrability of `(f + g)|∇²Q||∇_zP|` is needed.
-Difference of form (lc-chk2 L919-RQ2, FORCED): Lemma 6.7 cannot be applied literally to K (no
+Difference of form: Lemma 6.7 cannot be applied literally to K (no
 mollifier); its identity (6.30) is done for K. The ∂ₜ/ā∇Q computations the book omits are written
 out. -/
 theorem abs_integral_le_9_87 (a : Vec d → Mat d) (A : Mat d) {Q : Vec d → ℝ}

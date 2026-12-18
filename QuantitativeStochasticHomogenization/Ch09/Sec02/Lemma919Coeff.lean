@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Setup
 /-!
 # Lemma 9.19, setup (second part): `K̄` and the coefficients of `K` and `K̄`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23705-23712: "To define K̃, we first modify
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, p. 382: "To define K̃, we first modify
 K close to terminal time t + s by defining, for each z ∈ Rd,
 K̄(z) = Q(t + s, x, y) + ∇x Q(t + s, x, y) · (z − x) + ∑_{k=1}^d (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t + s, ·))(y)) ∂_{x_k}Q(t + s, x, y)."
 
@@ -73,7 +73,7 @@ theorem contDiff_affine (c : ℝ) (v x : Vec d) :
 
 /-! ## `K̄` -/
 
-/-- **The book's `K̄`**, AKM.txt 23705-23709, with terminal time `T = t + s`:
+/-- **The book's `K̄`**, p. 382, with terminal time `T = t + s`:
 `K̄(z) = Q(T, x, y) + ∇ₓQ(T, x, y) · (z − x) + ∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(T, ·))(y)) ∂_{x_k}Q(T, x, y)`. -/
 def terminalExpansion (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ)
     (T : ℝ) (x y z : Vec d) : ℝ :=

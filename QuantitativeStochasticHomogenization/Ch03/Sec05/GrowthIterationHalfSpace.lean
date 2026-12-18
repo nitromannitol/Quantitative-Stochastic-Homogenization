@@ -1,11 +1,11 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIterationHigher
 
 /-!
-# Steps 1–2 of the proof of (3.47) on a family of sets, for the half balls (plan row H11a1)
+# Steps 1–2 of the proof of (3.47) on a family of sets, for the half balls
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), Steps 1–2 of the proof of (3.47) (AKM 6157-6230, (3.54)–(3.60)) and (3.61)–(3.64)
-(AKM 6231-6262), for the half balls `E_r = B_r ∩ H_e`. The library model is the first half of
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), Steps 1–2 of the proof of (3.47) (pp. 87–88, (3.54)–(3.60)) and (3.61)–(3.64)
+(p. 88), for the half balls `E_r = B_r ∩ H_e`. The library model is the first half of
 Ch03/Sec03/GrowthIterationHigher.lean (`exists_eq_harmonicFlatness`, `step_356`,
 `step_2_increment`, `steps_354_358`, `step_361`, `step_363_364`, `steps_12_347`), which uses the
 balls `B_r` only through three facts; here they are the fields of `Family347 E D`:
@@ -26,13 +26,13 @@ term `C r^{−δ} (‖u − P(0)‖_{L̲²(E_r)} + r ‖∇_{e⊥} P‖_{L^∞})
 (and `r^{k+γ} [∇^k P]_{C^{0,γ}} = 0`, since `P` has degree `⩽ k`). The print does not say how
 Steps 1–2 absorb it. For `r ⩾ 1` it is at most `C r^{−δ} ‖u‖_{L̲²(E_r)} + C₆ r^{k−δ}`
 (`|P(0)| ⩽ |P(0)| r^k`, `r |∇P| ⩽ C_P r^k` on `B_r`; this bound and the half balls as a
-`Family347` are the next item of plan row H11a1, not in this file). The first part is the term
+`Family347` are not in this file). The first part is the term
 of (3.51). The second, `C₆ r^{k−δ}`, is the extra term of the hypothesis `H50` here, carried
 through (3.56) as `c r_{j+1}^{−(1+δ)}` (summable). So (3.64) holds with the extra term
 `C₁ (1 − θ^{1+δ})^{−1} r_m^{−δ}`, i.e. `‖u − π_k p_m‖ ⩽ … + C r_m^{k−δ}`, the order of the
 conclusion `‖u − q‖_{L̲²(E_r)} ⩽ M r^{k−δ}` of Step 3. The threshold `r₀` (the smallness `hS1`,
 `hS2`) depends on `C₆` through `c = (C₅ + C₆) θ^{−(k+1)}`, hence on the trace of `u`; this is
-harmless because Steps 1–3 are qualitative (AKM 6460-6517).
+harmless because Steps 1–3 are qualitative (pp. 91–92).
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial

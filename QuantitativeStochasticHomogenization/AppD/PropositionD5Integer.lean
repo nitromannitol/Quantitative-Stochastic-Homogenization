@@ -4,12 +4,12 @@ import QuantitativeStochasticHomogenization.AppD.LiftingObservation
 # Appendix D: Proposition D.5 for `α ∈ ℕ`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proposition D.5 (AKM.txt 29997-30017): for `q ∈ (1, ∞)`, `k ∈ ℕ` and `α ∈ ℕ` with
+Appendix D, Proposition D.5 (pp. 495–496): for `q ∈ (1, ∞)`, `k ∈ ℕ` and `α ∈ ℕ` with
 `α < k`,
 `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C ‖u‖_{L^q(ℝ^d)}
   + C (∫_{ℝ^d} (∫_0^1 (t^{(k−α)/2} |∇^k Φ(t, ·) ∗ u|(x))² dt/t)^{q/2} dx)^{1/q}`.
 
-The book's proof (AKM.txt 30018-30036): "We simply observe that
+The book's proof (p. 496): "We simply observe that
 `‖u‖_{W^{α,q}} ⩽ C ‖u‖_{L^q} + ‖∇^k u‖_{W^{α−k,q}}`" (not proved in the book; the first conjunct of
 the named input `liftingObservation_statement`, AppD/LiftingObservation.lean, taken here as a
 hypothesis), then "By Proposition D.1, for `α ∈ ℕ`", the first inequality of (D.1) applied to
@@ -32,7 +32,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Proposition D.5 for `α ∈ ℕ`, from the observation of its proof** (AKM.txt 29997-30036): for
+/-- **Proposition D.5 for `α ∈ ℕ`, from the observation of its proof** (pp. 495–496): for
 `q ∈ (1, ∞)` and `α, k ∈ ℕ` with `α < k`, if
 `‖u‖_{W^{α,q}(ℝ^d)} ⩽ C₀ (‖u‖_{L^q(ℝ^d)} + ∑_{|w| = k} ‖∂_w u‖_{W^{α−k,q}(ℝ^d)})` for every
 `u ∈ W^{α,q}(ℝ^d)` given with its weak derivatives (the book's observation, the first conjunct of

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1PoleEnergy
 /-!
 # Proposition E.1, (E.9): Lemma E.4 for `P(·, ·, z)`
 
-Step 2 of the proof of Proposition E.1 (AKM.txt 30809-30810): "by (E.3),
+Step 2 of the proof of Proposition E.1 (p. 510): "by (E.3),
 `∇_yP(t, x, y) = ∇ₓP(t, y, x)`. Thus, applying E.4 once more ...". For each `z`,
 `(x, s) ↦ P(s, x, z)` is the column of pole `z` (`isHalfSpaceParabolicSolution_green_fst`), with
 spatial gradient `∇ₓP(s, x, z)`, and Lemma E.4 applies to it (`lintegral_gradX_le_E4`). As a
@@ -23,7 +23,7 @@ namespace PropositionE1
 variable {d : ℕ} {Λ : ℝ} {β : ℝ} {C : ℝ → ℝ} {a : CoefficientField d Λ}
   {u : Vec d → Vec d × ℝ → ℝ} {Du : Vec d → Vec d × ℝ → Vec d}
 
-/-- **`(x, s) ↦ P(s, x, z)` solves**, with gradient `∇ₓP(s, x, z)` (AKM.txt 30807: "by (E.3),
+/-- **`(x, s) ↦ P(s, x, z)` solves**, with gradient `∇ₓP(s, x, z)` (p. 510: "by (E.3),
 `∇_yP(t, x, y) = ∇ₓP(t, y, x)`"): it is the column of pole `z`. -/
 theorem isHalfSpaceParabolicSolution_green_fst (hE : ∀ y, E8Column β C a y (u y) (Du y))
     (z : Vec d) :
@@ -33,7 +33,7 @@ theorem isHalfSpaceParabolicSolution_green_fst (hE : ∀ y, E8Column β C a y (u
   · filter_upwards [gradY_ae_eq hE ht z] with w hw
     exact hw
 
-/-- **Lemma E.4 for `P(·, ·, z)`** (AKM.txt 30808-30809, "applying E.4 once more"): for `ε > 0`,
+/-- **Lemma E.4 for `P(·, ·, z)`** (p. 510, "applying E.4 once more"): for `ε > 0`,
 `σ' ∈ (0, 1)` there is `K` with, for `εR² < T`,
 `∫_{B_{σ'R}(c) × (T - εσ'R², T)} |∇ₓP(s, x, z)|² ≤ K R⁻² ∫_{B_R(c) × (T - εR², T)} P(s, x, z)²`. -/
 theorem lintegral_gradX_le_E4 (Λ : ℝ) {ε σ' : ℝ} (hε : 0 < ε) (hσ' : 0 < σ') (hσ'1 : σ' < 1) :

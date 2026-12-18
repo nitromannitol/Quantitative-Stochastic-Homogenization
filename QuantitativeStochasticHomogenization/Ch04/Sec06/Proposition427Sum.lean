@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Front.BallBasics
 # Proposition 4.27, Step 7: the sum of the dyadic terms
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, Step 7 (AKM 12038-12095), the part (4.168) (AKM 12048-12065):
+proof of Proposition 4.27, Step 7 (pp. 187–188), the part (4.168) (pp. 187–188):
 the terms `S_k = O_s(C)` are centered by Lemma A.9, `S̃_k := S_k - E S_k = 𝒪_s(C)`; by the unit
 range of dependence `S_k` and `S_l` are independent for `|k - l| ≥ 5`, and Lemma A.12 on the five
 subsequences `k ≡ l (mod 5)` gives `Σ_{k ≤ k*} S̃_k = O_s(C k*^{1/2}) = O_s(C + C log^{1/2}(R/r))`.
@@ -22,11 +22,11 @@ set `U k`, with `|X k| ≤ O_s(θ)`, the sets `U k`, `U l` at distance larger th
   `2^{k*-1} r ≤ R` and `2r ≤ R` (a fill: the book's `O_s(C k*^{1/2}) = O_s(C + C log^{1/2}(R/r))`).
 * `osBound_sum_sub_integral_of_separated`: (4.168) in the form `X ≤ O_s(·)`, `-X ≤ O_s(·)` with
   the scale `C K^{1/2} θ (log(R/r)/log 2)^{1/2}`.
-* `separatedByUnit_p427AdaptedAnnulus` (ROUTE DEVIATION, erratum E-4.27-S6): the annuli
+* `separatedByUnit_p427AdaptedAnnulus` (departure from the printed proof, erratum E-4.27-S6): the annuli
   `r 2^{k-3} ≤ |Q⁻¹x| ≤ r 2^{k+1}` of the metric of `ā` (`p427AdaptedAnnulus`) are at distance at
   least `2` for `k + 5 ≤ l` when `ā ≥ I` and `r ≥ 1`, so the printed `K = 5` subsequences apply.
 
-The bound of the expectations `|Σ_k E S_k| ≤ C` (AKM 12066-12085, by (4.167), (4.150), (3.106))
+The bound of the expectations `|Σ_k E S_k| ≤ C` (p. 188, by (4.167), (4.150), (3.106))
 and the conclusion `Σ_k S_k = O_s(C + C log^{1/2}(R/r))` belong to the assembly of the proof.
 -/
 
@@ -54,7 +54,7 @@ private theorem add_le_of_mod_eq_of_lt {K k l : ℕ} (h : l % K = k % K) (hkl : 
   have := Nat.le_of_dvd (Nat.sub_pos_of_lt hkl) hdvd
   omega
 
-/-- **Step 7, (4.168), centered form** (AKM 12052-12065): for `s ∈ (1, 2]` there is `C(s)` such
+/-- **Step 7, (4.168), centered form** (pp. 187–188): for `s ∈ (1, 2]` there is `C(s)` such
 that, if `|X k| ≤ O_s(θ)`, `X k` is measurable for `F(U k)`, and `U k`, `U l` are separated by more
 than one unit for `|k - l| ≥ K`, then `Σ_{k < n} (X k - E X k) = 𝒪_s(C K^{1/2} θ n^{1/2})`.
 Lemma A.9 centers each term; Lemma A.12 on the `K` subsequences `k ≡ l (mod K)` gives the sum. -/
@@ -95,7 +95,7 @@ theorem centeredOsBound_sum_sub_integral_of_separated {s : ℝ} (hs1 : 1 < s) (h
     · exact (hsep _ _ (add_le_of_mod_eq_of_lt hmod h)).symm
 
 /-- **The number of dyadic scales** (fill for `O_s(C k*^{1/2}) = O_s(C + C log^{1/2}(R/r))`,
-AKM 12065): if `2^{n-1} r ≤ R` and `2r ≤ R`, then `n^{1/2} ≤ 2^{1/2} (log(R/r)/log 2)^{1/2}`. -/
+p. 188): if `2^{n-1} r ≤ R` and `2r ≤ R`, then `n^{1/2} ≤ 2^{1/2} (log(R/r)/log 2)^{1/2}`. -/
 private theorem sqrt_le_sqrt_two_mul_sqrt_log_div {n : ℕ} (hn : 1 ≤ n) {r R : ℝ} (hr : 0 < r)
     (h2 : 2 * r ≤ R) (hnR : (2 : ℝ) ^ (n - 1) * r ≤ R) :
     Real.sqrt n ≤ Real.sqrt 2 * Real.sqrt (Real.log (R / r) / Real.log 2) := by
@@ -111,7 +111,7 @@ private theorem sqrt_le_sqrt_two_mul_sqrt_log_div {n : ℕ} (hn : 1 ≤ n) {r R 
   rw [← Real.sqrt_mul two_pos.le]
   exact Real.sqrt_le_sqrt (by linarith)
 
-/-- **Step 7, (4.168)** (AKM 12048-12065): for `s ∈ (1, 2]` there is `C(s)` such that, under the
+/-- **Step 7, (4.168)** (pp. 187–188): for `s ∈ (1, 2]` there is `C(s)` such that, under the
 hypotheses of `centeredOsBound_sum_sub_integral_of_separated` and with `n = k*` scales,
 `2^{k*-1} r ≤ R`, `2r ≤ R`, the centered sum `Y = Σ_{k < k*} (X k - E X k)` satisfies
 `Y = O_s(C K^{1/2} θ (log(R/r)/log 2)^{1/2})`, that is `Y ≤ O_s(·)` and `-Y ≤ O_s(·)`. -/
@@ -145,13 +145,13 @@ theorem osBound_sum_sub_integral_of_separated {s : ℝ} (hs1 : 1 < s) (hs2 : s �
       _ = _ := by ring
   exact ⟨hc.osBound_and_neg.1.mono_scale hle, hc.osBound_and_neg.2.mono_scale hle⟩
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the annuli of the metric of `ā` (`Q = ā^{1/2}`) that hold
+/-- Departure from the printed proof (erratum E-4.27-S6): the annuli of the metric of `ā` (`Q = ā^{1/2}`) that hold
 the sets `Ã_k` of the `k`-th dyadic term, `r 2^{k-3} ≤ |Q⁻¹x| ≤ r 2^{k+1}`, in place of the printed
 Euclidean annuli. -/
 def p427AdaptedAnnulus {d : ℕ} (Q : Mat d) (r : ℝ) (k : ℕ) : Set (Vec d) :=
   {x | r * 2 ^ k ≤ 8 * euclideanNorm (Q⁻¹ *ᵥ x) ∧ euclideanNorm (Q⁻¹ *ᵥ x) ≤ 2 * r * 2 ^ k}
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the annuli of the metric of `ā` are measurable. -/
+/-- Departure from the printed proof (erratum E-4.27-S6): the annuli of the metric of `ā` are measurable. -/
 theorem measurableSet_p427AdaptedAnnulus {d : ℕ} (Q : Mat d) (r : ℝ) (k : ℕ) :
     MeasurableSet (p427AdaptedAnnulus Q r k) := by
   have hc : Continuous fun x : Vec d => euclideanNorm (Q⁻¹ *ᵥ x) :=
@@ -159,8 +159,8 @@ theorem measurableSet_p427AdaptedAnnulus {d : ℕ} (Q : Mat d) (r : ℝ) (k : �
   exact (measurableSet_le measurable_const (hc.measurable.const_mul 8)).inter
     (measurableSet_le hc.measurable measurable_const)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): **unit range of dependence between the dyadic terms**
-(AKM 12057-12058, "independent for `|k - l| ≥ 5`"): if `|Q⁻¹v| ≤ |v|` (that is `ā ≥ I`) and
+/-- Departure from the printed proof (erratum E-4.27-S6): **unit range of dependence between the dyadic terms**
+(p. 188, "independent for `|k - l| ≥ 5`"): if `|Q⁻¹v| ≤ |v|` (that is `ā ≥ I`) and
 `r ≥ 1`, the annuli of the metric of `ā` with indices `k + 5 ≤ l` are at distance at least `2`. -/
 theorem separatedByUnit_p427AdaptedAnnulus {d : ℕ} {Q : Mat d}
     (hQ : ∀ v : Vec d, euclideanNorm (Q⁻¹ *ᵥ v) ≤ euclideanNorm v) {r : ℝ} (hr : 1 ≤ r)

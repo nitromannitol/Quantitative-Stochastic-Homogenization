@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.Lemma36
 /-!
 # Lemma 3.37
 
-`lemma_3_37`: the approved `Lemma337Statement`, by the printed proof (AKM lines 7902-7916):
+`lemma_3_37`: the `Lemma337Statement`, by the printed proof (p. 116):
 Lemma 3.35 at radius `r/2` applied to `w_r − p`, `p ∈ Ā_k` (data `g − p`), at `t = θr`, and the
 triangle inequality with (3.145). Print slips (CORRESPONDENCE): the display uses `B_t` for `E_t` and
 `E_{r/2}` on the right; `θ = (C 2^{k+3+d/2})^{−2/α}` (the `2^{k+1}` of the radius `r/2` sits in the
@@ -34,7 +34,7 @@ private theorem bddBelow_scalarRms_harmonicPolys (A : Mat (n + 1)) (m : ℕ) (U 
   ⟨0, by rintro _ ⟨p, rfl⟩; exact scalarRms_nonneg _ _⟩
 
 /-- **One step of Lemma 3.37 for `w_r − p`**: Lemma 3.35 at radius `ρ` applied to `w − P` with
-data `g − P`, `P ∈ Ā_m` (AKM 7906-7910). -/
+data `g − P`, `P ∈ Ā_m` (p. 116). -/
 private theorem halfBall_step_sub_poly (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k m : ℕ)
     (hk : 1 ≤ k) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ A : Mat (n + 1), HomogenizedMatrixBounds A Λ →
@@ -108,7 +108,7 @@ theorem exists_theta_l337 {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) {M : ℝ} 
 /-- **Lemma 3.37, real form** for `α > 0` and approximation by `Ā_m`, `m ⩾ k` (Lemma 3.37 is
 `m = k`), with the bound (3.145) as `‖u − w_r‖_{L̲²(E_{r/2})} ⩽ Q`. The printed proof: Lemma 3.35 at
 radius `r/2` applied to `w_r − p` (`halfBall_step_sub_poly`) at `t = θr`, `θ = (4M)^{−2/α}`, and the
-triangle inequality (AKM 7902-7916). -/
+triangle inequality (p. 116). -/
 theorem lemma337_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1)
     (k m : ℕ) (hk : 1 ≤ k) :
     ∃ θ C : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ 0 < C ∧ ∀ A : Mat (n + 1), HomogenizedMatrixBounds A Λ →
@@ -266,7 +266,7 @@ variable {d : ℕ}
 
 /-- Lemma 3.37 with approximation by `Ā_m`, `m ⩾ k`, in the form of (3.146). For `α = 0` the
 printed `θ` is undefined (print slip); (3.146) then holds with `p = g(0)`, `θ = 1/4` and
-`C = 4^{d/2}` (ruling Q3c). -/
+`C = 4^{d/2}`. -/
 theorem lemma337_of_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
     (k m : ℕ) (hk : 1 ≤ k) (hkm : k ≤ m) :
     ∃ θ C : ℝ, 0 < θ ∧ θ < 1 / 2 ∧ 0 ≤ C ∧
@@ -375,7 +375,7 @@ theorem lemma337_of_le (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α : ℝ) (h�
       ← ENNReal.ofReal_add (by positivity) (by positivity)]
     exact ENNReal.ofReal_le_ofReal (h.trans (le_of_eq (by ring)))
 
-/-- **Lemma 3.37** (3.145)-(3.146), AKM 7884-7916, by the printed proof: Lemma 3.35 at radius
+/-- **Lemma 3.37** (3.145)-(3.146), p. 116, by the printed proof: Lemma 3.35 at radius
 `r/2` applied to `w_r − p`, the triangle inequality with (3.145) (`lemma337_real`); the print slips
 of the display and the case `α = 0` as in the module docstring (CORRESPONDENCE). -/
 theorem lemma_3_37 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α : ℝ) (hα0 : 0 ≤ α) (hα1 : α ≤ 1)
@@ -411,7 +411,7 @@ theorem lemma_3_37 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α : ℝ) (hα0 :
 theorem lemma337Statement_holds (d : ℕ) : Lemma337Statement d :=
   fun hd _ hΛ α hα0 hα1 k hk => lemma_3_37 hd hΛ α hα0 hα1 k hk
 
-/-- Filled gap (Exercise 3.39, Q6): Lemma 3.35/3.37 with Ā_{k+1} and C^{k,γ} data; printed proof
+/-- Filled gap (Exercise 3.39): Lemma 3.35/3.37 with Ā_{k+1} and C^{k,γ} data; printed proof
 verbatim, degree-(k+1) Taylor polynomial of v_r. (Lemma 3.37 form: `lemma337_of_le` at
 `m = k + 1`, with the decay `θ^{k+2−α/2}` and the data `r^{k+γ}[∇^k g]_{C^{0,γ}}`.) -/
 private theorem lemma_3_37_mixed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α : ℝ) (hα0 : 0 ≤ α)
@@ -444,7 +444,7 @@ private theorem lemma_3_37_mixed (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (α 
             ENNReal.ofReal r * tangentialGradientSup e (ball 0 r ∩ frontier (halfSpace e)) g) :=
   lemma337_of_le hd hΛ α hα0 hα1 k (k + 1) hk (Nat.le_succ k)
 
-/-! ## `k = 0` with constant data (plan gap G8) -/
+/-! ## `k = 0` with constant data -/
 
 private theorem totalDegree_taylorPoly_const (c : ℝ) (k : ℕ) :
     (PDE.taylorPoly (fun _ : Vec (n + 1) => c) k).totalDegree ≤ 0 := by
@@ -463,7 +463,7 @@ private theorem iteratedHolderSeminorm_const {k : ℕ} (hk : k ≠ 0) (γ : ℝ)
     (c : ℝ) : iteratedHolderSeminorm k γ S (fun _ => c) = 0 := by
   simp [iteratedHolderSeminorm, iteratedFDeriv_const_of_ne hk]
 
-/-- Filled gap (plan G8, AKM 927: the book's `ℕ` starts at `1`): Lemma 3.35 at `k = 0` with
+/-- Filled gap (p. xxix: the book's `ℕ` starts at `1`): Lemma 3.35 at `k = 0` with
 constant data `g = c`, by the printed proof (Lemma 3.30 and the Taylor polynomial of `v_r`; the
 extension vanishes) through `lemma335_real` at `k = 1`, `m = 0`; the data term is zero. -/
 private theorem lemma_3_35_zero (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
@@ -491,7 +491,7 @@ private theorem lemma_3_35_zero (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
   refine ⟨p, hp, fun s hs hsr => (hps s hs hsr).trans (le_of_eq ?_)⟩
   ring
 
-/-- Filled gap (plan G8, AKM 927): Lemma 3.37 at `k = 0` with constant data `g = c` and `α > 0`,
+/-- Filled gap (p. xxix): Lemma 3.37 at `k = 0` with constant data `g = c` and `α > 0`,
 with (3.145) as `‖u − w_r‖_{L̲²(E_{r/2})} ⩽ Q`, by the printed proof through `lemma337_real` at
 `k = 1`, `m = 0`; the data terms vanish (`[∇g] = 0`, `∇_{e⊥} g = 0`). -/
 private theorem lemma_3_37_zero (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α : ℝ} (hα : 0 < α)

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3Trans
 # Lemma 4.21 by the printed route: Step 3, (4.99) with the remainder bound
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10360-10380).
+Section 4.4, proof of Lemma 4.21, Step 3 (p. 160).
 * (4.94) in the form of Step 2 is `estimate_4_94` with `localizationObjective_le_sq_of_sqrt_le`
   (Lemma421PrintedStep2Os).
 * `estimate_4_99_of_statementI`: `estimate_4_99_of_steps` with the remainder `E` of (4.93) for

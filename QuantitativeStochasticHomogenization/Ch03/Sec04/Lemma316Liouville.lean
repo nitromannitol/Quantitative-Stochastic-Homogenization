@@ -12,7 +12,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Energy
 /-!
 # Lemma 3.16 by the printed route: the gradients of `A₁`
 
-Armstrong–Kuusi–Mourrat, the proof of Lemma 3.16 (AKM 6944-6951): by (i)_1 of Theorem 3.8 every
+Armstrong–Kuusi–Mourrat, the proof of Lemma 3.16 (p. 99): by (i)_1 of Theorem 3.8 every
 `u ∈ A₁` is `ℓ_ξ + φ_ξ` with `φ_ξ` sublinear, and the corrector of slope `ξ` is "uniquely
 determined (up to additive constants) by membership in `A₁` and the sublinearity"; identifying
 `ξ` with `ξ + ∇φ_ξ` gives `∇A₁ = {ξ + ∇φ_ξ}`.
@@ -77,7 +77,7 @@ theorem isSlopeCorrected_correctedAffine {P : Measure (CoefficientField d Λ)}
           refine Finset.sum_congr rfl fun i _ => ?_
           ring
 
-/-- **Theorem 3.8 for `k = 1`, by the printed argument of Lemma 3.16** (AKM 6944-6951): for every
+/-- **Theorem 3.8 for `k = 1`, by the printed argument of Lemma 3.16** (p. 99): for every
 homogenization data `S`, almost surely every `w ∈ A₁` is `c + ξ·x + ∑ᵢ ξᵢ φ_{eᵢ}`, with gradient
 `ξ + ∑ᵢ ξᵢ ∇φ_{eᵢ}`. -/
 theorem firstOrderLiouville_printed : firstOrderLiouvilleStatement := by

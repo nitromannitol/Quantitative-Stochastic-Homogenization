@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CoordinateMinimizerCoerci
 # The `L¹` Poincaré inequality on balls
 
 Filled gap: L¹ Poincaré on balls, cited as standard by the print. The proof of Lemma 8.22
-(AKM 20776-20777) uses "Poincaré's inequality" in the form
+(p. 335) uses "Poincaré's inequality" in the form
 `⨍_{B_R(y)} |f - (f)_{B_R(y)}| ≤ C R ⨍_{B_R(y)} |∇f|`. It is the case `p = 1` of the mean-zero
 Poincaré inequality on bounded convex domains of the elliptic regularity library
 (`PDE.meanZeroPoincare_on_euclideanBall_unnormalized`, constant `2^d · diam`), stated here for

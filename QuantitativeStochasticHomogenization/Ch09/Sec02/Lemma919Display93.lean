@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819Near
 /-!
 # Lemma 9.19, Step 1: the semigroup step of (9.97) and the estimate (9.93)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23836-23857 and 23907-23910:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, pp. 384–385:
 
 "We next estimate the third integral in (9.87). Expanding the time derivative appearing in (9.87)
 as ∂t(K(t′, z, y) − P̄(t′, z − y)) = −∂t m(t′, y) · ∇P̄(t′, z − y) + ∂t(∑_k (φ_{e_k}(x) −
@@ -44,7 +44,7 @@ theorem euclideanSq_sub_comm_93 (u v : Vec d) : euclideanSq (u - v) = euclideanS
   unfold euclideanSq dot
   exact Finset.sum_congr rfl fun i _ => by simp only [Pi.sub_apply]; ring
 
-/-- **The semigroup step of (9.97)** (AKM.txt 23907-23910, "by the semigroup property and the
+/-- **The semigroup step of (9.97)** (p. 385, "by the semigroup property and the
 Nash–Aronson bound for P"), for one term: if `|f(z)| ≤ MΦ(t′/β, z − y)`, then
 `|∫ f(z)P(r, x, z) dz| ≤ CM(r + t′)^{−d/2}exp(−β|x − y|²/(4(r + t′)))`, for every Green function of
 every coefficient field (deterministic). -/
@@ -106,7 +106,7 @@ theorem abs_integral_mul_green_le {Λ : ℝ} (hE1 : propositionE1_statement d Λ
   rw [euclideanSq_sub_comm_93 y x, neg_mul]
   ring
 
-/-- **(9.93) at one coefficient field** (AKM.txt 23846-23857):
+/-- **(9.93) at one coefficient field** (p. 384):
 `|∂ₜm(t′, y) · ∇P̄(t′, z − y)| ≤ 2dK|∂ₜm(t′, y)|(t′)^{−1/2}Φ(t′/β, z − y)`, by (9.90). -/
 theorem abs_dtm_grad_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) (v : Vec d) {t' : ℝ}
@@ -127,7 +127,7 @@ theorem abs_dtm_grad_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- **(9.93)** (AKM.txt 23846-23857), in the book's sense: for `t′ ≥ 1` the majorant
+/-- **(9.93)** (p. 384), in the book's sense: for `t′ ≥ 1` the majorant
 `X = C|∂ₜm(t′, y)|(t′)^{−1/2}` bounds `|∂ₜm(t′, y) · ∇P̄(t′, z − y)| ≤ XΦ(t′/β, z − y)` for every
 `z` and every coefficient field, and `X ≤ O_σ(C(t′)^{−3/2})` by (9.64). Lemma 9.14 is a hypothesis,
 as in `estimate_9_70_of_lemma_9_14`. -/

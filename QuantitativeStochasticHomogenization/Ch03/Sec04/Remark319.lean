@@ -16,7 +16,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma415Energy
 # Remark 3.19: pointwise bounds for the first-order correctors
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Remark 3.19 (AKM 7082-7115): in the notation of Lemma 3.17 and after shrinking the exponent `β`,
+Remark 3.19 (p. 102): in the notation of Lemma 3.17 and after shrinking the exponent `β`,
 for every `e ∈ ∂B₁` and `r ≥ X_s`,
 `‖φ_e - (φ_e)_{B_r}‖_{L^∞(B_r)} ≤ C r^{1-β(d-s)}` (3.94).
 
@@ -32,7 +32,7 @@ The proof is the printed one.
   `|V(x₀)| ≤ (4r/ρ)^{d/2} ‖V‖_{L̲²(B_{4r})} + osc_{B_ρ(x₀)} V` for `B_ρ(x₀) ⊆ B_{4r}`
   (`abs_le_sqrt_mul_scalarRms_add`), at the radius `ρ = r^{1-τ}`, `τ = β₁(d-s)/(d/2+α)`, which
   balances the two terms. The `L²` and Hölder norms are taken on `B_{4r} ⊇ B_ρ(x₀)`, so that no
-  boundary geometry of `B_r` enters (FILL: the sketch of Exercise 3.20 on `B_r` itself).
+  boundary geometry of `B_r` enters (filled gap: the sketch of Exercise 3.20 on `B_r` itself).
 * The new exponent is `β = α β₁ / (d/2 + α)` with `β₁ = β₃.₁₇`, the printed
   "after shrinking"; `β` and `C` depend on `(d, Λ)` only.
 -/

@@ -11,7 +11,7 @@ Armstrong–Kuusi–Mourrat, Appendix B, Theorem B.9: for `k ≥ 1`, `p ∈ [1, 
 `inf_{w ∈ P_{k-1}} ‖v - w‖_{L̲^{dp/(d-kp)}(B_r)} ≤ C r^k ‖∇^k v‖_{L̲^p(B_r)}` (B.7), and `w = 0` may
 be taken if `v ∈ W^{k,p}_0(B_r)`. The case `k = 1` is `theorem_B_9_one`.
 
-The book prints no proof (AKM 28266, "They can be found in [96]"). The proof here is by induction on
+The book prints no proof (p. 465, "They can be found in [96]"). The proof here is by induction on
 `k`, with `p₁ = dp/(d - p)`:
 - (B.7): subtract the polynomial `P` of degree `≤ k` whose derivatives of order `k` are the averages
   of those of `v` (`IsWkp.exists_polynomial_correction`); the `k = 1` inequality with the average
@@ -496,7 +496,7 @@ is `C(k, p, d)` such that for every ball `B_r(z)` and `v ∈ W^{k,p}(B_r(z))`,
 `inf_{w ∈ P_{k-1}} ‖v - w‖_{L̲^{dp/(d-kp)}(B_r(z))} ≤ C r^k ‖∇^k v‖_{L̲^p(B_r(z))}` (B.7), and
 `w = 0` may be taken if `v ∈ W^{k,p}_0(B_r(z))`.
 
-Filled gap (AKM 28266, cited from [96]): induction on `k` from `theorem_B_9_one`, subtracting the
+Filled gap (p. 465, cited from [96]): induction on `k` from `theorem_B_9_one`, subtracting the
 polynomial of degree `≤ k - 1` whose derivatives of order `k - 1` are the averages of those of `v`
 (none in the zero-boundary case), with `p₁ = dp/(d - p)` at each step. -/
 theorem theorem_B_9 (k : ℕ) (hk : 1 ≤ k) (p : ℝ) (hp : 1 ≤ p) (hpd : k * p < d) :

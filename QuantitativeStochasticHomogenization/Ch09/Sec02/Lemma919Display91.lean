@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionNoScaleSt
 /-!
 # Lemma 9.19, Step 1: the bounds (9.90) on `P̄` and the estimate (9.91)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23792-23834:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, pp. 383–384:
 
 "Each term appearing in (9.87) is a convolution with the parabolic Green function
 P(t + s − t′, x, ·), or its gradient, and can thus be estimated using Lemma 8.19. For the
@@ -23,17 +23,17 @@ d = 2]. Therefore the first application of Lemma 8.19 yields
 * The bounds on `P̄` (first display): `display_9_90_first`, `display_9_90_second`,
   `display_9_90_third`, each derivative separately, with `C = 2K(β, d, Λ)` (`gaussK`); they are the
   pointwise bounds of the proof of (9.70) (`Estimate970.pw_first`, `pw_second`, `pw_third`) at
-  `s = √t′`, with the weight bound `hkPoly_le`. FILL: the book does not write them.
+  `s = √t′`, with the weight bound `hkPoly_le`. Filled gap: the book does not write them.
 * `abs_heatW_le`: the bound before (9.91) at one coefficient field,
   `|∇·ā∇²P̄(t′, z − y)m(t′, y)| ≤ C|m(t′, y)|(t′)^{−3/2}Φ(t′/β, z − y)`; `heatW` is the book's
   `∇z · ā∇²P̄(t′, z − y)m(t′, y)` (`Lemma919Heat`).
 * `lintegral_heatKernel_green_le`: the application of Lemma 8.19 with `g ≡ 1` and `p = ∞`
   (`Γ_∞[1] ≤ 1`): `(Φ(t′/β, ·) ∗ |P(r, x, ·)|)(y) ≤ C(r + t′)^{−d/2}exp(−α|x − y|²/(4(r + t′)))`; by
-  `greenConvolution_8_19` (b25) on `t′ ≥ X(y)²` and `greenConvolution_8_19_noScale` (b26) on
+  `greenConvolution_8_19` on `t′ ≥ X(y)²` and `greenConvolution_8_19_noScale` on
   `t′ < X(y)²`, both open inputs (hypotheses).
 * `abs_integral_heatW_le` (pathwise (9.91)) and `display_9_91` (the `O_σ` form): the right side
-  has the argument `((t + s)/α, x − y)`, not the printed `(t′/β, z − y)` (minor slip, RULING c95h,
-  CORRESPONDENCE only): `|∫ heatW P(T − t′, x, ·)| ≤ X(a)` with
+  has the argument `((t + s)/α, x − y)`, not the printed `(t′/β, z − y)` (minor slip, recorded in
+  CORRESPONDENCE): `|∫ heatW P(T − t′, x, ·)| ≤ X(a)` with
   `X = C|m(t′, y)|(t′)^{−3/2}T^{−d/2}exp(−α|x − y|²/(4T))` and `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−3/2}
   T^{−d/2}exp(−α|x − y|²/(4T)))` by (9.65) (Lemma 9.14, a hypothesis as in `Estimates966970Of`).
 -/
@@ -51,7 +51,7 @@ open Estimate970
 
 variable {d : ℕ}
 
-/-- **The book's shorthand `Φ(t/β, w)`** for `t^{−d/2} exp(−β|w|²/(4t))` (AKM.txt 23797-23799: "we
+/-- **The book's shorthand `Φ(t/β, w)`** for `t^{−d/2} exp(−β|w|²/(4t))` (p. 384: "we
 write Φ(t′/β, x − y) in place of (t′)^{−d/2} exp(−β|x − y|²/(4t′))"). -/
 def phiShort (β t : ℝ) (w : Vec d) : ℝ :=
   t ^ (-(d : ℝ) / 2) * Real.exp (-β * euclideanSq w / (4 * t))
@@ -139,7 +139,7 @@ theorem sqrt_pow_inv_eq_rpow {t : ℝ} (ht : 0 < t) (n : ℕ) :
   congr 2
   ring
 
-/-- **(9.90), first display, `∇P̄`**: `|∂_kP̄(t, w)| ≤ C t^{−1/2}Φ(t/β, w)`. FILL. -/
+/-- **(9.90), first display, `∇P̄`**: `|∂_kP̄(t, w)| ≤ C t^{−1/2}Φ(t/β, w)`. Filled gap. -/
 theorem display_9_90_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
     (w : Vec d) (k : Fin d) :
@@ -162,7 +162,7 @@ theorem display_9_90_first {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         div_le_div_of_nonneg_right (by linarith) hs0.le
     _ = _ := by rw [pow_one]; field_simp
 
-/-- **(9.90), first display, `∇²P̄`**: `|∂_i∂_jP̄(t, w)| ≤ C t^{−1}Φ(t/β, w)`. FILL. -/
+/-- **(9.90), first display, `∇²P̄`**: `|∂_i∂_jP̄(t, w)| ≤ C t^{−1}Φ(t/β, w)`. Filled gap. -/
 theorem display_9_90_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
     (w : Vec d) (i j : Fin d) :
@@ -186,7 +186,7 @@ theorem display_9_90_second {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         div_le_div_of_nonneg_right (by linarith) hs2.le
     _ = _ := by field_simp
 
-/-- **(9.90), first display, `∇³P̄`**: `|∂_i∂_j∂_kP̄(t, w)| ≤ C t^{−3/2}Φ(t/β, w)`. FILL. -/
+/-- **(9.90), first display, `∇³P̄`**: `|∂_i∂_j∂_kP̄(t, w)| ≤ C t^{−3/2}Φ(t/β, w)`. Filled gap. -/
 theorem display_9_90_third {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
     (w : Vec d) (i j k : Fin d) :
@@ -239,7 +239,7 @@ theorem heatW_eq (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (t' : ℝ) (y
     (G := fun l => coordinateDerivative j (coordinateDerivative l (homogenizedHeatKernel A t')))
     (fun l => (contDiff_top_coordinateDerivative (hD l) j).differentiable (by simp)) k (z - y)
 
-/-- **The bound before (9.91)**, at one coefficient field (AKM.txt 23812-23827, "By (9.65) and the
+/-- **The bound before (9.91)**, at one coefficient field (p. 384, "By (9.65) and the
 above bounds"): `|∇·ā∇²P̄(t′, z − y)m(t′, y)| ≤ C|m(t′, y)|(t′)^{−3/2}Φ(t′/β, z − y)`, with
 `C = 2d³ΛK(β, d, Λ)`; (9.65) then bounds `|m(t′, y)|` (`display_9_91`). -/
 theorem abs_heatW_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
@@ -295,12 +295,12 @@ theorem lemma819Gamma_top_one_le {α β : ℝ} (hαβ : α < β) (t s : ℝ) (x 
   calc _ ≤ (1 : ℝ≥0∞) * 1 := mul_le_mul' h1 (h2 _)
     _ = 1 := one_mul 1
 
-/-- **The application of Lemma 8.19 with `g ≡ 1`** (AKM.txt 23792-23794, 23831): almost surely,
+/-- **The application of Lemma 8.19 with `g ≡ 1`** (pp. 383–384): almost surely,
 for all `x, y`, `r, t′ > 0`,
 `(Φ(t′/β, ·) ∗ |P(r, x, ·)|)(y) ≤ C(r + t′)^{−d/2}exp(−α|x − y|²/(4(r + t′)))`.
-By (8.60) in the form `greenConvolution_8_19` (b25) where `t′ ≥ X(y)²` and in the form
-`greenConvolution_8_19_noScale` (b26) where `t′ < X(y)²`, with `p = ∞` and `Γ_∞[1] ≤ 1`.
-FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
+By (8.60) in the form `greenConvolution_8_19` where `t′ ≥ X(y)²` and in the form
+`greenConvolution_8_19_noScale` where `t′ < X(y)²`, with `p = ∞` and `Γ_∞[1] ≤ 1`.
+Filled gap: on {t' < X_sigma(y)^2} only (`greenConvolution_8_19_noScale`); Lemma 8.19 (`greenConvolution_8_19`) as printed for t' >= X_sigma(y)^2. -/
 theorem lintegral_heatKernel_green_le (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α β : ℝ}
     (hα : 0 < α) (hαβ : α < β) (hβ : β < Λ⁻¹) :
@@ -356,11 +356,11 @@ theorem lintegral_heatKernel_green_le (hb25 : greenConvolution_8_19)
 
 /-! ## (9.91) -/
 
-/-- **(9.91), pathwise** (AKM.txt 23828-23834): almost surely, for all `x, y`, `0 < t′ < T`,
+/-- **(9.91), pathwise** (p. 384): almost surely, for all `x, y`, `0 < t′ < T`,
 `|∫ ∇·ā∇²P̄(t′, z − y)m(t′, y) P(T − t′, x, z) dz| ≤ C|m(t′, y)|(t′)^{−3/2}T^{−d/2}exp(−α|x − y|²/(4T))`.
 The bound before (9.91) (`abs_heatW_le`) and the application of Lemma 8.19
 (`lintegral_heatKernel_green_le`). The right side has the argument `(T/α, x − y)`, `T = t + s`
-(minor slip of the printed `(t′/β, z − y)`, RULING c95h). -/
+(minor slip of the printed `(t′/β, z − y)`). -/
 theorem abs_integral_heatW_le (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α : ℝ}
     (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
@@ -439,13 +439,13 @@ theorem abs_integral_heatW_le (hb25 : greenConvolution_8_19)
         mul_le_mul_of_nonneg_right (by linarith) hR0
     _ = _ := by ring
 
-/-- **(9.91)** (AKM.txt 23812-23834), in the book's sense `|Y| ⩽ O_σ(θ)`: for `1 ≤ t′ < T`, the
+/-- **(9.91)** (p. 384), in the book's sense `|Y| ⩽ O_σ(θ)`: for `1 ≤ t′ < T`, the
 convolution of the book's `∇z · ā∇²P̄(t′, z − y)m(t′, y)` with `P(T − t′, x, ·)` is bounded almost
 surely by a random variable `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−3/2}T^{−d/2}exp(−α|x − y|²/(4T)))`
 (`X = C|m(t′, y)|(t′)^{−3/2}T^{−d/2}exp(−α|x − y|²/(4T))`, (9.65) for `|m(t′, y)|`). The argument
-`(T/α, x − y)` of the right side, `T = t + s`, replaces the printed `(t′/β, z − y)` (minor slip,
-RULING c95h). Lemma 9.14 is a hypothesis, as in `estimate_9_70_of_lemma_9_14`; b25 and b26 are the
-open inputs of Lemma 8.19. -/
+`(T/α, x − y)` of the right side, `T = t + s`, replaces the printed `(t′/β, z − y)` (minor slip).
+Lemma 9.14 is a hypothesis, as in `estimate_9_70_of_lemma_9_14`; `greenConvolution_8_19` and
+`greenConvolution_8_19_noScale` are the open inputs of Lemma 8.19. -/
 theorem display_9_91 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {σ : ℝ}
     (hσ : σ ∈ Ioo (0 : ℝ) 2) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :

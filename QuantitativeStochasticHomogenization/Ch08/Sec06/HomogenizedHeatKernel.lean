@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch09.HomogenizedKernel
 # Section 8.6: the homogenized heat kernel `P̄` and its derivative bounds
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-(8.45)–(8.46) (AKM.txt 19869–19881) and the Gaussian bound on the derivatives of `P̄` in the
-proof of Lemma 8.24 (AKM.txt 20942–20953):
+(8.45)–(8.46) (p. 321) and the Gaussian bound on the derivatives of `P̄` in the
+proof of Lemma 8.24 (p. 338):
 
 "On the other hand, there exists `C(α, d, Λ) < ∞` such that
 `max_{k ∈ {1,2,3}} t^k |∇^kP̄(t, x − y)|² exp(α|x − y|²/(2t))
@@ -609,7 +609,7 @@ private theorem sq_mul_exp_le_of_le_gaussianDecay {Λ α M C t : ℝ} (ht : 0 < 
     _ = C ^ 2 * t ^ (-(d : ℝ)) * Real.exp (-((Λ⁻¹ - α) * euclideanSq x) / (4 * t)) := by
         rw [e1, e2]
 
-/-- **The bound on the derivatives of `P̄` in the proof of Lemma 8.24**, AKM.txt 20942–20953,
+/-- **The bound on the derivatives of `P̄` in the proof of Lemma 8.24**, p. 338,
 coordinatewise: for `α ∈ [0, Λ⁻¹)` there is `C(α, d, Λ)` with, for `k = 1, 2, 3`,
 `t^k |∂^kP̄(t, x)|² exp(α|x|²/(2t)) ⩽ C t^{-d} exp(-(Λ⁻¹ − α)|x|²/(4t))`
 (the book writes it at `x − y`). -/

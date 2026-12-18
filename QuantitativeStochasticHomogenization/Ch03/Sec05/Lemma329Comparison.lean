@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.BaseExponent
 /-!
 # The comparison problems of Lemma 3.29, Step 3
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 3 (AKM 7566-7600): "Solve
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 3 (pp. 110–111): "Solve
 `−∇·(b(·)∇ṽ) = 0` in `E_{r/2}`, `ṽ = ũ − g̃` on `∂B_r ∩ E_r`, `ṽ = 0` on `E⁰_r`, (3.128) so that,
 by (3.127), `⨍_{E_r} |∇ũ − ∇ṽ|² ⩽ C ‖∇g̃‖²_{L^∞(E_r)}` (3.129). On the other hand, solving
 `−∇·(a∇w̃) = 0` in `E_{r/2}`, `w̃ = ṽ` on `∂E_r`, (3.130) leads to
@@ -26,7 +26,7 @@ for small `r` by (3.126) ("for `r₀` small enough, the ellipticity of `b` is di
   `z` and use Young's inequality). For (3.129), `z = ũ − ṽ − g̃` and `F = b∇g̃`; for (3.131),
   `z = w̃ − ṽ` and `F = (a − b)∇ṽ`.
 * `flattenedCoefficient_elliptic_of_chartBall`: "for `r₀` small enough, the ellipticity of `b` is
-  dictated by `a`" (AKM 7563): `(1 − dδ)|ξ|² ⩽ ξ·b(y)ξ ⩽ (Λ + dδ)|ξ|²` with `δ` the bound (3.126)
+  dictated by `a`" (p. 110): `(1 − dδ)|ξ|² ⩽ ξ·b(y)ξ ⩽ (Λ + dδ)|ξ|²` with `δ` the bound (3.126)
   on the entries of `b − Q a Qᵀ` (`abs_dot_mulVec_le_of_abs_entry_le`,
   `dot_mul_mul_transpose_mulVec`).
 -/
@@ -241,7 +241,7 @@ theorem dot_mul_mul_transpose_mulVec {Q : Mat d} (hQ : Q ∈ Matrix.orthogonalGr
   · show dot (Qᵀ *ᵥ ξ) (Qᵀ *ᵥ ξ) = dot ξ ξ
     rw [← key, Matrix.mulVec_mulVec, hQQ, Matrix.one_mulVec]
 
-/-- **The ellipticity of `b` is dictated by `a`** (AKM 7563, after (3.126)): for a constant
+/-- **The ellipticity of `b` is dictated by `a`** (p. 110, after (3.126)): for a constant
 symmetric `A` with `|ξ|² ⩽ ξ·Aξ ⩽ Λ|ξ|²`, a chart ball centred at `0 ∈ ∂U` with `∇ψ(0) = 0`,
 `r ⩽ ρ` and `Ψ(y) ∈ B_r`, the flattened coefficient `b = flattenedCoefficient Q i ψ A` satisfies
 `(1 − dδ)|ξ|² ⩽ ξ·b(y)ξ ⩽ (Λ + dδ)|ξ|²`, where `δ` bounds the entries of `b(y) − Q A Qᵀ` as in

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display92
 /-!
 # Lemma 9.19, Step 1: the bounds (9.90) on `Q`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23800-23803:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 384:
 
 "and, by (9.70), t′|∇_z²Q(t′, z, y)| + t′|∂_tQ(t′, z, y)| + (t′)^{3/2}|∇_z∂_tQ(t′, z, y)| ⩽
 CΦ(t′/β, z − y). (9.90)"
@@ -36,7 +36,7 @@ variable {d : ℕ}
 
 /-! ## The fourth derivatives of `P̄` -/
 
-/-- **The fourth derivatives of `P̄`** (FILL): `∂_l` of the formula for `∂_i∂_j∂_kP̄`. -/
+/-- **The fourth derivatives of `P̄`** (filled gap): `∂_l` of the formula for `∂_i∂_j∂_kP̄`. -/
 theorem coordinateDerivative_four_hk {A : Mat d} (hsymm : A.transpose = A) (t : ℝ)
     (x : Vec d) (l i j k : Fin d) :
     coordinateDerivative l (coordinateDerivative i (coordinateDerivative j (coordinateDerivative k
@@ -81,7 +81,7 @@ theorem coordinateDerivative_four_hk {A : Mat d} (hsymm : A.transpose = A) (t : 
     mulVec_unitVector_apply_hk]
   ring
 
-/-- `|∂_l∂_i∂_j∂_kP̄(s², z)| ≤ 2P̄(s², z)(1 + (|z|/s)⁴)/s⁴`. FILL. -/
+/-- `|∂_l∂_i∂_j∂_kP̄(s², z)| ≤ 2P̄(s², z)(1 + (|z|/s)⁴)/s⁴`. Filled gap. -/
 theorem pw_fourth {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (hΛ : 0 < Λ) {s : ℝ} (hs : 0 < s) (z : Vec d)
     (l i j k : Fin d) :
@@ -183,7 +183,7 @@ theorem pw_fourth {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         refine div_le_div_of_nonneg_right ?_ (by positivity)
         nlinarith [mul_le_mul_of_nonneg_left hq hp0]
 
-/-- **`∇⁴P̄`**: `|∂_l∂_i∂_j∂_kP̄(t, w)| ≤ C t^{−2}Φ(t/β, w)`. FILL (for `∇∂ₜQ` in (9.90)). -/
+/-- **`∇⁴P̄`**: `|∂_l∂_i∂_j∂_kP̄(t, w)| ≤ C t^{−2}Φ(t/β, w)`. Filled gap (for `∇∂ₜQ` in (9.90)). -/
 theorem display_9_90_fourth {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
     (w : Vec d) (l i j k : Fin d) :
@@ -258,7 +258,7 @@ theorem abs_double_sum_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- `|∂ₜ∂_jP̄(t, w)| ≤ d²Λ · 2K t^{−3/2}Φ(t/β, w)`. FILL. -/
+/-- `|∂ₜ∂_jP̄(t, w)| ≤ d²Λ · 2K t^{−3/2}Φ(t/β, w)`. Filled gap. -/
 theorem abs_sliceT_sliceD_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
     (w : Vec d) (j : Fin d) :
@@ -268,7 +268,7 @@ theorem abs_sliceT_sliceD_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
   rw [sliceT_sliceD_kernelST hsymm (isUnit_det_of_bounds hsymm hA) ht w j]
   exact abs_double_sum_le hsymm hA hΛ fun a b => display_9_90_third hsymm hA hβ ht w a b j
 
-/-- `|∂ₜ∂_k∂_jP̄(t, w)| ≤ d²Λ · 2K t^{−2}Φ(t/β, w)`. FILL. -/
+/-- `|∂ₜ∂_k∂_jP̄(t, w)| ≤ d²Λ · 2K t^{−2}Φ(t/β, w)`. Filled gap. -/
 theorem abs_sliceT_sliceD_sliceD_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
     (w : Vec d) (k j : Fin d) :
@@ -358,7 +358,7 @@ theorem abs_kernelCoeffBTime_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
 
 /-! ## (9.90), second display -/
 
-/-- **(9.90), second display** (AKM.txt 23800-23803): for every coefficient field and `t > 0`,
+/-- **(9.90), second display** (p. 384): for every coefficient field and `t > 0`,
 `t|∂ₜQ| + t|∇_z²Q| ≤ CΦ(t/β, z − y)` ((9.70) at the exponent `β`), and, for each `k`,
 `t^{1/2}|∂_{z_k}Q| ≤ CΦ(t/β, z − y)` (in (9.70)) and `t^{3/2}|∂ₜ∂_{z_k}Q| ≤ CΦ(t/β, z − y)`
 (`kernelCoeffBTime`). Filled gap: the last bound is not in (9.70); it follows from (9.63) as (9.70)

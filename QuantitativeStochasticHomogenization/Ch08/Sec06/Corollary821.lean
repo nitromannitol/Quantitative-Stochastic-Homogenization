@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.GreenInputs
 # Section 8.6: Corollary 8.21, (8.74) by integration in time
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Corollary 8.21 (AKM.txt 20684–20705) and its proof (AKM.txt 21433–21446):
+Corollary 8.21 (p. 334) and its proof (p. 345):
 
 "We can immediately pass from (8.70) to (8.74) by integration in time, using formula (8.49) and,
 in dimension d = 2, the formula (8.50)."
@@ -32,7 +32,7 @@ The exponent: with (8.70), `β = δ(d - σ)`, so the gain is `R^{-δ'}`, `δ' = 
 The small-time term. The printed proof integrates (8.70), which holds only for `√t ⩾ Y_σ(y)`;
 for `t < Y_σ(y)²` only (8.47) is available, and its contribution is
 `R^{2-d} ∫_{R²/Y²}^∞ s^{d/2-2} e^{-αs/4} ds`, which has no factor `R^{-δ'}` when `R` is close
-to `Y_σ(y)`. ROUTE DEVIATION (erratum 8.21-small, ruling of lc-coord, 10 Dec): the corollary's
+to `Y_σ(y)`. Departure from the printed proof (erratum 8.21-small): the corollary's
 scale is `ρ^q`, `ρ` the scale of Theorem 8.20 at `σ' = (σ + d)/2` (with `ρ ⩾ 1`) and
 `q = σ'/σ > 1`; for `|x - y| ⩾ ρ^q` the small times are bounded by (8.47) alone
 (`setIntegral_gaussianDecay_Ioc_le_of_rpow_le`), and (8.74) follows for `d > 2`
@@ -123,8 +123,7 @@ theorem four_div_mul_sq_rpow {α β R : ℝ} (hα : 0 < α) (hR : 0 < R) :
 
 /-! ## The time integral split at `ρ²` -/
 
-/-- **The time integral of a bound of type (8.47) and (8.70)** (the integration in time of AKM
-21434–21435). Let `f` be measurable on `(0, ∞)` with `|f(t)| ⩽ K₁ t^{-d/2} exp(-α|z|²/(4t))` for
+/-- **The time integral of a bound of type (8.47) and (8.70)** (the integration in time). Let `f` be measurable on `(0, ∞)` with `|f(t)| ⩽ K₁ t^{-d/2} exp(-α|z|²/(4t))` for
 every `t > 0` (8.47) and `|f(t)| ⩽ K₂ t^{-β} t^{-d/2} exp(-α|z|²/(4t))` for `√t ⩾ ρ` (8.70), with
 `β > 0`, `a = d/2 + β - 1 > 0`, `ρ > 0`, `z ≠ 0`. Then `f` is integrable on `(0, ∞)` and
 `|∫_0^∞ f| ⩽ K₂ (4/(α|z|²))^a Γ(a) + K₁ ∫_0^{ρ²} t^{-d/2} exp(-α|z|²/(4t)) dt`. -/
@@ -220,7 +219,7 @@ theorem measurable_homogenizedHeatKernel_time (A : Mat d) (w : Vec d) :
   unfold homogenizedHeatKernel
   fun_prop
 
-/-- **(8.74) for `d > 2` by integration in time** (AKM 21434–21435, with (8.49) for `G` and `Ḡ`),
+/-- **(8.74) for `d > 2` by integration in time** (p. 345, with (8.49) for `G` and `Ḡ`),
 for one realization, with the small-time term written out (see the module docstring). Let `P` be
 continuous in `t > 0` at `(x, y)`, `R = |x - y| > 0`, `|P(t, x, y)| ⩽ K_A t^{-d/2}
 exp(-α R²/(4t))` (8.47), `|P̄(t, x - y)| ⩽ K̄ t^{-d/2} exp(-α R²/(4t))`, and
@@ -313,12 +312,12 @@ def ellipticGreenConstantTwo (P : ℝ → Vec d → Vec d → ℝ) (aBar : Mat d
     ((∫ z, homogenizedHeatKernel aBar t z * euclideanHeatKernel 1 (0 - z)) -
       ∫ z, P t z y * euclideanHeatKernel 1 (0 - z)))
 
-/-- ROUTE DEVIATION (erratum E3 of Section 8.6): **(8.74) for `d = 2` by integration in time,
-with (8.50)** (AKM 21434–21435). AKM 21434–21435 pass from (8.70) to (8.74) "using
+/-- Departure from the printed proof (erratum E3 of Section 8.6): **(8.74) for `d = 2` by integration in time,
+with (8.50)** (p. 345). p. 345 pass from (8.70) to (8.74) "using
 formula (8.49) and, in dimension d = 2, the formula (8.50)". With (8.50) for both `G` and `Ḡ`,
 `G(x, y) - Ḡ(x - y)` contains the constant `c(y)` (`ellipticGreenConstantTwo`), the difference of
 the two normalizations at the origin, which does not decay in `x` (for `a = Id`, `P = P̄`, it is
-`∫_0^∞ (Φ(t + 1, 0) - Φ(t + 1, y)) dt > 0` for `y ≠ 0`). Replacement (approved): (8.74) for
+`∫_0^∞ (Φ(t + 1, 0) - Φ(t + 1, y)) dt > 0` for `y ≠ 0`). Replacement: (8.74) for
 `G(x, y) - c(y) - Ḡ(x - y)`. By (8.50) for `G` and `Ḡ`, `G(x, y) - c(y) - Ḡ(x - y) =
 ∫_0^∞ (P(t, x, y) - P̄(t, x - y)) dt`, and the time integral is bounded as for `d > 2`.
 
@@ -429,10 +428,10 @@ theorem ellipticGreen_sub_const_sub_homogenizedEllipticGreen_le_two (hd : d = 2)
 
 /-! ## (8.74): the small times (erratum 8.21-small) -/
 
-/-- ROUTE DEVIATION (erratum 8.21-small): **the small times of (8.74)**. AKM 21434–21435 integrate
+/-- Departure from the printed proof (erratum 8.21-small): **the small times of (8.74)**. p. 345 integrate
 (8.70) in time, but (8.70) holds only for `√t ⩾ Y_σ(y)`; for `t < Y_σ(y)²` only (8.47) is
 available, and its contribution has no factor `|x - y|^{-δ'}` when `|x - y|` is close to
-`Y_σ(y)`. Replacement (ruling of lc-coord, 10 Dec): the corollary's scale is `ρ^q`, with `ρ` the
+`Y_σ(y)`. Replacement: the corollary's scale is `ρ^q`, with `ρ` the
 scale of Theorem 8.20 at `σ' = (σ + d)/2` and `q = σ'/σ > 1`. For `R = |z| ⩾ ρ^q`, the small times
 are bounded by (8.47) alone: `t^{-d/2} e^{-αR²/(4t)} ⩽ ρ² t^{-1} t^{-d/2} e^{-αR²/(4t)}` on
 `(0, ρ²]`, so `∫_0^{ρ²} t^{-d/2} exp(-α R²/(4t)) dt ⩽ (4/α)^{d/2} Γ(d/2) ρ² R^{-2} R^{2-d} ⩽
@@ -503,8 +502,7 @@ theorem add_rpow_neg_le_of_one_le {R a b δ c₁ c₂ e : ℝ} (hR : 1 ≤ R) (h
   have h2' := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right h2 he) hc₂
   nlinarith
 
-/-- ROUTE DEVIATION (erratum 8.21-small): **(8.74) for `d > 2` above the scale `ρ^q`** (AKM
-21434–21435 with the small times of `setIntegral_gaussianDecay_Ioc_le_of_rpow_le`). Under the
+/-- Departure from the printed proof (erratum 8.21-small): **(8.74) for `d > 2` above the scale `ρ^q`** (with the small times of `setIntegral_gaussianDecay_Ioc_le_of_rpow_le`). Under the
 hypotheses of `ellipticGreen_sub_homogenizedEllipticGreen_le`, with `1 ⩽ ρ`, `q > 1` and
 `ρ^q ⩽ R = |x - y|`: `G(x, y)` and `Ḡ(x - y)` exist and `|G(x, y) - Ḡ(x - y)| ⩽ C' R^{-δ'} R^{2-d}`,
 `δ' = min(2β, 2(1 - 1/q))`, `C' = K (4/α)^a Γ(a) + (K_A + K̄)(4/α)^{d/2} Γ(d/2)`,
@@ -557,7 +555,7 @@ theorem ellipticGreen_sub_homogenizedEllipticGreen_le_of_rpow_le (hd : 2 < d)
 
 /-! ## (8.75): the additive constants -/
 
-/-- **The difference of the additive constants of `H` and `F`** (AKM 21436–21442: "it is necessary
+/-- **The difference of the additive constants of `H` and `F`** (p. 345: "it is necessary
 to control the difference between the 'additive constants' in the definitions of H and F, i.e.,
 the difference between `∫_0^∞ (φ_{e_k} ∗ Φ(t, ·))(y) ∂_{x_k}P̄(t, x − y) dt` and
 `(φ_{e_k} ∗ Φ(|x − y|², ·))(y) ∂_{x_k}Ḡ(x − y)`"). Filled gap (the print leaves the details to the

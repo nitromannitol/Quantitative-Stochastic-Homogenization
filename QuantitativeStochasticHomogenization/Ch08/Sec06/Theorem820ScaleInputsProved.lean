@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Random
 /-!
 # Theorem 8.20: the scale inputs from Theorem 8.7 and Proposition E.1
 
-Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (AKM.txt 21266-21300), with the
-minimal scales of Remark 8.14 (AKM 19935-20010). The proof uses, above `X_{(σ+d)/2}(y)` at every
+Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (p. 343), with the
+minimal scales of Remark 8.14 (pp. 322–323). The proof uses, above `X_{(σ+d)/2}(y)` at every
 centre `y`: (3.94) (Remark 3.19), (3.85) (Lemma 3.17), (6.13) (Proposition 6.2), (8.52)
 (Theorem 8.15) and (E.8) (Proposition E.1). The named input `Theorem820ScaleInputs` collects them
 over a lattice family `Yl`, `Yl(z) ≤ O_{((σ+d)/2+d)/2}(C₀)`, at the exponent `θ = β(d - σ)`.
@@ -31,10 +31,10 @@ Theorem 8.7 is proved (`theorem_8_7`, `Theorem83Proved.lean`), so the input
 `theorem_8_20_of_scaleInputs`, Theorem 8.20 holds given Proposition E.1 only
 (`theorem_8_20_of_E1`).
 
-Corollary 8.21 (AKM 21443-21445) is reduced in `Corollary821Random.lean` to Theorem 8.20,
+Corollary 8.21 (p. 345) is reduced in `Corollary821Random.lean` to Theorem 8.20,
 `Theorem820ScaleInputs` and the case `d = 2` of (8.75) (`corollary_8_21_of_scaleInputs`), and that
 case to Proposition E.1 and `NashHolderOscillationPar` (`corollary_8_21_of_scaleInputs_holder`,
-ROUTE DEVIATION, erratum E3). With the two results above:
+Departure from the printed proof, erratum E3). With the two results above:
 
 * `corollary_8_21_of_E1`: Corollary 8.21 given Proposition E.1 and the named case `d = 2`
   (`Corollary821GradientInputsTwo`); the statement covers every `d ⩾ 2`, so the case `d = 2`
@@ -42,12 +42,13 @@ ROUTE DEVIATION, erratum E3). With the two results above:
 * `corollary_8_21_of_E1_holder`: Corollary 8.21 given Proposition E.1 and
   `NashHolderOscillationPar` in `d = 2`.
 
-Both inherit the ROUTE DEVIATION of erratum 8.21-small (`corollary_8_21_of_gradientInputs`), and
+Both inherit the departure from the printed proof of erratum 8.21-small (`corollary_8_21_of_gradientInputs`), and
 the second the one of erratum E3 (`corollary821GradientInputsTwo_of_holder`).
 
-Inherited route: (3.85) and (6.13) come from `sublinearCorrectors`; for (6.13) this is the
-ROUTE DEVIATION (rework pending) recorded at `proposition_6_2_oscillation`. This file adds no route
-change of its own; it only composes the results above.
+Inputs: (3.85) comes from the printed Lemma 3.17 (`exists_corrector_bounds`); (6.13) from the
+printed route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`). Known inputs of both
+still on the high-contrast route: see the DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used
+downstream'. This file adds no route change of its own; it only composes the results above.
 -/
 
 namespace QSH
@@ -73,14 +74,14 @@ theorem theorem_8_20_of_E1 (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statem
     theorem_8_20_statement :=
   theorem_8_20_of_scaleInputs (theorem820ScaleInputs_of hE1)
 
-/-- ROUTE DEVIATION (erratum 8.21-small, inherited from `corollary_8_21_of_gradientInputs`):
+/-- Departure from the printed proof (erratum 8.21-small, inherited from `corollary_8_21_of_gradientInputs`):
 **Corollary 8.21 given Proposition E.1 and the named case `d = 2` of (8.75)**:
 `corollary_8_21_of_scaleInputs` with `theorem_8_20_of_E1` and `theorem820ScaleInputs_of`. -/
 theorem corollary_8_21_of_E1 (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (h2 : Corollary821GradientInputsTwo) : corollary_8_21_statement :=
   corollary_8_21_of_scaleInputs (theorem_8_20_of_E1 hE1) (theorem820ScaleInputs_of hE1) h2
 
-/-- ROUTE DEVIATION (erratum 8.21-small, and erratum E3 for `d = 2`, inherited from
+/-- Departure from the printed proof (erratum 8.21-small, and erratum E3 for `d = 2`, inherited from
 `corollary_8_21_of_scaleInputs_holder`): **Corollary 8.21 given Proposition E.1 and the
 oscillation `NashHolderOscillationPar` in `d = 2`**: `corollary_8_21_of_scaleInputs_holder` with
 `theorem_8_20_of_E1` and `theorem820ScaleInputs_of`. -/

@@ -165,8 +165,8 @@ Lemma 3.17 on both regimes (`section_8_2_stochastic_input_two_regimes`): for `ε
 mesoscale `r = ε^θ` in (8.21) and `E(ε) ≤ C ε^{β(d - s)}`, `s = (σ + d)/2`; for `ε X_s > 1` the
 scale `r = 1/2` in (8.21) and `E(ε) ≤ C (ε X_s)^{d/2}`.
 
-Difference of form (ra40 FORM 4): `X_σ = (X_s)₊^{max(σ, d/2)}` is built from the minimal scale `X_s` of
-the stochastic input (F3 in `StochasticInput.lean`), and its constant goes into the constant `C` of
+Difference of form: `X_σ = (X_s)₊^{max(σ, d/2)}` is built from the minimal scale `X_s` of
+the stochastic input (`StochasticInput.lean`), and its constant goes into the constant `C` of
 (8.13). -/
 theorem theorem_8_3_random_of (h83 : theorem_8_3_statement) : theorem_8_3_random_statement := by
   intro d Λ hd hΛ δ hδ U hU hUc

@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CoordinateMinimizerCoerci
 
 Armstrong–Kuusi–Mourrat, Section 3.5, Lemma 3.30 asserts bounds on the derivatives of `u`, and
 its proof differentiates `u` freely in `E_R`: a weak solution of `-∇ · ā∇u = 0` (`ā` constant,
-symmetric, `Id ≤ ā`) on an open set `S` has a representative smooth in `S` (FILL: interior
+symmetric, `Id ≤ ā`) on an open set `S` has a representative smooth in `S` (filled gap: interior
 regularity for constant coefficients, used without comment in the book).
 
 * `exists_contDiffOn_of_harmonic`: Weyl's lemma on an open set, by gluing the smooth functions of

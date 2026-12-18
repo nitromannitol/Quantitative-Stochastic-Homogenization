@@ -1,6 +1,6 @@
 /-
-Moved from einstein-relation-lean (https://github.com/nitromannitol/einstein-relation-lean),
-commit 9ff210bd4ddf435139a6c8db07a1547e2bcb7eb6, files
+Taken from einstein-relation-lean (https://github.com/nitromannitol/einstein-relation-lean),
+files
 `EinsteinFull/Homogenization/AKMAdditiveStructure.lean` and
 `EinsteinFull/Homogenization/AKMLocalizedFields.lean`.
 Changes: the namespace is `QSH`, the docstrings cite the book directly, and the vocabulary is that

@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.GlobalMeyersEnergyLimit
 /-!
 # Section 8.2, (8.17): the Steklov inequality integrated in time
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19162).
+Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (p. 309).
 Filled gap: (8.17) is cited; the energy inequality up to the parabolic boundary is proved by
-Steklov averaging (RULING-8-2 item 7). This file is step 3 of the route in
+Steklov averaging. This file is step 3 of the route in
 `GlobalMeyersEnergy.lean`, integrated over `J = (t₀, t₁) ∩ (-∞, s]`.
 
 With `I = (t₀, t₁)`, `V` the extension of `v²` by zero outside `U × I` and `W` the extension of
@@ -144,8 +144,7 @@ theorem integrableOn_sqExt_shift_pdz {U : Set (Vec d)} (hU : MeasurableSet U) {t
 /-! ## The inequality integrated over `J` -/
 
 /-- **The integrated Steklov inequality.** For `h > 0` and `J = (t₀, t₁) ∩ (-∞, s]`:
-`(2h)⁻¹ ∫_{U × J} ψ² (v² - V(· - h)) ≤ -∑ᵢ ∫_{U × J} Φ_i G^h_i`. Filled gap (AKM 19150-19162;
-RULING-8-2 item 7). -/
+`(2h)⁻¹ ∫_{U × J} ψ² (v² - V(· - h)) ≤ -∑ᵢ ∫_{U × J} Φ_i G^h_i`. Filled gap (p. 309). -/
 theorem integrated_steklov_le_pdz {U : Set (Vec d)} {t₀ t₁ : ℝ} (hU : IsOpen U)
     (v : PDE.ParH1Function U (Ioo t₀ t₁)) {G : Vec d × ℝ → Vec d}
     (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))
@@ -270,8 +269,7 @@ theorem integrableOn_steklovDiff_pdz {U : Set (Vec d)} {I : Set ℝ} (v : PDE.Pa
 
 /-- **The lower bound by the difference quotient.** `∫_{U × I} D_h ≤ -∑ᵢ ∫_{U × J} Φ_i G^h_i`:
 on `U × I`, `W - W(· + h) ≥ 1_{τ + h ∈ J} (ψ² - ψ(· + h)²)` (the part of `U × J` with
-`τ + h ∉ J` is dropped, its integrand `ψ² v²` is nonnegative). Filled gap (AKM 19150-19162;
-RULING-8-2 item 7). -/
+`τ + h ∉ J` is dropped, its integrand `ψ² v²` is nonnegative). Filled gap (p. 309). -/
 theorem steklovDiff_le_pdz {U : Set (Vec d)} {t₀ t₁ : ℝ} (hU : IsOpen U)
     (v : PDE.ParH1Function U (Ioo t₀ t₁)) {G : Vec d × ℝ → Vec d}
     (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))

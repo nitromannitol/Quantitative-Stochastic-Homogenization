@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display97
 /-!
 # Lemma 9.19, Step 1: Lemma 8.19 with `Γ₂` for the first term of (9.87), and (9.98)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23940-23965:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 386:
 
 "We turn finally to the estimate of the first term on the right-hand side of (9.87). By (9.90)
 and (9.94), |g(t′, z, y)| |∇²_z Q(t′, z, y)| ⩽ O_{2+δ}(C(t′)^{−1}Φ(t′/β, z − y)) if d > 2,
@@ -149,7 +149,7 @@ theorem tailConst_pos (d : ℕ) (κ s : ℝ) : 0 < tailConst d κ s := by
   positivity
 
 /-- **Lemma A.4 for the tail of `Γ₂`** (the step "an application of Lemmas 8.19 and A.4" of
-(9.98), (9.100), AKM.txt 23951, 23999): if `0 ≤ H(z) ≤ O_s(θ(z))` for every `z` and
+(9.98), (9.100), pp. 386–387): if `0 ≤ H(z) ≤ O_s(θ(z))` for every `z` and
 `θ ≤ B(1 + r)` on the balls `B_{rρ}(c)`, `r > 1`, then almost surely
 `greenTailLpNorm 2 κ ρ c H = (∫ H² dμ)^{1/2}` (`μ = tailMeasure κ ρ c`) and
 `(∫ H² dμ)^{1/2} ≤ O_s(C(d, κ, s) B)`. -/
@@ -328,12 +328,13 @@ theorem aeOsBound_greenTailLpNorm_two {Ω : Type*} [MeasurableSpace Ω] {P : Mea
 
 /-! ## Lemma 8.19 for the gradient term, on both sides of the scale -/
 
-/-- **Lemma 8.19 for `|h| |∇_yP|`** (AKM.txt 23792-23794, 23951, 23999), `p = 2`: almost surely,
+/-- **Lemma 8.19 for `|h| |∇_yP|`** (pp. 383, 386–387), `p = 2`: almost surely,
 for all `x, y`, `r, t′ > 0` and measurable `h`,
 `(Φ(t′/β, ·) ∗ (|h| |∇_yP(r, x, ·)|))(y) ≤ C (r ∧ t′)^{−1/2}(r + t′)^{−d/2}exp(−α|x − y|²/(4(r + t′))) Γ₂[h]`.
-By (8.60) in the form `greenConvolution_8_19` (b25) where `t′ ≥ X(y)²` (with `r^{1/2} ≥ (r ∧ t′)^{1/2}`)
-and in the form `greenConvolution_8_19_noScale` (b26) where `t′ < X(y)²`.
-FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
+By (8.60) in the form `greenConvolution_8_19` where `t′ ≥ X(y)²` (with `r^{1/2} ≥ (r ∧ t′)^{1/2}`)
+and in the form `greenConvolution_8_19_noScale` where `t′ < X(y)²`.
+Filled gap: on {t' < X_sigma(y)^2} only `greenConvolution_8_19_noScale`; Lemma 8.19
+(`greenConvolution_8_19`) as printed for t' >= X_sigma(y)^2. -/
 theorem lintegral_gradGreen_le (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α β : ℝ}
     (hα : 0 < α) (hαβ : α < β) (hβ : β < Λ⁻¹) :
@@ -414,7 +415,7 @@ theorem lintegral_gradGreen_le (hb25 : greenConvolution_8_19)
   · exact (hmono _ le_rfl).trans ((mul_le_mul' le_rfl (ha2 x y r t' hr ht' h hh)).trans
       (hfin _ (le_max_right _ _)))
 
-/-- `Γ₂[h] ≤ 2^{d/4}` times the tail at the side of the book's `E_{t′,r}` (AKM.txt 23992-23996):
+/-- `Γ₂[h] ≤ 2^{d/4}` times the tail at the side of the book's `E_{t′,r}` (pp. 386–387):
 the balls `B_{r′√t′}(y)` if `t′ < r`, the balls `B_{r′√r}(x)` if `r ≤ t′`, `r = t + s − t′`. -/
 theorem lemma819Gamma_two_le {α β r t' : ℝ} (hr : 0 < r) (ht' : 0 < t') (x y : Vec d)
     (h : Vec d → ℝ) :
@@ -514,23 +515,23 @@ theorem scalar_9_98 {A c Cs q tC dd M ti mi L Tp e e' κ0 B Ct : ℝ}
   rw [e1]
   exact mul_le_mul_of_nonneg_left he h0
 
-/-- **(9.98)** (AKM.txt 23940-23965), in the book's sense `|Y| ⩽ O_σ(θ)`, with `T = t + s`: for
+/-- **(9.98)** (p. 386), in the book's sense `|Y| ⩽ O_σ(θ)`, with `T = t + s`: for
 `1 ≤ t′ < T`, the `g`-part of the first term of (9.87) (`g` of (9.89)),
 `∫|g(t′, z, y)| |∇²_z Q(t′, z, y)| |∇_y P(T − t′, x, z)| dz`, is almost surely at most a random
 variable `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`.
 By (9.90) and (9.94): the factor `1 + |z − y|/√t′` of (9.94) is absorbed into
 `Φ(t′/β, z − y) → Φ(t′/β₋, z − y)` (`one_add_mul_phiShort_le`, `hess_absorb_98`), as the display
-before (9.98) does (RULING c95e, d = 2 clause); Lemma 8.19 (`lintegral_gradGreen_le` at `(α′, β₋)`,
-b25 / b26, `Γ₂` at the side of `E_{t′,r}` by `lemma819Gamma_two_le`) with `g` the
+before (9.98) does; Lemma 8.19 (`lintegral_gradGreen_le` at `(α′, β₋)`,
+`Γ₂` at the side of `E_{t′,r}` by `lemma819Gamma_two_le`) with `g` the
 `O_σ(C dimLog(1 + t′))` remainder `Σ_k|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)| / (1 + |z − y|/√t′)`
 (pointwise by (9.94), `display_9_94`); Lemma A.4 for its `Γ₂` tail
 (`aeOsBound_greenTailLpNorm_two`, with the constant majorant `d M dimLog(1 + t′)`); finally
 `exp(−α′|x − y|²/(4T)) ≤ exp(−α|x − y|²/(4T))`.
-FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2:
-the factor is `(t′ ∧ (T − t′))^{−1/2}` in place of the printed `(T − t′)^{−1/2}` (they agree for
-`t′ ≥ T − t′`; `∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 5 t^{−1/2}`, c95f). The right side has the
-argument `(T/α, x − y)` in place of the printed `(·, z − y)`: print slip (RULING L919-S2, F2). For
-`d > 2` the exponent is `σ` (RULING c95h, Q2); for `d = 2` the factor `dimLog 2 (1 + t′)` is
+Filled gap: on {t' < X_sigma(y)^2} only `greenConvolution_8_19_noScale`; Lemma 8.19
+(`greenConvolution_8_19`) as printed for t' >= X_sigma(y)^2: the factor is `(t′ ∧ (T − t′))^{−1/2}` in place of the printed `(T − t′)^{−1/2}` (they agree for
+`t′ ≥ T − t′`; `∫ t′^{−1}(t′ ∧ (T − t′))^{−1/2} dt′ ≤ 5 t^{−1/2}`). The right side has the
+argument `(T/α, x − y)` in place of the printed `(·, z − y)`: print slip (erratum L919-S2). For
+`d > 2` the exponent is `σ`; for `d = 2` the factor `dimLog 2 (1 + t′)` is
 `log^{1/2}(1 + t′)`, as printed. The potentials are almost surely continuous (as in Lemma 9.15). -/
 theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale)
@@ -756,24 +757,25 @@ theorem display_9_98 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
 /-! ## (9.100) from (9.99) -/
 
 /-- The book's `(S_{e_k,ji})_{E}` of (9.88): the averages of the entries of `S_k` over the ball
-`E = B_ρ(c)` (AKM.txt 23784-23790; `E_{t′} = B_{√(T−t′)}(x)` if `T − t′ ≤ t′`, `B_{√t′}(y)` else). -/
+`E = B_ρ(c)` (p. 383; `E_{t′} = B_{√(T−t′)}(x)` if `T − t′ ≤ t′`, `B_{√t′}(y)` else). -/
 def fluxAverage919 {Λ : ℝ} (S : CoefficientField d Λ → Fin d → Vec d → Mat d)
     (a : CoefficientField d Λ) (c : Vec d) (ρ : ℝ) : Fin d → Mat d :=
   fun k => Matrix.of fun i j => ⨍ w in ball c ρ, S a k w i j
 
-/-- **(9.100) from (9.99)** (AKM.txt 23992-24016), in the book's sense, with `T = t + s`: for
+/-- **(9.100) from (9.99)** (pp. 386–387), in the book's sense, with `T = t + s`: for
 `1 ≤ t′` and `t′ + 1 ≤ T`, the `f`-part of the first term of (9.87) (`f` of (9.88), centred at the
 averages over `E_{t′}`), `∫|f(t′, z, y)| |∇²_z Q(t′, z, y)| |∇_y P(T − t′, x, z)| dz`, is almost surely
 at most a random variable
 `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−1}(t′ ∧ (T − t′))^{−1/2}T^{−d/2}exp(−α|x − y|²/(4T)))`, given (9.99)
 in the form `h99`: the Gaussian-weighted `L²` tail of `f` on the balls `E_{t′,r}` is
-`O_σ(C₉₉ dimLog(1 + t′))`, with the weight of `Γ₂` (RULING c95e, Q4: "(9.99) proved with the Gamma_2
-weight of (8.60); printed proof verbatim"). "Using Lemmas 8.19 and A.4 again": (9.90)
-(`display_9_90_Q`), Lemma 8.19 with `p = 2` (`lintegral_gradGreen_le`, b25 / b26) and `Γ₂` at the
+`O_σ(C₉₉ dimLog(1 + t′))`, with the weight of `Γ₂` ((9.99) is proved with the Gamma_2
+weight of (8.60), as printed). "Using Lemmas 8.19 and A.4 again": (9.90)
+(`display_9_90_Q`), Lemma 8.19 with `p = 2` (`lintegral_gradGreen_le`) and `Γ₂` at the
 side of `E_{t′,r}` (`lemma819Gamma_two_le`). (9.99) itself is proved in `Lemma919Display99`
 (`h99_three`, `h99_two`, `h99_unit`). The right side has the argument `(T/α, x − y)` in place of the
-printed `(·, z − y)`: print slip (RULING L919-S2, F2).
-FILLED GAP: on {t' < X_sigma(y)^2} only (b26); Lemma 8.19 (b25) as printed for t' >= X_sigma(y)^2. -/
+printed `(·, z − y)`: print slip (erratum L919-S2).
+Filled gap: on {t' < X_sigma(y)^2} only `greenConvolution_8_19_noScale`; Lemma 8.19
+(`greenConvolution_8_19`) as printed for t' >= X_sigma(y)^2. -/
 theorem display_9_100 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {σ : ℝ}
     {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) (C99 : ℝ → ℝ) :

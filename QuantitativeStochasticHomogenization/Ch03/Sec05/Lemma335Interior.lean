@@ -49,7 +49,7 @@ private theorem norm_le_card_pow_mul_frob {m : ℕ}
         rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
         ring
 
-/-- **Step 35.6 of Lemma 3.35.** Filled gap (AKM lines 7878-7880): the printed "by Lemma 3.30"
+/-- **Step 35.6 of Lemma 3.35.** Filled gap (pp. 115–116): the printed "by Lemma 3.30"
 is applied to `v_r` for every order `m ⩽ k + 1` (the representatives agree on `E_r`, being
 continuous and a.e. equal), the operator norm is bounded by `d^m` times the Frobenius norm, and
 the Taylor polynomial of `v_r` at the boundary point `0` is `exists_boundaryTaylorPoly`; it is

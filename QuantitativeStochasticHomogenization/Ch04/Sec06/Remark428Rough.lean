@@ -10,8 +10,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitHarmonic
 Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28, the piece `t ∈ (0, 1)` of the heat-flow
 splitting of `∫ g φ_e`, `g = f_r(x − ·) − Φ_{x,r}`, in `d = 2`.
 
-Filled gap (E-4.28-f; lc-chk2 rulings qa-368 Q2 and qa-368d R1): the printed bound on
-t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (AKM 12118-12130, 8250). The piece
+Filled gap (E-4.28-f): the printed bound on
+t ∈ (0, r²) uses (4.2) at scale √t, valid only for √t ⩾ 1 (pp. 124, 189). The piece
 t < 1, ∫ g(φ − φ ∗ Φ(1)), is bounded on unit balls B₁(w):
 - the Gaussian Poincaré inequality at time 2 around (Φ(2) ∗ φ)(w), with Jensen and
   Φ(s) ∗ 1_{B₁(w)} ⩽ CΦ(2, · − w) for s ∈ (0, 1], gives ∫_{B₁(w)}(φ − Φ(s) ∗ φ)² ⩽
@@ -624,7 +624,7 @@ theorem measurable_gaussEnergy (φ : Corrector P e) :
     (hK.mul (measurable_euclideanSq.comp hG)).stronglyMeasurable
   exact (hm.integral_prod_right (ν := volume)).measurable
 
-/-- **Lemma A.4 over the centres** (filled gap E-4.28-f, rulings qa-368 Q2 and qa-368d R1): if
+/-- **Lemma A.4 over the centres** (filled gap E-4.28-f): if
 `(∫ Φ(2, y − w) |∇φ_e|²)^{1/2} ≤ O_s(c)` at every centre (`s ≥ 1`) and `g ∈ L²` has
 `∫ ‖g‖_{L²(B_1(w))} dw < ∞`, then there is `Z ≤ O_s(√C c (∫ ‖g‖_{L²(B_1(w))} dw + 1))` with,
 almost surely, `∫ ‖g‖_{L²(B_1(w))} (C ∫ Φ(2, y − w) |∇φ_e|²)^{1/2} dw ≤ Z`. The majorant is
@@ -848,7 +848,7 @@ def ballSobolevConst : ℝ≥0∞ := exists_lintegral_eLpNorm_ball_le.choose
 def roughKernelConst : ℝ :=
   (volume (ball (0 : Vec 2) 1)).toReal⁻¹ * Real.sqrt roughConst * (ballSobolevConst.toReal + 1)
 
-/-- **The small times `t ∈ (0, 1]`** (filled gap E-4.28-f, rulings qa-368 Q2 and qa-368d R1): for
+/-- **The small times `t ∈ (0, 1]`** (filled gap E-4.28-f): for
 `g = f_r(x − ·) − Φ_{x,r}`, `r ≥ 1`, and `(∫ Φ(2, y − w)|∇φ_e|²)^{1/2} ≤ O_s(c)` at every
 centre, there is `Z ≤ O_s(K c (‖f‖_{L¹} + Σⱼ‖∂ⱼf‖_{L¹} + 9))` (`K = roughKernelConst`, absolute)
 with, almost surely, for every `t ∈ (0, 1]`, `g (φ_e − Φ(t) ∗ φ_e)` integrable and

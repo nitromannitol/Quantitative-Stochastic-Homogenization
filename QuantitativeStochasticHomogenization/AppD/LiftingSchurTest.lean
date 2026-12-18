@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppD.LiftingTaylorKernel
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: a Schur test with power weights
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step 5 of the route.
+Part of a filled gap, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496).
 
 * **Schur's test** in `[0, ∞]` (`lintegral_schur_le`): if `∫ M(x, y) h(y)^{p'} dy ≤ A g(x)^{p'}` and
   `∫ M(x, y) g(x)^p dx ≤ B h(y)^p`, then `‖∫ M(·, y) a(y) dy‖_{L^p}^p ≤ A^{p/p'} B ‖a‖_{L^p}^p`

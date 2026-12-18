@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Bounds
 /-!
 # Appendix E: Lemma E.8, Step 1 — bounds on `u_δ` on the region of (E.28), uniformly in `δ`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, AKM.txt 30671-30672 ("by Lemma E.4 and Proposition
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 508 ("by Lemma E.4 and Proposition
 E.3 the norm of u_δ in the spaces indicated in (E.28) is uniformly bounded in δ"), for the
 `C^{0,β}_par` space of (E.28) on `((0, ∞) × ℝ^d) \ ((0, ε²) × B_ε)` (pole at `0`), intersected
 with `{|x| ⩽ R₀}` (`δ ⩽ 1/(R₀ + 3)`); the constant does not depend on `R₀` or `δ`.
@@ -70,7 +70,7 @@ theorem cyl_of_E3 {u : Vec d × ℝ → ℝ} {W : Set (Vec d × ℝ)} {B : ℝ�
   rw [ENNReal.le_div_iff_mul_le (Or.inl hrβ0) (Or.inl ENNReal.ofReal_ne_top), mul_comm]
   exact le_add_self.trans h
 
-/-- **The bounds on the region of (E.28), uniformly in `δ`** (AKM.txt 30671-30672). -/
+/-- **The bounds on the region of (E.28), uniformly in `δ`** (p. 508). -/
 theorem uDelta_region_bounds {Λ γ₃ CE : ℝ} (hγ₃ : 0 < γ₃)
     (hC : propositionE3_balls_inner d Λ γ₃ CE) {α C ε : ℝ} (hα : 0 < α) (hε : 0 < ε)
     (hε1 : ε ≤ 1) :

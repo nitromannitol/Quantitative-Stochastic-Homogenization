@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma98Kernel
 /-!
 # Lemma 9.9, Step 1: the bound (9.42) for the two-scale expansion
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 1 (AKM.txt 22484-22562), with the statement
-repair L99-ts (`t ≤ s`) and the printed order of the Hölder steps (ruling L99-Q, Q1).
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 1 (pp. 363–364), with the statement
+repair L99-ts (`t ≤ s`) and the printed order of the Hölder steps.
 
 * `step1Term`: the `k`-th term of `(a − ā)∇ₓH · ∇P̄(s, x − ·)` in the decomposition of the print
   (`Lemma99Of.step1_decomposition`), and `integrand_eq_sum_step1Term`;
@@ -110,7 +110,7 @@ theorem integrable_heatKernel_mul_abs_grad_l99 (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 
     (h2.congr (Eventually.of_forall fun z => by simp only [sq_abs])) hm.norm
 
 /-- The `k`-th term of `(a − ā)∇ₓH(t, z, y) · ∇P̄(s, x − z)` in the decomposition of Step 1
-(`Lemma99Of.step1_decomposition`, AKM.txt 22486-22510), with the centring constant `c` of `φ_{e_k}`:
+(`Lemma99Of.step1_decomposition`, pp. 363–364), with the centring constant `c` of `φ_{e_k}`:
 `∂_kP̄ (a(e_k + ∇φ_k) − āe_k)·∇P̄(s) − ā(∂_kP̄ ∇φ_k + φ̃_k ∇∂_kP̄)·∇P̄(s) + φ̃_k a∇∂_kP̄·∇P̄(s)`. -/
 def step1Term {Λ : ℝ} (a : CoefficientField d Λ) (ā : Mat d) (cd : CorrectorData a ā) (k : Fin d)
     (t s : ℝ) (x y : Vec d) (c : ℝ) (z : Vec d) : ℝ :=
@@ -128,7 +128,7 @@ theorem dot_neg_right_l99 (v w : Vec d) : dot v (-w) = -dot v w := by
   unfold dot
   simp [Finset.sum_neg_distrib]
 
-/-- **The `k`-th term of Step 1, integrated by parts and bounded** (AKM.txt 22494-22520). The flux
+/-- **The `k`-th term of Step 1, integrated by parts and bounded** (pp. 363–364). The flux
 term is integrated by parts with (6.6) (`flux_ibp`), the middle term with `corrector_ibp`
 (`ā` symmetric), and the last term is bounded directly; every term is then at most
 `d² Λ C_g C_2 t^{-1} s^{-1/2} F G_β(t, · − y) G_β(s, x − ·)` for any `F` above `|φ̃_k|` and the
@@ -610,13 +610,13 @@ theorem integrand_eq_sum_step1Term {Λ : ℝ} (a : CoefficientField d Λ) (ā : 
     ← Finset.sum_add_distrib]
   rfl
 
-/-- **Step 1 of the proof of Lemma 9.9** (AKM.txt 22484-22562, (9.42) with `∇ₓH`; L99-ts):
+/-- **Step 1 of the proof of Lemma 9.9** (pp. 363–364, (9.42) with `∇ₓH`; L99-ts):
 for `α ∈ (0, Λ⁻¹)` there is `C(d, Λ, α)` such that, for a corrector data `cd` with the bounds
 (3.85) and (6.8) at `y` above `X ≥ 1` and `X² ≤ t ≤ s`,
 `|∫ (a(z) − ā)∇ₓH(t, z, y) · ∇P̄(s, x − z) dz| ≤ C K t^{-θ/2-1/2} s^{-1/2} (t + s)^{-d/2}
 e^{-α|x−y|²/(4(t+s))}`, with `∇ₓH = greenTwoScaleExpansionGrad`. The steps, as printed: the
 decomposition (`step1_decomposition`), the integrations by parts (`step1Term_bound`), and the
-Gaussian integral of `f` in the printed order (`exists_step1_f_bound`, ruling L99-Q Q1), with the
+Gaussian integral of `f` in the printed order (`exists_step1_f_bound`), with the
 `t ≤ s` factor of (9.42) → (9.40) (`sqrt_gaussian_le_l99`). -/
 theorem exists_step1_bound (hd : 1 ≤ d) {Λ α : ℝ} (hΛ : 1 ≤ Λ) (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (ā : Mat d), ā.transpose = ā →

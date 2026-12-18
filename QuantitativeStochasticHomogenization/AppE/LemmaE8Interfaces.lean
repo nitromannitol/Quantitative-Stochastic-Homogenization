@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.Statements
 /-!
 # Appendix E: the library inputs of the limit `δ → 0` in the proof of Lemma E.8
 
-Library statements (no book statement), the compactness behind AKM.txt 30672-30676 of the proof
+Library statements (no book statement), the compactness behind p. 508 of the proof
 of Lemma E.8:
 
 "This implies that there is a u satisfying (E.28) such that u_δ converges uniformly to u away from
@@ -73,7 +73,7 @@ def weakL2Compactness_statement (d : ℕ) (Λ : ℝ) : Prop :=
           liminf (fun k => ∫⁻ z in U ×ˢ Icc t₀ t₁, ENNReal.ofReal (euclideanSq (Dw k z))) atTop
 
 /-- **Weak gradients pass to the limit under a local `L²` bound** (library lemma, behind the
-step "a.e. t → every t > 0" of the assembly of Lemma E.8, AKM.txt 30671-30676): if `f n` has weak
+step "a.e. t → every t > 0" of the assembly of Lemma E.8, p. 508): if `f n` has weak
 gradient `G n` on `ℝ^d`, `∫_{B_R} |G n|² ⩽ M R` for every `n` and every `R > 0`, and `f n → g`
 in `L¹(B_R)` for every `R > 0`, with `g` locally integrable, then `g` has a weak gradient `Dg` on
 `ℝ^d` with `∫_{B_R} |Dg|² ⩽ M R` for every `R > 0`. (`B_R` is the book's Euclidean ball `QSH.ball`.) -/

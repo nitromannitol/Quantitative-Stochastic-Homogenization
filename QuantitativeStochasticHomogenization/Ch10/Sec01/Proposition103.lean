@@ -20,7 +20,7 @@ form `-∇·g` with `g ∈ L²`, which holds for every `u* ∈ H⁻¹(U)` on a b
 `proposition_10_3` states the equivalence with this nonemptiness as part of the right-hand side;
 `proposition_10_3_of_nonempty` is the printed form, for `u*` in the range of `-∇·` on `L²(U)`.
 
-The proof is the printed one (24487-24488). By the direct method there is a `g` realizing the
+The proof is the printed one (p. 396). By the direct method there is a `g` realizing the
 infimum in (10.12) (`exists_representativeDefect_eq_sInf`): the integrand is the quadratic form
 `½ (a∇u - g)·s⁻¹(a∇u - g)`, uniformly convex in `g`, so a minimizing sequence is Cauchy in `L²(U)`;
 its limit is admissible (the constraint `-∇·g = u*` is closed) and realizes the infimum (the
@@ -337,7 +337,7 @@ theorem isNegDivergenceOn_midpoint {U : Set (Vec d)} {g₁ g₂ : Vec d → Vec 
     integral_const_mul, hd₁ φ Φ hφ, hd₂ φ Φ hφ]
   ring
 
-/-- **The direct method** (24487): "there exists a `g` realizing the infimum in (10.12)". If the
+/-- **The direct method** (p. 396): "there exists a `g` realizing the infimum in (10.12)". If the
 set of (10.12) is nonempty, a minimizing sequence is Cauchy in `L²(U)` by the uniform convexity of
 the functional (`representativeDefect_midpoint`); its limit `g` in the complete space `L²(U)` is
 admissible, since `g ↦ ∫_U ∇φ·g` is continuous, and realizes the infimum, since the functional is
@@ -478,7 +478,7 @@ theorem proposition_10_3 (U : Set (Vec d)) {u : Vec d → ℝ} {G : Vec d → Ve
     obtain ⟨hmem, -, hinf⟩ := a.proposition_10_3_attained U hu ustar hsol
     exact ⟨⟨0, hmem⟩, hinf⟩
   · rintro ⟨hne, hinf⟩ φ Φ hφ
-    -- the direct method: a `g` realizing the infimum in (10.12) (24487)
+    -- the direct method: a `g` realizing the infimum in (10.12) (p. 396)
     obtain ⟨g, hg, hdiv, hgmin⟩ := a.exists_representativeDefect_eq_sInf hu.2.1 ustar hne
     rw [hinf] at hgmin
     -- (10.10): the integrand is nonnegative and its integral is `0`, so it vanishes a.e.

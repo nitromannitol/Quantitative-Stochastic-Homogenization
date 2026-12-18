@@ -7,8 +7,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanSqNonneg
 # The mixed derivative `DDG = ∇_y ∇_x G` of the elliptic Green function (Theorem 8.16)
 
 Armstrong–Kuusi–Mourrat, Section 8.5: the elliptic Green function is `G = ∫_0^∞ P dt`, (8.49), and
-its derivatives are the time integrals of those of `P` (AKM.txt 20070, the pattern of (8.53),
-AKM.txt 20134-20181). Plan task M10 (part b).
+its derivatives are the time integrals of those of `P` (p. 324, the pattern of (8.53),
+pp. 325–326). Plan task M10 (part b).
 
 We set `DDG(x, y)_{ij} = ∫_0^∞ ∂_{y_j} ∂_{x_i} P(t, x, y) dt` and prove, at a pole `x`, the `DDG`
 clause of `theorem_8_16_statement` from space-time bounds on the annuli `B_M(x) \ B_δ(x)` around
@@ -311,7 +311,7 @@ theorem hasWeakGradient_timeIntegral (hd : 0 < d) {Φ : ℝ → Vec d → Vec d}
 /-! ## The mixed derivative of the Green function -/
 
 /-- `DDG(x, y)_{ij} = ∫_0^∞ ∂_{y_j} ∂_{x_i} P(t, x, y) dt`, the mixed derivative of `G`
-(AKM.txt 20070, the pattern of (8.53)). -/
+(p. 324, the pattern of (8.53)). -/
 def greenMixedOf (DDP : ℝ → Vec d → Vec d → Mat d) (x y : Vec d) : Mat d :=
   fun i j => ∫ t in Ioi (0 : ℝ), DDP t x y i j
 

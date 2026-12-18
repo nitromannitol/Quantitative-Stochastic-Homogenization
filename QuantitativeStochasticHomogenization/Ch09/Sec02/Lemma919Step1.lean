@@ -3,34 +3,34 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Measurability
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display99
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Estimates966970Of
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Transfer
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Lemma 9.19, Step 1 for `s ≥ 2`: (9.86)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23730-24037. "Combining (9.101),
-(9.91), (9.97), integrating over time and applying Lemma A.4, we obtain (9.86)" (24035-24037):
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, pp. 382–387. "Combining (9.101),
+(9.91), (9.97), integrating over time and applying Lemma A.4, we obtain (9.86)":
 `∫_t^{t+s−1} |∫ (∂ₜ − ∇·a∇)K(t′, z, y)P(t + s − t′, x, z) dz| dt′ ⩽
 O_σ(C dimLog(1 + t)t^{−1/2}(t + s)^{−d/2}exp(−α|x − y|²/(4(t + s))))`, with the absolute value
 inside the time integral as `display_9_85_of` uses it.
 
-* `abs_integral_le_9_87_fixed`: (9.87) at a fixed `t′` (Step 1, "for each t′ ∈ (t, t + s − 1)",
-  23743-23771), with `∇_zP(T − t′, x, ·) ∈ L²` as a hypothesis. The book uses this square
+* `abs_integral_le_9_87_fixed`: (9.87) at a fixed `t′` (Step 1, "for each t′ ∈ (t, t + s − 1)"), with `∇_zP(T − t′, x, ·) ∈ L²` as a hypothesis. The book uses this square
   integrability implicitly; it is discharged for `t′` in a measurable full-measure set `N` of times
   by `ae_ae_memLp_gradY` (Filled gap, measurability row). The printed (9.87) is unchanged.
 * `perTime_9_86`: for one `t′ ∈ N`, `|I(·, t′)| ⩽ O_σ(θ(t′))` by combining (9.101), (9.91) and
   (9.97) through (9.87); the three bounds are added at the exponent `max σ 1` (as in
   `display_9_101`) and lowered to the common `σ` of (9.82) (d > 2: the printed `O_{2+δ}` is not
-  supported, RULING c95h Q2; d = 2: the print's `O_σ`).
+  supported; d = 2: the print's `O_σ`).
   `θ(t′) = C dimLog(1 + t′)((t′)^{−1}(t′ ∧ (T − t′))^{−1/2} + 2(t′)^{−3/2})T^{−d/2}
   exp(−α|x − y|²/(4T))` keeps the factor
-  `dimLog(1 + t′)` (RULING c95-A4t).
-* `step1_9_86_of`: Lemma A.4 in time (`lemmaA4_time`, form (a′) of RULING c95-A4t) applied to
+  `dimLog(1 + t′)`.
+* `step1_9_86_of`: Lemma A.4 in time (`lemmaA4_time`) applied to
   `1_N(t′)|Ĩ(a, t′)|`, `Ĩ` of `exists_measurable_integrand_9_19`, and the time integral
   `integral_weight_9_86_le`, for flux correctors `S` with (6.5), (6.6) and (9.99).
 * `step1_9_86`: the same with `S` the flux correctors of Section 6.1 (`d ≥ 3`: `h99_three`;
   `d = 2`: `h99_two`; `Λ = 1`: `S = 0`, `h99_unit`).
 * `step1_9_86_transfer`: (9.86) for the correctors of `lemma_9_19_statement` (no continuity
-  hypothesis), by the representative transfer of `Lemma919Transfer` (FILL c95g) at each time.
+  hypothesis), by the representative transfer of `Lemma919Transfer` at each time.
 -/
 
 open MeasureTheory Set Filter
@@ -46,7 +46,7 @@ variable {d : ℕ}
 /-- **(9.87) at a fixed time `t′`**, almost surely, in the objects of `lemma_9_19_statement`
 (`T = t + s`), with `∇_zP(T − t′, x, ·) ∈ L²` as a hypothesis. The book uses it implicitly; it is
 discharged, for every `t′` of a measurable set of full measure, by `ae_ae_memLp_gradY`
-(`step1_9_86_of`). Filled gap (c95j, c95q), as `ae_abs_integral_le_9_87`. -/
+(`step1_9_86_of`). Filled gap, as `ae_abs_integral_le_9_87`. -/
 theorem abs_integral_le_9_87_fixed {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hE1 : propositionE1_statement d Λ) (P : Measure (CoefficientField d Λ))
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -86,12 +86,12 @@ theorem abs_integral_le_9_87_fixed {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (fun k => (φ k).potential a) (fun k => (φ k).grad a) (fun k y β hβ => hφ k y β hβ)
     (S a) cS hF.2.2 hF.1 hF.2.1 x y hm (fun k r hr => hh k r hr) ht' hr hgt
 
-/-- **The bound at one time `t′`** (AKM.txt 24035-24036, "combining (9.101), (9.91), (9.97)"): for
+/-- **The bound at one time `t′`** (p. 387, "combining (9.101), (9.91), (9.97)"): for
 `1 ≤ t′`, `t′ + 1 ≤ T` and `∇_zP(T − t′, x, ·) ∈ L²` almost surely, the space integral of
 `lemma_9_19_statement` is almost surely at most `X ⩽ O_σ(C θ(t′))`, `θ(t′) = weight986 d T t′ ·
-T^{−d/2}exp(−α|x − y|²/(4T))` (the factor `dimLog(1 + t′)` kept, RULING c95-A4t). The three bounds
+T^{−d/2}exp(−α|x − y|²/(4T))` (the factor `dimLog(1 + t′)` kept). The three bounds
 are added at the exponent `max σ 1` and lowered to the common `σ` of (9.82) (d > 2: the printed
-`O_{2+δ}` is not supported, RULING c95h Q2; d = 2: the print's `O_σ`). -/
+`O_{2+δ}` is not supported; d = 2: the print's `O_σ`). -/
 theorem perTime_9_86 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
@@ -222,8 +222,7 @@ theorem perTime_9_86 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19
             Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by rw [hwt, hE]; ring
 
 /-- **Step 1 of Lemma 9.19 for `s ≥ 2`, (9.86)**, for flux correctors `S` with (6.5), (6.6) and
-(9.99): "integrating over time and applying Lemma A.4" (AKM.txt 24035-24037) in the form (a′) of
-RULING c95-A4t. Lemma A.4 (`lemmaA4_time`) is applied to `1_N(t′)|Ĩ(a, t′)|`, with `Ĩ` the jointly
+(9.99): "integrating over time and applying Lemma A.4" (p. 387). Lemma A.4 in time (`lemmaA4_time`) is applied to `1_N(t′)|Ĩ(a, t′)|`, with `Ĩ` the jointly
 measurable version of the space integral (`exists_measurable_integrand_9_19`) and `N` a measurable
 full-measure set of times on which `∇_zP(T − t′, x, ·) ∈ L²` almost surely (`ae_ae_memLp_gradY`), so
 that (9.87) holds a.s. (`abs_integral_le_9_87_fixed`); almost surely `∫|I| = ∫1_N|Ĩ|`. Filled gap
@@ -347,8 +346,8 @@ theorem step1_9_86_of (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_1
     _ = cA4 σ * Cp * 42 * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ)) * T ^ (-(d : ℝ) / 2) *
           Real.exp (-α * euclideanSq (x - y) / (4 * T)) := by rw [hE]; ring
 
-/-- **Step 1 of Lemma 9.19 for `s ≥ 2`, (9.86)** (AKM.txt 23730-24037), with the flux correctors of
-Section 6.1: for `Λ > 1` the flux correctors `S_{e_k}` of `nonempty_fluxCorrector` ((9.99) by
+/-- **Step 1 of Lemma 9.19 for `s ≥ 2`, (9.86)** (pp. 382–387), with the flux correctors of
+Section 6.1: for `Λ > 1` the flux correctors `S_{e_k}` of `nonempty_fluxCorrector_printed` ((9.99) by
 `h99_three` for `d ≥ 3`, by `h99_two` for `d = 2`), for `Λ = 1` `S = 0` (`h99_unit`). The potentials
 of the correctors are almost surely continuous (as in Lemma 9.15; the transfer to the statement's
 correctors is `Lemma919Transfer`). -/
@@ -403,7 +402,7 @@ theorem step1_9_86 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
       obtain ⟨C, hC⟩ := step1_9_86_of h914 hb25 hb26 h427 hd hΛ hE1 hσ hα C99
       refine ⟨C, fun P G DxG DyG φ hG hφm hφc => ?_⟩
       have Sf : ∀ k, FluxCorrector (φ k) := fun k =>
-        (nonempty_fluxCorrector hd h hG.law (euclideanNorm_unitVector k) (φ k)).some
+        (nonempty_fluxCorrector_printed hd h hG.law (euclideanNorm_unitVector k) (φ k)).some
       exact hC P G DxG DyG φ (fun a k => (Sf k).potential a) hG hφm hφc
         (ae_fluxHyps_of_fluxCorrector hd h hG.law φ Sf) (hSm Sf) (h99 P hG.law φ Sf)
     · obtain ⟨C99, h99⟩ := h99_three (d := d) (show 3 ≤ d by omega) h hs0 hs2.le
@@ -416,7 +415,7 @@ theorem step1_9_86 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
 /-- **(9.86) for the correctors of `lemma_9_19_statement`** (`s ≥ 2`): no continuity hypothesis.
 `exists_continuous_transfer` gives correctors `ψ` with jointly measurable, almost surely continuous
 potentials; almost surely the space integrals for `φ` and `ψ` agree at every `t′ > 0`
-(`integrand_eq_of_ae_sub_const`, the representative transfer, FILL c95g), so the time integrals
+(`integrand_eq_of_ae_sub_const`, the representative transfer), so the time integrals
 of their absolute values agree, and `step1_9_86` for `ψ` applies. -/
 theorem step1_9_86_transfer (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)
     (hb26 : greenConvolution_8_19_noScale)

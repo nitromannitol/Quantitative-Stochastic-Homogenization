@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalCoefficientRepresent
 /-!
 # Lemma 9.3: the modified coefficient field and the measurability of `P_{x',r}`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3 (AKM.txt 21712-21725). For `x' ∈ ℝ^d` and `r ≥ 1` the
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3 (pp. 350–351). For `x' ∈ ℝ^d` and `r ≥ 1` the
 book defines the modified coefficient field `a_{x',r} := a 1_{x'+2r□₀} + Id 1_{ℝ^d \ (x'+2r□₀)}`
 and its parabolic Green function `P_{x',r}`, and says: "It is clear that `P_{x',r}(t, x, y)` is an
 `F(x' + 2r□₀)`-measurable random variable".
@@ -26,7 +26,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 open Classical in
 /-- **The modified coefficient field** `a_{x',r} = a 1_U + Id 1_{ℝ^d \ U}` of the proof of
-Lemma 9.3 (AKM.txt 21719-21721, with `U = x' + 2r□₀`), for a measurable set `U`. -/
+Lemma 9.3 (p. 351, with `U = x' + 2r□₀`), for a measurable set `U`. -/
 def modifiedField (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : MeasurableSet U)
     (a : CoefficientField d Λ) : CoefficientField d Λ where
   field := fun x => if x ∈ U then a.field x else 1
@@ -79,7 +79,7 @@ theorem testIntegral_modifiedField (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : Meas
     rw [modifiedField_apply_of_not_mem hΛ hU a hx]
 
 /-- **`a ↦ a_{x',r}` is `F(B)`-measurable** for every ball `B ⊇ U` (the book's "It is clear that
-`P_{x',r}(t, x, y)` is an `F(x' + 2r□₀)`-measurable random variable", AKM.txt 21723-21725, for
+`P_{x',r}(t, x, y)` is an `F(x' + 2r□₀)`-measurable random variable", p. 351, for
 the field itself). -/
 theorem measurable_modifiedField (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : MeasurableSet U)
     {z : Vec d} {T : ℝ} (hUB : U ⊆ ball z T) :
@@ -108,7 +108,7 @@ theorem measurable_modifiedField (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hU : Measur
   exact (measurable_setIntegral_mul_coefficient z T hg i j).add_const _
 
 /-- **`(a, y) ↦ F(a_{x',r}, t, x, y)` is `F(B) ⊗ Borel`-measurable** for every family `F` jointly
-measurable in `(a, t, x, y)` and every ball `B ⊇ U` (AKM.txt 21723-21725, for `P_{x',r}` and its
+measurable in `(a, t, x, y)` and every ball `B ⊇ U` (p. 351, for `P_{x',r}` and its
 `y`-gradient: `F = G` or `F = DyG`). -/
 theorem measurable_modifiedField_comp {β : Type*} [MeasurableSpace β] (hΛ : 1 ≤ Λ)
     {U : Set (Vec d)} (hU : MeasurableSet U) {z : Vec d} {T : ℝ} (hUB : U ⊆ ball z T)

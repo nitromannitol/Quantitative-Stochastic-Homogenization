@@ -18,7 +18,7 @@ By Fubini and the box-kernel fundamental theorem of calculus,
 `⟪mixedDeriv d f * invWeight, kernelCoeff b k⟫ = (-1) ^ d * ⟪b k, f⟫`, so `W f` is a centred
 Gaussian with variance `∑ k, ⟪b k, f⟫ ^ 2 = ∫ f ^ 2`.
 Adapted from EinsteinFull/WhiteNoise/Existence.lean in
-https://github.com/nitromannitol/einstein-relation-lean/tree/0a64c41cdfc48f9d12b619bd70dad470199ce9ba
+https://github.com/nitromannitol/einstein-relation-lean
 (Apache-2.0).
 -/
 

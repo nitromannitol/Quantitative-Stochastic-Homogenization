@@ -24,7 +24,7 @@ doubling measure on `ℝ^d × ℝ` with the metric `max(|x - y|_∞, |t - s|^{1/
 snowflaking of the time axis (`ParabolicTimeAxis`, `parabolicMeasure`); a stopping radius among the
 dyadic radii and the Vitali covering lemma give the level set estimate (`parabolicLevelSet_estimate`);
 the layer cake formula with the truncation `|g| ∧ m` and the absorption give the bound.
-The book does not prove this lemma (ruling RULING-8-2, item 7: any standard proof).
+The book does not prove this lemma ; any standard proof applies.
 -/
 
 open MeasureTheory Filter Topology Set

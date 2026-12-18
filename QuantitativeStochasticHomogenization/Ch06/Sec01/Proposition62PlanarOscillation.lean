@@ -14,7 +14,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGrowth
 
 Erratum to (6.15) of Proposition 6.2.  In two dimensions the normalized `L²(B_r)` norm of the flux
 corrector minus its Gaussian average at scale `r` is `O_s(C sqrt(log(1+r)))`.  The proof is the
-printed one (AKM 15612-15615): (6.9), (6.8) and Lemma 4.19 as in the proof of (4.6), run on each
+printed one (p. 250): (6.9), (6.8) and Lemma 4.19 as in the proof of (4.6), run on each
 entry `S_{e,jk}`; the integrability that Lemma 4.19 needs is the filled gap
 `FluxCorrector.ae_heatCalculusData` (`FluxCorrectorGrowth.lean`).
 -/
@@ -101,9 +101,9 @@ end PlanarStochastic
 
 /-! ## (6.15) by the printed route: Lemma 4.19 as in (4.6)
 
-AKM 15612-15615: "The second and third statements follow from (6.9), (6.8) and Lemma 4.19 in
+p. 250: "The second and third statements follow from (6.9), (6.8) and Lemma 4.19 in
 exactly the same way as (4.5) and (4.6) are proved from (4.2), (3.87) and Lemma 4.19." The proof of
-(4.6) (AKM 11173-11253, (4.131)-(4.135)) is `theorem_4_1_oscillation_ball`; here it is run for an
+(4.6) (pp. 174–175, (4.131)-(4.135)) is `theorem_4_1_oscillation_ball`; here it is run for an
 entry `S_{e,jk}` of the flux corrector, with (6.9) (`exists_fluxCorrector_gradient_gaussian_decay`)
 in place of (4.2) and (6.8) (through `exists_fluxCorrector_gradient_gaussian_square_energy_tail`)
 in place of (3.87).
@@ -586,7 +586,7 @@ theorem planarEntryOscillation_le_of_path {Kb : ℝ} (hKb : 0 < Kb)
           _ = _ := by rw [Real.sqrt_one]
     _ = _ := by ring
 
-/-- **(6.15) for one entry, by the printed route** (AKM 15612-15615 with 11173-11253): for
+/-- **(6.15) for one entry, by the printed route** (p. 250 with pp. 174–175): for
 `1 ≤ s₁ < 2` and `r ≥ 1`, if the entries of `S` carry the heat calculus data almost surely, then
 `‖S_{e,jk} - (S_{e,jk} ∗ Φ_r)(0)‖_{L̲²(B_r)} ≤ O_{s₁}(C log^{1/2}(1 + r))`. The steps are those of
 `theorem_4_1_oscillation_ball`: (4.131) with (4.133) (`exists_ballOscillation_le`), the first term
@@ -706,7 +706,7 @@ theorem planarOscillation_le_sum_entry (S : FluxCorrector φ) {r : ℝ} (a : Coe
   rw [setAverage_eq, smul_eq_mul]
   exact mul_nonneg (inv_nonneg.2 measureReal_nonneg) (integral_nonneg fun x => sq_nonneg _)
 
-/-- **Proposition 6.2, (6.15), by the printed route** (AKM 15612-15615): (6.9), (6.8) and
+/-- **Proposition 6.2, (6.15), by the printed route** (p. 250): (6.9), (6.8) and
 Lemma 4.19 as in the proof of (4.6), for each entry of the flux corrector, given the heat calculus
 data of its entries (`planarFluxCorrector_heatCalculusData_statement`). The norm is unsquared, as
 in the erratum (6.15) of `proposition_6_2_planar_oscillation`; the conclusion is that statement. -/
@@ -769,7 +769,7 @@ theorem proposition_6_2_planar_oscillation_of_heatCalculusData
 end PrintedRoute
 
 /-- **The heat calculus data of the planar flux corrector entries**: `FluxCorrector.ae_heatCalculusData`
-at `d = 2`. Filled gap: the print uses this integrability without comment (AKM 15612-15615, as for
+at `d = 2`. Filled gap: the print uses this integrability without comment (p. 250, as for
 the corrector in (4.6)). -/
 theorem planarFluxCorrector_heatCalculusData : planarFluxCorrector_heatCalculusData_statement :=
   fun _ hK _ hP _ he _ S => S.ae_heatCalculusData le_rfl hK hP he

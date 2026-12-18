@@ -7,20 +7,19 @@ import QuantitativeStochasticHomogenization.Ch02.Sec03.HomogenizedInverse
 # Corollary 8.21: the random assembly
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.6, proof of Corollary 8.21 (AKM.txt 21433–21445): "We can immediately pass from (8.70)
+Section 8.6, proof of Corollary 8.21 (p. 345): "We can immediately pass from (8.70)
 to (8.74) by integration in time" and "Alternatively, we can obtain (8.75) from (8.74) by repeating
 the argument of Step 2 in the proof of Theorem 8.20 above, using the (elliptic) `C^{1,1}`
-regularity estimate" (the print's "Step 2" is the gradient step, Step 3 at AKM.txt 21270).
+regularity estimate" (the print's "Step 2" is the gradient step, Step 3 on p. 343).
 
-ROUTE DEVIATION (erratum 8.21-small): the scale of the corollary is Theorem 8.20's field at
+Departure from the printed proof (erratum 8.21-small): the scale of the corollary is Theorem 8.20's field at
 `σ' = (σ + d)/2` raised to the power `q = σ'/σ`, and `δ = δ₂₀/2`, so that the rate of (8.70) at `σ'`
 is the rate `δ(d − σ)` of the statement and the small times `t ⩽ ρ²` are absorbed by (8.47)
-(`setIntegral_gaussianDecay_Ioc_le_of_rpow_le`); see `coord-check-q31g12` and DEVIATIONS.md.
+(`setIntegral_gaussianDecay_Ioc_le_of_rpow_le`); see DEVIATIONS.md.
 
 * `Corollary821GradientInputs`: the named input of the assembly, (8.75) almost surely above a random
-  field `Y_g ⩽ O_σ(C)`. It is the content of Step 3 in elliptic form, still to be discharged: the
-  small radii (`vectorRms_grad_sub_ellipticTwoScale_small_le`), the large radii (regime L, items
-  L1-L4 of the plan of q31g12d), the equation of `G(·, y)` (`greenGradient_equation_of_nashAronson`,
+  field `Y_g ⩽ O_σ(C)`. It is the content of Step 3 in elliptic form: the
+  small radii (`vectorRms_grad_sub_ellipticTwoScale_small_le`), the large radii, the equation of `G(·, y)` (`greenGradient_equation_of_nashAronson`,
   `d ⩾ 3`) and the minimal scales of Lemma 3.17, Remark 3.19, Proposition 6.2 and the `C^{1,1}`
   estimate (Theorem 3.8 with Remark 3.13) at every centre.
 * `corollary_8_21_of_gradientInputs`: `corollary_8_21_statement` from `theorem_8_20_statement` and
@@ -46,7 +45,7 @@ continuous in `y`) with, almost surely, for every weak gradient `DG(·, y)` of `
 `ℝ^d \ {y}`, every `x, y` with `|x − y| ⩾ Y_g(y)` and `r ∈ [Y_g(x), |x − y|/2]`:
 `‖DG(·, y) − ∇F(·, y)‖_{L̲²(B_r(x))} ⩽ C_g |x − y|^{−δ_g} |x − y|^{1−d}` (with `MemLp`), `∇F` the
 gradient of the two-scale expansion (`ellipticGreenTwoScaleExpansionGrad`). Its proof is Step 3 of
-the proof of Theorem 8.20 in elliptic form (AKM.txt 21270–21432); see the module docstring. -/
+the proof of Theorem 8.20 in elliptic form (pp. 343–345); see the module docstring. -/
 def Corollary821GradientInputs : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∀ σ : ℝ, 0 < σ → σ < d →
   ∃ δg C₀g : ℝ, 0 < δg ∧ 0 < C₀g ∧ ∀ CA : ℝ → ℝ, ∃ Cg : ℝ, 0 < Cg ∧
@@ -85,7 +84,7 @@ theorem mul_rpow_neg_mul_rpow_le {A B R m δ e : ℝ} (hAB : A ≤ B) (hB : 0 �
     mul_le_mul hAB h1 (Real.rpow_nonneg hR0.le _) hB
   exact mul_le_mul_of_nonneg_right h2 (Real.rpow_nonneg hR0.le _)
 
-/-- ROUTE DEVIATION (erratum 8.21-small): **Corollary 8.21 from Theorem 8.20 and the named input
+/-- Departure from the printed proof (erratum 8.21-small): **Corollary 8.21 from Theorem 8.20 and the named input
 (8.75)**. `δ = δ₂₀/2`; for `σ`, Theorem 8.20 at `σ' = (σ + d)/2` gives `Y₂₀ ⩾ 1`, `O_{σ'}(C₀)`, and
 the corollary's field is `Y = max(Y₂₀^q, Y_g)`, `q = σ'/σ` (`Y₂₀^q ⩽ O_σ(C₀^q)` by `OsBound.rpow`,
 the maximum by `osBound_max`). (8.70)-(8.71) and (8.76) hold above `Y ⩾ Y₂₀` with the rate

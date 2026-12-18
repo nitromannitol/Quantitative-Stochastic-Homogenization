@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.Statements
 # The domain `Ũ` of Lemma 7.15: the existence statement
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the domain `Ũ` (AKM.txt 18109–18113). Filled gap
-(AKM.txt 18109–18113): the print gives no construction of `Ũ`. This module assembles the
+proof of Lemma 7.15, the choice of the domain `Ũ` (p. 291). Filled gap
+(p. 291): the print gives no construction of `Ũ`. This module assembles the
 construction (route §2.4-2.5) and proves `lemma715Domain_exists_statement` (`Statements.lean`).
 
 * The push-in `G` of `PushIn.lean` (row U4), with the smooth level set `S`.
@@ -515,7 +515,7 @@ theorem exists_isUtildeDomain (hd : 1 ≤ d) {γ : ℝ≥0} {U : Set (Vec d)}
 end UtildeDomainMain
 
 /-- **The existence of `Ũ`** (`lemma715Domain_exists_statement`, the choice in the proof of the
-book's Lemma 7.15, AKM.txt 18109–18113). For `d ≥ 1`, `Ũ = {H < 0}` of `exists_isUtildeDomain`.
+book's Lemma 7.15, p. 291). For `d ≥ 1`, `Ũ = {H < 0}` of `exists_isUtildeDomain`.
 For `d = 0`, `Vec 0` is a point and `Ũ = U`. -/
 theorem lemma715Domain_exists : lemma715Domain_exists_statement := by
   intro d γ U _ hγ hU

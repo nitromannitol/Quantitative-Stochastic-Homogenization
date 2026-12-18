@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE7Early
 /-!
 # Lemma E.7, step 1: (E.22) for almost every `t`
 
-Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (AKM.txt 30484-30579).
+Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (pp. 505–506).
 
-* `E22_early`: (E.22) for almost every `t ∈ (0, cδ⁻²)`, integrating (E.23) (AKM.txt 30559-30565);
+* `E22_early`: (E.22) for almost every `t ∈ (0, cδ⁻²)`, integrating (E.23) (p. 506);
 * `late_int`, `late_step`: (E.22) for almost every `t ⩾ cδ⁻²` (erratum E7-1, see `late_step`);
 * `E22_ae`: (E.22) for almost every `t ∈ (0, t₂)`, every `t₂`.
 -/
@@ -22,7 +22,7 @@ open MaximumPrinciple
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **(E.22) for `t < (16C)⁻¹δ⁻²`** (AKM.txt 30559-30565): (E.23) integrated on `(0, t)`
+/-- **(E.22) for `t < (16C)⁻¹δ⁻²`** (p. 506): (E.23) integrated on `(0, t)`
 (`E23_zero`), with the initial term `∫ (u ψ)(0)² ≤ C M² δ^d` and the bound
 `spaceTime_early` of the right-hand side. -/
 theorem E22_early (hd : 0 < d) {α : ℝ} (hα : 0 < α) {C₁ Ke K₁ : ℝ} (hC₁ : 0 < C₁)
@@ -146,8 +146,8 @@ theorem sq_le_weighted {α δ R s : ℝ} (hα : 0 ≤ α) (hδ : 0 < δ) (hR : 0
   rw [mul_pow]
   exact mul_le_mul_of_nonneg_left (psiW_sq_ge hα (hdom x)) (sq_nonneg _)
 
-/-- ROUTE DEVIATION (erratum E7-1): **(E.22) for `t ⩾ s`, `s ∈ ((32C)⁻¹δ⁻², (16C)⁻¹δ⁻²)`**. The
-printed bound `∫ u(t)² ≤ C e^{-c'δ²t} δ^{-d}` from (E.25) (AKM.txt 30573-30579) does not give
+/-- Departure from the printed proof (erratum E7-1): **(E.22) for `t ⩾ s`, `s ∈ ((32C)⁻¹δ⁻², (16C)⁻¹δ⁻²)`**. The
+printed bound `∫ u(t)² ≤ C e^{-c'δ²t} δ^{-d}` from (E.25) (p. 506) does not give
 (E.22); instead `∫ u(s, ·)² (s + δ²)^{d/2} ≤ 2K₁M²` from (E.22) at `s` (`ψ(s)² ≥ (s + δ²)^d`), the
 decay `∫ u(τ, ·)² ≤ e^{-δ²(τ-s)/64} ∫ u(s, ·)²` (Poincaré and Lemma E.4 with `ψ ≡ 1`,
 `late_decay`), and (E.23) integrated on `(0, t] = (0, s] ∪ (s, t]`. -/
@@ -261,7 +261,7 @@ theorem late_step (hd : 0 < d) {α : ℝ} (hα : 0 < α) {C₁ Ke K₁ : ℝ} (h
   rw [hsplit] at hineq
   nlinarith
 
-/-- **(E.22) for almost every `t ∈ (0, t₂)`** (AKM.txt 30484-30579; for `t ⩾ cδ⁻²` the route of
+/-- **(E.22) for almost every `t ∈ (0, t₂)`** (pp. 505–506; for `t ⩾ cδ⁻²` the route of
 erratum E7-1, `late_step`): `C = C(α, d, Λ)` is chosen
 before `δ`, `u`, `M` and `t₂`. -/
 theorem E22_ae (hd : 0 < d) {α : ℝ} (hα : 0 < α) (hαΛ : Λ * α < 1) (hΛ : 1 ≤ Λ) :

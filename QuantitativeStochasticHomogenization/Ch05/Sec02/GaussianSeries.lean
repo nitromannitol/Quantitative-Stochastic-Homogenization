@@ -9,7 +9,7 @@ orthogonal family of isometries into `L²(gaussSeq ι; V)`, so `∑ k, ξ k • 
 and for every `w : V` the characteristic function of `⟪w, ∑ k, ξ k • v k⟫` is
 `r ↦ exp (-(1 / 2) * r ^ 2 * ∑ k, ⟪w, v k⟫ ^ 2)` (`integral_cexp_inner_tsum`).
 Adapted from EinsteinFull/WhiteNoise/GaussianSeries.lean in
-https://github.com/nitromannitol/einstein-relation-lean/tree/0a64c41cdfc48f9d12b619bd70dad470199ce9ba
+https://github.com/nitromannitol/einstein-relation-lean
 (Apache-2.0).
 -/
 

@@ -4,10 +4,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.QuenchedGreenGradient
 /-!
 # Lemma 9.10, Step 2: the mean term of the centring
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22760-22800.
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 367–368.
 
-Filled gap (L910 S2d) (check coord-check-L910-S2d, approved lc-coord2 10 Dec 11:22Z): the print
-centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`,
+Filled gap (L910-S2d): the print
+centres `f`, `f(r)` per point (p. 366) and drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`,
 which is not 0: under `ℤ^d`-stationarity the mean
 `m(y) = E[(ā − a(y))∇u(t, y)]` is only `ℤ^d`-periodic, so the total of the means
 `E ∫ h = ∫ m(y)·∇P̄(s, x − y) dy` is in general not zero; it is bounded here by periodization.
@@ -277,7 +277,7 @@ section Mean
 
 variable {A : Mat d} {Λ : ℝ}
 
-/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean
+/-- Filled gap (L910-S2d): the print centres `f`, `f(r)` per point (p. 366) and drops the mean
 `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; this bounds the mean.
 
 **The periodic mean against `∂_iP̄(2τ)`**: for a measurable, `ℤ^d`-periodic `F ∈ L¹(□)` and
@@ -499,7 +499,7 @@ theorem exists_tsum_coordinateDerivative_homogenizedHeatKernel_le {Λ : ℝ} (h�
         exact periodizedHeatKernel_le 0 hr0 z
     _ = _ := by rw [← ENNReal.ofReal_mul hκ'0, hr2]
 
-/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the mean
+/-- Filled gap (L910-S2d): the print centres `f`, `f(r)` per point (p. 366) and drops the mean
 `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; this bounds the total of
 the means `E∫h = ∫ m(y)·∇P̄(s, x − y) dy`, `m` periodic.
 

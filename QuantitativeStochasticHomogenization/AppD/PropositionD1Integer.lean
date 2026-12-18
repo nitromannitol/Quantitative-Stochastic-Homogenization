@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 # Appendix D: Proposition D.1 for `α ∈ ℕ`, the first inequality of (D.1)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proposition D.1, (D.1) (AKM.txt 29086-29100): for `p ∈ (1, ∞)` and `α ∈ ℕ`, `α ≥ 1`,
+Appendix D, Proposition D.1, (D.1) (p. 481): for `p ∈ (1, ∞)` and `α ∈ ℕ`, `α ≥ 1`,
 there is `C(α, p, d)` such that for every `u ∈ W^{-α,p}(ℝ^d)`,
 `‖u‖_{W^{-α,p}(ℝ^d)} ≤ C (∫_{ℝ^d} (∫_0^1 (t^{α/2} |(u ∗ Φ(t, ·))(x)|)² dt/t)^{p/2} dx)^{1/p}`
 (`propositionD1_integer_lower`). The class of `u` is that of Remark B.6, as in
@@ -15,13 +15,10 @@ there is `C(α, p, d)` such that for every `u ∈ W^{-α,p}(ℝ^d)`,
 of `W^{α,q}(ℝ^d)`, `∑_{0⩽|β|⩽α} ‖∂^β g‖_{L^q}` over multi-indices (`integerSobolevNormLp`).
 The second inequality of (D.1) (`propositionD1_integer_upper_statement`) is proved:
 `propositionD1_integer_upper` (AppD/PropositionD1IntegerUpper.lean), the printed Step 1 with filled
-gaps F1-F3 (Remark B.6 at order α on ℝ^d: `remark_B_6_integer_euclidean`; FILL ROUTE check lc-chk2
-d1u: SOUND).
+gaps (Remark B.6 at order α on ℝ^d: `remark_B_6_integer_euclidean`).
 
-**The proof** is the book's Step 2 (AKM.txt 29794-29915), with `q = p/(p-1)`,
-`ρ(t) = ⟨u, Φ(t) ∗ g⟩` for a test `g`, and `k = ⌊α/2⌋ + 1`, so that `k - 1 ≤ α/2 < k`. AKM.txt 29806
-prints "Let k ∈ N be such that k − 1 ⩽ 2α < k": the text file flattens the stacked fraction `α/2` to
-`2α`, exactly as the third line of (D.22), AKM.txt 29830, prints "u ∗  2t , ·" for `u ∗ Φ(t/2, ·)`.
+**The proof** is the book's Step 2 (pp. 492–494), with `q = p/(p-1)`,
+`ρ(t) = ⟨u, Φ(t) ∗ g⟩` for a test `g`, and `k = ⌊α/2⌋ + 1`, so that `k - 1 ≤ α/2 < k`.
 * (D.21)-(D.22): Taylor's formula of order `k` for `ρ` (`distribPairing_eq_taylor`), and, splitting
   at `t/2` as in the third line of (D.22),
   `ρ^{(j)}(t) = ∫ (u ∗ Φ(t/2, ·)) (Φ(t/2, ·) ∗ Δ^j g)` (`heatSmooth_distribHeatFlow`,
@@ -29,11 +26,11 @@ prints "Let k ∈ N be such that k − 1 ⩽ 2α < k": the text file flattens th
 * (D.23): Cauchy–Schwarz in `t` with the weights `t^α` and `t^{2k-α}` against `dt/t`, then Hölder's
   inequality in `x` (`lintegral_remainder_heatSquare_le`), and the side of `g` by (D.3) with `2k` derivatives
   (`propositionD2_integer`);
-* the terms `j < k` (AKM.txt 29866-29868): `|ρ^{(j)}(1)| ≤ ‖u ∗ Φ(1/2, ·)‖_{L^p} ‖Δ^j Φ(1/2, ·) ∗ g‖_{L^q}
+* the terms `j < k` (p. 493): `|ρ^{(j)}(1)| ≤ ‖u ∗ Φ(1/2, ·)‖_{L^p} ‖Δ^j Φ(1/2, ·) ∗ g‖_{L^q}
   ≤ C ‖g‖_{L^q} ‖u ∗ Φ(1/2, ·)‖_{L^p}`, the derivatives on `Φ(1/2, ·)`
   (`eLpNorm_heatSmooth_iterLaplacian_le`) and `‖g‖_{L^q} ≤ ‖g‖_{W^{α,q}}`;
 * (D.24): a time `τ = 3/8 ∈ (1/4, 1/2)` with `‖u ∗ Φ(τ, ·)‖_{L^p} ≤ C` times the square function
-  (`lintegral_heatFlow_tau_le`, a FILL) and the contraction
+  (`lintegral_heatFlow_tau_le`, a filled gap) and the contraction
   `‖u ∗ Φ(1/2, ·)‖ = ‖Φ(1/2 - τ) ∗ (u ∗ Φ(τ, ·))‖ ≤ ‖u ∗ Φ(τ, ·)‖` (`eLpNorm_heatFlow_half_le`).
 -/
 
@@ -73,8 +70,8 @@ def heatSquareFunctionDistrib (α : ℕ) (p : ℝ) (S : Finset (List (Fin d)))
   (∫⁻ x, (∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ α / t) *
       ENNReal.ofReal (distribHeatFlow S f t x ^ 2)) ^ (p / 2)) ^ (1 / p)
 
-/-- **Proposition D.1, the first inequality of (D.1)** (AKM.txt 29086-29100; proof, Step 2,
-AKM.txt 29794-29915), for `α ∈ ℕ`, `α ≥ 1`, and every `u ∈ W^{−α,p}(ℝ^d)` in the form of Remark B.6,
+/-- **Proposition D.1, the first inequality of (D.1)** (p. 481; proof, Step 2,
+pp. 492–494), for `α ∈ ℕ`, `α ≥ 1`, and every `u ∈ W^{−α,p}(ℝ^d)` in the form of Remark B.6,
 `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p(ℝ^d)`, for any finite `S`:
 `(1/C) ‖u‖_{W^{−α,p}(R^d)} ⩽ (∫_{R^d} (∫_0^1 (t^{α/2} |(u ∗ Φ(t, ·))(x)|)^2 dt/t)^{p/2} dx)^{1/p}`,
 with `C(α, p, d)`. -/
@@ -85,13 +82,13 @@ def propositionD1_integer_lower_statement (d : ℕ) : Prop :=
         negativeIntegerSobolevNormDistrib α p S f ≤
           ENNReal.ofReal C * heatSquareFunctionDistrib α p S f
 
-/-- **Proposition D.1, the second inequality of (D.1)** (AKM.txt 29086-29100; proof, Step 1,
-AKM.txt 29765-29793), for `α ∈ ℕ`, `α ≥ 1`, and every `u ∈ W^{−α,p}(ℝ^d)` in the form of Remark B.6,
+/-- **Proposition D.1, the second inequality of (D.1)** (p. 481; proof, Step 1,
+p. 492), for `α ∈ ℕ`, `α ≥ 1`, and every `u ∈ W^{−α,p}(ℝ^d)` in the form of Remark B.6,
 `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p(ℝ^d)`, for any finite `S`:
 `(∫_{R^d} (∫_0^1 (t^{α/2} |(u ∗ Φ(t, ·))(x)|)^2 dt/t)^{p/2} dx)^{1/p} ⩽ C ‖u‖_{W^{−α,p}(R^d)}`,
 with `C(α, p, d)`. Proved: `propositionD1_integer_upper` (AppD/PropositionD1IntegerUpper.lean),
-the printed Step 1 with filled gaps F1-F3 (Remark B.6 at order α on ℝ^d:
-`remark_B_6_integer_euclidean`; FILL ROUTE check lc-chk2 d1u: SOUND). -/
+the printed Step 1 with filled gaps (Remark B.6 at order α on ℝ^d:
+`remark_B_6_integer_euclidean`). -/
 def propositionD1_integer_upper_statement (d : ℕ) : Prop :=
   ∀ α : ℕ, 1 ≤ α → ∀ p : ℝ, 1 < p →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (S : Finset (List (Fin d))) (f : List (Fin d) → Vec d → ℝ),
@@ -306,7 +303,7 @@ theorem euclideanHeatKernel_le_eighth {a : ℝ} (ha : 1 / 16 ≤ a) (ha' : a ≤
   rw [div_le_iff₀ ha0]
   linarith
 
-/-- **The time `τ = 3/8`, pointwise** (FILL, see `lintegral_heatFlow_tau_le`): for a heat flow `U`
+/-- **The time `τ = 3/8`, pointwise** (filled gap, see `lintegral_heatFlow_tau_le`): for a heat flow `U`
 (`Φ(a) ∗ U(b) = U(a + b)`), `|U(3/8, x)| ≤ 4 · 2^{d/2} (Φ(1/8) ∗ V)(x)` with
 `V(y) = (∫_{1/4}^{5/16} |U(t, y)|² dt)^{1/2}`: `U(3/8)` is the average over `t ∈ (1/4, 5/16)` of
 `Φ(3/8 - t) ∗ U(t)`, then Cauchy–Schwarz in `t`. -/
@@ -399,8 +396,8 @@ theorem one_le_four_pow_mul_div {α : ℕ} (hα : 1 ≤ α) {t : ℝ} (ht : 1 / 
 /-- **The time `τ = 3/8 ∈ (1/4, 1/2)` of (D.24)**:
 `∫ |u ∗ Φ(τ, ·)|^p ≤ (4 · 2^{d/2})^p (4^{α-1})^{p/2} ∫ (∫_0^1 t^α |u ∗ Φ(t, ·)|² dt/t)^{p/2}`.
 
-FILL: the book says "we can find τ ∈ (1/4, 1/2) such that
-‖u ∗ Φ(τ, ·)‖_{L^p} ⩽ C ‖(∫_0^1 t^α |u ∗ Φ(t, ·)|² dt/t)^{1/2}‖_{L^p}" (AKM.txt 29884-29890). For
+Filled gap: the book says "we can find τ ∈ (1/4, 1/2) such that
+‖u ∗ Φ(τ, ·)‖_{L^p} ⩽ C ‖(∫_0^1 t^α |u ∗ Φ(t, ·)|² dt/t)^{1/2}‖_{L^p}" (p. 494). For
 `p ≤ 2` this follows from averaging in `t` and Jensen's inequality, but for `p > 2` averaging in `t`
 alone does not give it (a family of translates of a narrow bump has `‖U(t)‖_{L^p}` constant while
 `‖(∫ |U(t)|² dt)^{1/2}‖_{L^p}` is small). The step uses the heat semigroup: `u ∗ Φ(τ, ·)` is the
@@ -465,7 +462,7 @@ theorem lintegral_heatFlow_tau_le {α : ℕ} (hα : 1 ≤ α) {p : ℝ} (hp : 1 
 
 /-- **The contraction after (D.24)**, from `τ` to `1/2`: `‖u ∗ Φ(1/2, ·)‖_{L^p} =
 ‖Φ(1/2 - τ) ∗ (u ∗ Φ(τ, ·))‖_{L^p} ≤ ‖u ∗ Φ(τ, ·)‖_{L^p}`, `τ = 3/8` (the heat kernel contracts `L^p`
-norms, AKM.txt 29882-29886). -/
+norms, p. 494). -/
 theorem eLpNorm_heatFlow_half_le {p : ℝ} (hp : 1 < p) {U : ℝ → Vec d → ℝ}
     (hUL : ∀ t, 0 < t → MemLp (U t) (ENNReal.ofReal p) volume)
     (hsg : ∀ a b : ℝ, 0 < a → 0 < b → ∀ x, heatSmooth a (U b) x = U (a + b) x) :
@@ -642,8 +639,8 @@ theorem lintegral_remainder_heatSquare_le {p q : ℝ} (hpq : p.HolderConjugate q
 
 /-! ## Proposition D.1, first inequality of (D.1) -/
 
-/-- **Proposition D.1, the first inequality of (D.1)** (AKM.txt 29086-29100; proof, Step 2,
-AKM.txt 29794-29915). -/
+/-- **Proposition D.1, the first inequality of (D.1)** (p. 481; proof, Step 2,
+pp. 492–494). -/
 theorem propositionD1_integer_lower : propositionD1_integer_lower_statement d := by
   intro α hα p hp
   have hpq : p.HolderConjugate (p / (p - 1)) := Real.HolderConjugate.conjExponent hp
@@ -813,7 +810,7 @@ theorem propositionD1_integer_lower : propositionD1_integer_lower_statement d :=
       mul_nonneg (by positivity) (mul_nonneg (hLc j) hCτ0)),
     ENNReal.ofReal_add hC₁ hC₃, add_mul, hC₁_def]
 
-/-- The approved statement holds (check). -/
+/-- The statement holds. -/
 example : propositionD1_integer_lower_statement d := propositionD1_integer_lower
 
 end QSH

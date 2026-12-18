@@ -19,7 +19,7 @@ Section 6.3 ((6.25) on `U` and (6.47)), dimension by dimension. Each statement i
 
 * `lemma613RandomAt_of_section63StochasticInputAt`: from `lemma_6_13` with
   `Z_ε = C (c¹_ε X¹_ε + c²_ε X²_ε)`, the coefficients of `boundaryLayerBound`; the exponent `γ` of
-  Lemma 6.14 is the one of the proof (AKM 16402-16438): `γ = 1/p` if `α > 1/p`, and
+  Lemma 6.14 is the one of the proof (p. 262): `γ = 1/p` if `α > 1/p`, and
   `γ = α - σ` with `β = 1/2 + α - 1/p - 3σ` if `α ≤ 1/p`;
 * `theorem611RandomAt_of_section63StochasticInputAt`: from `theorem_6_11` with
   `X_ε = C (ε^α (1 + X_{ε,p}(U)) + Z_ε)` (`dirichletTwoScaleX`), `Z_ε` as above with
@@ -33,8 +33,8 @@ The `O_s` calculus is that of Appendix A (`osBound_max`, `OsBound.const_mul`,
 The rates are compared through the bound `ε^t |log ε|^c ≤ C(t, c)` on `(0, 1/2]` for `t > 0`.
 These helpers are shared with Section 7.3 (`Ch06/Sec03/RandomRateCalculus.lean`).
 
-Difference of form (lc-chk3, wcR4-form (b); DEVIATIONS, "Sections 6.3, 6.4, printed forms"): the
-print has nonnegative random variables ("a random variable Xε satisfying", AKM 16187); the input
+Difference of form (DEVIATIONS, "Sections 6.3, 6.4, printed forms"): the
+print has nonnegative random variables ("a random variable Xε satisfying", p. 259); the input
 gives real `X_ε`, `Y_ε`, used through their positive parts (`OsBound.max_zero`, `1 + X₊`).
 -/
 
@@ -232,22 +232,22 @@ private theorem one_div_toReal_lt_half_of_two_lt {p : ℝ≥0∞} (hp : 2 < p) :
 
 open RandomRateCalculus in
 /-- **The rate of Lemma 6.13**, (6.44): for `β ∈ (0, 1/2] ∩ (0, 1/2 + α - 1/p)` the exponent `γ`
-of Lemma 6.14 chosen as in the proof (AKM 16402-16438) makes the bound of the proof
+of Lemma 6.14 chosen as in the proof (p. 262) makes the bound of the proof
 `O(rate of (6.44))`; `t = 1/p` (`t = 0` for `p = ∞`):
 
-* `α > 1/p`: "we fix `σ = α - 1/p`" (16402), so `R(ε)^{1/p ∧ (α - σ)} = R(ε)^{1/p}`, `γ = 1/p`,
-  and the bound is `R(ε)^{1/2}(ε^α R(ε)^{-1/p} X¹_ε + ε/R(ε) X¹_ε + X²_ε)` (16404-16407);
-* `α ≤ 1/p`: `σ` with `β = 1/2 + α - 1/p - 3σ` (16426-16432) and `γ = α - σ` (16410-16414), taken
+* `α > 1/p`: "we fix `σ = α - 1/p`", so `R(ε)^{1/p ∧ (α - σ)} = R(ε)^{1/p}`, `γ = 1/p`,
+  and the bound is `R(ε)^{1/2}(ε^α R(ε)^{-1/p} X¹_ε + ε/R(ε) X¹_ε + X²_ε)`;
+* `α ≤ 1/p`: `σ` with `β = 1/2 + α - 1/p - 3σ` and `γ = α - σ`, taken
   `≥ 0` as the deterministic form requires: for `α - σ ≤ 0` (6.49) holds with the exponent `0`
   (`R(ε) ≤ 1`), which only improves the bound.
 
-Difference of form (lc-chk3, wcR4-form (a); DEVIATIONS, "Lemma 6.13, Theorems 6.11, 6.15 ...,
+Difference of form (DEVIATIONS, "Lemma 6.13, Theorems 6.11, 6.15 ...,
 printed forms"): the print takes (6.49) "‖∇u‖_{L^p(V_ε)} ⩽ C R(ε)^{1/p ∧ (α−σ)} ‖∇u‖_{W^{α,p}}"
-(AKM 16397) by Lemma 6.14, whose exponent must be positive; here `γ = max 0 (α − σ)`, with the
+(p. 261) by Lemma 6.14, whose exponent must be positive; here `γ = max 0 (α − σ)`, with the
 trivial bound at `γ = 0`.
 
 The factors `|log ε|^{1/2}` of `R(ε)` and of `X¹_ε` in `d = 2` are absorbed by `ε^{σ}` in the
-second case and by `ε^{α - 1/p}` in the first (16426-16438). -/
+second case and by `ε^{α - 1/p}` in the first. -/
 private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2 < p) (hα : 0 < α)
     (hβ2 : β ≤ 1 / 2) (hβ : β < 1 / 2 + α - 1 / p.toReal) :
     ∃ γ : ℝ, 0 ≤ γ ∧ γ ≤ 1 / p.toReal ∧ γ < α ∧ ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
@@ -284,7 +284,7 @@ private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2
       boundaryLayerWidth_rpow h0]
     ring
   by_cases hA : t < α
-  · -- `α > 1/p`: `γ = 1/p` (16402)
+  · -- `α > 1/p`: `γ = 1/p`
     refine ⟨t, ht0, le_rfl, hA, ?_⟩
     by_cases hd : d = 2
     · have hlam : layerLogExponent d = 1 := by simp [layerLogExponent, hd]
@@ -319,7 +319,7 @@ private theorem exists_boundaryLayer_rate {p : ℝ≥0∞} {α β : ℝ} (hp : 2
       have := h₁ ε h0 h1
       have := h₂ ε h0 h1
       nlinarith
-  · -- `α ≤ 1/p`: `β = 1/2 + α - 1/p - 3σ`, `γ = α - σ` (16410-16432), taken `≥ 0`
+  · -- `α ≤ 1/p`: `β = 1/2 + α - 1/p - 3σ`, `γ = α - σ`, taken `≥ 0`
     set σ : ℝ := ((1 / 2 : ℝ) + α - t - β) / 3 with hσ
     have hσ0 : 0 < σ := by rw [hσ]; linarith
     set γ : ℝ := max 0 (α - σ) with hγ
@@ -476,7 +476,7 @@ theorem lemma613RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d)
 open RandomRateCalculus in
 /-- **Theorem 6.11**, the printed form (6.37)-(6.39), at fixed `d ≥ 2`, `Λ ≥ 1`, from the
 deterministic form and the stochastic input: `X_ε = C (ε^α (1 + X_{ε,p}(U)) + Z_ε)`
-(`dirichletTwoScaleX`, AKM 16185-16200), with `Z_ε` the variable of Lemma 6.13 at
+(`dirichletTwoScaleX`, p. 259), with `Z_ε` the variable of Lemma 6.13 at
 `β = α ∧ 1/2` and (6.25) on `U` for `X_{ε,p}(U)`: the `β` of Step 1 taken as `α ∧ 1/2` (the
 print leaves it implicit). -/
 theorem theorem611RandomAt_of_section63StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)

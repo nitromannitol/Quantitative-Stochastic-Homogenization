@@ -5,14 +5,13 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Instantiation
 /-!
 # Theorem 8.20, (8.71), Step 3: all radii `r ∈ [Y(x), √t/2]`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21266-21432), for one realization.
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (pp. 343–345), for one realization.
 
-ROUTE DEVIATION (erratum 8.20-large): the print proves (8.71) at `r ⩽ t^{1/2-δ(d-σ)/2}` only
-(AKM 21418-21421: "under the additional restriction r ⩽ t^{1/2−δ(d−σ)/2}"). For the radii up to
-`√t/2` that the statement asks, the print says (AKM 21428-21432) "the desired estimate follows from
+Departure from the printed proof (erratum 8.20-large): the print proves (8.71) at `r ⩽ t^{1/2-δ(d-σ)/2}` only
+(p. 345: "under the additional restriction r ⩽ t^{1/2−δ(d−σ)/2}"). For the radii up to
+`√t/2` that the statement asks, the print says (p. 345) "the desired estimate follows from
 the Caccioppoli inequality, (8.70) and Lemma 8.24"; these tools give no estimate at a fixed time
-slice for those radii. Replacement (ruling lc-coord 2026-12-10T12:44Z,
-route of coord-check-q31g10c '## RE-CHECK'): the scale of (8.71) charges the distance sub-linearly,
+slice for those radii. Replacement: the scale of (8.71) charges the distance sub-linearly,
 `E(x) = sup_z (2d (8d X₀(z))^q - |x - z|)` with `q = 1/(1 - θ₃)` (`theorem820EnvelopeScale`), so
 that `E(x) ⩽ √t/2` gives `X(x') ⩽ r₀ = ½ t^{(1-θ₃)/2}` for the corrector scale
 `X = latticeSupScale X₀` at every `x'` with `|x' - x| ⩽ d√t`
@@ -23,9 +22,9 @@ the Gaussian shift (`gaussian_shift_le`, `α(1 + η)² ⩽ α₀`). `E` is `O_σ
 `θ₃ < (d - σ)/(2d)` (`osBound_theorem820EnvelopeScale`, Remark 8.14 for `(8d X₀)^q`;
 `envelope_exponent_lt`). No statement change: the scale of Theorem 8.20 is existential.
 
-ROUTE DEVIATION (erratum 8.20-E1): the print takes `r = ½ √t^{1-θ}` "with θ as in Step 1"
-(AKM 21360-21364); the term `r^{-1} t^{-δ(d-σ)}` then decays only if `δ(d-σ) > θ/2`, which fails for
-`d - σ ⩽ 2`. Replacement (ruling lc-coord 2026-12-10T12:44Z, coord-check-8.20-E1): Step 3 uses its
+Departure from the printed proof (erratum 8.20-E1): the print takes `r = ½ √t^{1-θ}` "with θ as in Step 1"
+(p. 344); the term `r^{-1} t^{-δ(d-σ)}` then decays only if `δ(d-σ) > θ/2`, which fails for
+`d - σ ⩽ 2`. Replacement: Step 3 uses its
 own exponent `θ₃ = min(θ, δ'(d-σ), (d-σ)/(4d))` (`theorem820RadiusExponent`), the scale power
 `q = 1/(1 - θ₃)` and the rates `κ ⩽ θ₃/2` (`theorem820StepThreeRate`).
 
@@ -40,8 +39,7 @@ own exponent `θ₃ = min(θ, δ'(d-σ), (d-σ)/(4d))` (`theorem820RadiusExponen
 * `theorem820RadiusExponent`, `theorem820StepThreeRate`,
   `theorem820GradientAbove_of_envelope_uniform`: the exponents fixed, the bounds of `P̄_{ā}` (the
   law-free lemmas applied to `ā`) and the corrector bounds discharged (`Theorem820ScaleAt`),
-  and `Theorem820GradientAbove` for the scale `max(E, √2 Y₀)`. Filled gap (lead-approved, ra194
-  Note 2): (8.70) is used on `Q_r(t, x)` at times below `t`, which needs `√(t/2) ⩾ Y₀(y)`; the
+  and `Theorem820GradientAbove` for the scale `max(E, √2 Y₀)`. Filled gap: (8.70) is used on `Q_r(t, x)` at times below `t`, which needs `√(t/2) ⩾ Y₀(y)`; the
   factor `√2` in the scale gives it from `√t ⩾ Y(y)`.
 * Filled gap: the print writes `C(α, σ, d, Λ)` without saying where the constant is chosen; in the
   three `_uniform` lemmas it depends only on the numbers and is chosen before the law, the Green
@@ -82,7 +80,7 @@ theorem latticeSupScale_le_envelopeScale (hd : 1 ≤ d) {X₀ : LatticeIndex d �
     mul_le_mul_of_nonneg_left h1 (by positivity)
   linarith
 
-/-- **The envelope bound** (erratum 8.20-large, coord-check-q31g10c '## RE-CHECK'): for `t ⩾ 1`,
+/-- **The envelope bound** (erratum 8.20-large): for `t ⩾ 1`,
 `E(x) ⩽ √t/2`, `q(1 - θ₃) ⩾ 1` and `|x' - x| ⩽ d√t`, the corrector scale satisfies
 `X(x') ⩽ ½ t^{(1-θ₃)/2}`. For every `z`: `(8d X₀(z))^q ⩽ |x' - z| + √t`, so
 `8d X₀(z) ⩽ (|x' - z| + √t)^{1-θ₃} ⩽ 1 + |x' - z| + t^{(1-θ₃)/2}`. -/
@@ -357,7 +355,7 @@ theorem vectorRms_ball_le_of_centres (hd : 1 ≤ d) {x : Vec d} {ρ r m : ℝ} (
 
 /-- **The exponent condition of the `O_σ` check**: for `0 ⩽ θ₃ < (d - σ)/(2d)`, the power
 `q = 1/(1 - θ₃)` has `q (σ + d)/2 < d`, so the lattice field `X₀ ⩽ O_{q(σ+d)/2}` exists at an
-exponent below `d` (coord-check-8.20-E1). -/
+exponent below `d`. -/
 theorem envelope_exponent_lt {σ θ : ℝ} (hσ : 0 < σ) (hσd : σ < d)
     (hθ : θ < ((d : ℝ) - σ) / (2 * d)) : 1 / (1 - θ) * ((σ + d) / 2) < d := by
   have hd0 : (0 : ℝ) < d := hσ.trans hσd
@@ -367,7 +365,7 @@ theorem envelope_exponent_lt {σ θ : ℝ} (hσ : 0 < σ) (hσd : σ < d)
   rw [div_mul_eq_mul_div, one_mul, div_lt_iff₀ hpos]
   nlinarith
 
-/-- **`E = O_σ(C)`** (erratum 8.20-large, the `O_σ` check of coord-check-q31g10c): for
+/-- **`E = O_σ(C)`** (erratum 8.20-large): for
 `0 < σ < d`, `C₀ > 0` and `q ⩾ 1` there is `C` such that, for every probability measure and every
 lattice family `X₀ ⩾ 0` with `X₀(z) ⩽ O_{q(σ+d)/2}(C₀)`, the supremum of `E` is finite almost surely
 and `E(x) ⩽ O_σ(C)` at every `x`: `(8d X₀)^q ⩽ O_{(σ+d)/2}((8dC₀)^q)` (homogeneity and the power
@@ -403,7 +401,7 @@ private theorem le_rpow_of_threshold_lg {c a t : ℝ} (hc : 0 < c) (ha : 0 < a)
   calc c = (c ^ a⁻¹) ^ a := (Real.rpow_inv_rpow hc.le ha.ne').symm
     _ ≤ t ^ a := Real.rpow_le_rpow (Real.rpow_nonneg hc.le _) ht ha.le
 
-/-- **(8.71) at a centre where `X ⩽ r₀` is known** (AKM 21266-21420; erratum 8.20-large): the
+/-- **(8.71) at a centre where `X ⩽ r₀` is known** (pp. 343–345; erratum 8.20-large): the
 proof of `green_gradient_small_radius_rate` with the hypothesis `X(x) ⩽ ½ t^{(1-θ)/2}` in place of
 `r ⩾ X(x)^p`, for `r ∈ [X(x), t^{1/2-κ₀}]`. At the centres of the covering the envelope bound
 (`latticeSupScale_le_of_envelopeScale_le`) gives `X(x_j) ⩽ r₀`. Here `θ` is Step 3's radius exponent
@@ -599,7 +597,7 @@ theorem green_gradient_centre_rate_uniform {Λ : ℝ} {CA CGf : ℝ → ℝ}
           linarith
 
 /-- **(8.71) at a centre where `X ⩽ r₀` is known, for one realization**: the corollary of
-`green_gradient_centre_rate_uniform` (AKM 21266-21420; erratum 8.20-large). -/
+`green_gradient_centre_rate_uniform` (pp. 343–345; erratum 8.20-large). -/
 theorem green_gradient_centre_rate {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ}
     {Pg : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ} {Y : Vec d → CoefficientField d Λ → ℝ}
@@ -661,7 +659,7 @@ theorem green_gradient_centre_rate {Λ : ℝ} {Pr : Measure (CoefficientField d 
 
 /-! ## (8.71) for all radii -/
 
-/-- **(8.71) for all `r ∈ [E(x), √t/2]`** (AKM 21266-21432; ROUTE DEVIATION, erratum 8.20-large,
+/-- **(8.71) for all `r ∈ [E(x), √t/2]`** (pp. 343–345; departure from the printed proof, erratum 8.20-large,
 with Step 3's radius exponent `θ` of erratum 8.20-E1): for one realization with the corrector scale
 `X = latticeSupScale X₀` (`X₀ ⩾ 1`) and the envelope scale `E` of power `q`, `q(1 - θ) ⩾ 1`, and the
 hypotheses of `green_gradient_centre_rate` at the Gaussian exponent `α₀ ⩾ α(1 + η)²`, there is `C`,
@@ -823,7 +821,7 @@ theorem green_gradient_envelope_rate_uniform {Λ : ℝ} {CA CGf : ℝ → ℝ}
     rw [hMC]
 
 /-- **(8.71) for all `r ∈ [E(x), √t/2]`, for one realization**: the corollary of
-`green_gradient_envelope_rate_uniform` (AKM 21266-21432; ROUTE DEVIATION, errata 8.20-large and
+`green_gradient_envelope_rate_uniform` (pp. 343–345; departure from the printed proof, errata 8.20-large and
 8.20-E1). -/
 theorem green_gradient_envelope_rate {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ}
@@ -900,14 +898,14 @@ def theorem820RadiusExponent (d : ℕ) (θ δ' σ : ℝ) : ℝ :=
 def theorem820EnvelopePower (d : ℕ) (θ δ' σ : ℝ) : ℝ :=
   1 / (1 - theorem820RadiusExponent d θ δ' σ)
 
-/-- **The rate of Step 3** ("after shrinking δ", AKM 21364, 21418; erratum 8.20-E1):
+/-- **The rate of Step 3** ("after shrinking δ", pp. 344–345; erratum 8.20-E1):
 `κ = min(θ₃/2, δ'(d - σ)/2, γ(1 - θ₃)/2)`, also the covering exponent `κ₀ = κ ⩽ θ₃/2`. -/
 def theorem820StepThreeRate (d : ℕ) (θ δ' σ γ : ℝ) : ℝ :=
   min (min (theorem820RadiusExponent d θ δ' σ / 2) (δ' * ((d : ℝ) - σ) / 2))
     (γ * (1 - theorem820RadiusExponent d θ δ' σ) / 2)
 
-/-- **(8.71) above the scale `max(E, √2 Y₀)`, with the constant before the law** (AKM 21266-21432;
-ROUTE DEVIATION, errata 8.20-large and 8.20-E1). With the lattice family `Yl` of
+/-- **(8.71) above the scale `max(E, √2 Y₀)`, with the constant before the law** (pp. 343–345;
+Departure from the printed proof, errata 8.20-large and 8.20-E1). With the lattice family `Yl` of
 `Theorem820ScaleAt` (corrector exponent `θc`, `X = latticeSupScale (Yl a)`), (8.70) above `Y₀`
 with exponent `δ'` (`h870`), Step 1's exponent `θ > 0`, the exponents fixed as
 `θ₃ = theorem820RadiusExponent`, `q = 1/(1 - θ₃)`, `κ = κ₀ = theorem820StepThreeRate` and
@@ -916,7 +914,7 @@ with exponent `δ'` (`h870`), Step 1's exponent `θ > 0`, the exponents fixed as
 (`exists_homogenizedHeatKernel_taylor_le`, `exists_gradient_homogenizedHeatKernel_le_gaussianDecay`,
 `exists_hessianNorm_homogenizedHeatKernel_le_gaussianDecay`) applied to `ā`. Named hypotheses: the
 `C^{1,1}` estimate (`CaloricC11At`), the corrector gradients (`hDφ`), (8.70).
-Filled gap (lead-approved, ra194 Note 2): the factor `√2` in the scale gives `√(t/2) ⩾ Y₀(y)`,
+Filled gap: the factor `√2` in the scale gives `√(t/2) ⩾ Y₀(y)`,
 which (8.70) on `Q_r(t, x)` at times below `t` needs. Filled gap: the print writes
 `C(α, σ, d, Λ)` without saying where the constant is chosen; here `c` depends only on the numbers
 (`d, Λ`, the Gaussian exponents, the constants of Lemmas 8.1, 8.2, of the `C^{1,1}` estimate, of
@@ -1055,7 +1053,7 @@ theorem theorem820GradientAbove_of_envelope_uniform {Λ : ℝ} {CA CG : ℝ → 
           (mul_le_mul_of_nonneg_left hpow hC) (Real.rpow_nonneg ht.le _)) hG0
 
 /-- **(8.71) above the scale `max(E, √2 Y₀)`, for one realization**: the corollary of
-`theorem820GradientAbove_of_envelope_uniform` (AKM 21266-21432; ROUTE DEVIATION, errata
+`theorem820GradientAbove_of_envelope_uniform` (pp. 343–345; departure from the printed proof, errata
 8.20-large and 8.20-E1). -/
 theorem theorem820GradientAbove_of_envelope {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     (S : HomogenizationData Pr) {a : CoefficientField d Λ}

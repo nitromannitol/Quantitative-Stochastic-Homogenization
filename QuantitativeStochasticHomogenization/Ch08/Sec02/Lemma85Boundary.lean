@@ -5,12 +5,12 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.DirichletZero
 # Section 8.2: the expansion agrees with `u` near the parabolic boundary
 
 Armstrong–Kuusi–Mourrat, Section 8.2, the first sentence of the proof of Lemma 8.5
-(AKM 19327): `u^ε - w^ε ∈ H¹_par,⊔(I × U)`. For the part `u - w^ε` the print gives no
-argument. The expansion (8.14) (AKM 19091-19095) is `w^ε = u + ε η ∑_k ∂_{x_k}u φ̃^ε_{e_k}`,
-and the cutoff (8.15) (AKM 19099-19106) has `η ≡ 0` in `(I × U) \ (I_r × U_r)` (AKM 19103):
+(p. 312): `u^ε - w^ε ∈ H¹_par,⊔(I × U)`. For the part `u - w^ε` the print gives no
+argument. The expansion (8.14) (p. 308) is `w^ε = u + ε η ∑_k ∂_{x_k}u φ̃^ε_{e_k}`,
+and the cutoff (8.15) (p. 308) has `η ≡ 0` in `(I × U) \ (I_r × U_r)` (p. 308):
 `w^ε = u` at the points of `U × I` within `r` of `∂U` or with `t ≤ t₀ + r²`.
 
-Filled gap (AKM 19327, with (8.15) at AKM 19103), with the compact set
+Filled gap (p. 312, with (8.15) on p. 308), with the compact set
 `K = {x : dist(x, Uᶜ) ≥ r} ⊆ U`:
 
 1. `w = u` almost everywhere on `(U \ K) × I` and on `U × (t₀, min (t₀ + r²) t₁)`;
@@ -38,7 +38,7 @@ variable {d : ℕ}
 gradient of `f` in `U`, `V ⊆ U` is open and `f = 0` almost everywhere on `V`, then `g = 0`
 almost everywhere on `V`. For a test function `ψ` supported in `V`, `∫_U f ∂_iψ = 0`, so
 `∫ ψ g_i = 0`, and `IsOpen.ae_eq_zero_of_integral_contDiff_smul_eq_zero` applies. Part of the
-filled gap at AKM 19327. -/
+filled gap on p. 312. -/
 theorem ae_eq_zero_of_hasWeakGradient_of_ae_eq_zero {U V : Set (Vec d)} (hV : IsOpen V)
     (hVU : V ⊆ U) {f : Vec d → ℝ} {g : Vec d → Vec d} (hfg : HasWeakGradient U f g)
     (hf0 : ∀ᵐ x ∂(volume.restrict V), f x = 0) :
@@ -108,11 +108,11 @@ theorem ae_eq_zero_of_ae_ae_slice {V : Set (Vec d)} {I : Set ℝ} {h : Vec d × 
 
 /-! ## The membership `u - w^ε ∈ H¹_par,⊔(I × U)` -/
 
-/-- **The expansion agrees with `u` near the parabolic boundary** (AKM 19327, the part
-`u - w^ε` of `u^ε - w^ε ∈ H¹_par,⊔(I × U)`; the expansion (8.14) at AKM 19091-19095, the
-cutoff (8.15) at AKM 19099-19106). Filled gap: the print asserts the membership. With
+/-- **The expansion agrees with `u` near the parabolic boundary** (p. 312, the part
+`u - w^ε` of `u^ε - w^ε ∈ H¹_par,⊔(I × U)`; the expansion (8.14) on p. 308, the
+cutoff (8.15) on p. 308). Filled gap: the print asserts the membership. With
 `K = {x : dist(x, Uᶜ) ≥ r}`, a compact subset of `U`, the cutoff vanishes on `(U \ K) × I`
-and for `t ≤ t₀ + r²` (AKM 19103), where `w = u` almost everywhere (item 1); the weak
+and for `t ≤ t₀ + r²` (p. 308), where `w = u` almost everywhere (item 1); the weak
 gradients agree almost everywhere on `(U \ K) × I` (item 2, by
 `ae_eq_zero_of_hasWeakGradient_of_ae_eq_zero` on the slices and `ae_eq_zero_of_ae_ae_slice`);
 then `isParabolicDirichletZero_sub_of_ae_eq_zero_off_compact` (item 3). -/
@@ -135,7 +135,7 @@ theorem expansion_parabolicDirichletZero : expansion_parabolicDirichletZero_stat
     have hx' := (hmemK x).1 hx
     linarith
   have hK : IsCompact K := Metric.isCompact_of_isClosed_isBounded hKc (hUb.subset hKU)
-  -- the cutoff vanishes near the parabolic boundary (AKM 19103)
+  -- the cutoff vanishes near the parabolic boundary (p. 308)
   have hη0 : ∀ z ∈ U ×ˢ Ioo t₀ t₁, (z.1 ∉ K ∨ z.2 ≤ t₀ + r ^ 2) → η z = 0 := by
     intro z hz hor
     refine hη.2.2.2.1 z hz fun hmem => ?_
@@ -208,8 +208,8 @@ theorem expansion_parabolicDirichletZero : expansion_parabolicDirichletZero_stat
 
 /-! ## Lemma 8.5 from the global Meyers estimate -/
 
-/-- **Lemma 8.5** (AKM 19319-19360) from the global Meyers estimate (8.17):
-`lemma_8_5_of_inputs` with the membership `u - w^ε ∈ H¹_par,⊔(I × U)` of AKM 19327 proved
+/-- **Lemma 8.5** (pp. 311–312) from the global Meyers estimate (8.17):
+`lemma_8_5_of_inputs` with the membership `u - w^ε ∈ H¹_par,⊔(I × U)` of p. 312 proved
 (`expansion_parabolicDirichletZero`). -/
 theorem lemma_8_5 (h3 : meyers_8_17_statement) : lemma_8_5_statement :=
   lemma_8_5_of_inputs h3 expansion_parabolicDirichletZero

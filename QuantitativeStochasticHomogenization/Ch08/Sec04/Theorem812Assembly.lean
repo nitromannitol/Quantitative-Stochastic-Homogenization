@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.InteriorParabolicMeyersFo
 /-!
 # Theorem 8.12 for every `k`, from the named inputs
 
-Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12 (AKM.txt 19785-19815), whose proof is that of
+Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12 (pp. 319–320), whose proof is that of
 Theorem 3.8 with balls replaced by parabolic cylinders. The per-`k` statements `(i)_k`, `(ii)_k`,
 `(iii)_k` (`parabolicStatementI`–`III`) for every `k`, by the induction `theorem_8_12_per_k` with
 every input discharged:
@@ -52,7 +52,7 @@ theorem cauchy_dirichlet_existence_of_field (h : cauchy_dirichlet_existence_fiel
   intro d Λ hΛ U hU hUb t₀ t₁ ht A hA hb f G hfG
   exact h d Λ hΛ U hU hUb t₀ t₁ ht (constCoefficientField A hA hb) 1 one_pos f G hfG
 
-/-- **Theorem 8.12 for every `k`, per-`k` form** (AKM.txt 19785-19815; plan D1): `(i)_k`, `(ii)_k`
+/-- **Theorem 8.12 for every `k`, per-`k` form** (pp. 319–320; plan D1): `(i)_k`, `(ii)_k`
 and `(iii)_k` for every `k`, from Theorem 8.7, Theorem 8.3 (random form) and the Cauchy–Dirichlet
 problem with zero data and a source for a coefficient field (the last discharged by
 `cauchy_dirichlet_zero_source_field`; see `theorem_8_12_per_k_of_8_7_8_3`). -/

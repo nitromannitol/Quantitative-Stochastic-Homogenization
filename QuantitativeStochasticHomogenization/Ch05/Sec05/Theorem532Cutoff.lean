@@ -13,7 +13,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.PeriodicAverages
 # Theorem 5.32, step 2: the cut-off pairing tends to `0` in probability
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, the reduction (5.137) ⇐ (5.138) (AKM 15041-15055). The book writes
+proof of Theorem 5.32, the reduction (5.137) ⇐ (5.138) (p. 239). The book writes
 
 `r^{d/2}∫ F·∇(φ_e ∗ Φ_{r^η} - φ_e)(r·) = r^{d/2}∫ (F ∗ Φ_{r^{η-1}} - F)·(∇φ_e)(r·)`
 
@@ -23,22 +23,19 @@ probability (`tendsto_measure_correctorFluctuation_heatSmooth_sub`), for `F ∈ 
 `η < 1`; `F ∗ Φ_{r^{η-1}}` is `heatSmoothVec ((r^{η-1})²) F`, since `Φ_ρ` is the heat kernel at
 time `ρ²`.
 
-The field `G_t = F ∗ Φ(t) - F` has Gaussian tails, so it is cut off (fill, ruled 02:34Z, option (b)
-of the qa-188 question): `G_t = χG_t + (1 - χ)G_t` with `χ = 1` on `B_{2R} ⊇ supp F`.
+The field `G_t = F ∗ Φ(t) - F` has Gaussian tails, so it is cut off (filled gap):
+`G_t = χG_t + (1 - χ)G_t` with `χ = 1` on `B_{2R} ⊇ supp F`.
 
 * Near part (`tendsto_measure_near`): (5.136), in the form (4.126) on `B_1` at the scale `cr`
   (`negativeSobolevCorrectorAt_holds`, `ε = (cr)^{-1}`), paired with `χG_t(c·)` by the duality of
   `Theorem532Duality` (`abs_integral_dot_le_of_isSpatialTest`), and the convergence
   `‖χG_t(c·)‖_{H^m(B_1)} → 0` (`tendsto_integerSobolevTestNorm_cutoff_heatSmooth_sub`).
-* Tail (`tendsto_measure_tail`, fill): `|(1 - χ)G_t| ≤ C t^{-d/2} e^{-1/(8t)} Φ_1`
+* Tail (`tendsto_measure_tail`, filled gap): `|(1 - χ)G_t| ≤ C t^{-d/2} e^{-1/(8t)} Φ_1`
   (`abs_cutoffTail_le`), and `∫ Φ_r |∇φ_e|² ≤ O_{1+δ}(C)` from (3.87) on the unit lattice cells and
   stationarity (`exists_corrector_grad_gaussian_square_energy`); `r^{d/2} t^{-d/2} e^{-1/(8t)} → 0`
   for `t = r^{2(η-1)}`.
 * Glue by Lemma A.1 (`tendsto_measure_lt_abs_of_le_mul_sum`), as in
   `tendsto_limsup_measure_correctorFluctuation_meanPart`.
-
-The left side of the printed identity, with the library form of `∇(φ_e ∗ Φ_{r^η})`, waits for the
-steps that fix that form (T32g/T32d).
 -/
 
 open MeasureTheory Filter Module
@@ -56,7 +53,7 @@ def heatSmoothVec (t : ℝ) (F : Vec d → Vec d) : Vec d → Vec d :=
 
 /-! ### Lemma A.1 in the form used for the glue -/
 
-/-- (fill) If `|X_r| ≤ b_r Σᵢ (max(Y_{r,i}, 0) + 1)` almost surely with `Y_{r,i} ≤ O_s(θ)` and
+/-- (filled gap) If `|X_r| ≤ b_r Σᵢ (max(Y_{r,i}, 0) + 1)` almost surely with `Y_{r,i} ≤ O_s(θ)` and
 `b_r → 0`, `b_r ≥ 0`, then `X_r → 0` in probability; by Lemma A.1. -/
 theorem tendsto_measure_lt_abs_of_le_mul_sum {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] [Fintype ι] {X : ℝ → Ω → ℝ} {Y : ℝ → ι → Ω → ℝ} {b : ℝ → ℝ}
@@ -115,7 +112,7 @@ theorem tendsto_measure_lt_abs_of_le_mul_sum {Ω ι : Type*} [MeasurableSpace Ω
 
 /-! ### The Gaussian energy of corrector gradients -/
 
-/-- (fill) **`∫ Φ_{y,r} |∇φ_e|² ≤ O_{1+δ}(C)` for `r ≥ 1`**: from (3.87) on the unit lattice cells
+/-- (filled gap) **`∫ Φ_{y,r} |∇φ_e|² ≤ O_{1+δ}(C)` for `r ≥ 1`**: from (3.87) on the unit lattice cells
 (`exists_corrector_grad_lattice_cell_tail`, which uses the stationarity of `∇φ_e`) and the
 Gaussian cell weights; the corrector analogue of
 `exists_fluxCorrector_gradient_gaussian_square_energy_tail`. -/
@@ -209,7 +206,7 @@ theorem integrable_mul_comp_smul_apply {h : Vec d → ℝ} {g : Vec d → Vec d}
   refine (hj.comp_smul hr).congr (Eventually.of_forall fun x => ?_)
   simp [inv_smul_smul₀ hr]
 
-/-- (fill) **The near pairing by duality**: if every `y ↦ H_j(cy)` is a test function in `B_1`
+/-- (filled gap) **The near pairing by duality**: if every `y ↦ H_j(cy)` is a test function in `B_1`
 and `g` is locally integrable, then
 `|∫ H(x)·g(rx) dx| ≤ c^d |B_1| Σ_j ‖g_j((rc)·)‖_{H^{-m}(B_1)} ‖H_j(c·)‖_{H^m(B_1)}`. -/
 theorem abs_integral_dot_le_of_isSpatialTest {m : ℕ} {c r : ℝ} (hc : 0 < c) (hr : 0 < r)
@@ -300,7 +297,7 @@ theorem integral_heatKernel_one_mul_comp_smul (g : Vec d → ℝ) {r : ℝ} (hr 
   rw [abs_of_pos (inv_pos.mpr (pow_pos hr d)), smul_eq_mul] at h
   exact mul_left_cancel₀ (inv_ne_zero (pow_ne_zero d hr.ne')) h
 
-/-- (fill) **The Gaussian tail of `Φ(t) ∗ f` away from the support**: if `f` vanishes outside
+/-- (filled gap) **The Gaussian tail of `Φ(t) ∗ f` away from the support**: if `f` vanishes outside
 `B_R`, `R ≥ 1`, `|x| ≥ 2R` and `0 < t ≤ 1/8`, then
 `|Φ(t) ∗ f(x)| ≤ ‖f‖_{L¹} t^{-d/2} e^{-1/(8t)} Φ_1(x)`. -/
 theorem abs_heatSmooth_le_of_far {f : Vec d → ℝ} (hf : Integrable f) {R : ℝ} (hR : 1 ≤ R)
@@ -368,7 +365,7 @@ theorem abs_heatSmooth_le_of_far {f : Vec d → ℝ} (hf : Integrable f) {R : �
               exact mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hexp) (by positivity)
           _ = _ := by ring
 
-/-- (fill) `|(1 - χ)(Φ(t) ∗ G - G)| ≤ ‖G‖_{L¹} t^{-d/2} e^{-1/(8t)} Φ_1` when `G` vanishes outside
+/-- (filled gap) `|(1 - χ)(Φ(t) ∗ G - G)| ≤ ‖G‖_{L¹} t^{-d/2} e^{-1/(8t)} Φ_1` when `G` vanishes outside
 `B_R`, `χ = 1` on `B_{2R}`, `0 ≤ χ ≤ 1` and `0 < t ≤ 1/8`. -/
 theorem abs_cutoffTail_le {χ G : Vec d → ℝ} (hG : Integrable G) {R : ℝ} (hR : 1 ≤ R)
     (hGR : ∀ z, G z ≠ 0 → euclideanNorm z ≤ R) (hχ1 : ∀ x, euclideanNorm x < 2 * R → χ x = 1)
@@ -392,7 +389,7 @@ theorem abs_cutoffTail_le {χ G : Vec d → ℝ} (hG : Integrable G) {R : ℝ} (
         rw [one_mul]
         exact abs_heatSmooth_le_of_far hG hR hGR ht ht8 hx
 
-/-- (fill) **The tail pairing**: if `|H| ≤ B Φ_1` and `g = Σᵢ cᵢ gᵢ` almost everywhere with
+/-- (filled gap) **The tail pairing**: if `|H| ≤ B Φ_1` and `g = Σᵢ cᵢ gᵢ` almost everywhere with
 `Φ_r |gᵢ|²` integrable, then `x ↦ H(x)·g(rx)` is integrable and
 `|∫ H(x)·g(rx) dx| ≤ B Σᵢ |cᵢ| (1 + ∫ Φ_r |gᵢ|²)`. -/
 theorem integrable_and_abs_integral_dot_le_heatKernel {ι : Type*} [Fintype ι]
@@ -455,7 +452,7 @@ private theorem dot_smul_right_cutoff (v w : Vec d) (c : ℝ) : dot v (c • w) 
   simp only [dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => by ring
 
-/-- (fill) **The near part** of the cutoff argument: for `χ` smooth, vanishing outside `B_ρ`, and
+/-- (filled gap) **The near part** of the cutoff argument: for `χ` smooth, vanishing outside `B_ρ`, and
 `t(r) → 0⁺`, `r^{d/2}∫ χ(x)(F ∗ Φ(t(r)) - F)(x)·∇φ_e(rx) dx → 0` in probability; by (4.126) on
 `B_1` at the scale `(ρ + 3)r` (the bound (5.136)) and the duality of the normalized norms. -/
 theorem tendsto_measure_near (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (CoefficientField d Λ)}
@@ -588,7 +585,7 @@ theorem tendsto_measure_near (hd : 2 ≤ d) (hΛ : 1 < Λ) {P : Measure (Coeffic
 
 /-! ### The tail: Gaussian decay and the Gaussian energy -/
 
-/-- (fill) **The tail** of the cutoff argument: if `F` is smooth with compact support in `B_R`,
+/-- (filled gap) **The tail** of the cutoff argument: if `F` is smooth with compact support in `B_R`,
 `χ = 1` on `B_{2R}`, `0 ≤ χ ≤ 1`, `0 < t(r) ≤ 1/8` eventually and
 `r^{d/2} t^{-d/2} e^{-1/(8t)} → 0`, then `x ↦ (1 - χ(x))(F ∗ Φ(t) - F)(x)·∇φ_e(rx)` is integrable
 and its integral times `r^{d/2}` tends to `0` in probability; by `abs_cutoffTail_le` and the
@@ -731,7 +728,7 @@ theorem exists_one_le_radius_of_hasCompactSupport {F : Vec d → Vec d}
   exact ⟨max R0 1, le_max_right _ _, fun x hx =>
     (hR0 (Set.mem_image_of_mem _ (subset_tsupport _ hx))).trans (le_max_left _ _)⟩
 
-/-- (fill) **The cut-off pairing tends to `0` in probability**, for a general time `t(r) → 0⁺`
+/-- (filled gap) **The cut-off pairing tends to `0` in probability**, for a general time `t(r) → 0⁺`
 with `r^{d/2} t^{-d/2} e^{-1/(8t)} → 0`: `r^{d/2}∫ (F ∗ Φ(t(r)) - F)(x)·∇φ_e(rx) dx → 0`.
 The field is split by a cutoff `χ = 1` on `B_{2R}` (`ContDiffBump`), into the near part
 (`tendsto_measure_near`) and the tail (`tendsto_measure_tail`). -/
@@ -845,7 +842,7 @@ theorem tendsto_sq_rpow_sub_one {η : ℝ} (hη : η < 1) :
     rw [heq r hr, h1, h3, h2]
     ring
 
-/-- (fill) **The reduction (5.137) ⇐ (5.138), its probabilistic half** (T32f-3): for
+/-- (filled gap) **The reduction (5.137) ⇐ (5.138), its probabilistic half**: for
 `F ∈ C_c^∞(ℝ^d; ℝ^d)` and `η < 1`,
 `r^{d/2}∫ (F ∗ Φ_{r^{η-1}} - F)(x)·(∇φ_e)(rx) dx → 0` in probability as `r → ∞`; `Φ_ρ` is the
 heat kernel at time `ρ²`, so `F ∗ Φ_{r^{η-1}} = heatSmoothVec ((r^{η-1})²) F`. -/

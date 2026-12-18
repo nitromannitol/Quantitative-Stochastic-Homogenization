@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.WhiteNoiseDistribution
 /-!
 # Proposition 5.21: the limit field as a random distribution
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21 (AKM 13366-13371 with the
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21 (p. 212 with the
 translation-invariance remark). The bounds (5.50) and (5.51) give the limit `r → ∞` of the
 localized field near the origin (`exists_tendsto_cutoffGradientField_dyadicRadius`); seen from a
 center `p`, through the shifted sample `W(·(· − p))`, they give it near `p`
@@ -213,7 +213,7 @@ theorem measurable_gridLimit (z : Fin d → ℤ) (j : Fin d) (f : NoiseTest d) :
     ((measurable_cutoffGradientFieldCLM hd hsym ha (dyadicRadius_pos k) j _).comp
       (measurable_shiftSample _)).stronglyMeasurable).measurable
 
-/-- **The limit field is a random distribution** (AKM 13366-13371 with the translation-invariance
+/-- **The limit field is a random distribution** (p. 212 with the translation-invariance
 remark; filled gap). For `α > d/2` there is `C` such that, for every `Q ⪰ 0` with `|Q| ≤ 1`, a
 joint law `P` of a vector white noise `W` of covariance `Q` (the first coordinate) and of the
 majorants carries random variables `M_z ≤ O₂(C)`, `z ∈ ℤ^d`, and a measurable vector sample `S`

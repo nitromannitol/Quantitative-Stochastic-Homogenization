@@ -65,7 +65,7 @@ theorem dualityDefect_le_of_trials [NeZero d] (a : CoefficientField d Λ) {U : S
   set X : Vec d → Vec d := fun x => (a x).mulVec (p + hE x) - F x with hX
   have hpE : MemLp (fun x => p + hE x) 2 (volume.restrict U) := (memLp_const p).add hu.2.1
   have hXm : MemLp X 2 (volume.restrict U) := (memLp_mulVec_of_memLp a hpE).sub hF
-  rw [(lemma_2_1 a hUo hUb hUc hne p q).1.1]
+  rw [(lemma_2_1_convex a hUo hUb hUc hne p q).1.1]
   refine csSup_le ⟨_, _, _, ⟨H1_zero U, ?_⟩, rfl⟩ ?_
   · refine hasWeakDivergence_of_setIntegral_dot_eq_zero a hU MemLp.zero fun _ _ _ => ?_
     simp [dot]

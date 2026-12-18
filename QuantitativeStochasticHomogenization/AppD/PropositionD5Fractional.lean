@@ -13,7 +13,7 @@ after the observation `‖u‖_{W^{α,q}} ≤ C ‖u‖_{L^q} + ‖∇^k u‖_{W
 This file proves the first inequality of (D.2) for a derivative `∂^l u` of `u ∈ L^p(ℝ^d)`
 (`propositionD1_fractional_foldr`), with the norm `sup |∫ u ∂^l g|` of `∂^l u` in
 `W^{-(m+β),p}(ℝ^d)` (`negativeFractionalSobolevNormDeriv`): it is Proposition D.1 applied to the
-distribution `∂^l u` directly, as printed (AKM.txt 30024-30046), the case `S = {l}`, `f_l = u` of
+distribution `∂^l u` directly, as printed (p. 496), the case `S = {l}`, `f_l = u` of
 `propositionD1_distribution` (`u ∗ Φ(t, ·) = ∂^l Φ(t, ·) ∗ u`). Proposition D.5 follows from the
 book's observation, taken as a hypothesis (`propositionD5_fractional_of_lifting`).
 -/

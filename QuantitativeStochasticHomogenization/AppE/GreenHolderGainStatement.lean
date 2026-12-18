@@ -1,14 +1,14 @@
 import QuantitativeStochasticHomogenization.AppE.Statements
 
 /-!
-# Appendix E: interior Hölder gain of the parabolic Green function (named input b24)
+# Appendix E: interior Hölder gain of the parabolic Green function (named input)
 
 A library statement, not a numbered result of the book. It is the interior `L^∞`–Hölder part of
 Proposition E.3 applied to the Green function `P(·, x, ·)` on a backward cylinder about `(y, s)`.
-The proof of Lemma 9.3 uses it in Step 1, after (9.16), for `s ∈ (t/2, t)` (AKM.txt 21749-21791;
+The proof of Lemma 9.3 uses it in Step 1, after (9.16), for `s ∈ (t/2, t)` (pp. 351–352;
 erratum 9.16-t, row 9.16-t2): the printed computation there takes the bound
 `C s^{-d-2} exp(…)` for every `s ∈ (0, t]`, which fails near `s = t` once (9.16) carries `t − s`.
-The book uses the same interior bound inside the proof of Lemma E.8 (AKM.txt 30672-30694,
+The book uses the same interior bound inside the proof of Lemma E.8 (p. 508,
 "by Lemma E.4 and Proposition E.3 the norm of `u_δ` in the spaces indicated in (E.28) is uniformly
 bounded", on interior cylinders where `ψ = 0`).
 -/
@@ -19,8 +19,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Interior Hölder gain of the parabolic Green function** (named input b24; ruling lc-coord2
-10 Dec 2026 04:55Z; check coord-check-L93-gap, lc-chk3). There is an exponent `γ(d, Λ) > 0` and,
+/-- **Interior Hölder gain of the parabolic Green function** (named input). There is an exponent `γ(d, Λ) > 0` and,
 for each `α ∈ (0, Λ⁻¹)`, a constant `C(α, d, Λ)` such that, for every coefficient field `a`, every
 parabolic Green function `P` of `a`, every `s > 0`, `x, y ∈ ℝ^d` and `ρ ∈ (0, √s/2]`,
 `osc_{Q_ρ(s, y)} P(·, x, ·) ⩽ C (ρ/√s)^γ s^{-d/2} exp(−α|x − y|²/(4s))`, with

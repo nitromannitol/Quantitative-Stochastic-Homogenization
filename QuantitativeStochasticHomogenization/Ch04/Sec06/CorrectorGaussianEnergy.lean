@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec06.RescaledGaussianAverages
 import QuantitativeStochasticHomogenization.Ch04.Sec01.GramSpace
 import QuantitativeStochasticHomogenization.Ch04.Sec01.BaseExponent
+import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
 
 /-!
 # Section 4.6: (4.126) from the Gaussian energy of the corrected field
@@ -112,13 +113,6 @@ theorem gaussianEnergyEstimate_of_vector {Ω : Type*} [MeasurableSpace Ω] {P : 
     GaussianEnergyEstimate P F (Real.sqrt A * C₁ +
       (Real.sqrt c * Real.sqrt (∫ x, gaussWeight (d := d) x) + 1) / Real.log 2 ^ (1 : ℝ)⁻¹) :=
   gaussianEnergyEstimate_of_vector_at le_rfl hd hA hc hFG hRo hR
-
-theorem sq_apply_le_euclideanSq (v : Vec d) (j : Fin d) : v j ^ 2 ≤ euclideanSq v := by
-  have h := abs_apply_le_euclideanNorm v j
-  have h0 : 0 ≤ euclideanSq v := le_trans (sq_nonneg _) (norm_sq_le_euclideanSq v)
-  calc v j ^ 2 = |v j| ^ 2 := (sq_abs _).symm
-    _ ≤ euclideanNorm v ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h 2
-    _ = euclideanSq v := Real.sq_sqrt h0
 
 /-- **(4.126) from (4.2), (4.3), the bound of `|ā e|` and the Gaussian energy estimate of the
 corrected field** `e + ∇φ_e(·/ε)` at the unit scale, with the stochastic exponent `t ∈ [1, 2)`. -/

@@ -160,12 +160,8 @@ theorem measurable_euclideanNorm_integral_heatKernel_flux {e : Vec d} (φ : Corr
       ((a y).mulVec (e + φ.grad a y) - A.mulVec e))) := by
   set Fl : CoefficientField d Λ → Vec d → Vec d := fun a y =>
     (coefficientVersion a y).mulVec (e + φ.grad a y) - A.mulVec e with hFldef
-  have hFlm : Measurable (fun p : CoefficientField d Λ × Vec d => Fl p.1 p.2) := by
-    have hmv : Continuous (fun q : Mat d × Vec d => q.1.mulVec q.2) :=
-      Continuous.matrix_mulVec continuous_fst continuous_snd
-    refine Measurable.sub ?_ measurable_const
-    exact hmv.measurable.comp (measurable_coefficientVersion.prodMk
-      (measurable_const.add φ.measurable_grad))
+  have hFlm : Measurable (fun p : CoefficientField d Λ × Vec d => Fl p.1 p.2) :=
+    measurable_correctorFlux_sub_const φ (A.mulVec e)
   have hfun : (fun a : CoefficientField d Λ => euclideanNorm (∫ y, heatKernel z r y •
       ((a y).mulVec (e + φ.grad a y) - A.mulVec e))) =
         fun a => euclideanNorm (∫ y, heatKernel z r y • Fl a y) := by

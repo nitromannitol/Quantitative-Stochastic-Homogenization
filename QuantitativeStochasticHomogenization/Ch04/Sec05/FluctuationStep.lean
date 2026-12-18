@@ -10,7 +10,7 @@ and the rest of space, which lies outside `□_{R+R'}` and is bounded by (4.123)
 the splitting of the weight `g` (`heat_weight_decomposition`) and the bound of the block under
 explicit conditions on the scales (`centeredOsBound_block_step`).
 
-The inner scale is the printed `r₁ = (R/2)^{η₁}` of (4.120) (AKM.txt 10812-10816; the text
+The inner scale is the printed `r₁ = (R/2)^{η₁}` of (4.120) (p. 168; the text
 extraction loses the parentheses around `R/2`).
 -/
 

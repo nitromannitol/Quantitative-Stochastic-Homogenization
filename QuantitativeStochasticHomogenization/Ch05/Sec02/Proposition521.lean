@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521GFF
 
 Armstrong–Kuusi–Mourrat, Section 5.2, Proposition 5.21: `SmoothUnitBallGradientGFFMajorant`.
 
-ROUTE DEVIATION (erratum E-5.21-U): the constant of (5.48) is uniform in `ā`. The printed proof
+Departure from the printed proof (erratum E-5.21-U): the constant of (5.48) is uniform in `ā`. The printed proof
 gives it through (5.53), whose estimates (5.54) and (5.57) depend on `ā`. Here (5.48) is proved
 by comparison with a white noise `W′` of covariance `|Q| I`: by (5.47), the covariance of
 `(∇Ψ(f_k))_k` is at most that of `(W′(f_k))_k` for every finite family
@@ -180,7 +180,7 @@ theorem vecTestVariance_smul_one (c : ℝ) (g : Fin d → NoiseTest d) :
   exact Finset.sum_congr rfl fun i _ => by ring
 
 include hd hsym ha in
-/-- **ROUTE DEVIATION (erratum E-5.21-U): the comparison.** If a white noise `W′` of covariance
+/-- **Departure from the printed proof (erratum E-5.21-U): the comparison.** If a white noise `W′` of covariance
 `|Q| I` has `max_k |W′(E_k)| ≤ X′ ≤ O₂(θ)`, then the finite maxima of `|∇Ψ(E_k)|` satisfy the
 moment bound of `O₂(θ)`: the covariance of `(∇Ψ(E_k))_{k<n}` is at most that of `(W′(E_k))_{k<n}`
 by (5.47) (`integral_dot_mulVec_gradient_le`), and convex moments of Gaussian vectors are monotone
@@ -306,22 +306,24 @@ theorem exists_isGradientGFFLaw_of_posSemidef {Q : Mat d} (hQ : Q.PosSemidef) :
 /-! ## (5.48) uniform in `ā` -/
 
 include hd hsym ha in
-/-- **ROUTE DEVIATION (erratum E-5.21-U): (5.48) with a constant uniform in `ā`.** Given a white
-noise `W′` of covariance `|Q| I` with its majorant (Exercise 5.20), a gradient GFF law has a
-majorant `X` with the same `O₂` bounds: `X = sup_k |∇Ψ(E_k)|` along a countable dense family
-`(E_k)` of the unit ball of `W^{α,1}` (tests supported in `B₁`), by the comparison
-`IsGradientGFFLaw.lintegral_exp_sq_iSup_le` and monotone convergence. -/
-theorem IsGradientGFFLaw.exists_majorant {Q : Mat d} (hQ : Q.PosSemidef)
-    {μ : Measure (VecNoiseSample d)} (hμ : IsGradientGFFLaw a Q μ) {α : ℝ≥0} {θ₀ : ℝ}
+/-- **(5.48) on every ball `B_R`** (the sibling of `IsGradientGFFLaw.exists_majorant`, for
+`∇Ψ ∈ W^{-α,∞}_loc`). Departure from the printed proof (minor), DEVIATIONS row RD-5.21-ball: the print extends the
+bound on `B₁` to every ball by translation invariance and a covering (p. 212); here the
+comparison of erratum E-5.21-U runs on `B_R` directly: given a white noise `W′` of covariance
+`|Q| I` with a majorant on the tests supported in `B_R` (Exercise 5.20 on `B_R`,
+`exists_vecWhiteNoise_normBall_majorant`), a gradient GFF law has a majorant with the same `O₂`
+bounds there. -/
+theorem IsGradientGFFLaw.exists_majorant_ball {Q : Mat d} (hQ : Q.PosSemidef)
+    {μ : Measure (VecNoiseSample d)} (hμ : IsGradientGFFLaw a Q μ) {α : ℝ≥0} {θ₀ R : ℝ}
     (hwn : ∃ P' : Measure (VecNoiseSample d × ℝ),
       IsVectorWhiteNoiseLaw (matrixSize Q • (1 : Mat d)) (P'.map Prod.fst) ∧
       (∀ θ : ℝ, θ₀ < θ → OsBound P' Prod.snd 2 θ) ∧
       ∀ᵐ w ∂P', ∀ f : Fin d → NoiseTest d,
-        (∀ i, tsupport (f i : Vec d → ℝ) ⊆ ball 0 1) →
+        (∀ i, tsupport (f i : Vec d → ℝ) ⊆ ball 0 R) →
         vecSmoothSobolevOneNorm α f ≤ 1 → |vecPairing w.1 f| ≤ w.2) :
     ∃ X : VecNoiseSample d → ℝ, Measurable X ∧ (∀ θ : ℝ, θ₀ < θ → OsBound μ X 2 θ) ∧
       ∀ᵐ s ∂μ, ∀ f : Fin d → NoiseTest d,
-        (∀ i, tsupport (f i : Vec d → ℝ) ⊆ ball 0 1) →
+        (∀ i, tsupport (f i : Vec d → ℝ) ⊆ ball 0 R) →
         vecSmoothSobolevOneNorm α f ≤ 1 → |vecPairing s f| ≤ X s := by
   classical
   have := hμ.1
@@ -329,11 +331,11 @@ theorem IsGradientGFFLaw.exists_majorant {Q : Mat d} (hQ : Q.PosSemidef)
   have : IsProbabilityMeasure P' :=
     (Measure.isProbabilityMeasure_map_iff measurable_fst.aemeasurable).1 hlaw'.1
   let K : TopologicalSpace.Compacts (Vec d) :=
-    ⟨Metric.closedBall 0 1, isCompact_closedBall 0 1⟩
+    ⟨Metric.closedBall 0 R, isCompact_closedBall 0 R⟩
   have hKΩ : (K : Set (Vec d)) ⊆ (⊤ : TopologicalSpace.Opens (Vec d)) := fun _ _ => trivial
   let ι := TestFunction.ofSupportedInCLM ℝ (n := (⊤ : ℕ∞)) (F := ℝ) hKΩ
   let S : Set (Fin d → ContDiffMapSupportedIn (Vec d) ℝ (⊤ : ℕ∞) K) :=
-    {g | (∀ i, tsupport (ι (g i) : Vec d → ℝ) ⊆ ball 0 1) ∧
+    {g | (∀ i, tsupport (ι (g i) : Vec d → ℝ) ⊆ ball 0 R) ∧
       vecSmoothSobolevOneNorm α (fun i => ι (g i)) ≤ 1}
   obtain ⟨D, hDS, hDc, hD⟩ := exists_countable_seq_dense_vec K S
   have h0S : (0 : Fin d → ContDiffMapSupportedIn (Vec d) ℝ (⊤ : ℕ∞) K) ∈ S := by
@@ -351,7 +353,7 @@ theorem IsGradientGFFLaw.exists_majorant {Q : Mat d} (hQ : Q.PosSemidef)
   obtain ⟨u0, hu0, -⟩ := hD 0 h0S
   obtain ⟨e, rfl⟩ := hDc.exists_eq_range ⟨u0 0, hu0 0⟩
   set E : ℕ → Fin d → NoiseTest d := fun k i => ι (e k i) with hEdef
-  have hEU : ∀ k, (∀ i, tsupport (E k i : Vec d → ℝ) ⊆ ball 0 1) ∧
+  have hEU : ∀ k, (∀ i, tsupport (E k i : Vec d → ℝ) ⊆ ball 0 R) ∧
       vecSmoothSobolevOneNorm α (E k) ≤ 1 := fun k => hDS ⟨k, rfl⟩
   have hbd : ∀ᵐ w ∂P', ∀ k, |vecPairing w.1 (E k)| ≤ w.2 := by
     filter_upwards [hae'] with w hw k
@@ -376,9 +378,9 @@ theorem IsGradientGFFLaw.exists_majorant {Q : Mat d} (hQ : Q.PosSemidef)
   · obtain ⟨M, -, hMb⟩ := hM (θ₀ + 1) (lt_add_one _)
     filter_upwards [hMb] with s hs f hf hfn
     have hsupp : ∀ i, Function.support (f i : Vec d → ℝ) ⊆ K := fun i x hx => by
-      have h1 : euclideanNorm (x - 0) < 1 := hf i (subset_tsupport _ hx)
+      have h1 : euclideanNorm (x - 0) < R := hf i (subset_tsupport _ hx)
       rw [sub_zero] at h1
-      change x ∈ Metric.closedBall (0 : Vec d) 1
+      change x ∈ Metric.closedBall (0 : Vec d) R
       rw [Metric.mem_closedBall, dist_zero_right]
       exact (norm_le_euclideanNorm x).trans h1.le
     let g : Fin d → ContDiffMapSupportedIn (Vec d) ℝ (⊤ : ℕ∞) K := fun i =>
@@ -399,6 +401,26 @@ theorem IsGradientGFFLaw.exists_majorant {Q : Mat d} (hQ : Q.PosSemidef)
     obtain ⟨m, hm⟩ := huD k
     rw [← hm]
     exact hXge s (M s) hs m
+
+include hd hsym ha in
+/-- **Departure from the printed proof (erratum E-5.21-U): (5.48) with a constant uniform in `ā`.** Given a white
+noise `W′` of covariance `|Q| I` with its majorant (Exercise 5.20), a gradient GFF law has a
+majorant `X` with the same `O₂` bounds: `X = sup_k |∇Ψ(E_k)|` along a countable dense family
+`(E_k)` of the unit ball of `W^{α,1}` (tests supported in `B₁`), by the comparison
+`IsGradientGFFLaw.lintegral_exp_sq_iSup_le` and monotone convergence. -/
+theorem IsGradientGFFLaw.exists_majorant {Q : Mat d} (hQ : Q.PosSemidef)
+    {μ : Measure (VecNoiseSample d)} (hμ : IsGradientGFFLaw a Q μ) {α : ℝ≥0} {θ₀ : ℝ}
+    (hwn : ∃ P' : Measure (VecNoiseSample d × ℝ),
+      IsVectorWhiteNoiseLaw (matrixSize Q • (1 : Mat d)) (P'.map Prod.fst) ∧
+      (∀ θ : ℝ, θ₀ < θ → OsBound P' Prod.snd 2 θ) ∧
+      ∀ᵐ w ∂P', ∀ f : Fin d → NoiseTest d,
+        (∀ i, tsupport (f i : Vec d → ℝ) ⊆ ball 0 1) →
+        vecSmoothSobolevOneNorm α f ≤ 1 → |vecPairing w.1 f| ≤ w.2) :
+    ∃ X : VecNoiseSample d → ℝ, Measurable X ∧ (∀ θ : ℝ, θ₀ < θ → OsBound μ X 2 θ) ∧
+      ∀ᵐ s ∂μ, ∀ f : Fin d → NoiseTest d,
+        (∀ i, tsupport (f i : Vec d → ℝ) ⊆ ball 0 1) →
+        vecSmoothSobolevOneNorm α f ≤ 1 → |vecPairing s f| ≤ X s :=
+  hμ.exists_majorant_ball hd hsym ha hQ hwn
 
 end Joint
 
@@ -435,7 +457,7 @@ theorem isHelmholtzProjection_dim_zero (a : Mat 0) (f G : Vec 0 → Vec 0) :
 law `P` is that of `(∇Ψ, X)`, with `∇Ψ` the sample of (5.49)
 (`exists_isGradientGFFLaw_of_posSemidef`) and `X` its majorant; `W(F)` is the `L²` limit of the
 pairings (`gffLimit`, Definition 5.8). The constant is `C₀ (|I|^{1/2} + 1)` with `C₀` that of
-Exercise 5.20: ROUTE DEVIATION (erratum E-5.21-U), (5.48) by comparison with a white noise of
+Exercise 5.20: departure from the printed proof (erratum E-5.21-U), (5.48) by comparison with a white noise of
 covariance `|Q| I` (`IsGradientGFFLaw.exists_majorant`). The case `d = 0` is trivial. -/
 theorem smoothUnitBallGradientGFFMajorant : SmoothUnitBallGradientGFFMajorant := by
   intro d α hα

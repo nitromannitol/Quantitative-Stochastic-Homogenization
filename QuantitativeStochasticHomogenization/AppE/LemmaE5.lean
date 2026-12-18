@@ -5,14 +5,14 @@ import QuantitativeStochasticHomogenization.AppE.Statements
 # Lemma E.5
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix E, Lemma E.5 (AKM.txt 30352-30418): for `q ∈ (0, 2]` and `ε > 0` there is `C(q, ε, d, Λ)`
+Appendix E, Lemma E.5 (pp. 503–504): for `q ∈ (0, 2]` and `ε > 0` there is `C(q, ε, d, Λ)`
 such that every solution of `(∂ₜ - ∇·a∇)u = 0` in `V = (-εr², 0) × B_r` satisfies (E.15),
 `‖u(0, ·)‖_{L̲²(B_{r/2})} ≤ C ‖u‖_{L̲^q(V)}`.
 
 The steps are in `AppE/LemmaE5Steps.lean` (namespace `QSH.E5`):
 
-* (E.17): `E5.energy_E17`, from Lemma E.4 (`lemma_E_4`) with the cutoff `η = E5.cylEta` and
-  Young's `ε = 1/4`;
+* (E.17): `E5.energy_E17`, from Lemma E.4 (`lemma_E_4_closedBall`) with the cutoff
+  `η = E5.cylEta` and Young's `ε = 1/4`;
 * Hölder's and Sobolev's inequalities on each time slice: `E5.holder_sobolev_slice`, from the
   Sobolev inequality with the exponent `2_*` for `H¹₀(B_R)` (`E5.sobolev_H01`);
 * (E.16): `E5.E16_raw` (integration in time), `E5.E16` (normalized, `dμ = |V|⁻¹ dx dt`);
@@ -57,7 +57,7 @@ theorem setIntegral_vec0 {U : Set (Vec 0)} (hU : U = univ) (f : Vec 0 → ℝ) :
   subst hU
   rw [Measure.restrict_univ, integral_vec0]
 
-/-- **Lemma E.5 for `d = 0`.** FORM (forced): d = 0 is outside the printed proof (no Sobolev
+/-- **Lemma E.5 for `d = 0`.** Difference of form: d = 0 is outside the printed proof (no Sobolev
 step). Here `B_r` is a point and `∇ = 0`; Lemma E.4 with
 `ψ = 1` gives `u(t)² ≤ u(s)²` for almost every `s ≤ t`, and weak continuity at `t = 0` gives
 `|u(0)| ≤ |u(s)|` for almost every `s`, so (E.15) holds with `C = 1` (normalized norms). -/
@@ -173,7 +173,7 @@ theorem lemma_E_5_zero (Λ : ℝ) : lemmaE5_statement 0 Λ := by
 
 end E5
 
-/-- **Lemma E.5** (AKM.txt 30352-30418), (E.15): for `q ∈ (0, 2]` and `ε > 0` there is
+/-- **Lemma E.5** (pp. 503–504), (E.15): for `q ∈ (0, 2]` and `ε > 0` there is
 `C(q, ε, d, Λ)` with `‖u(0, ·)‖_{L̲²(B_{r/2})} ≤ C ‖u‖_{L̲^q(V)}` for every solution `u` of
 `(∂ₜ - ∇·a∇)u = 0` in `V = (-εr², 0) × B_r`.
 
@@ -182,22 +182,22 @@ Proof (the book's, `d ≥ 1`, `E5.lemma_E_5_pos`): (E.17) from Lemma E.4 with th
 integrated in time give (E.16) with `p(d) = 4 - 4/2_* > 2` and the factor `(σ - σ')⁻¹`
 (`E5.E16_raw`, `E5.E16`); Lemma E.6 with `dμ = |V|⁻¹ dx dt` (`E5.E6_step`); (E.15) by Lemma E.4
 as in (E.17) (`E5.E15_of_L2`).
-FILL: Lemma E.6 bounds `‖u‖_{L^{p(d)}((19/30)V; μ)}`; the printed `L²` norm follows from
+Filled gap: Lemma E.6 bounds `‖u‖_{L^{p(d)}((19/30)V; μ)}`; the printed `L²` norm follows from
 `‖·‖_{L²(μ)} ≤ ‖·‖_{L^{p(d)}(μ)}`, since `μ = |V|⁻¹dxdt` has mass `≤ 1` (`eLpNorm_muV_mono_exponent`).
 
-ROUTE DEVIATION (erratum E5-2): the cutoff bound is
+Departure from the printed proof (erratum E5-2): the cutoff bound is
 `|∇η|² + |∂ₜη| ≤ C₀ max(1, 1/ε)/(r²(σ - σ')²)` in place of the printed `16/(εr²(σ - σ')²)`
 (`E5.cylM`, `E5.euclideanSq_grad_cylEta_le`, `E5.abs_timeDeriv_cylEta_le`); the numerical
 constant `C₀ = 1024 + 2B` is the library cutoff's (the canonical ball cutoff times a smooth time
 ramp; `B` bounds the derivative of the smooth transition profile).
 
-ROUTE DEVIATION (erratum E5-1): Lemma E.6 is applied on `U = (9/10)V`, where
+Departure from the printed proof (erratum E5-1): Lemma E.6 is applied on `U = (9/10)V`, where
 `u ∈ L^{p(d)}` by (E.16), with the family `S'(σ) = φ(σ)V`, `φ(σ) = 1/2 + (σ - 1/2)(4/5)`, whose
 (E.18) is (E.16) with `A` multiplied by `5/4`; the conclusion is on `φ(2/3)V = (19/30)V`, and
-(E.15) follows by Lemma E.4 on that cylinder (`E5.E6_step`, `E5.E15_of_L2`). FILL: for `q = 2`
+(E.15) follows by Lemma E.4 on that cylinder (`E5.E6_step`, `E5.E15_of_L2`). Filled gap: for `q = 2`
 the `L²` bound on `(19/30)V` is immediate (Lemma E.6 needs `q < 2`).
 
-FORM (forced): d = 0 is outside the printed proof (no Sobolev step); it is the separate case
+Difference of form: d = 0 is outside the printed proof (no Sobolev step); it is the separate case
 `E5.lemma_E_5_zero`: Lemma E.4 with `ψ = 1` and weak continuity at `t = 0` give
 `|u(0)| ≤ |u(s)|` for almost every `s`, so (E.15) holds with `C = 1`. -/
 theorem lemma_E_5 (d : ℕ) (Λ : ℝ) : lemmaE5_statement d Λ := by

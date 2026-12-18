@@ -5,10 +5,10 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectorHeatCalculus
 /-!
 # Lemma 9.19, setup (fifth part): the coefficient `A` of `K` in the two-scale class
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23666-23729: the identity (9.84) is applied
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, pp. 381–382: the identity (9.84) is applied
 to `K` (9.59) and to `K̃` (9.83). The coefficient `A = Q − ∑_k (φ_{e_k} ∗ Φ(t′, ·))(y) ∂_{x_k}Q` of
 `K` (`kernelCoeffA`) is, like `B_k` (`Lemma919Kernel.lean`, `Lemma919Growth.lean`), a combination
-`∑_l c_l(t) H_l(t, z − y)` of the Gaussian class, now with the coefficients `1`, `−m_j(t, y)`,
+`∑_l c_l(t) H_l(t, z − y)` of the Gaussian class, with the coefficients `1`, `−m_j(t, y)`,
 `−h_k(t)` and `h_k(t) m_j(t, y)`, `h_k(t) = (φ_{e_k} ∗ Φ(t, ·))(y)` (`correctorHeatAverage`).
 
 Contents:
@@ -23,7 +23,7 @@ Contents:
   `Corrector.ae_heatCalculusData`), with `h′_k = ∫ φ_{e_k}(x) ∂ₜΦ(t, x − y) dx`
   (`heatAverageTimeDeriv`, Lemma 8.24's file);
 * `kernel_isTwoScaleCoefficients`: the coefficients of `K` at clamped times are in the class
-  `IsTwoScaleCoefficients t₀ t₁` of b20, and `combo_isTwoScaleCoefficients`: so are those of `K̃`
+  `IsTwoScaleCoefficients t₀ t₁` of `duhamelTwoScale_statement`, and `combo_isTwoScaleCoefficients`: so are those of `K̃`
   (`isTwoScaleCoefficients_combo` with the coefficients of `K̄`, `terminalCoeff_hyps`).
 
 Library facts; no statement of the book is proved here.
@@ -366,7 +366,7 @@ variable {A : Mat d} {G : ℝ → Vec d → Vec d → ℝ} {φ : Fin d → Vec d
   {h' : Fin d → ℝ → ℝ}
 
 /-- **The coefficients of `K` (9.59) are in the two-scale class on `[t₀, t₁]`**, `t₀ > 0`
-(`IsTwoScaleCoefficients` of b20), at times clamped to `[t₀, t₁]` (the class asks for joint
+(`IsTwoScaleCoefficients` of `duhamelTwoScale_statement`), at times clamped to `[t₀, t₁]` (the class asks for joint
 measurability on all of `ℝ × ℝ^d`): from the differentiability of `t ↦ m(t, y)` and the bound
 (9.63) on `∂ₜm` (Lemma 9.14), and the regularity of the heat averages `h_k`. -/
 theorem kernel_isTwoScaleCoefficients (hsymm : A.transpose = A) {Λ : ℝ}

@@ -4,13 +4,13 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricPolynomials
 # Lemma 8.11 for every `k`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, Lemma 8.11 (AKM 19740-19762): if `u` is approximated on every `Q_{r/2}`, `r ∈ [X, R]`,
+Section 8.3, Lemma 8.11 (p. 319): if `u` is approximated on every `Q_{r/2}`, `r ∈ [X, R]`,
 by a weak solution `w_r` of `∂ₜ w - ∇·(ā∇w) = 0` with relative error `K r^{-α}` (8.34), then
 `inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(Q_{θr})} ≤ ¼ θ^{k+1-α/2} inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(Q_r)}
 + C K r^{-α} ‖u - (u)_{Q_r}‖_{L̲²(Q_r)}` (8.35), for every `k`.
 
-The book: "The proof is similar to that of Lemma 3.6 and we omit it" (AKM 19762). The proof here
-is the printed proof of Lemma 3.6 (AKM 5646-5672) on the cylinders `Q_r = B_r × (-r², 0]`, with
+The book: "The proof is similar to that of Lemma 3.6 and we omit it" (p. 319). The proof here
+is the printed proof of Lemma 3.6 (p. 78) on the cylinders `Q_r = B_r × (-r², 0]`, with
 (8.33) in place of (3.24) and the volume exponent `d + 2` in place of `d`:
 
 * for `t = θr ≤ r/4`, the triangle inequality with `w_r`, (8.33) for `w_r - p` on `Q_{r/2}`, the
@@ -25,13 +25,13 @@ is the printed proof of Lemma 3.6 (AKM 5646-5672) on the cylinders `Q_r = B_r ×
 
 Inputs not yet in the library, taken as hypotheses:
 
-* `caloricPolys_subWeakSolution_statement` (row T3 of the plan): `w - p` is a weak solution in
+* `caloricPolys_subWeakSolution_statement`: `w - p` is a weak solution in
   `H¹_par(Q_ρ)` when `w` is one and `p ∈ Ā_k`;
-* `caloricPolyApproximation_statement d Λ k` (row T6): (8.33) for every `k`, as printed
+* `caloricPolyApproximation_statement d Λ k`: (8.33) for every `k`, as printed
   (`s ∈ (0, r/2]`).
 
-The case `α = 0` (`lemma_8_11_zero_statement`, `K ≥ 1`) is `lemma_8_11_zero`, a route deviation
-(erratum 8.11-α0, approved by lc-coord, 9 Dec): the printed choice `θ = (C_k 2^{2+d/2})^{-2/α}` is
+The case `α = 0` (`lemma_8_11_zero_statement`, `K ≥ 1`) is `lemma_8_11_zero`, a departure from the printed proof
+(erratum 8.11-α0): the printed choice `θ = (C_k 2^{2+d/2})^{-2/α}` is
 undefined at `α = 0`, and no `θ` makes the factor of the improvement step at most `¼ θ^{k+1}`.
 The same improvement step is taken at the fixed `θ = ¼`, and its factor is absorbed into the
 oscillation term by `inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(Q_r)} ≤ ‖u - (u)_{Q_r}‖_{L̲²(Q_r)}` (constants
@@ -48,7 +48,7 @@ variable {d : ℕ}
 
 section Inputs
 
-/-- **Subtracting a caloric polynomial from a weak solution** (row T3 of the plan, the step of the
+/-- **Subtracting a caloric polynomial from a weak solution** (the step of the
 proof of Lemma 3.6 that subtracts `p ∈ Ā_k` from the solution `w_r`): if `w ∈ H¹_par(Q_ρ)` solves
 `∂ₜ w - ∇·(A∇w) = 0` weakly in `Q_ρ` and `p ∈ Ā_k`, then `w - p` is an element of `H¹_par(Q_ρ)`
 solving the same equation. -/
@@ -92,7 +92,7 @@ end Integrability
 section Lemma811
 
 /-- **The improvement step of the proof of Lemma 3.6, on parabolic cylinders, for every `k`**
-(AKM 5646-5665, transposed as Lemma 8.11 indicates, AKM 19762): if `w` solves the
+(p. 78, transposed as Lemma 8.11 indicates, p. 319): if `w` solves the
 constant-coefficient equation in `Q_{r/2}` and `t = θr` with `θ ≤ ¼`, then for every `p ∈ Ā_k` there
 is `p' ∈ Ā_k` with
 `‖u - p'‖_{L̲²(Q_{θr})} ≤ C₁ (2θ)^{k+1} 2^{(d+2)/2} ‖u - p‖_{L̲²(Q_r)}
@@ -194,8 +194,8 @@ theorem exists_caloricPoly_improvement (hT3 : caloricPolys_subWeakSolution_state
     _ = C₁ * (2 * θ) ^ (k + 1) * Real.sqrt (2 ^ (d + 2)) * F +
           (Real.sqrt ((1 / (2 * θ)) ^ (d + 2)) + C₁ * (2 * θ) ^ (k + 1)) * η := by ring
 
-/-- **Lemma 8.11 for every `k` (every `α > 0`)** (AKM 19740-19762; the proof of Lemma 3.6,
-AKM 5646-5672, on parabolic cylinders, as the book indicates), given the step `w - p` of row T3
+/-- **Lemma 8.11 for every `k` (every `α > 0`)** (p. 319; the proof of Lemma 3.6,
+p. 78, on parabolic cylinders, as the book indicates), given the step `w - p`
 (`caloricPolys_subWeakSolution_statement`) and (8.33) for `k` (`caloricPolyApproximation_statement`):
 with `θ = min(¼, B^{-2/α})`, `B = 4 (C₁ + 1) 2^{k+1} 2^{(d+2)/2}`, the contraction factor
 `C₁ (2θ)^{k+1} 2^{(d+2)/2}` of the improvement step is at most `¼ θ^{k+1-α/2}`; (8.34) bounds
@@ -273,16 +273,15 @@ theorem lemma_8_11 (hT3 : caloricPolys_subWeakSolution_statement d) {Λ : ℝ} {
     mul_le_mul_of_nonneg_right hale hF0
   nlinarith
 
-/-- **Lemma 8.11 at `α = 0`** (AKM 19740-19762, `K ≥ 1`), given the step `w - p` of row T3
+/-- **Lemma 8.11 at `α = 0`** (p. 319, `K ≥ 1`), given the step `w - p`
 (`caloricPolys_subWeakSolution_statement`) and (8.33) for `k` (`caloricPolyApproximation_statement`),
 with `θ = ¼`.
 
-ROUTE DEVIATION (erratum 8.11-α0): the statement of Lemma 8.11 allows `α ∈ [0, 1]` (AKM 19740), and
-its proof is "similar to that of Lemma 3.6" (AKM 19762), whose last step chooses
-`θ = (C_k 2^{2+d/2})^{-2/α}` (AKM 5662) so that the factor `C₁ (2θ)^{k+1} 2^{(d+2)/2}` of the
+Departure from the printed proof (erratum 8.11-α0): the statement of Lemma 8.11 allows `α ∈ [0, 1]` (p. 319), and
+its proof is "similar to that of Lemma 3.6" (p. 319), whose last step chooses
+`θ = (C_k 2^{2+d/2})^{-2/α}` (p. 78) so that the factor `C₁ (2θ)^{k+1} 2^{(d+2)/2}` of the
 improvement step is at most `¼ θ^{k+1-α/2}`. At `α = 0` this `θ` is undefined, and the inequality
-`C₁ (2θ)^{k+1} 2^{(d+2)/2} ≤ ¼ θ^{k+1}` fails for every `θ` once `C₁ ≥ 1`. Replacement (option (b),
-approved by lc-coord, 9 Dec): the same improvement step (`exists_caloricPoly_improvement`) at the
+`C₁ (2θ)^{k+1} 2^{(d+2)/2} ≤ ¼ θ^{k+1}` fails for every `θ` once `C₁ ≥ 1`. Replacement: the same improvement step (`exists_caloricPoly_improvement`) at the
 fixed `θ = ¼`, then `inf_{p ∈ Ā_k} ‖u - p‖_{L̲²(Q_r)} ≤ ‖u - (u)_{Q_r}‖_{L̲²(Q_r)}` (the constant
 `(u)_{Q_r}` lies in `Ā_k`) and `K ≥ 1` move the factor of the improvement step into the constant of
 the oscillation term. -/

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma910Step2Expect
 /-!
 # Lemma 9.10, Step 2: the cube sums with per-cube centring
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22786-22810: "For each y ∈ ℝ^d, the
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 367–368: "For each y ∈ ℝ^d, the
 random variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable,
 respectively. We may therefore apply Lemmas A.12 and A.4 and the previous two displays".
 
@@ -16,26 +16,25 @@ This file gives that step in an abstract form, for one family of summands at a t
   `F(□_{2L}(L j))`-measurable when `R + 1 ⩽ L/4`. The cell is cut into the cells of side
   `L/(4d + 2)`, which lie in balls of radius `L√d/(4d + 2)`.
 * `exists_osBound_integral_sub_of_local`: Lemma A.12 (`osBound_abs_of_tendsto_lattice_sum`) on the
-  centred cell integrals (Filled gap L910-S2d: the print centres `f`, `f(r)` per point (22713-22716) and
+  centred cell integrals (Filled gap L910-S2d: the print centres `f`, `f(r)` per point and
   drops the mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; here each
   summand is centred, `exists_centeredOsBound_sub_integral`), the sum over all cells being
   the almost sure limit over the boxes `|j| ⩽ N`:
   `|∫ H − E ∫ H| ⩽ O_σ(C (∑_j θ_j²)^{1/2})` when `|∫_{cell j} H| ⩽ O_σ(θ_j)`.
 
-ROUTE DEVIATION (errata E-L910-r, E-L910-A12): E-L910-r (AKM 22704-22706; Lemma 9.3 is
-stated for `r ∈ [2, ∞)`, 21683-21684): the printed `r := t^{(1+ε)/2}` is `< 2` for
+Departure from the printed proof (errata E-L910-r, E-L910-A12): E-L910-r (p. 366; Lemma 9.3 is
+stated for `r ∈ [2, ∞)`): the printed `r := t^{(1+ε)/2}` is `< 2` for
 `t ∈ [1, 2^{2/(1+ε)})`; here `r = M t^{(1+ε)/2}`, `M = 2 + √(cd)` (`M ⩾ 2` for Lemma 9.3, `M² ⩾ cd`
-for the constant-free geometric sum `geom_exp_le_l910`). E-L910-A12 (AKM 22785-22800; Lemma A.12:
-28199-28203): no `R` admits Lemma A.12 at the printed lattices `rℤ^d` and `2^k rℤ^d`; here the cells
-have side `4(R + 1)`, `R = r + 1` for `f(r, ·)` and `R = 2^{k+1}r + 1` for `g_k`. Print slip (22786):
+for the constant-free geometric sum `geom_exp_le_l910`). E-L910-A12 (pp. 367–368; Lemma A.12): no `R` admits Lemma A.12 at the printed lattices `rℤ^d` and `2^k rℤ^d`; here the cells
+have side `4(R + 1)`, `R = r + 1` for `f(r, ·)` and `R = 2^{k+1}r + 1` for `g_k`. Print slip:
 `g_k(r, y)` is `F(B_{2^{k+1}r}(y))`-measurable, not `F(B_{2^k r}(y))`-measurable.
 In this file: the cells have side `L ⩾ 4(R + 1)` for the locality radius `R`, so that the colour
 classes of Lemma A.12 apply.
 
-Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+Difference of form (forced): p. 367 "For each y ∈ ℝ^d, the random
 variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
 We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
-integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+integrals; the printed per-point locality of `g` (`localDependence`) gives no jointly
 `F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
 (conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
 local versions, equal almost surely.
@@ -113,10 +112,10 @@ theorem ball_subset_cube_l910 (hd : 0 < d) {L R : ℝ} (hL : 0 < L) (hR : 4 * (R
 subsets of balls (radius `ρ`, reach `ρ + R`), the integral of `H` over `latticeCell L j` is almost
 surely equal to an `F(□_{2L}(L j))`-measurable random variable, for `4(R + 1) ⩽ L`.
 
-Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+Difference of form (forced): p. 367 "For each y ∈ ℝ^d, the random
 variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
 We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
-integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+integrals; the printed per-point locality of `g` (`localDependence`) gives no jointly
 `F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
 (conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
 local versions, equal almost surely. -/
@@ -170,14 +169,14 @@ theorem localSigma_le_cells (U : Set (Vec d)) :
   unfold localSigma
   exact iSup_le fun u => le_iSup_of_le u.1 le_rfl
 
-/-- Filled gap (L910 S2d): the print centres `f`, `f(r)` per point (AKM 22713-22716) and drops the
+/-- Filled gap: the print centres `f`, `f(r)` per point (p. 366) and drops the
 mean `∫E[f(t, y)]·∇P̄(s, x − y) dy`, which is not 0 under `ℤ^d`-stationarity; here each cell
 integral is centred.
 
-Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+Difference of form (forced): p. 367 "For each y ∈ ℝ^d, the random
 variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
 We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
-integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+integrals; the printed per-point locality of `g` (`localDependence`) gives no jointly
 `F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
 (conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
 local versions, equal almost surely.

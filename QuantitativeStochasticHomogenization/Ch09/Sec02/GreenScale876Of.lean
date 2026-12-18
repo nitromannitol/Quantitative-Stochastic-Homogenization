@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.ContinuousCorrectors
 /-!
 # (8.76) for the data of Section 9.2 from Theorem 8.20, and Lemma 9.18 with Theorem 8.20 as input
 
-Library bridge (no book step): (8.76) of Theorem 8.20 (AKM.txt 20707-20713) for the data of
-Section 9.2; inputs open (`theorem_8_20_statement`, team B; Proposition E.1).
+Library bridge (no book step): (8.76) of Theorem 8.20 (p. 334) for the data of
+Section 9.2; inputs open (`theorem_8_20_statement`; Proposition E.1).
 
 `greenScale_8_76_of` derives `greenScale_8_76` (`Ch09/Sec02/Lemma918Of.lean`) from
 `theorem_8_20_statement` (`Ch08/Sec06/Statements.lean`) and `propositionE1_statement`:
@@ -61,7 +61,7 @@ theorem greenScale_8_76_of (h820 : theorem_8_20_statement)
 
 /-- **Lemma 9.18 with Theorem 8.20 as input**: `lemma_9_18_of` with (8.76) from
 `greenScale_8_76_of` and the uniqueness `parabolicGreenFunction_unique`. Library bridge (no book
-step); inputs open: `theorem_8_20_statement` (team B), Lemma 9.15, (9.70), Proposition E.1. -/
+step); inputs open: `theorem_8_20_statement`, Lemma 9.15, (9.70), Proposition E.1. -/
 theorem lemma_9_18_of_8_20 (h820 : theorem_8_20_statement)
     (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → propositionE1_statement d Λ)
     (h915 : lemma_9_15_statement) (h970 : estimate_9_70_statement) :

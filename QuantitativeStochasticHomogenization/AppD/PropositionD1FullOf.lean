@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1FractionalUpper
 # Appendix D: Proposition D.1 from (D.25)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proposition D.1 (AKM.txt 29087-29106).
+Appendix D, Proposition D.1 (p. 481).
 
 `propositionD1_of_besselLift`: `propositionD1_statement` from the named input
 `besselLift_statement` ((D.25) in the corrected form of ERRATUM E-D.25), the only input of the
@@ -16,7 +16,7 @@ conjuncts are proved on main.
 
 namespace QSH
 
-/-- **Proposition D.1 from (D.25)** (AKM.txt 29087-29106): given `besselLift_statement`
+/-- **Proposition D.1 from (D.25)** (p. 481): given `besselLift_statement`
 ((D.25) in the corrected form of ERRATUM E-D.25), all four inequalities of (D.1) and (D.2) hold:
 `propositionD1_integer_lower`, `propositionD1_integer_upper`, `propositionD1_distribution` and
 `propositionD1_fractional_upper_of_besselLift`. -/

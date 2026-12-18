@@ -5,7 +5,7 @@ import PDEFoundation.FunctionalInequalities.SobolevSharpOneProof
 # The Poincaré inequality in `H¹₀(V)` with the constant `C(d) |V|^{1/d}`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix C, proof of Lemma C.2 (lines 28714-28717 of the text), used again in the proof of (C.18)
+Appendix C, proof of Lemma C.2 (p. 474), used again in the proof of (C.18)
 of Lemma C.8: "by the Poincaré inequality and (C.5), `‖φ²u‖_{H̲¹(V)} ⩽ C ‖∇(φ²u)‖_{L̲²(V)}`".
 With the normalized norm (0.26) this is, for `w ∈ H¹₀(V)` and every set `V` of finite positive
 measure, `|V|^{-1/d} ‖w‖_{L̲²(V)} ⩽ C(d) ∑_i ‖∂_i w‖_{L̲²(V)}`.
@@ -57,7 +57,7 @@ private theorem one_le_sobolevOneExponent (hd : 1 ≤ d) :
   rw [ENNReal.le_div_iff_mul_le (Or.inr hd0) (Or.inr (by simp)), one_mul]
   exact tsub_le_self
 
-/-- **The Poincaré inequality for smooth functions supported in `V`** (fill):
+/-- **The Poincaré inequality for smooth functions supported in `V`** (filled gap):
 `‖ψ‖_{L²(V)} ⩽ 2 c_d |V|^{1/d} ∑_i ‖∂_i ψ‖_{L²(V)}`. -/
 theorem eLpNorm_two_le_volume_rpow_mul_of_tsupport_subset (hd : 1 ≤ d) {V : Set (Vec d)}
     {ψ : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) (hψc : HasCompactSupport ψ)

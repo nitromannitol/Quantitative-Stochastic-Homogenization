@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526RiemannSum
 /-!
 # Lemma 9.10, Step 2: the sizes of the cube sums
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22786-22810: the sums over the cubes
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 367–368: the sums over the cubes
 `z + r□₀`, `z ∈ rℤ^d`, of the squares of the `L¹(z + r□₀)` norms are bounded by `r^d` times the
 square of the `L²(ℝ^d)` norm ("`= O_σ(CKt^{…} s^{−1/2} r^{d/2} ‖Φ(…)‖_{L²(ℝ^d)})`"), and
 `exp(−C⁻¹t^ε)` is smaller than any power of `t`.

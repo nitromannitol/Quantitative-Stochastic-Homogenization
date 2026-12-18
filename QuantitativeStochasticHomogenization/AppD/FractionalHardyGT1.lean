@@ -3,13 +3,13 @@ import QuantitativeStochasticHomogenization.AppD.FractionalHardyOuter
 /-!
 # The fractional Hardy inequality on `B₁` for `βq > 1`, part 3: the sum over the chain
 
-FILL (library, D6-frac repair (i), card c52ii); see AppD/FractionalHardyChain.lean and
+Library filled gap (D6-frac repair (i)); see AppD/FractionalHardyChain.lean and
 AppD/FractionalHardyOuter.lean. The near-boundary bound (`ofReal_rpow_mul_le_outer_sum`) and the
 Tonelli bound per step are summed with the geometric weights `σ^k 2^{-ks} 2^k = σ (σ 2^{1-s})^k`,
 `σ = 2^{(s-1)/2}`, so `σ 2^{1-s} = 2^{(1-s)/2} < 1` because `s = βq > 1`. Results:
 `lintegral_hardy_weight_le_of_one_lt`, `fractionalSeminorm_rpow_le_of_test_of_one_lt`,
 `zeroExtensionBoundGT1 : ZeroExtensionBoundGT1 d`, and `remarkD6_D27` ((D.27) of Remark D.6,
-AKM.txt 30083-30087, without the zero extension hypothesis).
+p. 497, without the zero extension hypothesis).
 -/
 
 open MeasureTheory Set
@@ -85,7 +85,7 @@ theorem ofReal_rpow_mul_le_outer_sum {q s σ : ℝ} (hq : 1 < q) (hs : 0 ≤ s) 
             mul_le_mul' le_rfl (ofReal_mul_outerStep_rpow_le hq hs hhm hx k)).trans
             (ENNReal.sum_le_tsum _)))
 
-/-- **The fractional Hardy inequality on `B₁` for `βq > 1`** (card c52ii, library FILL for
+/-- **The fractional Hardy inequality on `B₁` for `βq > 1`** (filled gap for
 Remark D.6, D6-frac repair (i)): there is `C(d, β, q) < ∞` such that for every test
 `h ∈ C_c^∞(B₁)`, `∫_{B₁} |h|^q (1 - |x|)^{-βq} ≤
 C (∫_{B₁} |h|^q + ∫_{B₁} ∫_{B₁} |h(x) - h(y)|^q / |x - y|^{d+βq})`. -/
@@ -237,10 +237,10 @@ theorem lintegral_hardy_weight_le_of_one_lt (hd : 1 ≤ d) {β q : ℝ} (_hβ : 
         rw [e]
         exact le_self_add
 
-/-- **The zero extension from `B₁` for `βq > 1`** (card c52ii; library FILL for Remark D.6,
+/-- **The zero extension from `B₁` for `βq > 1`** (filled gap for Remark D.6,
 D6-frac repair (i)): for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C(d, β, q) < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
-Proof: `fractionalSeminorm_rpow_le_of_support` (c52a) and `lintegral_hardy_weight_le_of_one_lt`,
+Proof: `fractionalSeminorm_rpow_le_of_support` and `lintegral_hardy_weight_le_of_one_lt`,
 as `fractionalSeminorm_rpow_le_of_test_of_lt_one` (AppD/FractionalHardy.lean). -/
 theorem fractionalSeminorm_rpow_le_of_test_of_one_lt (hd : 1 ≤ d) {β q : ℝ} (hβ0 : 0 < β)
     (hβ1 : β < 1) (hq : 1 < q) (hβq : 1 < β * q) :
@@ -288,11 +288,11 @@ theorem fractionalSeminorm_rpow_le_of_test_of_one_lt (hd : 1 ≤ d) {β q : ℝ}
         exact le_self_add
 
 /-- **The zero extension bound for `βq > 1`** (`ZeroExtensionBoundGT1`, AppD/RemarkD6Fractional.lean),
-the input of "This allows us to localize in (D.22)" (AKM.txt 30096-30097) left open in c45r. -/
+the input of "This allows us to localize in (D.22)" (p. 497). -/
 theorem zeroExtensionBoundGT1 (d : ℕ) : ZeroExtensionBoundGT1 d :=
   fun hd _ _ hβ0 hβ1 hq hβq => fractionalSeminorm_rpow_le_of_test_of_one_lt hd hβ0 hβ1 hq hβq
 
-/-- **Remark D.6, (D.27)** (AKM.txt 30083-30087, proof 30096-30124): `remarkD6_D27_of_zeroExtension`
+/-- **Remark D.6, (D.27)** (p. 497): `remarkD6_D27_of_zeroExtension`
 with the zero extension bound `zeroExtensionBoundGT1`. -/
 theorem remarkD6_D27 : remarkD6_D27_statement d :=
   remarkD6_D27_of_zeroExtension (zeroExtensionBoundGT1 d)

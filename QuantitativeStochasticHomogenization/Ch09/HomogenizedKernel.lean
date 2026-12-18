@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.HeatPathwiseBoundProof
 # The heat kernel `P̄` of `ā`, (8.45): the calculus used in Chapter 9
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-(8.45)–(8.46) (AKM.txt 19869–19881) and the facts on `P̄` used in the proofs of Lemma 9.8
-(AKM.txt 22376–22414), Lemma 9.14, (9.66) and (9.70) (AKM.txt 23104–23270), and Lemmas 9.17 and
-9.18 (AKM.txt 23396–23643). Each is a "direct computation" on a Gaussian.
+(8.45)–(8.46) (p. 321) and the facts on `P̄` used in the proofs of Lemma 9.8
+(pp. 361–362), Lemma 9.14, (9.66) and (9.70) (pp. 372–375), and Lemmas 9.17 and
+9.18 (pp. 377–381). Each is a "direct computation" on a Gaussian.
 
 `P̄(t, x) = (4πt)^{-d/2} (det A)^{-1/2} exp(-x·A⁻¹x/(4t))` (`homogenizedHeatKernel A t x`) for a
 symmetric matrix `A` with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²` (`HomogenizedMatrixBounds A Λ`; `A = ā`,
@@ -284,7 +284,7 @@ theorem sum_mul_inv_mulVec_eq {A : Mat d} (hdet : IsUnit A.det)
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   ring
 
-/-- **The heat equation (8.46)**, AKM.txt 19877–19881: `∂ₜP̄ − ∇·A∇P̄ = 0` in `(0, ∞) × ℝ^d`,
+/-- **The heat equation (8.46)**, p. 321: `∂ₜP̄ − ∇·A∇P̄ = 0` in `(0, ∞) × ℝ^d`,
 in the form `∂ₜP̄(t, x) = ∑_{i,j} A_{ij} ∂_i∂_jP̄(t, x)`. -/
 theorem hasDerivAt_homogenizedHeatKernel_heat {A : Mat d} (hsymm : A.transpose = A)
     (hdet : IsUnit A.det) {t : ℝ} (ht : 0 < t) (x : Vec d) :
@@ -894,7 +894,7 @@ theorem integral_coordinate_mul_homogenizedHeatKernel {A : Mat d} (hsymm : A.tra
   simp only [integral_const_mul, integral_coordinateDerivative_homogenizedHeatKernel hsymm hA hΛ ht,
     mul_zero, Finset.sum_const_zero]
 
-/-- **The identities (9.61)**, AKM.txt 23109–23111: "It is also easy to check that
+/-- **The identities (9.61)**, p. 373: "It is also easy to check that
 ∫_{Rd} Q(t, x, y) dx = 1 = ∫_{Rd} P(t, x, y) dx." The deterministic part:
 `∫ Q(t, x, y) dx = 1` for every first moment `m` (the second equality is the mass of `P`). -/
 theorem integral_firstMomentHeatKernel {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
@@ -919,7 +919,7 @@ theorem integral_firstMomentHeatKernel {A : Mat d} (hsymm : A.transpose = A) {Λ
     integral_coordinateDerivative_homogenizedHeatKernel hsymm hA hΛ ht, mul_zero,
     Finset.sum_const_zero, sub_zero]
 
-/-- **The identity (9.60)**, AKM.txt 23098–23105: "By the definitions of m(t, y) and Q(t, x, y)
+/-- **The identity (9.60)**, p. 372: "By the definitions of m(t, y) and Q(t, x, y)
 and the identity ∫_{Rd} −x∂_{x_i}P̄(t, x) dx = ∫_{Rd} e_i P̄(t, x) dx = e_i, we have that
 ∫_{Rd} (x − y)Q(t, x, y) dx = m(t, y) = ∫_{Rd} (x − y)P(t, x, y) dx." -/
 theorem integral_firstMomentHeatKernel_smul {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}

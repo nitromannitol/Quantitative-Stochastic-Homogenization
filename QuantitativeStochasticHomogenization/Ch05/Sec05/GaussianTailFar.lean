@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTailEquation
 # Theorem 5.32: the near and far parts of the Green kernel
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, (5.140) for `F_m` (AKM 15134-15137). Filled gap: (AKM 15134-15137) the
+proof of Theorem 5.32, (5.140) for `F_m` (p. 240). Filled gap: (p. 240) the
 arguments apply to `F_m` with Gaussian tails.
 
 With the fixed cutoff `ζ = WhiteNoise.unitCutoffBump d` (`ζ = 1` on `‖z‖ ≤ 1`, `ζ = 0` on

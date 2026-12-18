@@ -3,8 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletEnergy
 /-!
 # The Cauchy–Dirichlet problem on `(0, T) × B_R`: the energy dissipation
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), card 4 of the route of `AppE/CauchyDirichletMollified.lean`. For a solution `u` of
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1, in the route of `AppE/CauchyDirichletMollified.lean`. For a solution `u` of
 `(∂ₜ - ∇·a∇)u = 0` on `(0, T) × B_R` with slices in `H¹₀(B_R)` for almost every time:
 `2 ∫_0^t ∫_{B_R} a∇u·∇u ≤ ∫_{B_R} u(·, 0)²` (`integral_flux_grad_le_initial`). This is
 `AppE/CauchyDirichletEnergy.lean` keeping the term `∫∫ F''(u) ζ² a∇u·∇u` that the `L²` bound drops

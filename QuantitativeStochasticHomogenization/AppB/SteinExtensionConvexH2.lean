@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.AppB.LipschitzProduct
 /-!
 # Proposition B.14 on convex domains: Stein's extension of a smooth function is in `H²(ℝ^d)`
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28487-28505: citation of Stein;
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470: citation of Stein;
 statement), the extension theorem. Filled gap: the book gives no proof and cites Stein, Chapter VI.
 The construction versus Stein's weight `ψ`: see the Filled gap note of
-`AppB/SteinExtensionConvex.lean`. Plan row X4, the step after
-`AppB/SteinExtensionConvexLipschitz.lean` (step 4c, second half). Here `u ∈ C²(ℝ^d)` with `u`,
+`AppB/SteinExtensionConvex.lean`. This file continues
+`AppB/SteinExtensionConvexLipschitz.lean`. Here `u ∈ C²(ℝ^d)` with `u`,
 `Du`, `D²u` bounded, `θ` is the cutoff of `exists_steinCutoff` and `E = θ W = steinExt θ u`.
 
 * `ae_differentiableAt_of_forall_eventually`: a function with local Lipschitz bounds
@@ -21,7 +21,7 @@ The construction versus Stein's weight `ψ`: see the Filled gap note of
 * `hasFDerivAt_steinExtDeriv_apply_of_notMem`: outside `Ū`, at a point where
   `x ↦ DW(x) v` is differentiable, the derivative of `x ↦ DE(x) v` is bounded by the bound of
   `norm_le_steinHessConst_mul_steinHessBound` and the sup bounds of `θ`.
-* `ae_abs_lineDeriv_steinExtDeriv_le`: the identification almost everywhere (ra180 item 3):
+* `ae_abs_lineDeriv_steinExtDeriv_le`: the identification almost everywhere:
   on `U` the second derivatives of `E` are bounded by `‖D²u‖`; outside `Ū` on `{δ < r/8}` by
   `C (steinHessBound + ‖DW‖ + |W|)`, since `x ↦ DW(x) v` is differentiable almost everywhere there
   (`eventually_abs_steinGlueDeriv_sub_le_of_notMem` and the first item); they vanish on
@@ -258,7 +258,7 @@ theorem hasFDerivAt_steinExtDeriv_apply_of_notMem (hU : Convex ℝ U) (hne : U.N
         · exact hN₁ x
     _ = _ := by ring
 
-/-- **The second derivatives of `E` almost everywhere** (ra180 item 3): for `‖v‖, ‖w‖ ≤ 1`, at
+/-- **The second derivatives of `E` almost everywhere**: for `‖v‖, ‖w‖ ≤ 1`, at
 almost every `x`, the line derivative of `x ↦ DE(x) v` in the direction `w` is bounded by
 `‖D²u(x)‖` on `U`, by `C steinHessBound + 2 N₁ ‖DW‖ + N₂ |W|` outside `Ū` on `{δ < r/8}`, and
 vanishes on `{δ > r/16}`. -/
@@ -438,7 +438,7 @@ def steinH2Energy (U : Set (Vec d)) (u : Vec d → ℝ) : ℝ≥0∞ :=
   (∫⁻ y in U, ENNReal.ofReal (u y ^ 2)) + (∫⁻ y in U, ENNReal.ofReal (‖fderiv ℝ u y‖ ^ 2)) +
     ∫⁻ y in U, ENNReal.ofReal (‖fderiv ℝ (fderiv ℝ u) y‖ ^ 2)
 
-/-- **Stein's extension of a smooth function is in `H²(ℝ^d)`** (plan row X4, step 4c): for the
+/-- **Stein's extension of a smooth function is in `H²(ℝ^d)`** for the
 cutoff `θ` of `exists_steinCutoff` there is `C` such that for every `u ∈ C²` with `u`, `Du`,
 `D²u` bounded, `E = θ W` is in `W^{2,2}(ℝ^d)` with gradient `steinExtGrad` and second
 derivatives `steinExtHess`, `E = u`, `DE = Du`, `D²E = D²u` on `U`, and the `L²` norms of `E`,

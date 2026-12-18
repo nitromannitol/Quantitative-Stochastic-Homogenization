@@ -22,11 +22,11 @@ This file contains the two parts of that sentence which do not use Theorem 5.26.
   scaling of `J₁`) bounds the rest by `C r^{-ηd}`. So `|m_r| ≤ C r^{d/2 - ηd}`, which tends to `0`
   because `η > 1/2` (`tendsto_coarsenedMean`).
 
-Filled gap (AKM 14877-14880, "immediate"): the print does not write the centring step and the
+Filled gap (p. 236, "immediate"): the print does not write the centring step and the
 limit `m_r → 0`; they are filled here (`coarsenedFluctuation_eq`, `tendsto_coarsenedMean`).
 
 ## Main results
-* `coarsenedFluctuation`: the left side of (5.128) (the approved definition).
+* `coarsenedFluctuation`: the left side of (5.128).
 * `dot_coarsenedCoefficient_mulVec_eq_sum`, `coarsenedFluctuation_eq`, `tendsto_coarsenedMean`.
 -/
 
@@ -157,7 +157,7 @@ private theorem integral_split {F : Vec d → Vec d} (Jp Jm mp mm : Fin d → Ve
   rw [integral_const_mul, integral_sub (hIp j) (hIm j)]
 
 include hcorrP hen in
-/-- **The left side of (5.128), centred** (Filled gap (AKM 14877-14880, "immediate"): the print
+/-- **The left side of (5.128), centred** (Filled gap (p. 236, "immediate"): the print
 does not write this splitting): on the event of (4.12), for `r > 0` and `F` with
 integrable components, the left side of (5.128) is `Σ_j ½ (X_j⁺ - X_j⁻) + m_r`, where `X_j^±` is the
 left side of (5.77) at `(F_j, e_j ± e, āe_j)` and `m_r = coarsenedMean`. -/
@@ -248,7 +248,7 @@ theorem exists_abs_integral_J1Heat_sub_le (hd : 2 ≤ d) (hΛ : 1 < Λ) (p q : V
   have hρ0 : 0 < ρ := by linarith
   obtain ⟨-, hb⟩ := hE P hP S z ρ hρ (t • p) (t • q) htp htq
   have hscale : ∀ᵐ a ∂P, J1Heat a z ρ (t • p) (t • q) = t ^ 2 * J1Heat a z ρ p q := by
-    filter_upwards [ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S,
+    filter_upwards [ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S,
       hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S] with a h1 h2
     obtain ⟨G, g1, g2, g3⟩ := linearA1Gradients_of_corrected S h1 h2 z hρ0
     exact J1Heat_smul a z hρ0 G g1 g2 g3 t p q
@@ -285,7 +285,7 @@ theorem exists_abs_integral_J1Heat_add_sub_le (hd : 2 ≤ d) (hΛ : 1 < Λ) (e :
     _ ≤ _ := mul_le_mul_of_nonneg_right hle hρd
 
 include hP in
-/-- **`m_r → 0`** for `η > 1/2`: `|m_r| ≤ C ‖F‖₁ r^{d/2 - ηd}` (Filled gap (AKM 14877-14880,
+/-- **`m_r → 0`** for `η > 1/2`: `|m_r| ≤ C ‖F‖₁ r^{d/2 - ηd}` (Filled gap (p. 236,
 "immediate"): unprinted). -/
 theorem tendsto_coarsenedMean (hd : 2 ≤ d) (hΛ : 1 < Λ) {η : ℝ} (hη : 1 / 2 < η)
     (F : Vec d → Vec d) (hF : ∀ j, Integrable fun x => F x j) (e : Vec d) :

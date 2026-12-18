@@ -7,33 +7,33 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.TrialGapCore
 # Section 8.5: (8.54), the random form of (8.51) (Remark 8.18)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5: (8.54) in Theorem 8.15 (AKM.txt 20054-20061) and its proof in Remark 8.18
-(AKM.txt 20279-20336).
+Chapter 8, Section 8.5: (8.54) in Theorem 8.15 (p. 324) and its proof in Remark 8.18
+(p. 328).
 
 The statement `theorem_8_15_random_statement` needs the random scale `X_{σd/2}` of Theorem 8.7:
 (8.24) holds above it at every centre, and `X_{σd/2}(x)^{d/2} ≤ O_σ(C)`. The library has no proof
 of Theorem 8.7 (Section 8.3). So this module proves the reduction `theorem_8_15_random_of_scale`,
 from three explicit hypotheses, each a `def` with its source:
-* `Theorem87Scale`: the random scale of Theorem 8.7 (AKM 19483-19499) with Remark 8.14
-  (AKM 19935-20010);
+* `Theorem87Scale`: the random scale of Theorem 8.7 (p. 314) with Remark 8.14
+  (pp. 322–323);
 * `Theorem815FirstSecond`: (8.51) and (8.52), word for word the first two conjuncts of
-  `theorem_8_15_statement` (the conclusion of `theorem_8_15_first_second`, p30m5);
+  `theorem_8_15_statement` (the conclusion of `theorem_8_15_first_second`);
 * `GreenSliceLargeBound`: a consequence of the deterministic large-radius bound of
-  erratum 8.5-c (ii) (`green_slice_large`, p30m5), the crude bound of Remark 8.18.
+  erratum 8.5-c (ii) (`green_slice_large`), the crude bound of Remark 8.18.
 
-Route (Remark 8.18, AKM 20279-20332), at fixed `x, y`, `t ≥ 1`, with
+Route (Remark 8.18, p. 328), at fixed `x, y`, `t ≥ 1`, with
 `E = t^{-d/2-1/2} exp(-α|x-y|²/(4t))`:
-* the crude bound (20282-20294): `‖∇ₓP(t, ·, y)‖_{L̲²(B_{√t}(x))} ≤ C₁ E` for every `a`;
-* the event `√t ≤ X(x)` (20296-20315): with `1{√t ≤ X} ≤ (X/√t)^{d/2}`,
+* the crude bound: `‖∇ₓP(t, ·, y)‖_{L̲²(B_{√t}(x))} ≤ C₁ E` for every `a`;
+* the event `√t ≤ X(x)`: with `1{√t ≤ X} ≤ (X/√t)^{d/2}`,
   `‖∇ₓP(t, ·, y)‖_{L̲²(B_1(x))} 1{√t ≤ X(x)} ≤ C₁ X(x)^{d/2} E ≤ O_σ(C₁ C₀ E)`
   (`slice_one_le_of_sqrt_le`);
-* the event `X(x) < √t` (20317-20327): (8.51) at `r = X(x)` gives
+* the event `X(x) < √t`: (8.51) at `r = X(x)` gives
   `‖∇ₓP(t, ·, y)‖_{L̲²(B_1(x))} 1{X(x) < √t} ≤ C X(x)^{d/2} E ≤ O_σ(C C₀ E)`
   (`slice_one_le_of_le_sqrt`);
-* the sum of the two `O_σ` bounds (20330), by the triangle inequality for `O_σ` at every exponent
+* the sum of the two `O_σ` bounds, by the triangle inequality for `O_σ` at every exponent
   (`osBound_add_le_sum`, constant `2 · 2^{1/σ}`, valid for `σ < 1` too).
 In both events `‖f‖_{L̲²(B_1(x))} ≤ R^{d/2} ‖f‖_{L̲²(B_R(x))}` for `R ≥ 1`
-(`setMeanLpNorm_ball_one_le`). The case `1 ≤ t ≤ C(α, Λ)` (20331-20332) needs no separate
+(`setMeanLpNorm_ball_one_le`). The case `1 ≤ t ≤ C(α, Λ)` needs no separate
 argument: the crude bound holds for every `t > 0`.
 
 The exponent is `α₁ = (α + Λ⁻¹)/2` and the constant `max(K(α₁), 1)` (Nash–Aronson bounds are
@@ -53,13 +53,13 @@ variable {d : ℕ}
 
 /-! ## The hypotheses -/
 
-/-- **The random scale of Theorem 8.7** (AKM 19483-19499, with Remark 8.14 at AKM 19935-20010; the
+/-- **The random scale of Theorem 8.7** (p. 314, with Remark 8.14 on pp. 322–323; the
 scale `X_{σd/2}` used in Remark 8.18): for `d ≥ 2`, `Λ ≥ 1` and `σ ∈ (0, 2)` there are
 `CL, C₀ > 0` such that for every law satisfying (0.10)-(0.11) there is an `X` above which the
 parabolic estimate (8.24) holds at every centre with constant `CL`, for almost every `a`. Form:
 `X` is real-valued with `X ≥ 1` (the book allows `[1, ∞]`), jointly measurable in `(a, x)` (a
 random field), and the `O_σ` bound is stated for `X(x)^{d/2}` directly, `X(x)^{d/2} ≤ O_σ(C₀)`,
-the form Remark 8.18 uses (AKM 20330). This is Theorem 8.7 with Remark 8.14; it is not in the
+the form Remark 8.18 uses (p. 328). This is Theorem 8.7 with Remark 8.14; it is not in the
 library (Section 8.3). -/
 def Theorem87Scale : Prop :=
   ∀ (d : ℕ) (Λ σ : ℝ), 2 ≤ d → 1 ≤ Λ → 0 < σ → σ < 2 →
@@ -69,7 +69,7 @@ def Theorem87Scale : Prop :=
       ∀ x, OsBound Pr (fun a => X a x ^ ((d : ℝ) / 2)) σ C₀
 
 /-- **(8.51) and (8.52)**: the first two conjuncts of `theorem_8_15_statement`, word for word, the
-conclusion of `theorem_8_15_first_second` (p30m5). -/
+conclusion of `theorem_8_15_first_second`. -/
 def Theorem815FirstSecond : Prop :=
   ∀ (d : ℕ) (Λ α α₁ K CL : ℝ), 2 ≤ d → 1 ≤ Λ → 0 < α → α < α₁ → 0 < K → 0 < CL →
   ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -91,8 +91,8 @@ def Theorem815FirstSecond : Prop :=
             Real.exp (-(α * euclideanSq (x - y)) / (4 * t))))
 
 /-- **The deterministic large-radius bound**, a consequence of `green_slice_large` (erratum
-8.5-c (ii), p30m5) with the centred Lemmas 8.1-8.2, a choice of `ε` and the conversion of
-`vectorRms` to `setMeanLpNorm`; it is the crude bound of Remark 8.18 (AKM 20282-20294): for
+8.5-c (ii)) with the centred Lemmas 8.1-8.2, a choice of `ε` and the conversion of
+`vectorRms` to `setMeanLpNorm`; it is the crude bound of Remark 8.18 (p. 328): for
 `t > 0` and `r ∈ [√t/8, √t]`,
 `‖∇ₓP(t, ·, y)‖_{L̲²(B_r(x))} ≤ C₁ t^{-d/2} exp(-α|x-y|²/(4t)) / √t`, with `C₁(α, α₁, K, d, Λ)`.
 No scale enters. Remark 8.18 is used at the radius `r = √t` (the top of the range of 8.5-c (ii)),
@@ -210,7 +210,7 @@ theorem slice_one_le_of_radius {g : Vec d → Vec d} {x : Vec d} {R X M : ℝ} (
     _ ≤ ENNReal.ofReal (X ^ ((d : ℝ) / 2) * M) :=
         ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hRd hM)
 
-/-- **The event `√t ≤ X` of Remark 8.18** (AKM 20296-20315), deterministic form: if `t ≥ 1`,
+/-- **The event `√t ≤ X` of Remark 8.18** (p. 328), deterministic form: if `t ≥ 1`,
 `√t ≤ X` and the crude bound `C₁ E` holds on `B_{√t}(x)`, then
 `‖g‖_{L̲²(B_1(x))} ≤ C₁ X^{d/2} E`; this is the crude bound with `1{√t ≤ X} ≤ (X/√t)^{d/2}`. -/
 theorem slice_one_le_of_sqrt_le {g : Vec d → Vec d} {x : Vec d} {t X C₁ E : ℝ} (ht : 1 ≤ t)
@@ -224,7 +224,7 @@ theorem slice_one_le_of_sqrt_le {g : Vec d → Vec d} {x : Vec d} {t X C₁ E : 
   obtain ⟨h1, h2⟩ := slice_one_le_of_radius (Real.one_le_sqrt.2 ht) hX hM hcrude
   exact ⟨h1, h2.trans_eq (by ring)⟩
 
-/-- **The event `X ≤ √t` of Remark 8.18** (AKM 20317-20327), deterministic form: if `X ≥ 1` and
+/-- **The event `X ≤ √t` of Remark 8.18** (p. 328), deterministic form: if `X ≥ 1` and
 the bound `C E` of (8.51) at `r = X` holds on `B_X(x)`, then `‖g‖_{L̲²(B_1(x))} ≤ C X^{d/2} E`. -/
 theorem slice_one_le_of_le_sqrt {g : Vec d → Vec d} {x : Vec d} {X C E : ℝ} (hX : 1 ≤ X)
     (hM : 0 ≤ C * E)
@@ -282,8 +282,8 @@ end Theorem815Random
 
 open Theorem815Random in
 /-- **(8.54), the random form of (8.51) (Remark 8.18)**, from the random scale of Theorem 8.7
-(`Theorem87Scale`), (8.51)-(8.52) (`Theorem815FirstSecond`, p30m5) and the crude large-radius bound
-(`GreenSliceLargeBound`, p30m5). As printed, the two events `√t ≤ X(x)` and `X(x) < √t` are
+(`Theorem87Scale`), (8.51)-(8.52) (`Theorem815FirstSecond`) and the crude large-radius bound
+(`GreenSliceLargeBound`). As printed, the two events `√t ≤ X(x)` and `X(x) < √t` are
 bounded separately, `O_σ(C₁ C₀ E)` and `O_σ(C C₀ E)`, and the two bounds are added
 (`osBound_add_le_sum`, any `σ > 0`). The constant is `2 · 2^{1/σ} (C₁ + C) C₀`: `C` of (8.51)
 and `C₁` of the crude bound for `α₁ = (α + Λ⁻¹)/2` and the constant `max(K(α₁), 1)`, and `C₀` of
@@ -311,7 +311,7 @@ theorem theorem_8_15_random_of_scale (h87 : Theorem87Scale) (h815 : Theorem815Fi
     exact mul_pos (Real.rpow_pos_of_pos ht0 _) (Real.exp_pos _)
   set F : CoefficientField d Λ → ℝ := fun a =>
     (setMeanLpNorm volume (ball x 1) 2 (fun x' => euclideanNorm (DxP a t x' y))).toReal
-  -- the two events, almost surely: the crude bound (20296-20315), (8.51) at `r = X` (20317-20327)
+  -- the two events, almost surely: the crude bound, (8.51) at `r = X`
   have hcase : ∀ᵐ a ∂Pr,
       (Real.sqrt t ≤ X a x → MemLp (fun x' => DxP a t x' y) 2 (volume.restrict (ball x 1)) ∧
         F a ≤ C₁ * X a x ^ ((d : ℝ) / 2) * E) ∧
@@ -359,7 +359,7 @@ theorem theorem_8_15_random_of_scale (h87 : Theorem87Scale) (h815 : Theorem815Fi
       exact (ha.2 h.le).2.trans_eq (by ring)
     · rw [Set.indicator_of_notMem (show a ∉ {a | X a x < Real.sqrt t} from h)]
       exact mul_nonneg (mul_nonneg hC.le hE0.le) (hXd a)
-  -- (c): the sum of the two `O_σ` bounds (AKM 20330); the events partition
+  -- (c): the sum of the two `O_σ` bounds (p. 328); the events partition
   have hsplit : ∀ a, F a = {a | Real.sqrt t ≤ X a x}.indicator F a +
       {a | X a x < Real.sqrt t}.indicator F a := by
     intro a

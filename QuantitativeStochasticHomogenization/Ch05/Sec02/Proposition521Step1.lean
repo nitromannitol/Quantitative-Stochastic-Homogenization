@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreen
 /-!
 # Proposition 5.21, Step 1: the estimate (5.53)
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (AKM 13379-13387):
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (p. 212):
 "By (5.47), we have, for every `x ∈ ℝ^d` and `t ∈ (0, 1]`,
 `|W(χ₄ P_ā(χ Φ(t, · - x)))| ≤ O₂(C ‖χ Φ(t, · - x)‖_{L²(ℝ^d)})
 ≤ O₂(C t^{-d/4} exp(-(|x| - 2)₊² / (C t)))`."

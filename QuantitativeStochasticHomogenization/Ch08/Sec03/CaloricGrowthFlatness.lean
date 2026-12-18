@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricGrowthLiouville
 # Lemma 8.11 with the book's `A_k(Q_∞)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, Lemma 8.11 (AKM.txt 19740–19762). The printed estimate (8.35) takes the infima over the
+Section 8.3, Lemma 8.11 (p. 319). The printed estimate (8.35) takes the infima over the
 growth space `A_k(Q_∞)` (`caloricGrowthSpace`); `lemma_8_11_statement` takes them over the caloric
 polynomials `Ā_k = caloricPolys A k` (`caloricFlatness`). By (8.31) the two spaces agree up to
 almost everywhere equality on `Q_∞`, so the two infima are equal (`caloricGrowthFlatness_eq`), and

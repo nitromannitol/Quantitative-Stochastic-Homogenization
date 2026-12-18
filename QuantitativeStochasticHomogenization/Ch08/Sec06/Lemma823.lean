@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppB.TheoremB9
 # Section 8.6, Lemma 8.23: the corrector initial error `v`, (8.81)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 8.23 and its proof (AKM.txt 20843–20883). The function `v` of (8.79) is
+Lemma 8.23 and its proof (pp. 336–337). The function `v` of (8.79) is
 `greenCorrectorInitialError`; the statement is `lemma_8_23_statement` of `Statements.lean`.
 
 The printed proof has three steps, followed here in order.
@@ -29,10 +29,8 @@ The printed proof has three steps, followed here in order.
 3. The semigroup property of the Gaussian (`integral_gaussianDecay_mul_g5`) and the definition of
    `v` give (8.81) with the exponent `γ`, hence with `α ⩽ γ`.
 
-The four facts on `gaussianDecay` of `GreenInputs.lean` (Section 8.6, G1) are restated privately
-here (`…_g5`). They were written when `GreenInputs.lean` and `HomogenizedHeatKernel.lean` both
-declared `QSH.exists_homogenizedHeatKernel_le_gaussianDecay`. Since the G1 rework (`173a87a6`),
-`GreenInputs.lean` imports `HomogenizedHeatKernel.lean`, and the private copies clash with nothing.
+The four facts on `gaussianDecay` of `GreenInputs.lean` (Section 8.6) are restated privately
+here (`…_g5`). `GreenInputs.lean` imports `HomogenizedHeatKernel.lean`, and the private copies clash with nothing.
 -/
 
 open MeasureTheory Set Filter
@@ -307,7 +305,7 @@ private theorem one_add_mul_euclideanHeatKernel_le {s : ℝ} (hs : 0 < s) (w : V
         mul_le_mul_of_nonneg_left h hc
     _ = 3 * (4 * Real.pi) ^ (-(d : ℝ) / 2) * gaussianDecay (1 / 2) s w := by ring
 
-/-- **(8.82)** of the proof of Lemma 8.23 (AKM 20857–20864), with the existence of the heat
+/-- **(8.82)** of the proof of Lemma 8.23 (p. 336), with the existence of the heat
 average: under (3.94) at `y` above `X ⩽ √s`, `(φ_{e_k} ∗ Φ(s, ·))(y)` exists and, for almost
 every `z`,
 `|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(s, ·))(y)| ⩽ 2|K|(1 + C_d) (√s)^{1−θ} (1 + |z − y|/√s)`.
@@ -419,7 +417,7 @@ end Corrector
 
 /-! ## Lemma 8.23 -/
 
-/-- **Lemma 8.23**, (8.81) (AKM 20843–20883). The proof as printed: (8.82), the bounds of
+/-- **Lemma 8.23**, (8.81) (pp. 336–337). The proof as printed: (8.82), the bounds of
 `∂_kP̄` and (E.7) give the integrand of (8.79) a bound
 `C s^{−θ/2} gaussianDecay γ s (z − y) · gaussianDecay γ (t − s) (x − z)`, and the semigroup
 property of the Gaussian gives (8.81). Filled gaps: (8.82) from (3.94)

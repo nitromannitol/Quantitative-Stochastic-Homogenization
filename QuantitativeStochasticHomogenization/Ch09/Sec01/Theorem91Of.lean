@@ -8,23 +8,22 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 # Theorem 9.1 from Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 9.1, AKM.txt 22829–22891. Printed step proved; inputs open (b16:
-`semigroupSolution_regular_statement`, the regularity of the solution of (9.1), obligation card
-c54; Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10, `lemma_9_2_statement`, …).
+proof of Theorem 9.1, pp. 368–369. Printed step proved; inputs open
+(`semigroupSolution_regular_statement`, the regularity of the solution of (9.1); Lemmas 9.2, 9.5, 9.7, 9.8 and 9.10, `lemma_9_2_statement`, …).
 
 ## ROUTE TABLE
 
-Each row: book step (AKM.txt) — Lean — status.
+Each row: book step — Lean — status.
 
-* reduction to `σ ∈ (1, 2)` (22829) — `theorem_9_1_of`, `AEOsBound.mono_exponent` — same.
-* (9.49) from Lemma 9.5 (22837–22844) — `step48`, `h95` — same.
-* (9.50) from Lemma 9.2 (22845–22851) — `abs_le_of_essSup_le`, `step48` — same; the `L^∞` bound
-  at every `x` by continuity (b16).
-* Lemma 9.8 at `t₁ = t`, `t₂ = 2t` (22852–22861) — `step48`, `h98` — same.
-* Lemma 9.10 at each `t′ ∈ (t, 2t)` (22862–22868) — `step48`, `h910`, `gradient_comp_sub` — same.
-* the `t′`-integral, Lemma A.4 (22862–22868) — `osBound_integral` — same.
-* `S(T, K, σ)` for the first term, (9.48) (22869–22884) — `step48` — same.
-* Step 2: base from Lemma 9.7, induction on (9.48), Lemma 9.5 (22885–22891) — `theorem_9_1_of` —
+* reduction to `σ ∈ (1, 2)` — `theorem_9_1_of`, `AEOsBound.mono_exponent` — same.
+* (9.49) from Lemma 9.5 — `step48`, `h95` — same.
+* (9.50) from Lemma 9.2 — `abs_le_of_essSup_le`, `step48` — same; the `L^∞` bound
+  at every `x` by continuity.
+* Lemma 9.8 at `t₁ = t`, `t₂ = 2t` — `step48`, `h98` — same.
+* Lemma 9.10 at each `t′ ∈ (t, 2t)` — `step48`, `h910`, `gradient_comp_sub` — same.
+* the `t′`-integral, Lemma A.4 — `osBound_integral` — same.
+* `S(T, K, σ)` for the first term, (9.48) — `step48` — same.
+* Step 2: base from Lemma 9.7, induction on (9.48), Lemma 9.5 — `theorem_9_1_of` —
   difference of form: base at `T = 4`.
 
 Difference of form (Step 2): the book starts the induction from `S(1, K₀, 2)` (Lemma 9.7). Step 1
@@ -176,7 +175,7 @@ theorem half_rpow (x q : ℝ) (hx : 0 ≤ x) : (x / 2) ^ q = (2 : ℝ) ^ (-q) * 
   rw [Real.div_rpow hx (by norm_num), Real.rpow_neg (by norm_num)]
   ring
 
-/-- **Step 1 of the proof of Theorem 9.1, (9.48)**, AKM.txt 22832–22884: for `T ≥ 4` and `K ≥ 1`,
+/-- **Step 1 of the proof of Theorem 9.1, (9.48)**, pp. 368–369: for `T ≥ 4` and `K ≥ 1`,
 `S(T, K, σ) ⟹ S(2T, K(1 + C T^{-ε}), σ)` with `ε = δ(2 - σ)` and `C = C₁₀ M 2^ε`. The inputs are
 (9.49) (Lemma 9.5), the deterministic bound of (9.50) (Lemma 9.2 at every `x`), Lemma 9.8,
 Lemma 9.10 and the measurability of the averages of `u` (from Lemma 9.7). `M ≥ 1` dominates the
@@ -396,7 +395,7 @@ theorem four_mul_two_pow_rpow (n : ℕ) (ε : ℝ) :
     ← Real.rpow_natCast ((2 : ℝ) ^ (-ε)) n, ← Real.rpow_mul (by norm_num), mul_comm]
 
 /-- **Theorem 9.1 for `σ ∈ (1, 2)`**, from the inputs: Step 1 (`step48`) and Step 2 of the printed
-proof, AKM.txt 22829–22891. -/
+proof, pp. 368–369. -/
 theorem theorem_9_1_of_one_lt
     (hreg : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → semigroupSolution_regular_statement d Λ)
     (h92 : lemma_9_2_statement) (h95 : lemma_9_5_statement) (h97 : lemma_9_7_statement)
@@ -531,9 +530,8 @@ theorem theorem_9_1_of_one_lt
     ⟨ht, by nlinarith [one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2) (n := n)]⟩ x
   simpa only [mul_assoc] using h
 
-/-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, AKM.txt 21643–21651, from its
-inputs: printed step proved; inputs open (b16: `semigroupSolution_regular_statement`, obligation
-card c54; Lemmas 9.2, 9.5, 9.7, 9.8, 9.10). The proof follows AKM.txt 22829–22891 (route table in
+/-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, p. 349, from its
+inputs: printed step proved; inputs open (`semigroupSolution_regular_statement`; Lemmas 9.2, 9.5, 9.7, 9.8, 9.10). The proof follows pp. 368–369 (route table in
 the module docstring): reduction to `σ ∈ (1, 2)` (for `σ ≤ 1` by `AEOsBound.mono_exponent`), Step 1
 (`step48`), Step 2 (`theorem_9_1_of_one_lt`). -/
 theorem theorem_9_1_of

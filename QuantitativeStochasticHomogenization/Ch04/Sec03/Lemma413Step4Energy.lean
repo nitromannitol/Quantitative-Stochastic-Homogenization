@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEsti
 /-!
 # Lemma 4.13, Step 4: the energy bound from (3.86)
 
-Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 4 (AKM 8957-8960): "by Lemma 3.17,
+Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 4 (p. 137): "by Lemma 3.17,
 namely (3.86), `r ≥ 𝒴_{sα}(x)` implies `sup_{e ∈ ∂B₁} ‖e + ∇φ_e‖_{L²(Φ_{x,r})} ≤ C`".
 
 * (3.86) is the last clause of `lemma_3_17`: for `t ≥ X` and `|e| = 1`,
@@ -108,7 +108,7 @@ theorem integral_ball_euclideanSq_add_le_l413 {G G' : Vec d → Vec d} {y z e : 
     ring
   linarith
 
-/-- **The bound of (3.86) used in Lemma 4.13, Step 4** (AKM 8957-8960): there is `K(d, Λ)` such
+/-- **The bound of (3.86) used in Lemma 4.13, Step 4** (p. 137): there is `K(d, Λ)` such
 that for every `σ ∈ (0, d)` there is `C_σ` with: for every law, homogenization data `S` and center
 `z` there is a scale `Y ≥ 1`, `Y = O_σ(C_σ)` (the scale of Lemma 3.17 translated to `z`), with
 `∫ Φ_{z,r} |e + ∇φ_e|² ≤ K` for `|e| = 1` and `r ≥ Y`, almost surely.

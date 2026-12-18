@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Corollary310
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 
 /-!
-# Polynomial traces on a hyperplane for `∇ · A∇` (plan gap G3b, Lemma 3.35)
+# Polynomial traces on a hyperplane for `∇ · A∇` (Lemma 3.35)
 
-The proof of Lemma 3.35 (AKM 7849-7851) takes "an `ā`-harmonic polynomial `q ∈ Ā_k` agreeing with
+The proof of Lemma 3.35 (p. 115) takes "an `ā`-harmonic polynomial `q ∈ Ā_k` agreeing with
 the `k`-th degree Taylor series of `g` at the origin" on `∂H_e`. The display (3.142) gives such
 polynomials for `A = I` only; for a general `A` this module fills the gap (plan G3b).
 

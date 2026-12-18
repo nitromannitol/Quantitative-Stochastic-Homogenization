@@ -7,9 +7,9 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.HatPairing
 /-!
 # A stochastic radius for corrector flux pairings
 
-For each law, the scale `X_1` of Lemma 3.17 (AKM 6974-6991, at `s = 1`) controls the pairings
+For each law, the scale `X_1` of Lemma 3.17 (p. 100, at `s = 1`) controls the pairings
 of the flux of every unit-slope corrector, through the third term of (3.85) read by the duality
-(0.31) (AKM 1194-1197). The center is the homogenized flux, and the heat-selected gradient is
+(0.31) (p. xxxiv). The center is the homogenized flux, and the heat-selected gradient is
 unchanged when the representative is shifted to this center.
 
 * `hasScalePairingBound_of_hatNegativeSobolevNorm_le`: a bound `C ρ^{1-κ}` of the `Ĥ⁻¹(B_ρ)` norm
@@ -184,46 +184,37 @@ theorem hasScalePairingBound_of_hatNegativeSobolevNorm_le (hd : 0 < d) {F : Vec 
         gcongr
     _ = _ := by ring
 
-/-- **A law admits a common stretched-exponential radius for the centered flux pairings**, from
-the printed Lemma 3.17 (AKM 6974-6991, proof 6993-7056) at `s = 1`. The scale is `R ≤ O_1(T)`:
-the printed scales are `X_s ≤ O_s(C)` for `s ∈ (0, d)` (Theorem 3.8, Lemma 3.17). One `S` is
-fixed by `homogenizationDataExists` before the scale; the centre is `c = ā e`, with
-`|c_k| ≤ |ā e| ≤ Λ`. The pairing bound is the third term of (3.85)
-(`hasScalePairingBound_of_hatNegativeSobolevNorm_le`), with `κ = β(d - 1)`; the Gaussian
-moments come from (3.86). Both pass from `S.linearize.corrector e` to `φ` by
-`Corrector.ae_eq_add_const_printed` (Lemma 3.16, uniqueness). The heat selection is the field
-of the flux corrector.
-Filled gap: AKM prints no pairing radius; its content is Lemma 3.17 (3.85) (third term,
-through the duality (0.31)) and (3.86) at `s = 1`, with `homogenizationDataExists` and the
-uniqueness (a1) of Lemma 3.16. -/
-theorem exists_corrector_flux_pairing_radius (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
-    ∃ κ A Cab T : ℝ, 0 < κ ∧ 0 ≤ A ∧ 0 ≤ Cab ∧ 0 < T ∧
+/-- Pairing and heat hypotheses for the flux of any unit-slope corrector,
+without assuming a flux corrector already exists. Lemma 3.17 supplies the
+common radius, its third term in (3.85) the pairing, and (3.86) the growth.
+The uniqueness of Lemma 3.16 transfers the estimates to every corrector. -/
+theorem exists_corrector_flux_pairing_data (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
+    ∃ β A Cab : ℝ, 0 < β ∧ 0 ≤ A ∧ 0 ≤ Cab ∧
+      ∀ s : ℝ, 0 < s → s < d → ∃ T : ℝ, 0 < T ∧
       ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
         ∃ R : CoefficientField d K → ℝ, Measurable R ∧ (∀ a, 1 ≤ R a) ∧
-          OsBound P R 1 T ∧ ∀ (e : Vec d), euclideanNorm e = 1 →
-            ∀ (φ : Corrector P e) (S : FluxCorrector φ), ∃ c : Vec d,
+          OsBound P R s T ∧ ∀ (e : Vec d), euclideanNorm e = 1 →
+            ∀ (φ : Corrector P e), ∃ c : Vec d,
               (∀ k, |c k| ≤ Cab) ∧ ∀ᵐ a ∂P,
                 (∀ k, HasScalePairingBound
                   (fun y => ((coefficientRepresentative a y).mulVec (e + φ.grad a y)) k - c k)
-                  (R a) A κ) ∧
+                  (R a) A (β * ((d : ℝ) - s))) ∧
                 HeatFormulaHypotheses (fun y =>
-                  (coefficientRepresentative a y).mulVec (e + φ.grad a y) - c) ∧
-                IsHeatSelectedFluxGradient (fun y =>
-                  (coefficientRepresentative a y).mulVec (e + φ.grad a y) - c) (S.grad a) := by
+                  (coefficientRepresentative a y).mulVec (e + φ.grad a y) - c) := by
   have hK1 : 1 ≤ K := hK.le
   have hd0 : 0 < d := by omega
-  have hs : (1 : ℝ) < d := by exact_mod_cast (by omega : 1 < d)
   obtain ⟨β, C, _, _, _, hβ, hC, -, -, -, h317⟩ := lemma_3_17 d hd K hK
-  obtain ⟨_, _, _, Cs, -, -, -, -, hCs, h317⟩ := h317 1 one_pos hs
-  have hκ : 0 < β * ((d : ℝ) - 1) := mul_pos hβ (by linarith)
   have hA : 0 ≤ Real.sqrt 2 * Real.sqrt (volume.real (ball (0 : Vec d) 1)) *
       max (volume.real (ball (0 : Vec d) 1) ^ ((-1 : ℝ) / d)) 1 * C :=
     mul_nonneg (mul_nonneg (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
       (zero_le_one.trans (le_max_right _ _))) hC.le
-  refine ⟨β * ((d : ℝ) - 1), _, K, Cs, hκ, hA, by linarith, hCs, fun P hP => ?_⟩
+  refine ⟨β, _, K, hβ, hA, by linarith, fun s hs hsd => ?_⟩
+  obtain ⟨_, _, _, Cs, -, -, -, -, hCs, h317⟩ := h317 s hs hsd
+  have hκ : 0 < β * ((d : ℝ) - s) := mul_pos hβ (sub_pos.mpr hsd)
+  refine ⟨Cs, hCs, fun P hP => ?_⟩
   obtain ⟨H⟩ := homogenizationDataExists d hd K hK P hP
   obtain ⟨X, _, hXos, hX1, -, hev⟩ := h317 P hP H
-  refine ⟨X, hXos.1, hX1, hXos, fun e he φ S => ?_⟩
+  refine ⟨X, hXos.1, hX1, hXos, fun e he φ => ?_⟩
   set ψ := H.linearize.corrector e with hψ
   set c : Vec d := (homogenizedMatrix P).mulVec e with hcdef
   have hc : ∀ k, |c k| ≤ K := by
@@ -238,8 +229,8 @@ theorem exists_corrector_flux_pairing_radius (d : ℕ) (hd : 2 ≤ d) (K : ℝ) 
       _ ≤ Real.sqrt (K ^ 2) := Real.sqrt_le_sqrt h1
       _ = K := Real.sqrt_sq (by linarith)
   refine ⟨c, hc, ?_⟩
-  filter_upwards [hev, Corrector.ae_eq_add_const_printed hd hK hP φ ψ, S.heat_selected,
-    φ.locally_square_integrable] with a ha hu hS hloc
+  filter_upwards [hev, Corrector.ae_eq_add_const_printed hd hK hP φ ψ,
+    φ.locally_square_integrable] with a ha hu hloc
   obtain ⟨-, hg⟩ := hu
   have hgm : Measurable (φ.grad a) :=
     Measurable.of_uncurry_left (f := fun a y => φ.grad a y) φ.measurable_grad
@@ -269,7 +260,7 @@ theorem exists_corrector_flux_pairing_radius (d : ℕ) (hd : 2 ≤ d) (K : ℝ) 
       (fun y => ((coefficientRepresentative a y).mulVec (e + φ.grad a y)) k - c k)
       (X a) (Real.sqrt 2 * Real.sqrt (volume.real (ball (0 : Vec d) 1)) *
         max (volume.real (ball (0 : Vec d) 1) ^ ((-1 : ℝ) / d)) 1 * C)
-      (β * ((d : ℝ) - 1)) := by
+      (β * ((d : ℝ) - s)) := by
     intro k
     refine hasScalePairingBound_of_hatNegativeSobolevNorm_le hd0 (hX1 a) hC.le hκ.le ?_
     intro ρ hρ
@@ -291,8 +282,45 @@ theorem exists_corrector_flux_pairing_radius (d : ℕ) (hd : 2 ≤ d) (K : ℝ) 
       (mul_nonneg (sq_nonneg _) (sq_nonneg _))) (sq_nonneg _))) ENNReal.toReal_nonneg
   refine ⟨hpair, ⟨fun k => measurable_flux a hgm e c k,
     fun k R => memLp_flux hK1 a hgm hmem e c k R, hmom, fun k i j =>
-      (hpair k).hasHeatHessianDecay hX0 hA hκ (measurable_flux a hgm e c k) (hmom k) i j⟩, ?_⟩
-  -- the heat selection: the field of `S`, shifted by a constant
+      (hpair k).hasHeatHessianDecay hX0 hA hκ (measurable_flux a hgm e c k) (hmom k) i j⟩⟩
+
+/-- **A law admits a common stretched-exponential radius for the centered flux pairings**, from
+the printed Lemma 3.17 (pp. 100–101) at `s = 1`. The scale is `R ≤ O_1(T)`:
+the printed scales are `X_s ≤ O_s(C)` for `s ∈ (0, d)` (Theorem 3.8, Lemma 3.17). One `S` is
+fixed by `homogenizationDataExists` before the scale; the centre is `c = ā e`, with
+`|c_k| ≤ |ā e| ≤ Λ`. The pairing bound is the third term of (3.85)
+(`hasScalePairingBound_of_hatNegativeSobolevNorm_le`), with `κ = β(d - 1)`; the Gaussian
+moments come from (3.86). Both pass from `S.linearize.corrector e` to `φ` by
+`Corrector.ae_eq_add_const_printed` (Lemma 3.16, uniqueness). The heat selection is the field
+of the flux corrector.
+Filled gap: AKM prints no pairing radius; its content is Lemma 3.17 (3.85) (third term,
+through the duality (0.31)) and (3.86) at `s = 1`, with `homogenizationDataExists` and the
+uniqueness (a1) of Lemma 3.16. -/
+theorem exists_corrector_flux_pairing_radius (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K) :
+    ∃ κ A Cab T : ℝ, 0 < κ ∧ 0 ≤ A ∧ 0 ≤ Cab ∧ 0 < T ∧
+      ∀ (P : Measure (CoefficientField d K)), LawHypotheses P →
+        ∃ R : CoefficientField d K → ℝ, Measurable R ∧ (∀ a, 1 ≤ R a) ∧
+          OsBound P R 1 T ∧ ∀ (e : Vec d), euclideanNorm e = 1 →
+            ∀ (φ : Corrector P e) (S : FluxCorrector φ), ∃ c : Vec d,
+              (∀ k, |c k| ≤ Cab) ∧ ∀ᵐ a ∂P,
+                (∀ k, HasScalePairingBound
+                  (fun y => ((coefficientRepresentative a y).mulVec (e + φ.grad a y)) k - c k)
+                  (R a) A κ) ∧
+                HeatFormulaHypotheses (fun y =>
+                  (coefficientRepresentative a y).mulVec (e + φ.grad a y) - c) ∧
+                IsHeatSelectedFluxGradient (fun y =>
+                  (coefficientRepresentative a y).mulVec (e + φ.grad a y) - c) (S.grad a) := by
+  obtain ⟨β, A, Cab, hβ, hA, hCab, h⟩ := exists_corrector_flux_pairing_data d hd K hK
+  have hd1 : (1 : ℝ) < d := by exact_mod_cast (show 1 < d by omega)
+  obtain ⟨T, hT, h⟩ := h 1 one_pos hd1
+  refine ⟨β * ((d : ℝ) - 1), A, Cab, T, mul_pos hβ (sub_pos.mpr hd1), hA, hCab, hT,
+    fun P hP => ?_⟩
+  obtain ⟨R, hRm, hR1, hRos, h⟩ := h P hP
+  refine ⟨R, hRm, hR1, hRos, fun e he φ S => ?_⟩
+  obtain ⟨c, hc, h⟩ := h e he φ
+  refine ⟨c, hc, ?_⟩
+  filter_upwards [h, S.heat_selected] with a ha hS
+  refine ⟨ha.1, ha.2, ?_⟩
   apply hS.of_ae_eq_add_const (meanFlux φ - c)
   filter_upwards [representativeFlux_ae_eq φ a] with y hy
   ext k

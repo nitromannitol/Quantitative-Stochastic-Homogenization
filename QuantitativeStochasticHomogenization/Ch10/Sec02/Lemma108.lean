@@ -725,21 +725,17 @@ theorem lemma108_eta_gh_le (m : ℕ) {gh : Vec d → Vec d}
       pow_le_one₀ (lemma108Eta_nonneg m x) (lemma108Eta_le_one m x)
     nlinarith
 
-/-- **Lemma 10.8 at scale `3^m`**: the weighted energy of `S ∈ S(□_m)` on the support of `η`
-is bounded by the `Ĥ⁻¹` norms of `S₁` and `S₂`. -/
-theorem lemma108_L_bound (hd : 0 < d) (a : GeneralCoefficientField d Λ) (m : ℕ) {C₁₃ : ℝ}
-    (hC₁₃ : 0 ≤ C₁₃)
-    (h13 : ∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 (cube (0 : Vec d) ((3 : ℝ) ^ m)) u G →
-      ENNReal.ofReal (scalarRms volume (cube (0 : Vec d) ((3 : ℝ) ^ m))
-          (fun x => u x - ⨍ y in cube (0 : Vec d) ((3 : ℝ) ^ m), u y)) ≤
-        ENNReal.ofReal C₁₃ *
-          vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) G)
+/-- Steps 1–3 of Lemma 10.8 with separate bounds for the oscillation of the
+potential and the periodic dual norm of the localized solenoidal field. -/
+theorem lemma108_energy_of_local_bounds (a : GeneralCoefficientField d Λ) (m : ℕ) {C₁₃ : ℝ}
     {S₁ S₂ : Vec d → Vec d} {N₁ N₂ : ℝ} (hN₁0 : 0 ≤ N₁) (hN₂0 : 0 ≤ N₂)
     (hS : a.IsResponseField (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₁ S₂)
-    (hN₁ : vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₁ =
-      ENNReal.ofReal N₁)
-    (hN₂ : vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₂ =
-      ENNReal.ofReal N₂) :
+    (hosc : ∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 (cube (0 : Vec d) ((3 : ℝ) ^ m)) u G →
+      S₁ =ᵐ[volume.restrict (cube (0 : Vec d) ((3 : ℝ) ^ m))] G →
+      scalarRms volume (cube (0 : Vec d) ((3 : ℝ) ^ m))
+        (fun x => u x - ⨍ y in cube (0 : Vec d) ((3 : ℝ) ^ m), u y) ≤ C₁₃ * N₁)
+    (hperiod : periodicNegNorm ((3 : ℝ) ^ m) (fun x => lemma108EtaOuter d m x • S₂ x) ≤
+      (2 + Real.sqrt d * lemma108EtaOuterGradConst d) * N₂) :
     ∫ x in cube (0 : Vec d) ((3 : ℝ) ^ m), (euclideanSq (lemma108Eta d m x • S₁ x) +
         euclideanSq (lemma108Eta d m x • S₂ x)) ≤
       lemma108KE d Λ C₁₃ * ((volume : Measure (Vec d)).real (cube (0 : Vec d) ((3 : ℝ) ^ m)) /
@@ -761,10 +757,8 @@ theorem lemma108_L_bound (hd : 0 < d) (a : GeneralCoefficientField d Λ) (m : �
     rw [hvd]
     exact H1.sub_const hQfin hH1 _
   have hrmsv : scalarRms volume (cube (0 : Vec d) ((3 : ℝ) ^ m)) v ≤ C₁₃ * N₁ := by
-    have h := h13 u.toFun u.grad hH1
-    rw [← hvd, ← vectorHatNegativeSobolevNorm_congr_ae hu, hN₁,
-      ← ENNReal.ofReal_mul hC₁₃] at h
-    exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC₁₃ hN₁0)).1 h
+    rw [hvd]
+    exact hosc _ _ hH1 hu
   have hIv : ∫ x in cube (0 : Vec d) ((3 : ℝ) ^ m), v x ^ 2 ≤
       (volume : Measure (Vec d)).real (cube (0 : Vec d) ((3 : ℝ) ^ m)) * (C₁₃ * N₁) ^ 2 := by
     rw [integral_sq_eq_mul_scalarRms_sq hVQ]
@@ -782,37 +776,7 @@ theorem lemma108_L_bound (hd : 0 < d) (a : GeneralCoefficientField d Λ) (m : �
   have hP0 : 0 ≤ P := by
     rw [hPd]
     exact Finset.sum_nonneg fun j _ => Real.sqrt_nonneg _
-  have hPN : P ≤ (2 + Real.sqrt d * lemma108EtaOuterGradConst d) * N₂ := by
-    have hK : 0 ≤ Real.sqrt d * lemma108EtaOuterGradConst d :=
-      mul_nonneg (Real.sqrt_nonneg _) (lemma108EtaOuterGradConst_nonneg d)
-    have hηK : ∀ x ∈ cube (0 : Vec d) ((3 : ℝ) ^ m), euclideanNorm (gradient (lemma108EtaOuter d m) x) ≤
-        Real.sqrt d * lemma108EtaOuterGradConst d / (3 : ℝ) ^ m := by
-      intro x _
-      have hg := lemma108EtaOuter_euclideanSq_gradient_le (d := d) m x
-      unfold euclideanNorm
-      refine (Real.sqrt_le_sqrt hg).trans (le_of_eq ?_)
-      rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq
-        (div_nonneg (lemma108EtaOuterGradConst_nonneg d) hR.le)]
-      ring
-    have hsumE : (∑ j, hatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m))
-          (fun x => S₂ x j)) = ENNReal.ofReal N₂ := hN₂
-    have hfinj : ∀ j, hatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m))
-        (fun x => S₂ x j) ≠ ⊤ := fun j =>
-      ne_top_of_le_ne_top (by rw [hsumE]; exact ENNReal.ofReal_ne_top)
-        (Finset.single_le_sum (f := fun j => hatNegativeSobolevNorm
-          (cube (0 : Vec d) ((3 : ℝ) ^ m)) (fun x => S₂ x j)) (fun _ _ => bot_le)
-          (Finset.mem_univ j))
-    have hsum : (∑ j, (hatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m))
-        (fun x => S₂ x j)).toReal) = N₂ := by
-      rw [← ENNReal.toReal_sum fun j _ => hfinj j, hsumE, ENNReal.toReal_ofReal hN₂0]
-    rw [hPd, periodicNegNorm, ← hsum, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ => ?_
-    exact periodicNegNormSq_cutoff_le hR hd hK (lemma108EtaOuter_smooth (d := d) m)
-      (lemma108EtaOuter_hasCompactSupport (d := d) m)
-      (fun x _ => by
-        rw [← Real.norm_eq_abs]
-        exact lemma108EtaOuter_norm_le_one m x) hηK
-      (hS₂L.eval j) (hfinj j)
+  have hPN : P ≤ (2 + Real.sqrt d * lemma108EtaOuterGradConst d) * N₂ := hPd.le.trans hperiod
   -- the mean `c`
   obtain ⟨c, hcd⟩ : ∃ c : Vec d, c = fun i => ⨍ y in cube (0 : Vec d) ((3 : ℝ) ^ m),
       (lemma108EtaOuter d m y • S₂ y) i := ⟨_, rfl⟩
@@ -867,6 +831,72 @@ theorem lemma108_L_bound (hd : 0 < d) (a : GeneralCoefficientField d Λ) (m : �
       have := le_max_right Λ 1
       nlinarith [sq_nonneg Λ]) (by nlinarith [sq_nonneg Λ]) hN₁0 hN₂0 hP0 hIv hIh hcc hIT hW hPN
     hcore
+
+/-- The periodic dual bound for the outer cutoff in Step 2 of Lemma 10.8. -/
+theorem lemma108_periodic_of_hat (hd : 0 < d) (m : ℕ) {S₂ : Vec d → Vec d}
+    (hS₂L : MemLp S₂ 2 (volume.restrict (cube (0 : Vec d) ((3 : ℝ) ^ m))))
+    {N₂ : ℝ} (hN₂0 : 0 ≤ N₂)
+    (hN₂ : vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₂ =
+      ENNReal.ofReal N₂) :
+    periodicNegNorm ((3 : ℝ) ^ m) (fun x => lemma108EtaOuter d m x • S₂ x) ≤
+      (2 + Real.sqrt d * lemma108EtaOuterGradConst d) * N₂ := by
+  have hR : (0 : ℝ) < (3 : ℝ) ^ m := by positivity
+  have hK : 0 ≤ Real.sqrt d * lemma108EtaOuterGradConst d :=
+    mul_nonneg (Real.sqrt_nonneg _) (lemma108EtaOuterGradConst_nonneg d)
+  have hηK : ∀ x ∈ cube (0 : Vec d) ((3 : ℝ) ^ m), euclideanNorm (gradient (lemma108EtaOuter d m) x) ≤
+      Real.sqrt d * lemma108EtaOuterGradConst d / (3 : ℝ) ^ m := by
+    intro x _
+    have hg := lemma108EtaOuter_euclideanSq_gradient_le (d := d) m x
+    unfold euclideanNorm
+    refine (Real.sqrt_le_sqrt hg).trans (le_of_eq ?_)
+    rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq
+      (div_nonneg (lemma108EtaOuterGradConst_nonneg d) hR.le)]
+    ring
+  have hsumE : (∑ j, hatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m))
+        (fun x => S₂ x j)) = ENNReal.ofReal N₂ := hN₂
+  have hfinj : ∀ j, hatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m))
+      (fun x => S₂ x j) ≠ ⊤ := fun j =>
+    ne_top_of_le_ne_top (by rw [hsumE]; exact ENNReal.ofReal_ne_top)
+      (Finset.single_le_sum (f := fun j => hatNegativeSobolevNorm
+        (cube (0 : Vec d) ((3 : ℝ) ^ m)) (fun x => S₂ x j)) (fun _ _ => bot_le)
+        (Finset.mem_univ j))
+  have hsum : (∑ j, (hatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m))
+      (fun x => S₂ x j)).toReal) = N₂ := by
+    rw [← ENNReal.toReal_sum fun j _ => hfinj j, hsumE, ENNReal.toReal_ofReal hN₂0]
+  rw [periodicNegNorm, ← hsum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun j _ => ?_
+  exact periodicNegNormSq_cutoff_le hR hd hK (lemma108EtaOuter_smooth (d := d) m)
+    (lemma108EtaOuter_hasCompactSupport (d := d) m)
+    (fun x _ => by
+      rw [← Real.norm_eq_abs]
+      exact lemma108EtaOuter_norm_le_one m x) hηK
+    (hS₂L.eval j) (hfinj j)
+
+/-- **Lemma 10.8 at scale `3^m`**: the weighted energy of `S ∈ S(□_m)` on the support of `η`
+is bounded by the `Ĥ⁻¹` norms of `S₁` and `S₂`. -/
+theorem lemma108_L_bound (hd : 0 < d) (a : GeneralCoefficientField d Λ) (m : ℕ) {C₁₃ : ℝ}
+    (hC₁₃ : 0 ≤ C₁₃)
+    (h13 : ∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 (cube (0 : Vec d) ((3 : ℝ) ^ m)) u G →
+      ENNReal.ofReal (scalarRms volume (cube (0 : Vec d) ((3 : ℝ) ^ m))
+          (fun x => u x - ⨍ y in cube (0 : Vec d) ((3 : ℝ) ^ m), u y)) ≤
+        ENNReal.ofReal C₁₃ *
+          vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) G)
+    {S₁ S₂ : Vec d → Vec d} {N₁ N₂ : ℝ} (hN₁0 : 0 ≤ N₁) (hN₂0 : 0 ≤ N₂)
+    (hS : a.IsResponseField (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₁ S₂)
+    (hN₁ : vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₁ =
+      ENNReal.ofReal N₁)
+    (hN₂ : vectorHatNegativeSobolevNorm (cube (0 : Vec d) ((3 : ℝ) ^ m)) S₂ =
+      ENNReal.ofReal N₂) :
+    ∫ x in cube (0 : Vec d) ((3 : ℝ) ^ m), (euclideanSq (lemma108Eta d m x • S₁ x) +
+        euclideanSq (lemma108Eta d m x • S₂ x)) ≤
+      lemma108KE d Λ C₁₃ * ((volume : Measure (Vec d)).real (cube (0 : Vec d) ((3 : ℝ) ^ m)) /
+        ((3 : ℝ) ^ m) ^ 2 * (N₁ + N₂) ^ 2) := by
+  refine lemma108_energy_of_local_bounds a m (C₁₃ := C₁₃) hN₁0 hN₂0 hS ?_
+    (lemma108_periodic_of_hat hd m hS.2.1.1 hN₂0 hN₂)
+  intro u G hH1 hu
+  have h := h13 u G hH1
+  rw [← vectorHatNegativeSobolevNorm_congr_ae hu, hN₁, ← ENNReal.ofReal_mul hC₁₃] at h
+  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg hC₁₃ hN₁0)).1 h
 
 /-! ## The normalization and the frozen statement -/
 

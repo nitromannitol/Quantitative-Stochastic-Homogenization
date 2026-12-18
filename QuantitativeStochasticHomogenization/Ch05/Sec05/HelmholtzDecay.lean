@@ -29,7 +29,7 @@ constant-coefficient potential of `F` (`WhiteNoise.constantCoefficientPotential`
 The book attributes (5.140) to Lemma 5.27; the decay comes instead from the Green-function
 expansion with `∫ F = 0` (the dipole bounds
 `exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero`), and from
-continuity on bounded sets. Here `|·|` is the Euclidean norm. Filled gap: (AKM 15134-15137) the
+continuity on bounded sets. Here `|·|` is the Euclidean norm. Filled gap: (p. 240) the
 arguments apply to `F_m` with Gaussian tails.
 -/
 
@@ -108,7 +108,7 @@ theorem memLp_helmholtzSolenoidalPart : MemLp (helmholtzSolenoidalPart a F) 2 vo
     exact memLp_finsetSum _ fun j _ => (memLp_pi_iff.1 hG j).const_mul (a i j)
   exact hF.memLp_two.sub hA
 
-/-- ROUTE DEVIATION (erratum T32a-5.140): AKM.txt 15066–15069, proof of Theorem 5.32, (5.140)
+/-- Departure from the printed proof (erratum T32a-5.140): p. 239, proof of Theorem 5.32, (5.140)
 "Using also the fact that F is of zero mean and Lemma 5.27": Lemma 5.27 is the near-Gaussian
 criterion `X = N(E X², λ₁, Cλ₁)` for random variables and says nothing about the deterministic `h`;
 it is replaced by the dipole decay of the Green representation with `∫ F = 0`
@@ -182,8 +182,7 @@ theorem exists_helmholtzPotential_decay (hmean : ∀ i, ∫ y, F y i = 0) :
           field_simp
   exact add_le_add hU hG
 
-/-- ROUTE DEVIATION (erratum T32a-5.140): as `exists_helmholtzPotential_decay` (AKM.txt
-15066–15069: Lemma 5.27 replaced by the Green dipole decay with `∫ F = 0`,
+/-- Departure from the printed proof (erratum T32a-5.140): as `exists_helmholtzPotential_decay` (Lemma 5.27 replaced by the Green dipole decay with `∫ F = 0`,
 `exists_abs_constantCoefficientPotential_le_of_hasGaussianTail_of_integral_eq_zero`).
 
 **(5.140)** in the book's form: for `F` of mean zero,

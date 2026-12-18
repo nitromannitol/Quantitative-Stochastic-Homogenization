@@ -4,13 +4,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma910Step2Expect
 import QuantitativeStochasticHomogenization.AppE.PropositionE1Green
 
 /-!
-# The Duhamel identity b20: the terminal limit (piece D4 of card c80p)
+# The Duhamel identity: the terminal limit
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693), which the book states without proof.
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84), which the book states without proof.
 
-Step R4 of the plan (tasks/c80.report.md, 'c80p plan'): with continuous potentials `φ_k`,
+With continuous potentials `φ_k`,
 `∫ W(r, z) P(T − r, x, z) dz → W(T, x)` as `r ↑ T` (`tendsto_class_green_terminal`).
 A bump `χ` with `χ = 1` on `B̄₁(x)` splits `W`:
 * near part `χ W(T − τ)`: bounded, continuous, and uniformly convergent on `B̄₂(x)` (uniform

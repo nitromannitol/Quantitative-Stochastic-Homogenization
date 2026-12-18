@@ -15,7 +15,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Round
 # Lemma 3.16: the bridge between the two forms of `A₁`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 3.16 (AKM 6925-6969). The printed proof works in the space `A₁` of (3.38). The two parts of
+Lemma 3.16 (pp. 99–100). The printed proof works in the space `A₁` of (3.38). The two parts of
 its formalization use two forms of it:
 * part A (`Lemma316Printed.lean`): the set `solutionGrowthSpace a 1`, whose elements carry a weak
   gradient and the equation on every ball `B_R` separately;
@@ -28,7 +28,7 @@ agrees with each of them almost everywhere on its ball (uniqueness of weak gradi
 equation on every ball gives the equation on `ℝ^d`, since a test has compact support
 (`hasWeakDivergence_univ_of_ball`).
 
-Also the two points of the printed S3 (AKM 6944-6951) that part A leaves:
+Also the two points of the printed S3 (p. 99) that part A leaves:
 * the linearity of `ξ ↦ ξ + ∇φ_ξ` ("isomorphism", 6945-6946): `IsSlopeCorrected.add_smul`, a
   combination of correctors is a corrector for the combination of slopes (with the uniqueness
   `IsSlopeCorrected.ae_eq_add_const`, the gradients are then linear almost everywhere);
@@ -123,7 +123,7 @@ theorem dot_add_smul (ξ η x : Vec d) (c : ℝ) : dot (ξ + c • η) x = dot �
   simp only [dot, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
     Finset.mul_sum, mul_assoc]
 
-/-- **Linearity of the correctors** (AKM 6945-6946): if `u` corrects the slope `ξ` and `v` the
+/-- **Linearity of the correctors** (p. 99): if `u` corrects the slope `ξ` and `v` the
 slope `η`, then `u + c v` corrects the slope `ξ + c η`. -/
 theorem IsSlopeCorrected.add_smul {a : CoefficientField d Λ} {ξ η : Vec d} {u v : Vec d → ℝ}
     (hu : IsSlopeCorrected a ξ u) (hv : IsSlopeCorrected a η v) (c : ℝ) :

@@ -7,8 +7,8 @@ import QuantitativeStochasticHomogenization.Ch04.Opening
 /-!
 # The quenched Green-gradient bound of Lemma 9.10, Step 1, from Proposition E.1
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.10, Step 1 (AKM.txt 22659-22668). The book takes the
-bound of the integrand of (9.46) from Lemma 8.19, which needs `s ⩾ X_σ(y)²` (AKM.txt 20338-20341).
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.10, Step 1 (p. 366). The book takes the
+bound of the integrand of (9.46) from Lemma 8.19, which needs `s ⩾ X_σ(y)²` (p. 328).
 
 Filled gap (route deviation L910-input): deterministic, from (E.7)-(E.8) and (9.9). The named
 statement `quenchedGreenGradient_9_10_statement` is proved here from Proposition E.1:
@@ -305,7 +305,7 @@ section GreenBall
 variable {Λ : ℝ}
 
 /-- **(9.9) for `∇ₓG(t, ·, z)`, with any exponent `α₁ < Λ⁻¹`** (the generalization of
-`exists_greenGradient_ball_bound`, AKM.txt 21667-21675): for a measurable weak gradient `m` of
+`exists_greenGradient_ball_bound`, p. 350): for a measurable weak gradient `m` of
 `G(t, ·, z)`, `∫_{B_{√t/4}(y)} |m|² ⩽ |B_{√t/4}| (K t^{-d/2} exp(-α₁|y - z|²/(4t)) / √t)²`. No
 measurability of the Green function is assumed: the gradient of the solution `G(·, ·, z)` is
 replaced by a measurable one with slice `m` at the time `t`
@@ -440,7 +440,7 @@ private theorem exp_le_of_mem_ball_qgg {α α₁ s ρ : ℝ} (hα : 0 < α) (h :
 
 end Gaussian
 
-/-- **The quenched bound of Lemma 9.10, Step 1** (AKM.txt 22659-22668), deterministic form.
+/-- **The quenched bound of Lemma 9.10, Step 1** (p. 366), deterministic form.
 Filled gap (route deviation L910-input): deterministic, from (E.7)-(E.8) and (9.9). For
 `α < α₁ := (α + Λ⁻¹)/2 < Λ⁻¹`: the coefficient gives `2Λ`, `∇P̄_A(s, ·)` the Gaussian at the time
 `s` with exponent `α₁` and a constant independent of `A`, (9.9) the local `L²` bound of

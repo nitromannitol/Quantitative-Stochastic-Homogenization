@@ -10,7 +10,7 @@ Section 3.5, Lemma 3.30: for every `k ∈ ℕ` there is `C(k, d, Λ)` such that,
 unit vector `e` and solution `u ∈ H¹(E_R)` of `-∇ · ā∇u = 0` in `E_R = B_R ∩ {x · e > 0}` with
 `u = 0` on the flat part `E⁰_R`, `‖∇^k u‖_{L^∞(E_{R/2})} ≤ C R^{-k} ‖u‖_{L̲²(E_R)}` (3.121)–(3.122).
 
-The proof (AKM 7474): "After rotation we may assume that e = e_d." Here the coordinate direction
+The proof (p. 109): "After rotation we may assume that e = e_d." Here the coordinate direction
 is `e_i`, `i` the first coordinate, and the rotation is the Householder reflection `Q`,
 `Q e = e_i`; the function `u(Q ·)` solves the equation with `Q ā Q` in `B_R ∩ {x_i > 0}`; the
 antisymmetric part of `ā` does not contribute to the equation. The bound for `e = e_i` and

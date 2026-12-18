@@ -1,31 +1,39 @@
 import QuantitativeStochasticHomogenization.Ch10.Sec02.QuantitiesBridge
+import QuantitativeStochasticHomogenization.Ch10.Sec02.HodgeSet
+import QuantitativeStochasticHomogenization.Ch10.Sec02.BoundedZeroTrace
 
 /-!
 # Lemma 10.7: `J(U, X, X*) = μ(U, X) + μ*(U, X*) - X·X*`
 
-Armstrong–Kuusi–Mourrat, Chapter 10, Section 10.2, on a bounded open convex domain `D`. The proof
-follows the printed one.
+Armstrong–Kuusi–Mourrat, Chapter 10, Section 10.2. The proof follows the printed one. It is
+written on a set `U`: on a bounded open set for the minimizer of (10.15), and on an `IsL2HodgeSet`
+(bounded, open, nonempty, `L²_sol,0(U)^⊥ ⊆ L²_pot(U)`) for the maximizer of (10.16) and Lemma 10.7
+itself (`…_of_isL2HodgeSet`). The statements on a bounded open convex domain `D` of the
+coarse-graining library (`lemma_10_7`, …) are these, through `isL2HodgeSet_of_domain`.
 
 * (10.24) `responseValue_zero_eq`: the integrand of (10.16) is `X*·S - ½ S·AS`.
-* (10.25) `integral_linear_eq_zero_of_pot0_sol0`: `∫_D X*·S = 0` on `L²_pot,0(D) × L²_sol,0(D)`.
-* `exists_isMuStarMaximizer`: the maximizer `S*` of (10.24), by the uniform concavity on the closed
-  subspace `L²_pot(D) × L²_sol(D)` of `L²(D; ℝ^{2d})` (Lax–Milgram on the orthogonal complement of
-  `L²_sol,0(D) × {0}` and `{0} × L²_pot,0(D)`, with the Hodge converse on convex domains).
-* `integral_pairing_eq_of_isMuStarMaximizer`: the first variation of `S*`; with (10.25) it gives
-  `S* ∈ S(D)`, hence `doubleMuStar_eq_doubleJ` (10.23).
-* (10.26): the minimizer `S₀` of (10.15) (`IsMuMinimizer`), `S₀ ∈ S(D)`.
-* (10.27) `responseValue_sub_minimizer_eq`: for `S ∈ S(D)`,
-  `μ(D, X) + ⨍_D (X*·S - ½ S·AS) - X·X*` is the value of `S - S₀` in (10.20).
-* `lemma_10_7` (10.22): the supremum over `S(D)`, compared with (10.23) and (10.20).
-* `lemma_10_7_maximizer`: the second statement, by the same comparison.
+* (10.25) `integral_linear_eq_zero_of_pot0_sol0`: `∫_U X*·S = 0` on `L²_pot,0(U) × L²_sol,0(U)`.
+* `exists_isMuStarMaximizer_of_isL2HodgeSet`: the maximizer `S*` of (10.24), by the uniform
+  concavity on the closed subspace `L²_pot(U) × L²_sol(U)` of `L²(U; ℝ^{2d})` (Lax–Milgram on the
+  orthogonal complement of `L²_sol,0(U) × {0}` and `{0} × L²_pot,0(U)`, with
+  `L²_sol,0(U)^⊥ ⊆ L²_pot(U)`).
+* `integral_pairing_eq_of_isMuStarMaximizer_of_isBounded`: the first variation of `S*`; with
+  (10.25) it gives `S* ∈ S(U)`, hence `doubleMuStar_eq_doubleJ_of_isL2HodgeSet` (10.23).
+* (10.26): the minimizer `S₀` of (10.15) (`exists_isMuMinimizer_of_isBounded`, from the
+  decomposition `exists_isResponseField_add_of_isBounded`, which uses that `∇H¹₀(U)` is closed on a
+  bounded set), and `S₀ ∈ S(U)` (`integral_pairing_eq_zero_of_isMuMinimizer_of_isBounded`).
+* (10.27) `responseValue_sub_minimizer_eq`: for `S ∈ S(U)`,
+  `μ(U, X) + ⨍_U (X*·S - ½ S·AS) - X·X*` is the value of `S - S₀` in (10.20).
+* `lemma_10_7_of_isL2HodgeSet` (10.22): the supremum over `S(U)`, compared with (10.23) and
+  (10.20).
+* `lemma_10_7_maximizer_of_isL2HodgeSet`: the second statement, by the same comparison.
 
 The pointwise algebra of the bilinear form `X'·A X` of (10.7) (`representativePairing_comm`,
 `representativePairing_add_smul`, `representativePairing_self_nonneg`,
 `integrable_representativePairing`, …) is in this file; Lemma 10.10 uses it after Lemma 10.7.
 
-The decomposition `exists_isResponseField_add` (every `(V, g) ∈ L²_pot(D) × L²_sol(D)` is `S - T`
-with `S ∈ S(D)` and `T ∈ L²_pot,0(D) × L²_sol,0(D)`) and `average_le_responseValue` are used in the
-proof of Lemma 10.17; they are not used in the proof of Lemma 10.7.
+The decomposition `exists_isResponseField_add` and `average_le_responseValue` are also used in the
+proof of Lemma 10.17.
 -/
 
 open MeasureTheory
@@ -283,29 +291,109 @@ private theorem integral_dot_eq_zero_of_integral_coord_eq_zero {U : Set (Vec d)}
       (by norm_num)).const_mul (qs i)]
   simp [integral_const_mul, h0]
 
+/-! ## The spaces `L²_pot(U)`, `L²_sol(U)`, `L²_pot,0(U)`, `L²_sol,0(U)` on a set -/
+
+theorem IsL2PotOn.add_smul {U : Set (Vec d)} {V T : Vec d → Vec d} (hV : IsL2PotOn U V)
+    (hT : IsL2PotOn U T) (t : ℝ) : IsL2PotOn U (fun x => V x + t • T x) :=
+  _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
+    (_root_.Homogenization.isPotentialOn_add
+      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialOn_of_potentialFieldOn hV)
+      (_root_.Homogenization.isPotentialOn_smul
+        (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialOn_of_potentialFieldOn hT) t))
+
+theorem IsL2SolOn.add_smul {U : Set (Vec d)} {V T : Vec d → Vec d} (hV : IsL2SolOn U V)
+    (hT : IsL2SolOn U T) (t : ℝ) : IsL2SolOn U (fun x => V x + t • T x) :=
+  _root_.Homogenization.Internal.Ch02.BookCh02.solenoidalFieldOn_of_isSolenoidalOn
+    (hV.1.add (hT.1.const_smul t))
+    (_root_.Homogenization.isSolenoidalOn_add_of_memVectorL2 hV.1 (hT.1.const_smul t) hV.2
+      (_root_.Homogenization.isSolenoidalOn_smul hT.2 t))
+
+theorem IsL2Pot0On.isL2PotOn {U : Set (Vec d)} {f : Vec d → Vec d} (h : IsL2Pot0On U f) :
+    IsL2PotOn U f :=
+  _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
+    (_root_.Homogenization.IsPotentialZeroTraceOn.isPotentialOn
+      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
+        h))
+
+theorem IsL2Sol0On.isL2SolOn {U : Set (Vec d)} {f : Vec d → Vec d} (h : IsL2Sol0On U f) :
+    IsL2SolOn U f :=
+  ⟨h.1, fun φ => h.2 φ.toH1Function⟩
+
+theorem IsL2Pot0On.add_smul {U : Set (Vec d)} {V T : Vec d → Vec d} (hV : IsL2Pot0On U V)
+    (hT : IsL2Pot0On U T) (t : ℝ) : IsL2Pot0On U (fun x => V x + t • T x) := by
+  obtain ⟨φ, hφ⟩ := _root_.Homogenization.isPotentialZeroTraceOn_add
+    (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
+      hV)
+    (_root_.Homogenization.isPotentialZeroTraceOn_smul
+      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
+        hT) t)
+  exact ⟨hV.1.add (hT.1.const_smul t), φ, Filter.EventuallyEq.of_eq hφ.symm⟩
+
+theorem IsL2Sol0On.add_smul {U : Set (Vec d)} {V T : Vec d → Vec d} (hV : IsL2Sol0On U V)
+    (hT : IsL2Sol0On U T) (t : ℝ) : IsL2Sol0On U (fun x => V x + t • T x) :=
+  ⟨hV.1.add (hT.1.const_smul t),
+    _root_.Homogenization.isSolenoidalZeroNormalTraceOn_add_of_memVectorL2 hV.1
+      (hT.1.const_smul t) hV.2 (_root_.Homogenization.isSolenoidalZeroNormalTraceOn_smul hT.2 t)⟩
+
+theorem isL2PotOn_const_of_isBounded {U : Set (Vec d)} (hUm : MeasurableSet U)
+    (hUb : Bornology.IsBounded U) (p : Vec d) : IsL2PotOn U (fun _ => p) := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  exact _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
+    ⟨_root_.Homogenization.H1Function.affineOnIsSobolevRegularDomain
+        (isSobolevRegularDomain_of_isBounded hUm hUb) p,
+      funext fun x => _root_.Homogenization.H1Function.affineOnIsSobolevRegularDomain_grad
+        (isSobolevRegularDomain_of_isBounded hUm hUb) p x⟩
+
+theorem isL2SolOn_const_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) (q : Vec d) : IsL2SolOn U (fun _ => q) := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  exact ⟨memLp_const q,
+    _root_.Homogenization.IsSolenoidalOn.const_isSolenoidalOn_of_isSobolevRegularDomain
+      (isSobolevRegularDomain_of_isBounded hUo.measurableSet hUb)
+      (toReal_volume_pos_of_isOpen hUo hUb hne).ne' q⟩
+
+/-- The fields of `L²_pot,0(U)` have vanishing average on a bounded set. -/
+theorem integral_coord_eq_zero_of_isL2Pot0On_of_isBounded {U : Set (Vec d)}
+    (hUb : Bornology.IsBounded U) {T : Vec d → Vec d} (hT : IsL2Pot0On U T) (i : Fin d) :
+    ∫ x in U, T x i = 0 := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  exact congrFun (_root_.Homogenization.IsPotentialZeroTraceOn.integral_eq_zero
+    (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
+      hT)) i
+
+/-- The fields of `L²_sol,0(U)` have vanishing average on a bounded open set. -/
+theorem integral_coord_eq_zero_of_isL2Sol0On_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) {T : Vec d → Vec d} (hT : IsL2Sol0On U T) (i : Fin d) :
+    ∫ x in U, T x i = 0 :=
+  congrFun (_root_.Homogenization.IsSolenoidalZeroNormalTraceOn.integral_eq_zero
+    (isSobolevRegularDomain_of_isBounded hUo.measurableSet hUb) hT.2) i
+
 namespace GeneralCoefficientField
 
 variable (a : GeneralCoefficientField d Λ) (D : _root_.Homogenization.Book.Ch02.Domain d)
 
-theorem exists_isResponseField_add_of_neZero [NeZero d] (V g : Vec d → Vec d)
-    (hV : IsL2PotOn D V) (hg : IsL2SolOn D g) :
-    ∃ T₁ T₂ : Vec d → Vec d, IsL2Pot0On D T₁ ∧ IsL2Sol0On D T₂ ∧
-      a.IsResponseField D (fun x => V x + T₁ x) (fun x => g x + T₂ x) := by
+/-- The decomposition `(V, g) = S - T` with `S ∈ S(U)` and `T ∈ L²_pot,0(U) × L²_sol,0(U)` on a
+bounded open set, for `d ≥ 1`: `S` is the Hilbert minimizer over
+`(V, g) + L²_pot,0(U) × L²_sol,0(U)`, a closed affine space on every bounded set
+(`hasPotentialZeroTraceClosureRealization_of_isBounded`). -/
+theorem exists_isResponseField_add_of_neZero_of_isBounded [NeZero d] {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hne : U.Nonempty) (V g : Vec d → Vec d)
+    (hV : IsL2PotOn U V) (hg : IsL2SolOn U g) :
+    ∃ T₁ T₂ : Vec d → Vec d, IsL2Pot0On U T₁ ∧ IsL2Sol0On U T₂ ∧
+      a.IsResponseField U (fun x => V x + T₁ x) (fun x => g x + T₂ x) := by
   classical
-  let U : Set (Vec d) := (D : Set (Vec d))
-  have hU : _root_.Homogenization.IsOpenBoundedConvexDomain U := D.isDomain
   have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
-    hU.isFiniteMeasure_restrict_volume
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
   have hvol : 0 < (volume U).toReal :=
-    _root_.Homogenization.Internal.Ch02.BookCh02.domain_volume_pos D
-  let a' := a.toCGCoeffOn D
-  let b := _root_.Homogenization.Internal.Ch02.BookCh02.pointwiseCoeffOn D a'
-  have hEll := _root_.Homogenization.Internal.Ch02.BookCh02.pointwiseCoeffOn_isEllipticFieldOn D a'
-  have hab := _root_.Homogenization.Internal.Ch02.BookCh02.pointwiseCoeffOn_ae_eq D a'
+    toReal_volume_pos_of_isOpen hUo hUb hne
+  obtain ⟨b, hEll, hab⟩ := a.exists_cgEllipticRepresentativeOn hUo.measurableSet
   let M := (_root_.Homogenization.MuCoeffOperatorData.ofIsEllipticFieldOn
     hEll).toMuOperatorRealizationOfIsEllipticFieldOn hEll hvol
   let R := _root_.Homogenization.potentialSolenoidalL2RecoveryData_ofSubmoduleClosures_of_potentialZeroTraceClosureRealization
-    (_root_.Homogenization.PotentialSolenoidalL2Data.hasPotentialZeroTraceClosureRealization_of_isOpenBoundedConvexDomain hU)
+    (hasPotentialZeroTraceClosureRealization_of_isBounded hUb)
   let Rc := R.toMuCorrectionSpaceRecoveryData
   let K := Rc.correctionSpace
   let B := _root_.Homogenization.energyBilinOfOperator M.operator
@@ -323,10 +411,10 @@ theorem exists_isResponseField_add_of_neZero [NeZero d] (V g : Vec d → Vec d)
       toHilbertBlockL2OfComponents_add hV.1 hg.1 Z.potential_memL2 Z.flux_memL2
     rw [h1, hZ]
     abel
-  have hP0 : IsL2Pot0On D Z.potential := by
+  have hP0 : IsL2Pot0On U Z.potential := by
     rcases Z.isPotentialZeroTrace with ⟨φ, hφ⟩
     exact ⟨Z.potential_memL2, φ, by rw [hφ]⟩
-  have hS0 : IsL2Sol0On D Z.flux := ⟨Z.flux_memL2, Z.isSolenoidalZeroNormalTrace⟩
+  have hS0 : IsL2Sol0On U Z.flux := ⟨Z.flux_memL2, Z.isSolenoidalZeroNormalTrace⟩
   refine ⟨Z.potential, Z.flux, hP0, hS0, ?_, ?_, ?_⟩
   · refine _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
       (_root_.Homogenization.isPotentialOn_add
@@ -347,7 +435,7 @@ theorem exists_isResponseField_add_of_neZero [NeZero d] (V g : Vec d → Vec d)
       ← toHilbertBlockL2OfBlockField_blockField hT₁.1 hT₂.1,
       M.energyBilin_eq_volumeAverage_swap_of_memBlockL2] at h0
     have h1 : ∫ x in U, _root_.Homogenization.blockVecDot (_root_.Homogenization.blockField T₁ T₂ x)
-        (_root_.Homogenization.blockMatVecMul (_root_.Homogenization.blockCoeffField b.toCoeffField x)
+        (_root_.Homogenization.blockMatVecMul (_root_.Homogenization.blockCoeffField b x)
           (_root_.Homogenization.blockField (fun x => V x + Z.potential x)
             (fun x => g x + Z.flux x) x)) = 0 := by
       unfold _root_.Homogenization.volumeAverage at h0
@@ -356,30 +444,30 @@ theorem exists_isResponseField_add_of_neZero [NeZero d] (V g : Vec d → Vec d)
       · exact h
     rw [← h1]
     refine integral_congr_ae ?_
-    have hab' : ∀ᵐ x ∂(volume.restrict U), b.toCoeffField x = a'.toCoeffField x := hab
-    filter_upwards [hab'] with x hx
-    have hcoef : _root_.Homogenization.blockCoeffField b.toCoeffField x =
-        _root_.Homogenization.Book.Ch02.blockMatrixField a' x := by
-      change _root_.Homogenization.blockMatrixOfCoeff (b.toCoeffField x) =
-        _root_.Homogenization.blockMatrixOfCoeff (a'.toCoeffField x)
+    filter_upwards [hab] with x hx
+    have hcoef : _root_.Homogenization.blockCoeffField b x =
+        _root_.Homogenization.blockMatrixOfCoeff (a x) := by
+      change _root_.Homogenization.blockMatrixOfCoeff (b x) = _
       rw [hx]
     rw [hcoef]
-    exact (blockVecDot_blockMatrixField a x _ _ _ _).symm
+    exact (blockVecDot_blockMatrixOfCoeff a x _ _ _ _).symm
 
+theorem exists_isResponseField_add_of_neZero [NeZero d] (V g : Vec d → Vec d)
+    (hV : IsL2PotOn D V) (hg : IsL2SolOn D g) :
+    ∃ T₁ T₂ : Vec d → Vec d, IsL2Pot0On D T₁ ∧ IsL2Sol0On D T₂ ∧
+      a.IsResponseField D (fun x => V x + T₁ x) (fun x => g x + T₂ x) :=
+  a.exists_isResponseField_add_of_neZero_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty V g hV hg
 
 /-- The fields of `L²_pot,0(D) × L²_sol,0(D)` have vanishing average. -/
 theorem integral_coord_eq_zero_of_isL2Pot0On {T : Vec d → Vec d} (hT : IsL2Pot0On D T) (i : Fin d) :
-    ∫ x in (D : Set (Vec d)), T x i = 0 := by
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-    D.isDomain.isFiniteMeasure_restrict_volume
-  exact congrFun (_root_.Homogenization.IsPotentialZeroTraceOn.integral_eq_zero
-    (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
-      hT)) i
+    ∫ x in (D : Set (Vec d)), T x i = 0 :=
+  integral_coord_eq_zero_of_isL2Pot0On_of_isBounded (isL2HodgeSet_of_domain D).isBounded hT i
 
 theorem integral_coord_eq_zero_of_isL2Sol0On {T : Vec d → Vec d} (hT : IsL2Sol0On D T) (i : Fin d) :
     ∫ x in (D : Set (Vec d)), T x i = 0 :=
-  congrFun (_root_.Homogenization.IsSolenoidalZeroNormalTraceOn.integral_eq_zero
-    D.isDomain.isSobolevRegularDomain hT.2) i
+  integral_coord_eq_zero_of_isL2Sol0On_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded hT i
 
 /-- Core inequality of (10.23): if `S = U + T` lies in `S(D)` with `T ∈ L²_pot,0 × L²_sol,0`, the
 value of `U ∈ L²_pot × L²_sol` in (10.16) is at most the value of `S` in (10.20) at `X = 0`. -/
@@ -470,15 +558,18 @@ theorem representativePairing_eq_zero_of_dim_zero (m : Mat 0) (p' q' p q : Vec 0
     representativePairing m p' q' p q = 0 := by
   simp [representativePairing, dot]
 
-theorem exists_isResponseField_add (V g : Vec d → Vec d)
-    (hV : IsL2PotOn D V) (hg : IsL2SolOn D g) :
-    ∃ T₁ T₂ : Vec d → Vec d, IsL2Pot0On D T₁ ∧ IsL2Sol0On D T₂ ∧
-      a.IsResponseField D (fun x => V x + T₁ x) (fun x => g x + T₂ x) := by
+/-- The decomposition `(V, g) = S - T` with `S ∈ S(U)` and `T ∈ L²_pot,0(U) × L²_sol,0(U)` on a
+bounded open set. -/
+theorem exists_isResponseField_add_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) (V g : Vec d → Vec d)
+    (hV : IsL2PotOn U V) (hg : IsL2SolOn U g) :
+    ∃ T₁ T₂ : Vec d → Vec d, IsL2Pot0On U T₁ ∧ IsL2Sol0On U T₂ ∧
+      a.IsResponseField U (fun x => V x + T₁ x) (fun x => g x + T₂ x) := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
   · have hzero : ∀ f : Vec 0 → Vec 0, f = 0 := fun f => funext fun x => Subsingleton.elim _ _
     refine ⟨0, 0, ?_, ?_, ?_⟩
     · have h := _root_.Homogenization.Book.Ch01.potentialZeroTraceFieldOn_of_h10
-        (U := (D : Set (Vec 0))) 0
+        (U := U) 0
       convert h using 1
     · exact ⟨MeasureTheory.MemLp.zero, fun φ => by simp [_root_.Homogenization.vecDot]⟩
     · have e1 : (fun x => V x + (0 : Vec 0 → Vec 0) x) = V := Subsingleton.elim _ _
@@ -487,7 +578,14 @@ theorem exists_isResponseField_add (V g : Vec d → Vec d)
       exact ⟨hV, hg, fun T₁ T₂ _ _ => by
         simp [representativePairing_eq_zero_of_dim_zero]⟩
   · have : NeZero d := ⟨hd.ne'⟩
-    exact a.exists_isResponseField_add_of_neZero D V g hV hg
+    exact a.exists_isResponseField_add_of_neZero_of_isBounded hUo hUb hne V g hV hg
+
+theorem exists_isResponseField_add (V g : Vec d → Vec d)
+    (hV : IsL2PotOn D V) (hg : IsL2SolOn D g) :
+    ∃ T₁ T₂ : Vec d → Vec d, IsL2Pot0On D T₁ ∧ IsL2Sol0On D T₂ ∧
+      a.IsResponseField D (fun x => V x + T₁ x) (fun x => g x + T₂ x) :=
+  a.exists_isResponseField_add_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty V g hV hg
 
 
 
@@ -559,83 +657,68 @@ private theorem representativePairing_sub_right (m : Mat d) (p' q' p₁ q₁ p�
 
 theorem isL2PotOn_add_smul {V T : Vec d → Vec d} (hV : IsL2PotOn D V) (hT : IsL2PotOn D T)
     (t : ℝ) : IsL2PotOn D (fun x => V x + t • T x) :=
-  _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
-    (_root_.Homogenization.isPotentialOn_add
-      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialOn_of_potentialFieldOn hV)
-      (_root_.Homogenization.isPotentialOn_smul
-        (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialOn_of_potentialFieldOn hT) t))
+  IsL2PotOn.add_smul hV hT t
 
 theorem isL2SolOn_add_smul {V T : Vec d → Vec d} (hV : IsL2SolOn D V) (hT : IsL2SolOn D T)
     (t : ℝ) : IsL2SolOn D (fun x => V x + t • T x) :=
-  _root_.Homogenization.Internal.Ch02.BookCh02.solenoidalFieldOn_of_isSolenoidalOn
-    (hV.1.add (hT.1.const_smul t))
-    (_root_.Homogenization.isSolenoidalOn_add_of_memVectorL2 hV.1 (hT.1.const_smul t) hV.2
-      (_root_.Homogenization.isSolenoidalOn_smul hT.2 t))
+  IsL2SolOn.add_smul hV hT t
 
 theorem isL2PotOn_of_isL2Pot0On {f : Vec d → Vec d} (h : IsL2Pot0On D f) : IsL2PotOn D f :=
-  _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
-    (_root_.Homogenization.IsPotentialZeroTraceOn.isPotentialOn
-      (_root_.Homogenization.Internal.Ch02.BookCh02.isPotentialZeroTraceOn_of_potentialZeroTraceFieldOn
-        h))
+  IsL2Pot0On.isL2PotOn h
 
 theorem isL2SolOn_of_isL2Sol0On {f : Vec d → Vec d} (h : IsL2Sol0On D f) : IsL2SolOn D f :=
-  ⟨h.1, fun φ => h.2 φ.toH1Function⟩
+  IsL2Sol0On.isL2SolOn h
 
 theorem isL2PotOn_const (p : Vec d) : IsL2PotOn D (fun _ => p) :=
-  _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
-    ⟨_root_.Homogenization.H1Function.affineOnIsSobolevRegularDomain
-        D.isDomain.isSobolevRegularDomain p,
-      funext fun x => _root_.Homogenization.H1Function.affineOnIsSobolevRegularDomain_grad
-        D.isDomain.isSobolevRegularDomain p x⟩
+  isL2PotOn_const_of_isBounded (isL2HodgeSet_of_domain D).measurableSet
+    (isL2HodgeSet_of_domain D).isBounded p
 
-theorem isL2SolOn_const (q : Vec d) : IsL2SolOn D (fun _ => q) := by
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-    D.isDomain.isFiniteMeasure_restrict_volume
-  have hvol : 0 < (volume (D : Set (Vec d))).toReal :=
-    _root_.Homogenization.Internal.Ch02.BookCh02.domain_volume_pos D
-  exact ⟨memLp_const q,
-    _root_.Homogenization.IsSolenoidalOn.const_isSolenoidalOn_of_isSobolevRegularDomain
-      D.isDomain.isSobolevRegularDomain hvol.ne' q⟩
+theorem isL2SolOn_const (q : Vec d) : IsL2SolOn D (fun _ => q) :=
+  isL2SolOn_const_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty q
 
-private theorem integral_linear_eq_zero_of_pot0_sol0 (qs ps : Vec d) {T₁ T₂ : Vec d → Vec d}
-    (hT₁ : IsL2Pot0On D T₁) (hT₂ : IsL2Sol0On D T₂) :
-    ∫ x in (D : Set (Vec d)), (dot qs (T₁ x) + dot ps (T₂ x)) = 0 := by
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-    D.isDomain.isFiniteMeasure_restrict_volume
-  have hT1 : MemLp T₁ 2 (volume.restrict (D : Set (Vec d))) := hT₁.1
-  have hT2 : MemLp T₂ 2 (volume.restrict (D : Set (Vec d))) := hT₂.1
+private theorem integral_linear_eq_zero_of_pot0_sol0 {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (qs ps : Vec d) {T₁ T₂ : Vec d → Vec d}
+    (hT₁ : IsL2Pot0On U T₁) (hT₂ : IsL2Sol0On U T₂) :
+    ∫ x in U, (dot qs (T₁ x) + dot ps (T₂ x)) = 0 := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  have hT1 : MemLp T₁ 2 (volume.restrict U) := hT₁.1
+  have hT2 : MemLp T₂ 2 (volume.restrict U) := hT₂.1
   rw [integral_add (integrable_dot_const_of_memLp qs hT1) (integrable_dot_const_of_memLp ps hT2),
     integral_dot_eq_zero_of_integral_coord_eq_zero qs hT1
-      (integral_coord_eq_zero_of_isL2Pot0On D hT₁),
+      (integral_coord_eq_zero_of_isL2Pot0On_of_isBounded hUb hT₁),
     integral_dot_eq_zero_of_integral_coord_eq_zero ps hT2
-      (integral_coord_eq_zero_of_isL2Sol0On D hT₂), add_zero]
+      (integral_coord_eq_zero_of_isL2Sol0On_of_isBounded hUo hUb hT₂), add_zero]
 
 /-- First variation of a maximizer of (10.16): for every `T ∈ L²_pot × L²_sol`,
-`⨍_D T·AS* = ⨍_D X*·T`. -/
-theorem integral_pairing_eq_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ T₁ T₂ : Vec d → Vec d}
-    (hM : a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂)
-    (hT₁ : IsL2PotOn D T₁) (hT₂ : IsL2SolOn D T₂) :
-    ∫ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) =
-      ∫ x in (D : Set (Vec d)), (dot qs (T₁ x) + dot ps (T₂ x)) := by
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-    D.isDomain.isFiniteMeasure_restrict_volume
-  have hvol : 0 < (volume (D : Set (Vec d))).toReal :=
-    _root_.Homogenization.Internal.Ch02.BookCh02.domain_volume_pos D
-  have hM1 : MemLp M₁ 2 (volume.restrict (D : Set (Vec d))) := hM.1.1
-  have hM2 : MemLp M₂ 2 (volume.restrict (D : Set (Vec d))) := hM.2.1.1
-  have hT1 : MemLp T₁ 2 (volume.restrict (D : Set (Vec d))) := hT₁.1
-  have hT2 : MemLp T₂ 2 (volume.restrict (D : Set (Vec d))) := hT₂.1
+`⨍_U T·AS* = ⨍_U X*·T`. -/
+theorem integral_pairing_eq_of_isMuStarMaximizer_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) {qs ps : Vec d}
+    {M₁ M₂ T₁ T₂ : Vec d → Vec d}
+    (hM : a.IsMuStarMaximizer U qs ps M₁ M₂)
+    (hT₁ : IsL2PotOn U T₁) (hT₂ : IsL2SolOn U T₂) :
+    ∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) =
+      ∫ x in U, (dot qs (T₁ x) + dot ps (T₂ x)) := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  have hvol : 0 < (volume U).toReal :=
+    toReal_volume_pos_of_isOpen hUo hUb hne
+  have hM1 : MemLp M₁ 2 (volume.restrict U) := hM.1.1
+  have hM2 : MemLp M₂ 2 (volume.restrict U) := hM.2.1.1
+  have hT1 : MemLp T₁ 2 (volume.restrict U) := hT₁.1
+  have hT2 : MemLp T₂ 2 (volume.restrict U) := hT₂.1
   have iMM := a.integrable_representativePairing hM1 hM2 hM1 hM2
   have iTM := a.integrable_representativePairing hT1 hT2 hM1 hM2
   have iTT := a.integrable_representativePairing hT1 hT2 hT1 hT2
   have lM : Integrable (fun x => dot qs (M₁ x) + dot ps (M₂ x))
-      (volume.restrict (D : Set (Vec d))) :=
+      (volume.restrict U) :=
     (integrable_dot_const_of_memLp qs hM1).add (integrable_dot_const_of_memLp ps hM2)
   have lT : Integrable (fun x => dot qs (T₁ x) + dot ps (T₂ x))
-      (volume.restrict (D : Set (Vec d))) :=
+      (volume.restrict U) :=
     (integrable_dot_const_of_memLp qs hT1).add (integrable_dot_const_of_memLp ps hT2)
   have iG : Integrable (fun x => dot qs (M₁ x) + dot ps (M₂ x) -
-      linearRepresentative (a x) (M₁ x) (M₂ x)) (volume.restrict (D : Set (Vec d))) := by
+      linearRepresentative (a x) (M₁ x) (M₂ x)) (volume.restrict U) := by
     have e : (fun x => dot qs (M₁ x) + dot ps (M₂ x) - linearRepresentative (a x) (M₁ x) (M₂ x)) =
         fun x => (dot qs (M₁ x) + dot ps (M₂ x)) -
           (1 / 2 : ℝ) * representativePairing (a x) (M₁ x) (M₂ x) (M₁ x) (M₂ x) := by
@@ -645,17 +728,17 @@ theorem integral_pairing_eq_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ T₁
     exact lM.sub (iMM.const_mul _)
   have iB : Integrable (fun x => (dot qs (T₁ x) + dot ps (T₂ x)) -
       representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x))
-      (volume.restrict (D : Set (Vec d))) := lT.sub iTM
-  have key : ∀ t : ℝ, t * (∫ x in (D : Set (Vec d)), ((dot qs (T₁ x) + dot ps (T₂ x)) -
+      (volume.restrict U) := lT.sub iTM
+  have key : ∀ t : ℝ, t * (∫ x in U, ((dot qs (T₁ x) + dot ps (T₂ x)) -
         representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x))) -
-      t ^ 2 / 2 * (∫ x in (D : Set (Vec d)),
+      t ^ 2 / 2 * (∫ x in U,
         representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x)) ≤ 0 := by
     intro t
-    have hU1 : IsL2PotOn D (fun x => M₁ x + t • T₁ x) := isL2PotOn_add_smul D hM.1 hT₁ t
-    have hU2 : IsL2SolOn D (fun x => M₂ x + t • T₂ x) := isL2SolOn_add_smul D hM.2.1 hT₂ t
-    have hle : ∫ x in (D : Set (Vec d)), (dot qs (M₁ x + t • T₁ x) + dot ps (M₂ x + t • T₂ x) -
+    have hU1 : IsL2PotOn U (fun x => M₁ x + t • T₁ x) := IsL2PotOn.add_smul hM.1 hT₁ t
+    have hU2 : IsL2SolOn U (fun x => M₂ x + t • T₂ x) := IsL2SolOn.add_smul hM.2.1 hT₂ t
+    have hle : ∫ x in U, (dot qs (M₁ x + t • T₁ x) + dot ps (M₂ x + t • T₂ x) -
         linearRepresentative (a x) (M₁ x + t • T₁ x) (M₂ x + t • T₂ x)) ≤
-        ∫ x in (D : Set (Vec d)), (dot qs (M₁ x) + dot ps (M₂ x) -
+        ∫ x in U, (dot qs (M₁ x) + dot ps (M₂ x) -
           linearRepresentative (a x) (M₁ x) (M₂ x)) :=
       integral_le_of_setAverage_le hvol (hM.2.2 _ _ hU1 hU2)
     have hpt : ∀ x, (dot qs (M₁ x + t • T₁ x) + dot ps (M₂ x + t • T₂ x) -
@@ -669,13 +752,13 @@ theorem integral_pairing_eq_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ T₁
         representativePairing_add_smul]
       rw [representativePairing_comm (a x) (M₁ x) (M₂ x) (T₁ x) (T₂ x)]
       ring
-    have hint : ∫ x in (D : Set (Vec d)), (dot qs (M₁ x + t • T₁ x) + dot ps (M₂ x + t • T₂ x) -
+    have hint : ∫ x in U, (dot qs (M₁ x + t • T₁ x) + dot ps (M₂ x + t • T₂ x) -
         linearRepresentative (a x) (M₁ x + t • T₁ x) (M₂ x + t • T₂ x)) =
-        (∫ x in (D : Set (Vec d)), (dot qs (M₁ x) + dot ps (M₂ x) -
+        (∫ x in U, (dot qs (M₁ x) + dot ps (M₂ x) -
           linearRepresentative (a x) (M₁ x) (M₂ x))) +
-        t * (∫ x in (D : Set (Vec d)), ((dot qs (T₁ x) + dot ps (T₂ x)) -
+        t * (∫ x in U, ((dot qs (T₁ x) + dot ps (T₂ x)) -
           representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x))) -
-        t ^ 2 / 2 * (∫ x in (D : Set (Vec d)),
+        t ^ 2 / 2 * (∫ x in U,
           representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x)) :=
       (integral_congr_ae (Filter.Eventually.of_forall hpt)).trans
         (integral_affine_quadratic iG iB iTT t)
@@ -685,37 +768,17 @@ theorem integral_pairing_eq_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ T₁
   rw [integral_sub lT iTM] at hc
   linarith
 
-/-- First variation of a minimizer of (10.15), from the coarse-graining library: for every
-`T ∈ L²_pot,0 × L²_sol,0`, `∫_D T·AS₀ = 0`. -/
-theorem integral_pairing_eq_zero_of_isMuMinimizer {p q : Vec d} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
-    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂)
-    (hT₁ : IsL2Pot0On D T₁) (hT₂ : IsL2Sol0On D T₂) :
-    ∫ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) = 0 := by
-  have hX : _root_.Homogenization.Book.Ch02.IsDoubledMuMinimizer D (a.toCGCoeffOn D) (p, q)
-      ⟨S₁, S₂⟩ := by
-    refine ⟨⟨hS.1, hS.2.1⟩, fun Y hY => ?_⟩
-    have h := hS.2.2 Y.potential Y.flux hY.1 hY.2
-    simpa only [_root_.Homogenization.Book.Ch02.doubledMuValue, cgAverage_eq_setAverage,
-      _root_.Homogenization.Book.Ch02.DoubledField.eval, a.blockEnergyDensityAt_eq D] using h
-  have h := (_root_.Homogenization.Book.Ch02.doubledMuTheory D
-    (a.toCGCoeffOn D)).minimizer_first_variation (p, q) ⟨S₁, S₂⟩ hX ⟨T₁, T₂⟩ ⟨hT₁, hT₂⟩
-  simpa only [a.doubledBlockPairingIntegrand_eq D] using h
+theorem integral_pairing_eq_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ T₁ T₂ : Vec d → Vec d}
+    (hM : a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂)
+    (hT₁ : IsL2PotOn D T₁) (hT₂ : IsL2SolOn D T₂) :
+    ∫ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) =
+      ∫ x in (D : Set (Vec d)), (dot qs (T₁ x) + dot ps (T₂ x)) :=
+  a.integral_pairing_eq_of_isMuStarMaximizer_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty hM hT₁ hT₂
+
 
 
 /-! ## Linear algebra of the pairing and integrals of linear combinations -/
-
-private theorem representativePairing_add_right (m : Mat d) (p' q' p₁ q₁ p₂ q₂ : Vec d) :
-    representativePairing m p' q' (p₁ + p₂) (q₁ + q₂) =
-      representativePairing m p' q' p₁ q₁ + representativePairing m p' q' p₂ q₂ := by
-  have h1 := representativePairing_sub_right m p' q' p₁ q₁ (0 - p₂) (0 - q₂)
-  have h2 := representativePairing_sub_right m p' q' 0 0 p₂ q₂
-  have h3 : representativePairing m p' q' 0 0 = 0 := by
-    rw [representativePairing_comm]
-    exact representativePairing_zero_left_aux m p' q'
-  have e1 : p₁ - (0 - p₂) = p₁ + p₂ := by abel
-  have e2 : q₁ - (0 - q₂) = q₁ + q₂ := by abel
-  rw [e1, e2] at h1
-  linarith
 
 private theorem dot_comm_aux (x y : Vec d) : dot x y = dot y x := by
   unfold dot
@@ -751,45 +814,142 @@ private theorem integral_lin7 {μ : Measure (Vec d)} {f₁ f₂ f₃ f₄ f₅ f
     integral_add j₂ (h₃.const_mul c₃), integral_add (h₁.const_mul c₁) (h₂.const_mul c₂)]
   simp only [integral_const_mul]
 
-/-- `S(D)` is closed under sums. -/
-private theorem isResponseField_add {S₁ S₂ T₁ T₂ : Vec d → Vec d}
-    (hS : a.IsResponseField D S₁ S₂) (hT : a.IsResponseField D T₁ T₂) :
-    a.IsResponseField D (fun x => S₁ x + T₁ x) (fun x => S₂ x + T₂ x) := by
+/-- First variation of a minimizer of (10.15) on a bounded open set: for every
+`T ∈ L²_pot,0(U) × L²_sol,0(U)`, `∫_U T·AS₀ = 0`, since the energy of `S₀ - tT` is at least that
+of `S₀` for every `t`. -/
+theorem integral_pairing_eq_zero_of_isMuMinimizer_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) {p q : Vec d}
+    {S₁ S₂ T₁ T₂ : Vec d → Vec d} (hS : a.IsMuMinimizer U p q S₁ S₂)
+    (hT₁ : IsL2Pot0On U T₁) (hT₂ : IsL2Sol0On U T₂) :
+    ∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) = 0 := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  have hvol : 0 < (volume U).toReal := toReal_volume_pos_of_isOpen hUo hUb hne
+  have hS1 : MemLp S₁ 2 (volume.restrict U) := by
+    have e : ((fun x => S₁ x - p) + fun _ : Vec d => p) = S₁ := by
+      funext x
+      simp
+    exact e ▸ hS.1.1.add (memLp_const p)
+  have hS2 : MemLp S₂ 2 (volume.restrict U) := by
+    have e : ((fun x => S₂ x - q) + fun _ : Vec d => q) = S₂ := by
+      funext x
+      simp
+    exact e ▸ hS.2.1.1.add (memLp_const q)
+  have hT1 : MemLp T₁ 2 (volume.restrict U) := hT₁.1
+  have hT2 : MemLp T₂ 2 (volume.restrict U) := hT₂.1
+  have iSS := a.integrable_representativePairing hS1 hS2 hS1 hS2
+  have iTS := a.integrable_representativePairing hT1 hT2 hS1 hS2
+  have iTT := a.integrable_representativePairing hT1 hT2 hT1 hT2
+  have key : ∀ t : ℝ,
+      t * (∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x)) -
+        t ^ 2 / 2 * (∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x)) ≤ 0 := by
+    intro t
+    have hV : IsL2Pot0On U (fun x => (S₁ x + (-t) • T₁ x) - p) := by
+      have h := IsL2Pot0On.add_smul hS.1 hT₁ (-t)
+      have e : (fun x => (S₁ x - p) + (-t) • T₁ x) = fun x => (S₁ x + (-t) • T₁ x) - p := by
+        funext x
+        abel
+      exact e ▸ h
+    have hh : IsL2Sol0On U (fun x => (S₂ x + (-t) • T₂ x) - q) := by
+      have h := IsL2Sol0On.add_smul hS.2.1 hT₂ (-t)
+      have e : (fun x => (S₂ x - q) + (-t) • T₂ x) = fun x => (S₂ x + (-t) • T₂ x) - q := by
+        funext x
+        abel
+      exact e ▸ h
+    have hle := integral_le_of_setAverage_le hvol
+      (hS.2.2 (fun x => S₁ x + (-t) • T₁ x) (fun x => S₂ x + (-t) • T₂ x) hV hh)
+    have hpt : ∀ x, linearRepresentative (a x) (S₁ x + (-t) • T₁ x) (S₂ x + (-t) • T₂ x) =
+        (1 / 2 : ℝ) * representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) +
+          (-t) * representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) +
+          t ^ 2 / 2 * representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x) := by
+      intro x
+      rw [linearRepresentative_eq_half_representativePairing, representativePairing_add_smul,
+        representativePairing_comm (a x) (S₁ x) (S₂ x) (T₁ x) (T₂ x)]
+      ring
+    have hint : ∫ x in U,
+        linearRepresentative (a x) (S₁ x + (-t) • T₁ x) (S₂ x + (-t) • T₂ x) =
+        (1 / 2 : ℝ) * (∫ x in U, representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) +
+          (-t) * (∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x)) +
+          t ^ 2 / 2 * ∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (T₁ x) (T₂ x) :=
+      (integral_congr_ae (Filter.Eventually.of_forall hpt)).trans
+        (integral_lin3 iSS iTS iTT _ _ _)
+    have hint0 : ∫ x in U, linearRepresentative (a x) (S₁ x) (S₂ x) =
+        (1 / 2 : ℝ) * ∫ x in U, representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) :=
+      (integral_congr_ae (Filter.Eventually.of_forall fun x =>
+        linearRepresentative_eq_half_representativePairing (a x) (S₁ x) (S₂ x))).trans
+        (integral_const_mul _ _)
+    rw [hint, hint0] at hle
+    linarith
+  exact scalar_eq_zero_of_quadratic_le _ _
+    (integral_nonneg fun x => a.representativePairing_self_nonneg x _ _) key
+
+/-- First variation of a minimizer of (10.15) on a bounded open convex domain `D`. -/
+theorem integral_pairing_eq_zero_of_isMuMinimizer {p q : Vec d} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂)
+    (hT₁ : IsL2Pot0On D T₁) (hT₂ : IsL2Sol0On D T₂) :
+    ∫ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (S₁ x) (S₂ x) = 0 :=
+  a.integral_pairing_eq_zero_of_isMuMinimizer_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty hS hT₁ hT₂
+
+/-- `X'·A X` is linear in `X`. -/
+theorem representativePairing_add_smul_right (m : Mat d) (t : ℝ) (p' q' p₁ q₁ p₂ q₂ : Vec d) :
+    representativePairing m p' q' (p₁ + t • p₂) (q₁ + t • q₂) =
+      representativePairing m p' q' p₁ q₁ + t * representativePairing m p' q' p₂ q₂ := by
+  have hu : (q₁ + t • q₂) - (antisymmetricPart m) *ᵥ (p₁ + t • p₂) =
+      (q₁ - (antisymmetricPart m) *ᵥ p₁) + t • (q₂ - (antisymmetricPart m) *ᵥ p₂) := by
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, smul_sub]
+    abel
+  unfold representativePairing
+  rw [hu]
+  simp only [dot_eq_dp, Matrix.mulVec_add, Matrix.mulVec_smul, dotProduct_add, dotProduct_smul,
+    smul_eq_mul]
+  ring
+
+/-- **`S(U)` is a linear space**: `S + tT ∈ S(U)` for `S, T ∈ S(U)`. -/
+theorem isResponseField_add_smul_on {U : Set (Vec d)} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsResponseField U S₁ S₂) (hT : a.IsResponseField U T₁ T₂) (t : ℝ) :
+    a.IsResponseField U (fun x => S₁ x + t • T₁ x) (fun x => S₂ x + t • T₂ x) := by
+  refine ⟨IsL2PotOn.add_smul hS.1 hT.1 t, IsL2SolOn.add_smul hS.2.1 hT.2.1 t,
+    fun U₁ U₂ hU₁ hU₂ => ?_⟩
+  have hU₁m : MemLp U₁ 2 (volume.restrict U) := hU₁.1
+  have hU₂m : MemLp U₂ 2 (volume.restrict U) := hU₂.1
+  have iUS := a.integrable_representativePairing hU₁m hU₂m hS.1.1 hS.2.1.1
+  have iUT := a.integrable_representativePairing hU₁m hU₂m hT.1.1 hT.2.1.1
+  simp only [representativePairing_add_smul_right]
+  rw [integral_add iUS (iUT.const_mul t), integral_const_mul, hS.2.2 U₁ U₂ hU₁ hU₂,
+    hT.2.2 U₁ U₂ hU₁ hU₂, mul_zero, add_zero]
+
+/-- `S(U)` is closed under sums. -/
+private theorem isResponseField_add {U : Set (Vec d)} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsResponseField U S₁ S₂) (hT : a.IsResponseField U T₁ T₂) :
+    a.IsResponseField U (fun x => S₁ x + T₁ x) (fun x => S₂ x + T₂ x) := by
   have e1 : (fun x => S₁ x + (1 : ℝ) • T₁ x) = fun x => S₁ x + T₁ x := by
     funext x; simp
   have e2 : (fun x => S₂ x + (1 : ℝ) • T₂ x) = fun x => S₂ x + T₂ x := by
     funext x; simp
-  refine ⟨e1 ▸ isL2PotOn_add_smul D hS.1 hT.1 1, e2 ▸ isL2SolOn_add_smul D hS.2.1 hT.2.1 1,
-    fun U₁ U₂ hU₁ hU₂ => ?_⟩
-  have iS := a.integrable_representativePairing hU₁.1 hU₂.1 hS.1.1 hS.2.1.1
-  have iT := a.integrable_representativePairing hU₁.1 hU₂.1 hT.1.1 hT.2.1.1
-  rw [integral_congr_ae (Filter.Eventually.of_forall fun x =>
-    representativePairing_add_right (a x) (U₁ x) (U₂ x) (S₁ x) (S₂ x) (T₁ x) (T₂ x)),
-    integral_add iS iT, hS.2.2 U₁ U₂ hU₁ hU₂, hT.2.2 U₁ U₂ hU₁ hU₂, add_zero]
+  have h := a.isResponseField_add_smul_on hS hT 1
+  rw [e1, e2] at h
+  exact h
 
-/-- `S(D)` is closed under differences. -/
-private theorem isResponseField_sub {S₁ S₂ T₁ T₂ : Vec d → Vec d}
-    (hS : a.IsResponseField D S₁ S₂) (hT : a.IsResponseField D T₁ T₂) :
-    a.IsResponseField D (fun x => S₁ x - T₁ x) (fun x => S₂ x - T₂ x) := by
+/-- `S(U)` is closed under differences. -/
+private theorem isResponseField_sub {U : Set (Vec d)} {S₁ S₂ T₁ T₂ : Vec d → Vec d}
+    (hS : a.IsResponseField U S₁ S₂) (hT : a.IsResponseField U T₁ T₂) :
+    a.IsResponseField U (fun x => S₁ x - T₁ x) (fun x => S₂ x - T₂ x) := by
   have e1 : (fun x => S₁ x + (-1 : ℝ) • T₁ x) = fun x => S₁ x - T₁ x := by
     funext x; simp [sub_eq_add_neg]
   have e2 : (fun x => S₂ x + (-1 : ℝ) • T₂ x) = fun x => S₂ x - T₂ x := by
     funext x; simp [sub_eq_add_neg]
-  refine ⟨e1 ▸ isL2PotOn_add_smul D hS.1 hT.1 (-1), e2 ▸ isL2SolOn_add_smul D hS.2.1 hT.2.1 (-1),
-    fun U₁ U₂ hU₁ hU₂ => ?_⟩
-  have iS := a.integrable_representativePairing hU₁.1 hU₂.1 hS.1.1 hS.2.1.1
-  have iT := a.integrable_representativePairing hU₁.1 hU₂.1 hT.1.1 hT.2.1.1
-  rw [integral_congr_ae (Filter.Eventually.of_forall fun x =>
-    representativePairing_sub_right (a x) (U₁ x) (U₂ x) (S₁ x) (S₂ x) (T₁ x) (T₂ x)),
-    integral_sub iS iT, hS.2.2 U₁ U₂ hU₁ hU₂, hT.2.2 U₁ U₂ hU₁ hU₂, sub_zero]
+  have h := a.isResponseField_add_smul_on hS hT (-1)
+  rw [e1, e2] at h
+  exact h
 
 /-! ## (10.24): `μ*(U, X*) = sup_{S ∈ L²_pot × L²_sol} ⨍ (X*·S - ½ S·AS)` -/
 
 /-- **(10.24)**: the integrand of (10.16) is `X*·S - ½ S·AS`; it is the value of `S` in (10.20)
 at `X = 0`. -/
-private theorem responseValue_zero_eq (qs ps : Vec d) (T₁ T₂ : Vec d → Vec d) :
-    a.responseValue D 0 0 qs ps T₁ T₂ =
-      ⨍ x in (D : Set (Vec d)),
+private theorem responseValue_zero_eq {U : Set (Vec d)} (qs ps : Vec d) (T₁ T₂ : Vec d → Vec d) :
+    a.responseValue U 0 0 qs ps T₁ T₂ =
+      ⨍ x in U,
         (dot qs (T₁ x) + dot ps (T₂ x) - linearRepresentative (a x) (T₁ x) (T₂ x)) := by
   unfold responseValue
   congr 1
@@ -821,41 +981,37 @@ private theorem inner_toHilbertBlockL2OfComponents {U : Set (Vec d)} {f g f' g' 
   simp [_root_.Homogenization.hilbertBlockField, _root_.Homogenization.hilbertifyBlockField,
     _root_.Homogenization.blockField, _root_.Homogenization.blockVecDot]
 
-/-- The stationary point of (10.24), for `d ≥ 1`: `S* ∈ L²_pot(D) × L²_sol(D)` with
-`∫_D T·AS* = ∫_D X*·T` for every `T ∈ L²_pot(D) × L²_sol(D)`. -/
-private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
-    ∃ M₁ M₂ : Vec d → Vec d, IsL2PotOn D M₁ ∧ IsL2SolOn D M₂ ∧
-      ∀ T₁ T₂ : Vec d → Vec d, IsL2PotOn D T₁ → IsL2SolOn D T₂ →
-        ∫ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) =
-          ∫ x in (D : Set (Vec d)), (dot qs (T₁ x) + dot ps (T₂ x)) := by
+/-- The stationary point of (10.24), for `d ≥ 1`: `S* ∈ L²_pot(U) × L²_sol(U)` with
+`∫_U T·AS* = ∫_U X*·T` for every `T ∈ L²_pot(U) × L²_sol(U)`. -/
+private theorem exists_stationary_10_24 [NeZero d] {U : Set (Vec d)} (hU : IsL2HodgeSet U)
+    (qs ps : Vec d) :
+    ∃ M₁ M₂ : Vec d → Vec d, IsL2PotOn U M₁ ∧ IsL2SolOn U M₂ ∧
+      ∀ T₁ T₂ : Vec d → Vec d, IsL2PotOn U T₁ → IsL2SolOn U T₂ →
+        ∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) =
+          ∫ x in U, (dot qs (T₁ x) + dot ps (T₂ x)) := by
   classical
-  have hU : _root_.Homogenization.IsOpenBoundedConvexDomain (D : Set (Vec d)) := D.isDomain
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-    hU.isFiniteMeasure_restrict_volume
-  have hvol : 0 < (volume (D : Set (Vec d))).toReal :=
-    _root_.Homogenization.Internal.Ch02.BookCh02.domain_volume_pos D
-  let a' := a.toCGCoeffOn D
-  let b := _root_.Homogenization.Internal.Ch02.BookCh02.pointwiseCoeffOn D a'
-  have hEll := _root_.Homogenization.Internal.Ch02.BookCh02.pointwiseCoeffOn_isEllipticFieldOn D a'
-  have hab := _root_.Homogenization.Internal.Ch02.BookCh02.pointwiseCoeffOn_ae_eq D a'
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) := hU.isFiniteMeasure
+  have hvol : 0 < (volume U).toReal :=
+    toReal_volume_pos_of_isOpen hU.isOpen hU.isBounded hU.nonempty
+  obtain ⟨b, hEll, hab⟩ := a.exists_cgEllipticRepresentativeOn hU.measurableSet
   let M := (_root_.Homogenization.MuCoeffOperatorData.ofIsEllipticFieldOn
     hEll).toMuOperatorRealizationOfIsEllipticFieldOn hEll hvol
   -- the fields `(g, 0)`, `g ∈ L²_sol,0`, and `(0, f)`, `f ∈ L²_pot,0`
-  let G : Set (_root_.Homogenization.HilbertBlockL2 (D : Set (Vec d))) :=
-    {v | ∃ (f g : Vec d → Vec d) (hf : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) f)
-      (hg : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) g),
-      ((IsL2Sol0On (D : Set (Vec d)) f ∧ g = 0) ∨ (f = 0 ∧ IsL2Pot0On (D : Set (Vec d)) g)) ∧
+  let G : Set (_root_.Homogenization.HilbertBlockL2 U) :=
+    {v | ∃ (f g : Vec d → Vec d) (hf : _root_.Homogenization.MemVectorL2 U f)
+      (hg : _root_.Homogenization.MemVectorL2 U g),
+      ((IsL2Sol0On U f ∧ g = 0) ∨ (f = 0 ∧ IsL2Pot0On U g)) ∧
         v = _root_.Homogenization.toHilbertBlockL2OfComponents hf hg}
-  -- the closed subspace `L²_pot(D) × L²_sol(D)`
-  let W : ClosedSubmodule ℝ (_root_.Homogenization.HilbertBlockL2 (D : Set (Vec d))) :=
+  -- the closed subspace `L²_pot(U) × L²_sol(U)`
+  let W : ClosedSubmodule ℝ (_root_.Homogenization.HilbertBlockL2 U) :=
     ⟨(Submodule.span ℝ G)ᗮ, (Submodule.span ℝ G).isClosed_orthogonal⟩
-  have hq : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) (fun _ : Vec d => qs) :=
+  have hq : _root_.Homogenization.MemVectorL2 U (fun _ : Vec d => qs) :=
     memLp_const qs
-  have hp : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) (fun _ : Vec d => ps) :=
+  have hp : _root_.Homogenization.MemVectorL2 U (fun _ : Vec d => ps) :=
     memLp_const ps
-  let c : _root_.Homogenization.HilbertBlockL2 (D : Set (Vec d)) :=
-    (volume (D : Set (Vec d))).toReal⁻¹ • _root_.Homogenization.toHilbertBlockL2OfComponents hq hp
-  -- the linear part `S ↦ ⨍_D X*·S`
+  let c : _root_.Homogenization.HilbertBlockL2 U :=
+    (volume U).toReal⁻¹ • _root_.Homogenization.toHilbertBlockL2OfComponents hq hp
+  -- the linear part `S ↦ ⨍_U X*·S`
   let ℓ : W.toSubmodule →L[ℝ] ℝ := (innerSL ℝ c).comp W.toSubmodule.subtypeL
   have hW := _root_.Homogenization.isCoercive_restrictBilin W M.operatorCoercive
   -- the stationary point, by the Lax–Milgram theorem on `W`
@@ -863,7 +1019,7 @@ private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
     hW.continuousLinearEquivOfBilin.symm (_root_.Homogenization.subspaceRieszMap W ℓ)
   have hs : ∀ w : W.toSubmodule,
       _root_.Homogenization.energyBilinOfOperator M.operator s w =
-        inner ℝ c (w : _root_.Homogenization.HilbertBlockL2 (D : Set (Vec d))) := by
+        inner ℝ c (w : _root_.Homogenization.HilbertBlockL2 U) := by
     intro w
     have h1 := hW.continuousLinearEquivOfBilin_apply s w
     rw [_root_.Homogenization.restrictBilin_apply] at h1
@@ -872,14 +1028,14 @@ private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
       _root_.Homogenization.inner_subspaceRieszMap_apply, ℓ, ContinuousLinearMap.coe_comp,
       Function.comp_apply, Submodule.subtypeL_apply, innerSL_apply_apply]
   -- representatives of `s`
-  let sv : _root_.Homogenization.HilbertBlockL2 (D : Set (Vec d)) := s
+  let sv : _root_.Homogenization.HilbertBlockL2 U := s
   let M₁ : Vec d → Vec d := fun x => (sv x).toBlockVec.1
   let M₂ : Vec d → Vec d := fun x => (sv x).toBlockVec.2
-  have hM1 : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) M₁ :=
+  have hM1 : _root_.Homogenization.MemVectorL2 U M₁ :=
     ((ContinuousLinearMap.fst ℝ (Vec d) (Vec d)).comp
       (_root_.Homogenization.HilbertBlockVec.continuousLinearEquivBlockVec
         d).toContinuousLinearMap).comp_memLp' (MeasureTheory.Lp.memLp sv)
-  have hM2 : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) M₂ :=
+  have hM2 : _root_.Homogenization.MemVectorL2 U M₂ :=
     ((ContinuousLinearMap.snd ℝ (Vec d) (Vec d)).comp
       (_root_.Homogenization.HilbertBlockVec.continuousLinearEquivBlockVec
         d).toContinuousLinearMap).comp_memLp' (MeasureTheory.Lp.memLp sv)
@@ -891,19 +1047,17 @@ private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
       _root_.Homogenization.blockField, M₁, M₂]
   have horth : ∀ v ∈ G, inner ℝ v sv = 0 := fun v hv =>
     (Submodule.mem_orthogonal _ _).1 s.2 v (Submodule.subset_span hv)
-  have h0 : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) (0 : Vec d → Vec d) :=
+  have h0 : _root_.Homogenization.MemVectorL2 U (0 : Vec d → Vec d) :=
     MeasureTheory.MemLp.zero
-  -- `M₁` is orthogonal to `L²_sol,0(D)`, hence a potential field
-  have hMpot : IsL2PotOn D M₁ := by
-    refine _root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn
-      (_root_.Homogenization.hodgeConverseCriterion_of_isOpenBoundedConvexDomain hU hM1 ?_)
-    intro g hg hg0
-    have h := horth _ ⟨g, 0, hg, h0, Or.inl ⟨⟨hg, hg0⟩, rfl⟩, rfl⟩
+  -- `M₁` is orthogonal to `L²_sol,0(U)`, hence a potential field
+  have hMpot : IsL2PotOn U M₁ := by
+    refine hU.isL2PotOn_of_orthogonal M₁ hM1 fun g hg => ?_
+    have h := horth _ ⟨g, 0, hg.1, h0, Or.inl ⟨hg, rfl⟩, rfl⟩
     rw [hsv, inner_toHilbertBlockL2OfComponents] at h
     refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)) h
-    simp [_root_.Homogenization.vecDot]
-  -- `M₂` is orthogonal to `L²_pot,0(D)`, hence solenoidal
-  have hMsol : IsL2SolOn D M₂ := by
+    simp [_root_.Homogenization.vecDot, dot]
+  -- `M₂` is orthogonal to `L²_pot,0(U)`, hence solenoidal
+  have hMsol : IsL2SolOn U M₂ := by
     refine ⟨hM2, fun φ => ?_⟩
     have h := horth _ ⟨0, φ.toH1Function.grad, h0, φ.toH1Function.grad_memVectorL2,
       Or.inr ⟨rfl, _root_.Homogenization.Book.Ch01.potentialZeroTraceFieldOn_of_h10 φ⟩, rfl⟩
@@ -911,8 +1065,8 @@ private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
     refine Eq.trans (integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)) h
     simp [_root_.Homogenization.vecDot, mul_comm]
   refine ⟨M₁, M₂, hMpot, hMsol, fun T₁ T₂ hT₁ hT₂ => ?_⟩
-  have hT1 : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) T₁ := hT₁.1
-  have hT2 : _root_.Homogenization.MemVectorL2 (D : Set (Vec d)) T₂ := hT₂.1
+  have hT1 : _root_.Homogenization.MemVectorL2 U T₁ := hT₁.1
+  have hT2 : _root_.Homogenization.MemVectorL2 U T₂ := hT₂.1
   -- `T = (T₁, T₂)` lies in `W`
   have htW : _root_.Homogenization.toHilbertBlockL2OfComponents hT1 hT2 ∈ W.toSubmodule := by
     have hle : Submodule.span ℝ G ≤ LinearMap.ker
@@ -942,28 +1096,25 @@ private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
     inner ℝ c (_root_.Homogenization.toHilbertBlockL2OfComponents hT1 hT2) at hst
   have hB : _root_.Homogenization.energyBilinOfOperator M.operator sv
       (_root_.Homogenization.toHilbertBlockL2OfComponents hT1 hT2) =
-      (volume (D : Set (Vec d))).toReal⁻¹ *
-        ∫ x in (D : Set (Vec d)), representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) := by
+      (volume U).toReal⁻¹ *
+        ∫ x in U, representativePairing (a x) (T₁ x) (T₂ x) (M₁ x) (M₂ x) := by
     rw [hsv, ← toHilbertBlockL2OfBlockField_blockField hM1 hM2,
       ← toHilbertBlockL2OfBlockField_blockField hT1 hT2,
       M.energyBilin_eq_volumeAverage_swap_of_memBlockL2]
     unfold _root_.Homogenization.volumeAverage
     congr 1
     refine integral_congr_ae ?_
-    have hab' : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), b.toCoeffField x = a'.toCoeffField x :=
-      hab
-    filter_upwards [hab'] with x hx
-    have hcoef : _root_.Homogenization.blockCoeffField b.toCoeffField x =
-        _root_.Homogenization.Book.Ch02.blockMatrixField a' x := by
-      change _root_.Homogenization.blockMatrixOfCoeff (b.toCoeffField x) =
-        _root_.Homogenization.blockMatrixOfCoeff (a'.toCoeffField x)
+    filter_upwards [hab] with x hx
+    have hcoef : _root_.Homogenization.blockCoeffField b x =
+        _root_.Homogenization.blockMatrixOfCoeff (a x) := by
+      change _root_.Homogenization.blockMatrixOfCoeff (b x) = _
       rw [hx]
     rw [hcoef]
-    exact blockVecDot_blockMatrixField a x _ _ _ _
+    exact blockVecDot_blockMatrixOfCoeff a x _ _ _ _
   have hc : inner ℝ c (_root_.Homogenization.toHilbertBlockL2OfComponents hT1 hT2) =
-      (volume (D : Set (Vec d))).toReal⁻¹ *
-        ∫ x in (D : Set (Vec d)), (dot qs (T₁ x) + dot ps (T₂ x)) := by
-    show inner ℝ ((volume (D : Set (Vec d))).toReal⁻¹ •
+      (volume U).toReal⁻¹ *
+        ∫ x in U, (dot qs (T₁ x) + dot ps (T₂ x)) := by
+    show inner ℝ ((volume U).toReal⁻¹ •
         _root_.Homogenization.toHilbertBlockL2OfComponents hq hp)
         (_root_.Homogenization.toHilbertBlockL2OfComponents hT1 hT2) = _
     rw [real_inner_smul_left, inner_toHilbertBlockL2OfComponents]
@@ -971,72 +1122,75 @@ private theorem exists_stationary_10_24 [NeZero d] (qs ps : Vec d) :
   rw [hB, hc] at hst
   exact mul_left_cancel₀ (inv_ne_zero hvol.ne') hst
 
-/-- **The maximizer `S*` of (10.24) exists.** For `d ≥ 1`, the stationary point of
+/-- **The maximizer `S*` of (10.24) exists** on an `IsL2HodgeSet`. Filled gap (the print takes the
+maximizer for granted, p. 401): for `d ≥ 1`, the stationary point of
 `exists_stationary_10_24` is the maximizer, by the uniform concavity: the value of `S*` minus that
-of `S` is `⨍_D ½ (S - S*)·A(S - S*) ≥ 0`. -/
-theorem exists_isMuStarMaximizer (qs ps : Vec d) :
-    ∃ M₁ M₂ : Vec d → Vec d, a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂ := by
+of `S` is `⨍_U ½ (S - S*)·A(S - S*) ≥ 0`. -/
+theorem exists_isMuStarMaximizer_of_isL2HodgeSet {U : Set (Vec d)} (hU : IsL2HodgeSet U)
+    (qs ps : Vec d) :
+    ∃ M₁ M₂ : Vec d → Vec d, a.IsMuStarMaximizer U qs ps M₁ M₂ := by
   rcases Nat.eq_zero_or_pos d with rfl | hd
-  · refine ⟨fun _ => 0, fun _ => 0, isL2PotOn_const D 0, isL2SolOn_const D 0,
+  · refine ⟨fun _ => 0, fun _ => 0, isL2PotOn_const_of_isBounded hU.isOpen.measurableSet hU.isBounded 0,
+      isL2SolOn_const_of_isBounded hU.isOpen hU.isBounded hU.nonempty 0,
       fun V g _ _ => ?_⟩
     simp [linearRepresentative_eq_half_representativePairing,
       representativePairing_eq_zero_of_dim_zero, dot]
   · have : NeZero d := ⟨hd.ne'⟩
-    have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-      D.isDomain.isFiniteMeasure_restrict_volume
-    obtain ⟨M₁, M₂, hM₁, hM₂, hcrit⟩ := a.exists_stationary_10_24 D qs ps
+    have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+      isFiniteMeasure_volumeMeasureOn_of_isBounded hU.isBounded
+    obtain ⟨M₁, M₂, hM₁, hM₂, hcrit⟩ := a.exists_stationary_10_24 hU qs ps
     refine ⟨M₁, M₂, hM₁, hM₂, fun V g hV hg => ?_⟩
-    have hV1 : MemLp V 2 (volume.restrict (D : Set (Vec d))) := hV.1
-    have hg1 : MemLp g 2 (volume.restrict (D : Set (Vec d))) := hg.1
-    have hM1 : MemLp M₁ 2 (volume.restrict (D : Set (Vec d))) := hM₁.1
-    have hM2 : MemLp M₂ 2 (volume.restrict (D : Set (Vec d))) := hM₂.1
+    have hV1 : MemLp V 2 (volume.restrict U) := hV.1
+    have hg1 : MemLp g 2 (volume.restrict U) := hg.1
+    have hM1 : MemLp M₁ 2 (volume.restrict U) := hM₁.1
+    have hM2 : MemLp M₂ 2 (volume.restrict U) := hM₂.1
     have e1 : (fun x => V x + (-1 : ℝ) • M₁ x) = fun x => V x - M₁ x := by
       funext x; simp [sub_eq_add_neg]
     have e2 : (fun x => g x + (-1 : ℝ) • M₂ x) = fun x => g x - M₂ x := by
       funext x; simp [sub_eq_add_neg]
-    have hE1 : IsL2PotOn D (fun x => V x - M₁ x) := e1 ▸ isL2PotOn_add_smul D hV hM₁ (-1)
-    have hE2 : IsL2SolOn D (fun x => g x - M₂ x) := e2 ▸ isL2SolOn_add_smul D hg hM₂ (-1)
+    have hE1 : IsL2PotOn U (fun x => V x - M₁ x) := e1 ▸ IsL2PotOn.add_smul hV hM₁ (-1)
+    have hE2 : IsL2SolOn U (fun x => g x - M₂ x) := e2 ▸ IsL2SolOn.add_smul hg hM₂ (-1)
     have hc := hcrit _ _ hE1 hE2
     have iVV := a.integrable_representativePairing hV1 hg1 hV1 hg1
     have iVM := a.integrable_representativePairing hV1 hg1 hM1 hM2
     have iMV := a.integrable_representativePairing hM1 hM2 hV1 hg1
     have iMM := a.integrable_representativePairing hM1 hM2 hM1 hM2
-    have lV : Integrable (fun x => dot qs (V x) + dot ps (g x)) (volume.restrict (D : Set (Vec d))) :=
+    have lV : Integrable (fun x => dot qs (V x) + dot ps (g x)) (volume.restrict U) :=
       (integrable_dot_const_of_memLp qs hV1).add (integrable_dot_const_of_memLp ps hg1)
     have lM : Integrable (fun x => dot qs (M₁ x) + dot ps (M₂ x))
-        (volume.restrict (D : Set (Vec d))) :=
+        (volume.restrict U) :=
       (integrable_dot_const_of_memLp qs hM1).add (integrable_dot_const_of_memLp ps hM2)
     -- the stationarity at `T = S - S*`
-    have hc1 : ∫ x in (D : Set (Vec d)),
+    have hc1 : ∫ x in U,
         representativePairing (a x) (V x - M₁ x) (g x - M₂ x) (M₁ x) (M₂ x) =
-        (∫ x in (D : Set (Vec d)), representativePairing (a x) (M₁ x) (M₂ x) (V x) (g x)) -
-          ∫ x in (D : Set (Vec d)), representativePairing (a x) (M₁ x) (M₂ x) (M₁ x) (M₂ x) := by
+        (∫ x in U, representativePairing (a x) (M₁ x) (M₂ x) (V x) (g x)) -
+          ∫ x in U, representativePairing (a x) (M₁ x) (M₂ x) (M₁ x) (M₂ x) := by
       have hpt : ∀ x, representativePairing (a x) (V x - M₁ x) (g x - M₂ x) (M₁ x) (M₂ x) =
           representativePairing (a x) (M₁ x) (M₂ x) (V x) (g x) -
             representativePairing (a x) (M₁ x) (M₂ x) (M₁ x) (M₂ x) := fun x => by
         rw [representativePairing_comm, representativePairing_sub_right]
       rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_sub iMV iMM]
-    have hc2 : ∫ x in (D : Set (Vec d)), (dot qs (V x - M₁ x) + dot ps (g x - M₂ x)) =
-        (∫ x in (D : Set (Vec d)), (dot qs (V x) + dot ps (g x))) -
-          ∫ x in (D : Set (Vec d)), (dot qs (M₁ x) + dot ps (M₂ x)) := by
+    have hc2 : ∫ x in U, (dot qs (V x - M₁ x) + dot ps (g x - M₂ x)) =
+        (∫ x in U, (dot qs (V x) + dot ps (g x))) -
+          ∫ x in U, (dot qs (M₁ x) + dot ps (M₂ x)) := by
       have hpt : ∀ x, dot qs (V x - M₁ x) + dot ps (g x - M₂ x) =
           (dot qs (V x) + dot ps (g x)) - (dot qs (M₁ x) + dot ps (M₂ x)) := fun x => by
         rw [dot_sub_right_aux, dot_sub_right_aux]
         ring
       rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_sub lV lM]
-    have hMV : ∫ x in (D : Set (Vec d)), representativePairing (a x) (M₁ x) (M₂ x) (V x) (g x) =
-        ∫ x in (D : Set (Vec d)), representativePairing (a x) (V x) (g x) (M₁ x) (M₂ x) :=
+    have hMV : ∫ x in U, representativePairing (a x) (M₁ x) (M₂ x) (V x) (g x) =
+        ∫ x in U, representativePairing (a x) (V x) (g x) (M₁ x) (M₂ x) :=
       integral_congr_ae (Filter.Eventually.of_forall fun x => representativePairing_comm _ _ _ _ _)
     -- `∫ (S - S*)·A(S - S*) ≥ 0`
-    have hEE : 0 ≤ ∫ x in (D : Set (Vec d)),
+    have hEE : 0 ≤ ∫ x in U,
         representativePairing (a x) (V x - M₁ x) (g x - M₂ x) (V x - M₁ x) (g x - M₂ x) :=
       integral_nonneg fun x => a.representativePairing_self_nonneg x _ _
-    have hEE' : ∫ x in (D : Set (Vec d)),
+    have hEE' : ∫ x in U,
         representativePairing (a x) (V x - M₁ x) (g x - M₂ x) (V x - M₁ x) (g x - M₂ x) =
-        1 * (∫ x in (D : Set (Vec d)), representativePairing (a x) (V x) (g x) (V x) (g x)) +
-          (-2) * (∫ x in (D : Set (Vec d)),
+        1 * (∫ x in U, representativePairing (a x) (V x) (g x) (V x) (g x)) +
+          (-2) * (∫ x in U,
             representativePairing (a x) (V x) (g x) (M₁ x) (M₂ x)) +
-          1 * ∫ x in (D : Set (Vec d)), representativePairing (a x) (M₁ x) (M₂ x) (M₁ x) (M₂ x) := by
+          1 * ∫ x in U, representativePairing (a x) (M₁ x) (M₂ x) (M₁ x) (M₂ x) := by
       have hpt : ∀ x,
           representativePairing (a x) (V x - M₁ x) (g x - M₂ x) (V x - M₁ x) (g x - M₂ x) =
             1 * representativePairing (a x) (V x) (g x) (V x) (g x) +
@@ -1046,20 +1200,20 @@ theorem exists_isMuStarMaximizer (qs ps : Vec d) :
         ring
       exact (integral_congr_ae (Filter.Eventually.of_forall hpt)).trans
         (integral_lin3 iVV iVM iMM 1 (-2) 1)
-    have hval : ∀ (F₁ F₂ : Vec d → Vec d), MemLp F₁ 2 (volume.restrict (D : Set (Vec d))) →
-        MemLp F₂ 2 (volume.restrict (D : Set (Vec d))) →
-        ∫ x in (D : Set (Vec d)),
+    have hval : ∀ (F₁ F₂ : Vec d → Vec d), MemLp F₁ 2 (volume.restrict U) →
+        MemLp F₂ 2 (volume.restrict U) →
+        ∫ x in U,
           (dot qs (F₁ x) + dot ps (F₂ x) - linearRepresentative (a x) (F₁ x) (F₂ x)) =
-        (∫ x in (D : Set (Vec d)), (dot qs (F₁ x) + dot ps (F₂ x))) -
-          (1 / 2 : ℝ) * ∫ x in (D : Set (Vec d)),
+        (∫ x in U, (dot qs (F₁ x) + dot ps (F₂ x))) -
+          (1 / 2 : ℝ) * ∫ x in U,
             representativePairing (a x) (F₁ x) (F₂ x) (F₁ x) (F₂ x) := by
       intro F₁ F₂ hF₁ hF₂
       have iL : Integrable (fun x => dot qs (F₁ x) + dot ps (F₂ x))
-          (volume.restrict (D : Set (Vec d))) :=
+          (volume.restrict U) :=
         (integrable_dot_const_of_memLp qs hF₁).add (integrable_dot_const_of_memLp ps hF₂)
       have iP : Integrable (fun x => (1 / 2 : ℝ) *
           representativePairing (a x) (F₁ x) (F₂ x) (F₁ x) (F₂ x))
-          (volume.restrict (D : Set (Vec d))) :=
+          (volume.restrict U) :=
         (a.integrable_representativePairing hF₁ hF₂ hF₁ hF₂).const_mul _
       have hpt : ∀ x, dot qs (F₁ x) + dot ps (F₂ x) - linearRepresentative (a x) (F₁ x) (F₂ x) =
           (dot qs (F₁ x) + dot ps (F₂ x)) -
@@ -1073,111 +1227,212 @@ theorem exists_isMuStarMaximizer (qs ps : Vec d) :
     rw [hc1, hc2, hMV] at hc
     linarith
 
-/-! ## `S* ∈ S(D)` and (10.23) -/
+theorem exists_isMuStarMaximizer (qs ps : Vec d) :
+    ∃ M₁ M₂ : Vec d → Vec d, a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂ :=
+  a.exists_isMuStarMaximizer_of_isL2HodgeSet (isL2HodgeSet_of_domain D) qs ps
 
-/-- **`S* ∈ S(D)`**: the first variation of the maximizer `S*` of (10.24), with (10.25), gives
-`∫_D T·AS* = ∫_D X*·T = 0` for every `T ∈ L²_pot,0(D) × L²_sol,0(D)`. -/
-private theorem isResponseField_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ : Vec d → Vec d}
-    (hM : a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂) : a.IsResponseField D M₁ M₂ := by
+
+/-! ## `S* ∈ S(U)` and (10.23) -/
+
+/-- **`S* ∈ S(U)`**: the first variation of the maximizer `S*` of (10.24), with (10.25), gives
+`∫_U T·AS* = ∫_U X*·T = 0` for every `T ∈ L²_pot,0(U) × L²_sol,0(U)`. -/
+private theorem isResponseField_of_isMuStarMaximizer {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) {qs ps : Vec d} {M₁ M₂ : Vec d → Vec d}
+    (hM : a.IsMuStarMaximizer U qs ps M₁ M₂) : a.IsResponseField U M₁ M₂ := by
   refine ⟨hM.1, hM.2.1, fun T₁ T₂ hT₁ hT₂ => ?_⟩
-  rw [a.integral_pairing_eq_of_isMuStarMaximizer D hM (isL2PotOn_of_isL2Pot0On D hT₁)
-    (isL2SolOn_of_isL2Sol0On D hT₂)]
-  exact integral_linear_eq_zero_of_pot0_sol0 D qs ps hT₁ hT₂
+  rw [a.integral_pairing_eq_of_isMuStarMaximizer_of_isBounded hUo hUb hne hM
+    (IsL2Pot0On.isL2PotOn hT₁)
+    (IsL2Sol0On.isL2SolOn hT₂)]
+  exact integral_linear_eq_zero_of_pot0_sol0 hUo hUb qs ps hT₁ hT₂
 
-/-- `μ*(D, X*)` is the value of its maximizer `S*`. -/
-private theorem doubleMuStar_eq_of_isMuStarMaximizer {qs ps : Vec d} {M₁ M₂ : Vec d → Vec d}
-    (hM : a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂) :
-    a.doubleMuStar D qs ps = ⨍ x in (D : Set (Vec d)),
+/-- `μ*(U, X*)` is the value of its maximizer `S*`. -/
+private theorem doubleMuStar_eq_of_isMuStarMaximizer {U : Set (Vec d)} {qs ps : Vec d}
+    {M₁ M₂ : Vec d → Vec d}
+    (hM : a.IsMuStarMaximizer U qs ps M₁ M₂) :
+    a.doubleMuStar U qs ps = ⨍ x in U,
       (dot qs (M₁ x) + dot ps (M₂ x) - linearRepresentative (a x) (M₁ x) (M₂ x)) := by
   unfold doubleMuStar
   refine IsGreatest.csSup_eq ⟨⟨M₁, M₂, hM.1, hM.2.1, rfl⟩, ?_⟩
   rintro _ ⟨V, g, hV, hg, rfl⟩
   exact hM.2.2 V g hV hg
 
-/-- **(10.23)**: `μ*(D, X*) = sup_{S ∈ S(D)} ⨍_D (X*·S - ½ S·AS)`, that is, `J(D, 0, X*)`: the
-maximizer `S*` of (10.24) lies in `S(D) ⊆ L²_pot(D) × L²_sol(D)`. -/
-theorem doubleMuStar_eq_doubleJ (qs ps : Vec d) :
-    a.doubleMuStar D qs ps = a.doubleJ D 0 0 qs ps := by
-  obtain ⟨M₁, M₂, hM⟩ := a.exists_isMuStarMaximizer D qs ps
-  have hMR := a.isResponseField_of_isMuStarMaximizer D hM
-  rw [a.doubleMuStar_eq_of_isMuStarMaximizer D hM]
+/-- **(10.23)**: `μ*(U, X*) = sup_{S ∈ S(U)} ⨍_U (X*·S - ½ S·AS)`, that is, `J(U, 0, X*)`: the
+maximizer `S*` of (10.24) lies in `S(U) ⊆ L²_pot(U) × L²_sol(U)`. -/
+theorem doubleMuStar_eq_doubleJ_of_isL2HodgeSet {U : Set (Vec d)} (hU : IsL2HodgeSet U)
+    (qs ps : Vec d) :
+    a.doubleMuStar U qs ps = a.doubleJ U 0 0 qs ps := by
+  obtain ⟨M₁, M₂, hM⟩ := a.exists_isMuStarMaximizer_of_isL2HodgeSet hU qs ps
+  have hMR := a.isResponseField_of_isMuStarMaximizer hU.isOpen hU.isBounded hU.nonempty hM
+  rw [a.doubleMuStar_eq_of_isMuStarMaximizer hM]
   unfold doubleJ
   symm
-  refine IsGreatest.csSup_eq ⟨⟨M₁, M₂, hMR, (a.responseValue_zero_eq D qs ps M₁ M₂).symm⟩, ?_⟩
+  refine IsGreatest.csSup_eq ⟨⟨M₁, M₂, hMR, (a.responseValue_zero_eq qs ps M₁ M₂).symm⟩, ?_⟩
   rintro _ ⟨T₁, T₂, hT, rfl⟩
-  rw [a.responseValue_zero_eq D qs ps T₁ T₂]
+  rw [a.responseValue_zero_eq qs ps T₁ T₂]
   exact hM.2.2 T₁ T₂ hT.1 hT.2.1
+
+theorem doubleMuStar_eq_doubleJ (qs ps : Vec d) :
+    a.doubleMuStar D qs ps = a.doubleJ D 0 0 qs ps :=
+  a.doubleMuStar_eq_doubleJ_of_isL2HodgeSet (isL2HodgeSet_of_domain D) qs ps
 
 /-! ## (10.26): the minimizer `S₀` of `μ(D, X)` -/
 
-/-- **(10.26)**: the minimizing pair `S₀ ∈ X + L²_pot,0(D) × L²_sol,0(D)` of (10.15) exists
-(Chapter 2 of the coarse-graining library). -/
-theorem exists_isMuMinimizer (p q : Vec d) :
-    ∃ S₁ S₂ : Vec d → Vec d, a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂ := by
-  obtain ⟨X, hX⟩ := (_root_.Homogenization.Book.Ch02.doubledMuTheory D
-    (a.toCGCoeffOn D)).minimizer_exists (p, q)
-  refine ⟨X.potential, X.flux, hX.1.1, hX.1.2, fun V h hV hh => ?_⟩
-  have := hX.2 ⟨V, h⟩ ⟨hV, hh⟩
-  simpa only [_root_.Homogenization.Book.Ch02.doubledMuValue, cgAverage_eq_setAverage,
-    _root_.Homogenization.Book.Ch02.DoubledField.eval, a.blockEnergyDensityAt_eq D] using this
+/-- **(10.26)**: the minimizing pair `S₀ ∈ X + L²_pot,0(U) × L²_sol,0(U)` of (10.15) exists on a
+bounded open set. Filled gap (the print states the minimizer without an argument): `S₀ = X + T`
+with `T` given by `exists_isResponseField_add_of_isBounded`, so that `S₀ ∈ S(U)`; for an admissible
+`S`, `E = S - S₀ ∈ L²_pot,0(U) × L²_sol,0(U)`, so `∫_U E·AS₀ = 0` and the energy of `S` is that of
+`S₀` plus `⨍_U ½ E·AE ≥ 0`. -/
+theorem exists_isMuMinimizer_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) (p q : Vec d) :
+    ∃ S₁ S₂ : Vec d → Vec d, a.IsMuMinimizer U p q S₁ S₂ := by
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  obtain ⟨T₁, T₂, hT₁, hT₂, hR⟩ := a.exists_isResponseField_add_of_isBounded hUo hUb hne
+    (fun _ => p) (fun _ => q) (isL2PotOn_const_of_isBounded hUo.measurableSet hUb p)
+    (isL2SolOn_const_of_isBounded hUo hUb hne q)
+  have hR' : a.IsResponseField U (fun x => p + T₁ x) (fun x => q + T₂ x) := hR
+  refine ⟨fun x => p + T₁ x, fun x => q + T₂ x, by simpa only [add_sub_cancel_left] using hT₁,
+    by simpa only [add_sub_cancel_left] using hT₂, fun V h hV hh => ?_⟩
+  beta_reduce
+  have hS1 : MemLp (fun x => p + T₁ x) 2 (volume.restrict U) := hR'.1.1
+  have hS2 : MemLp (fun x => q + T₂ x) 2 (volume.restrict U) := hR'.2.1.1
+  -- `E = (V, h) - S₀ ∈ L²_pot,0(U) × L²_sol,0(U)`
+  have hE1 : IsL2Pot0On U (fun x => V x - (p + T₁ x)) := by
+    have h' := IsL2Pot0On.add_smul hV hT₁ (-1)
+    have e : (fun x => V x - p + (-1 : ℝ) • T₁ x) = fun x => V x - (p + T₁ x) := by
+      funext x
+      rw [neg_one_smul]
+      abel
+    exact e ▸ h'
+  have hE2 : IsL2Sol0On U (fun x => h x - (q + T₂ x)) := by
+    have h' := IsL2Sol0On.add_smul hh hT₂ (-1)
+    have e : (fun x => h x - q + (-1 : ℝ) • T₂ x) = fun x => h x - (q + T₂ x) := by
+      funext x
+      rw [neg_one_smul]
+      abel
+    exact e ▸ h'
+  have iSS := a.integrable_representativePairing hS1 hS2 hS1 hS2
+  have iES := a.integrable_representativePairing hE1.1 hE2.1 hS1 hS2
+  have iEE := a.integrable_representativePairing hE1.1 hE2.1 hE1.1 hE2.1
+  have hES : ∫ x in U, representativePairing (a x) (V x - (p + T₁ x)) (h x - (q + T₂ x))
+      (p + T₁ x) (q + T₂ x) = 0 := hR'.2.2 _ _ hE1 hE2
+  have hpt : ∀ x, linearRepresentative (a x) (V x) (h x) =
+      (1 / 2 : ℝ) * representativePairing (a x) (p + T₁ x) (q + T₂ x) (p + T₁ x) (q + T₂ x) +
+        1 * representativePairing (a x) (V x - (p + T₁ x)) (h x - (q + T₂ x))
+          (p + T₁ x) (q + T₂ x) +
+        (1 / 2 : ℝ) * representativePairing (a x) (V x - (p + T₁ x)) (h x - (q + T₂ x))
+          (V x - (p + T₁ x)) (h x - (q + T₂ x)) := by
+    intro x
+    have h' := representativePairing_add_smul (a x) 1 (p + T₁ x) (q + T₂ x)
+      (V x - (p + T₁ x)) (h x - (q + T₂ x))
+    have e1 : p + T₁ x + (1 : ℝ) • (V x - (p + T₁ x)) = V x := by
+      rw [one_smul]
+      abel
+    have e2 : q + T₂ x + (1 : ℝ) • (h x - (q + T₂ x)) = h x := by
+      rw [one_smul]
+      abel
+    rw [e1, e2] at h'
+    rw [linearRepresentative_eq_half_representativePairing, h',
+      representativePairing_comm (a x) (p + T₁ x) (q + T₂ x) (V x - (p + T₁ x))
+        (h x - (q + T₂ x))]
+    ring
+  have hint : ∫ x in U, linearRepresentative (a x) (V x) (h x) =
+      (1 / 2 : ℝ) * (∫ x in U,
+          representativePairing (a x) (p + T₁ x) (q + T₂ x) (p + T₁ x) (q + T₂ x)) +
+        1 * (∫ x in U, representativePairing (a x) (V x - (p + T₁ x)) (h x - (q + T₂ x))
+          (p + T₁ x) (q + T₂ x)) +
+        (1 / 2 : ℝ) * ∫ x in U, representativePairing (a x) (V x - (p + T₁ x))
+          (h x - (q + T₂ x)) (V x - (p + T₁ x)) (h x - (q + T₂ x)) :=
+    (integral_congr_ae (Filter.Eventually.of_forall hpt)).trans (integral_lin3 iSS iES iEE _ _ _)
+  have hint0 : ∫ x in U, linearRepresentative (a x) (p + T₁ x) (q + T₂ x) =
+      (1 / 2 : ℝ) * ∫ x in U,
+        representativePairing (a x) (p + T₁ x) (q + T₂ x) (p + T₁ x) (q + T₂ x) :=
+    (integral_congr_ae (Filter.Eventually.of_forall fun x =>
+      linearRepresentative_eq_half_representativePairing (a x) (p + T₁ x) (q + T₂ x))).trans
+      (integral_const_mul _ _)
+  have hEE : 0 ≤ ∫ x in U, representativePairing (a x) (V x - (p + T₁ x)) (h x - (q + T₂ x))
+      (V x - (p + T₁ x)) (h x - (q + T₂ x)) :=
+    integral_nonneg fun x => a.representativePairing_self_nonneg x _ _
+  rw [setAverage_eq, setAverage_eq, smul_eq_mul, smul_eq_mul]
+  refine mul_le_mul_of_nonneg_left ?_ (inv_nonneg.mpr measureReal_nonneg)
+  rw [hint, hint0, hES]
+  linarith
 
-/-- `μ(D, X)` is the energy of its minimizer `S₀`. -/
-private theorem doubleMu_eq_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
-    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) :
-    a.doubleMu D p q = ⨍ x in (D : Set (Vec d)), linearRepresentative (a x) (S₁ x) (S₂ x) := by
+/-- **(10.26)**: the minimizing pair `S₀ ∈ X + L²_pot,0(D) × L²_sol,0(D)` of (10.15) exists. -/
+theorem exists_isMuMinimizer (p q : Vec d) :
+    ∃ S₁ S₂ : Vec d → Vec d, a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂ :=
+  a.exists_isMuMinimizer_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty p q
+
+/-- `μ(U, X)` is the energy of its minimizer `S₀`. -/
+private theorem doubleMu_eq_of_isMuMinimizer {U : Set (Vec d)} {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer U p q S₁ S₂) :
+    a.doubleMu U p q = ⨍ x in U, linearRepresentative (a x) (S₁ x) (S₂ x) := by
   unfold doubleMu
   refine IsLeast.csInf_eq ⟨⟨S₁, S₂, hS.1, hS.2.1, rfl⟩, ?_⟩
   rintro _ ⟨V, h, hV, hh, rfl⟩
   exact hS.2.2 V h hV hh
 
-private theorem isL2PotOn_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
-    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) : IsL2PotOn D S₁ := by
-  have h : IsL2PotOn D (fun x => (S₁ x - p) + (1 : ℝ) • (fun _ : Vec d => p) x) :=
-    isL2PotOn_add_smul D (isL2PotOn_of_isL2Pot0On D hS.1) (isL2PotOn_const D p) 1
+private theorem isL2PotOn_of_isMuMinimizer {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer U p q S₁ S₂) : IsL2PotOn U S₁ := by
+  have h : IsL2PotOn U (fun x => (S₁ x - p) + (1 : ℝ) • (fun _ : Vec d => p) x) :=
+    IsL2PotOn.add_smul (IsL2Pot0On.isL2PotOn hS.1)
+      (isL2PotOn_const_of_isBounded hUo.measurableSet hUb p) 1
   have e : (fun x => (S₁ x - p) + (1 : ℝ) • (fun _ : Vec d => p) x) = S₁ := by
     funext x
     simp
   exact e ▸ h
 
-private theorem isL2SolOn_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
-    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) : IsL2SolOn D S₂ := by
-  have h : IsL2SolOn D (fun x => (S₂ x - q) + (1 : ℝ) • (fun _ : Vec d => q) x) :=
-    isL2SolOn_add_smul D (isL2SolOn_of_isL2Sol0On D hS.2.1) (isL2SolOn_const D q) 1
+private theorem isL2SolOn_of_isMuMinimizer {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer U p q S₁ S₂) : IsL2SolOn U S₂ := by
+  have h : IsL2SolOn U (fun x => (S₂ x - q) + (1 : ℝ) • (fun _ : Vec d => q) x) :=
+    IsL2SolOn.add_smul (IsL2Sol0On.isL2SolOn hS.2.1) (isL2SolOn_const_of_isBounded hUo hUb hne q) 1
   have e : (fun x => (S₂ x - q) + (1 : ℝ) • (fun _ : Vec d => q) x) = S₂ := by
     funext x
     simp
   exact e ▸ h
 
-/-- `S₀ ∈ S(D)`: the first variation of (10.15). -/
+/-- `S₀ ∈ S(U)`: the first variation of (10.15). -/
+theorem isResponseField_of_isMuMinimizer_of_isBounded {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
+    (hS : a.IsMuMinimizer U p q S₁ S₂) : a.IsResponseField U S₁ S₂ :=
+  ⟨a.isL2PotOn_of_isMuMinimizer hUo hUb hS, a.isL2SolOn_of_isMuMinimizer hUo hUb hne hS,
+    fun _ _ hT₁ hT₂ =>
+      a.integral_pairing_eq_zero_of_isMuMinimizer_of_isBounded hUo hUb hne hS hT₁ hT₂⟩
+
 theorem isResponseField_of_isMuMinimizer {p q : Vec d} {S₁ S₂ : Vec d → Vec d}
     (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) : a.IsResponseField D S₁ S₂ :=
-  ⟨a.isL2PotOn_of_isMuMinimizer D hS, a.isL2SolOn_of_isMuMinimizer D hS,
-    fun _ _ hT₁ hT₂ => a.integral_pairing_eq_zero_of_isMuMinimizer D hS hT₁ hT₂⟩
+  a.isResponseField_of_isMuMinimizer_of_isBounded (isL2HodgeSet_of_domain D).isOpen
+    (isL2HodgeSet_of_domain D).isBounded (isL2HodgeSet_of_domain D).nonempty hS
 
 /-! ## The identity (10.27) -/
 
-/-- **(10.27)** and the computation after it: for `S ∈ S(D)` and the minimizer `S₀` of (10.15),
-`⨍_D ½ S₀·AS₀ + ⨍_D (X*·S - ½ S·AS) - X·X*` is the value of `S - S₀` in (10.20). The proof uses
-`⨍_D S₀ = X` (from (10.25) on `S₀ - X`), `∫_D S·AS₀ = ∫_D S·AX` (as `S ∈ S(D)` and
-`S₀ - X ∈ L²_pot,0(D) × L²_sol,0(D)`), and the same identity for `S = S₀`. -/
-private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z₁ Z₂ : Vec d → Vec d}
-    (hS : a.IsResponseField D S₁ S₂) (hZ : a.IsMuMinimizer (D : Set (Vec d)) p q Z₁ Z₂) :
-    a.responseValue D p q qs ps (fun x => S₁ x - Z₁ x) (fun x => S₂ x - Z₂ x) =
-      (⨍ x in (D : Set (Vec d)), linearRepresentative (a x) (Z₁ x) (Z₂ x)) +
-        (⨍ x in (D : Set (Vec d)),
+/-- **(10.27)** and the computation after it: for `S ∈ S(U)` and the minimizer `S₀` of (10.15),
+`⨍_U ½ S₀·AS₀ + ⨍_U (X*·S - ½ S·AS) - X·X*` is the value of `S - S₀` in (10.20). The proof uses
+`⨍_U S₀ = X` (from (10.25) on `S₀ - X`), `∫_U S·AS₀ = ∫_U S·AX` (as `S ∈ S(U)` and
+`S₀ - X ∈ L²_pot,0(U) × L²_sol,0(U)`), and the same identity for `S = S₀`. -/
+private theorem responseValue_sub_minimizer_eq {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hne : U.Nonempty) {p q qs ps : Vec d}
+    {S₁ S₂ Z₁ Z₂ : Vec d → Vec d}
+    (hS : a.IsResponseField U S₁ S₂) (hZ : a.IsMuMinimizer U p q Z₁ Z₂) :
+    a.responseValue U p q qs ps (fun x => S₁ x - Z₁ x) (fun x => S₂ x - Z₂ x) =
+      (⨍ x in U, linearRepresentative (a x) (Z₁ x) (Z₂ x)) +
+        (⨍ x in U,
           (dot qs (S₁ x) + dot ps (S₂ x) - linearRepresentative (a x) (S₁ x) (S₂ x))) -
         (dot p qs + dot q ps) := by
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn (D : Set (Vec d))) :=
-    D.isDomain.isFiniteMeasure_restrict_volume
-  have hvol : 0 < (volume (D : Set (Vec d))).toReal :=
-    _root_.Homogenization.Internal.Ch02.BookCh02.domain_volume_pos D
-  have hZR := a.isResponseField_of_isMuMinimizer D hZ
-  have hS1 : MemLp S₁ 2 (volume.restrict (D : Set (Vec d))) := hS.1.1
-  have hS2 : MemLp S₂ 2 (volume.restrict (D : Set (Vec d))) := hS.2.1.1
-  have hZ1 : MemLp Z₁ 2 (volume.restrict (D : Set (Vec d))) := hZR.1.1
-  have hZ2 : MemLp Z₂ 2 (volume.restrict (D : Set (Vec d))) := hZR.2.1.1
-  have hp : MemLp (fun _ : Vec d => p) 2 (volume.restrict (D : Set (Vec d))) := memLp_const p
-  have hq : MemLp (fun _ : Vec d => q) 2 (volume.restrict (D : Set (Vec d))) := memLp_const q
+  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
+    isFiniteMeasure_volumeMeasureOn_of_isBounded hUb
+  have hvol : 0 < (volume U).toReal :=
+    toReal_volume_pos_of_isOpen hUo hUb hne
+  have hZR := a.isResponseField_of_isMuMinimizer_of_isBounded hUo hUb hne hZ
+  have hS1 : MemLp S₁ 2 (volume.restrict U) := hS.1.1
+  have hS2 : MemLp S₂ 2 (volume.restrict U) := hS.2.1.1
+  have hZ1 : MemLp Z₁ 2 (volume.restrict U) := hZR.1.1
+  have hZ2 : MemLp Z₂ 2 (volume.restrict U) := hZR.2.1.1
+  have hp : MemLp (fun _ : Vec d => p) 2 (volume.restrict U) := memLp_const p
+  have hq : MemLp (fun _ : Vec d => q) 2 (volume.restrict U) := memLp_const q
   have iSS := a.integrable_representativePairing hS1 hS2 hS1 hS2
   have iSZ := a.integrable_representativePairing hS1 hS2 hZ1 hZ2
   have iZZ := a.integrable_representativePairing hZ1 hZ2 hZ1 hZ2
@@ -1185,15 +1440,15 @@ private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z�
   have iXZ := a.integrable_representativePairing hp hq hZ1 hZ2
   have iZX := a.integrable_representativePairing hZ1 hZ2 hp hq
   have lS : Integrable (fun x => dot qs (S₁ x) + dot ps (S₂ x))
-      (volume.restrict (D : Set (Vec d))) :=
+      (volume.restrict U) :=
     (integrable_dot_const_of_memLp qs hS1).add (integrable_dot_const_of_memLp ps hS2)
   have lZ : Integrable (fun x => dot qs (Z₁ x) + dot ps (Z₂ x))
-      (volume.restrict (D : Set (Vec d))) :=
+      (volume.restrict U) :=
     (integrable_dot_const_of_memLp qs hZ1).add (integrable_dot_const_of_memLp ps hZ2)
-  -- `∫_D S·AS₀ = ∫_D X·AS`, as `S ∈ S(D)` and `S₀ - X ∈ L²_pot,0 × L²_sol,0`
-  have h24 : ∫ x in (D : Set (Vec d)), representativePairing (a x) (S₁ x) (S₂ x) (Z₁ x) (Z₂ x) =
-      ∫ x in (D : Set (Vec d)), representativePairing (a x) p q (S₁ x) (S₂ x) := by
-    have h : ∫ x in (D : Set (Vec d)),
+  -- `∫_U S·AS₀ = ∫_U X·AS`, as `S ∈ S(U)` and `S₀ - X ∈ L²_pot,0 × L²_sol,0`
+  have h24 : ∫ x in U, representativePairing (a x) (S₁ x) (S₂ x) (Z₁ x) (Z₂ x) =
+      ∫ x in U, representativePairing (a x) p q (S₁ x) (S₂ x) := by
+    have h : ∫ x in U,
         representativePairing (a x) (Z₁ x - p) (Z₂ x - q) (S₁ x) (S₂ x) = 0 :=
       hS.2.2 _ _ hZ.1 hZ.2.1
     have hpt : ∀ x, representativePairing (a x) (Z₁ x - p) (Z₂ x - q) (S₁ x) (S₂ x) =
@@ -1203,10 +1458,10 @@ private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z�
         representativePairing_comm (a x) (S₁ x) (S₂ x) p q]
     rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_sub iSZ iXS] at h
     linarith
-  -- the same identity for `S = S₀ ∈ S(D)`
-  have h35 : ∫ x in (D : Set (Vec d)), representativePairing (a x) (Z₁ x) (Z₂ x) (Z₁ x) (Z₂ x) =
-      ∫ x in (D : Set (Vec d)), representativePairing (a x) p q (Z₁ x) (Z₂ x) := by
-    have h : ∫ x in (D : Set (Vec d)),
+  -- the same identity for `S = S₀ ∈ S(U)`
+  have h35 : ∫ x in U, representativePairing (a x) (Z₁ x) (Z₂ x) (Z₁ x) (Z₂ x) =
+      ∫ x in U, representativePairing (a x) p q (Z₁ x) (Z₂ x) := by
+    have h : ∫ x in U,
         representativePairing (a x) (Z₁ x - p) (Z₂ x - q) (Z₁ x) (Z₂ x) = 0 :=
       hZR.2.2 _ _ hZ.1 hZ.2.1
     have hpt : ∀ x, representativePairing (a x) (Z₁ x - p) (Z₂ x - q) (Z₁ x) (Z₂ x) =
@@ -1216,11 +1471,11 @@ private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z�
         representativePairing_comm (a x) (Z₁ x) (Z₂ x) p q]
     rw [integral_congr_ae (Filter.Eventually.of_forall hpt), integral_sub iZZ iXZ] at h
     linarith
-  -- `⨍_D S₀ = X`, by (10.25) on `S₀ - X`
-  have h7 : ∫ x in (D : Set (Vec d)), (dot qs (Z₁ x) + dot ps (Z₂ x)) =
-      (volume.restrict (D : Set (Vec d))).real Set.univ * (dot p qs + dot q ps) := by
-    have h : ∫ x in (D : Set (Vec d)), (dot qs (Z₁ x - p) + dot ps (Z₂ x - q)) = 0 :=
-      integral_linear_eq_zero_of_pot0_sol0 D qs ps hZ.1 hZ.2.1
+  -- `⨍_U S₀ = X`, by (10.25) on `S₀ - X`
+  have h7 : ∫ x in U, (dot qs (Z₁ x) + dot ps (Z₂ x)) =
+      (volume.restrict U).real Set.univ * (dot p qs + dot q ps) := by
+    have h : ∫ x in U, (dot qs (Z₁ x - p) + dot ps (Z₂ x - q)) = 0 :=
+      integral_linear_eq_zero_of_pot0_sol0 hUo hUb qs ps hZ.1 hZ.2.1
     have hpt : ∀ x, dot qs (Z₁ x - p) + dot ps (Z₂ x - q) =
         (dot qs (Z₁ x) + dot ps (Z₂ x)) - (dot p qs + dot q ps) := fun x => by
       rw [dot_sub_right_aux, dot_sub_right_aux, dot_comm_aux qs p, dot_comm_aux ps q]
@@ -1244,30 +1499,30 @@ private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z�
     rw [representativePairing_sub_self, representativePairing_sub_right, dot_sub_right_aux,
       dot_sub_right_aux]
     ring
-  have hL : ∫ x in (D : Set (Vec d)), (-(1 / 2 : ℝ) *
+  have hL : ∫ x in U, (-(1 / 2 : ℝ) *
         representativePairing (a x) (S₁ x - Z₁ x) (S₂ x - Z₂ x) (S₁ x - Z₁ x) (S₂ x - Z₂ x) -
         representativePairing (a x) p q (S₁ x - Z₁ x) (S₂ x - Z₂ x) +
         (dot qs (S₁ x - Z₁ x) + dot ps (S₂ x - Z₂ x))) =
-      (1 / 2 : ℝ) * (∫ x in (D : Set (Vec d)),
+      (1 / 2 : ℝ) * (∫ x in U,
           representativePairing (a x) (Z₁ x) (Z₂ x) (Z₁ x) (Z₂ x)) +
-        ((∫ x in (D : Set (Vec d)), (dot qs (S₁ x) + dot ps (S₂ x))) -
-          (1 / 2 : ℝ) * ∫ x in (D : Set (Vec d)),
+        ((∫ x in U, (dot qs (S₁ x) + dot ps (S₂ x))) -
+          (1 / 2 : ℝ) * ∫ x in U,
             representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x)) -
-        (volume.restrict (D : Set (Vec d))).real Set.univ * (dot p qs + dot q ps) := by
+        (volume.restrict U).real Set.univ * (dot p qs + dot q ps) := by
     rw [integral_congr_ae (Filter.Eventually.of_forall hpt),
       integral_lin7 iSS iSZ iZZ iXS iXZ lS lZ, h24, h7]
     linarith
   -- the averages of the right-hand side
-  have hZlin : ∫ x in (D : Set (Vec d)), linearRepresentative (a x) (Z₁ x) (Z₂ x) =
-      (1 / 2 : ℝ) * ∫ x in (D : Set (Vec d)),
+  have hZlin : ∫ x in U, linearRepresentative (a x) (Z₁ x) (Z₂ x) =
+      (1 / 2 : ℝ) * ∫ x in U,
         representativePairing (a x) (Z₁ x) (Z₂ x) (Z₁ x) (Z₂ x) := by
     rw [← integral_const_mul]
     exact integral_congr_ae (Filter.Eventually.of_forall fun x =>
       linearRepresentative_eq_half_representativePairing _ _ _)
-  have hSlin : ∫ x in (D : Set (Vec d)),
+  have hSlin : ∫ x in U,
         (dot qs (S₁ x) + dot ps (S₂ x) - linearRepresentative (a x) (S₁ x) (S₂ x)) =
-      (∫ x in (D : Set (Vec d)), (dot qs (S₁ x) + dot ps (S₂ x))) -
-        (1 / 2 : ℝ) * ∫ x in (D : Set (Vec d)),
+      (∫ x in U, (dot qs (S₁ x) + dot ps (S₂ x))) -
+        (1 / 2 : ℝ) * ∫ x in U,
           representativePairing (a x) (S₁ x) (S₂ x) (S₁ x) (S₂ x) := by
     have hpt' : ∀ x, dot qs (S₁ x) + dot ps (S₂ x) - linearRepresentative (a x) (S₁ x) (S₂ x) =
         (dot qs (S₁ x) + dot ps (S₂ x)) -
@@ -1275,13 +1530,13 @@ private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z�
       rw [linearRepresentative_eq_half_representativePairing]
     rw [integral_congr_ae (Filter.Eventually.of_forall hpt'), integral_sub lS (iSS.const_mul _),
       integral_const_mul]
-  have hV : (volume.restrict (D : Set (Vec d))).real Set.univ =
-      volume.real (D : Set (Vec d)) := by
+  have hV : (volume.restrict U).real Set.univ =
+      volume.real U := by
     rw [measureReal_restrict_apply_univ]
-  have hV0 : volume.real (D : Set (Vec d)) ≠ 0 := by
+  have hV0 : volume.real U ≠ 0 := by
     rw [measureReal_def]
     exact hvol.ne'
-  show ⨍ x in (D : Set (Vec d)), (-(1 / 2 : ℝ) *
+  show ⨍ x in U, (-(1 / 2 : ℝ) *
         representativePairing (a x) (S₁ x - Z₁ x) (S₂ x - Z₂ x) (S₁ x - Z₁ x) (S₂ x - Z₂ x) -
         representativePairing (a x) p q (S₁ x - Z₁ x) (S₂ x - Z₂ x) +
         (dot qs (S₁ x - Z₁ x) + dot ps (S₂ x - Z₂ x))) = _
@@ -1291,51 +1546,68 @@ private theorem responseValue_sub_minimizer_eq {p q qs ps : Vec d} {S₁ S₂ Z�
 
 /-! ## Lemma 10.7 -/
 
-/-- **Lemma 10.7, (10.22)**: `J(D, X, X*) = μ(D, X) + μ*(D, X*) - X·X*`. By (10.27), the value of
-`T ∈ S(D)` in (10.20) is `μ(D, X) + ⨍_D (X*·(T + S₀) - ½ (T + S₀)·A(T + S₀)) - X·X*`, with
-`T + S₀ ∈ S(D)`; compared with (10.23), its supremum over `S(D)` is `μ(D, X) + μ*(D, X*) - X·X*`,
+/-- **Lemma 10.7, (10.22)**: `J(U, X, X*) = μ(U, X) + μ*(U, X*) - X·X*`. By (10.27), the value of
+`T ∈ S(U)` in (10.20) is `μ(U, X) + ⨍_U (X*·(T + S₀) - ½ (T + S₀)·A(T + S₀)) - X·X*`, with
+`T + S₀ ∈ S(U)`; compared with (10.23), its supremum over `S(U)` is `μ(U, X) + μ*(U, X*) - X·X*`,
 attained at `T = S* - S₀`. -/
-theorem lemma_10_7 (p q qs ps : Vec d) :
-    a.doubleJ D p q qs ps =
-      a.doubleMu D p q + a.doubleMuStar D qs ps - (dot p qs + dot q ps) := by
-  obtain ⟨M₁, M₂, hM⟩ := a.exists_isMuStarMaximizer D qs ps
-  obtain ⟨Z₁, Z₂, hZ⟩ := a.exists_isMuMinimizer D p q
-  have hMR := a.isResponseField_of_isMuStarMaximizer D hM
-  have hZR := a.isResponseField_of_isMuMinimizer D hZ
-  rw [a.doubleMu_eq_of_isMuMinimizer D hZ, a.doubleMuStar_eq_of_isMuStarMaximizer D hM]
+theorem lemma_10_7_of_isL2HodgeSet {U : Set (Vec d)} (hU : IsL2HodgeSet U) (p q qs ps : Vec d) :
+    a.doubleJ U p q qs ps =
+      a.doubleMu U p q + a.doubleMuStar U qs ps - (dot p qs + dot q ps) := by
+  obtain ⟨M₁, M₂, hM⟩ := a.exists_isMuStarMaximizer_of_isL2HodgeSet hU qs ps
+  obtain ⟨Z₁, Z₂, hZ⟩ := a.exists_isMuMinimizer_of_isBounded hU.isOpen hU.isBounded hU.nonempty p q
+  have hMR := a.isResponseField_of_isMuStarMaximizer hU.isOpen hU.isBounded hU.nonempty hM
+  have hZR := a.isResponseField_of_isMuMinimizer_of_isBounded hU.isOpen hU.isBounded hU.nonempty hZ
+  rw [a.doubleMu_eq_of_isMuMinimizer hZ, a.doubleMuStar_eq_of_isMuStarMaximizer hM]
   unfold doubleJ
-  refine IsGreatest.csSup_eq ⟨⟨_, _, a.isResponseField_sub D hMR hZR,
-    (a.responseValue_sub_minimizer_eq D hMR hZ).symm⟩, ?_⟩
+  refine IsGreatest.csSup_eq ⟨⟨_, _, a.isResponseField_sub hMR hZR,
+    (a.responseValue_sub_minimizer_eq hU.isOpen hU.isBounded hU.nonempty hMR hZ).symm⟩, ?_⟩
   rintro _ ⟨T₁, T₂, hT, rfl⟩
-  have h := a.responseValue_sub_minimizer_eq D (qs := qs) (ps := ps)
-    (a.isResponseField_add D hT hZR) hZ
+  have h := a.responseValue_sub_minimizer_eq hU.isOpen hU.isBounded hU.nonempty
+    (qs := qs) (ps := ps)
+    (a.isResponseField_add hT hZR) hZ
   have e1 : (fun x => (T₁ x + Z₁ x) - Z₁ x) = T₁ := funext fun x => add_sub_cancel_right _ _
   have e2 : (fun x => (T₂ x + Z₂ x) - Z₂ x) = T₂ := funext fun x => add_sub_cancel_right _ _
   rw [e1, e2] at h
   rw [h]
-  have := hM.2.2 _ _ (a.isResponseField_add D hT hZR).1 (a.isResponseField_add D hT hZR).2.1
+  have := hM.2.2 _ _ (a.isResponseField_add hT hZR).1 (a.isResponseField_add hT hZR).2.1
   linarith
 
-/-- **Lemma 10.7, second statement**: if `S*` is a maximizer of `μ*(D, X*)` in (10.16) and `S₀` a
-minimizer of `μ(D, X)` in (10.15), then `S* - S₀` is the maximizer `S(·, D, X, X*)` of (10.20):
-`S* - S₀ ∈ S(D)`, and by (10.27) its value dominates that of every `T ∈ S(D)`, as in the proof of
+
+/-- **Lemma 10.7, (10.22)** on a bounded open convex domain `D`. -/
+theorem lemma_10_7 (p q qs ps : Vec d) :
+    a.doubleJ D p q qs ps =
+      a.doubleMu D p q + a.doubleMuStar D qs ps - (dot p qs + dot q ps) :=
+  a.lemma_10_7_of_isL2HodgeSet (isL2HodgeSet_of_domain D) p q qs ps
+
+/-- **Lemma 10.7, second statement**: if `S*` is a maximizer of `μ*(U, X*)` in (10.16) and `S₀` a
+minimizer of `μ(U, X)` in (10.15), then `S* - S₀` is the maximizer `S(·, U, X, X*)` of (10.20):
+`S* - S₀ ∈ S(U)`, and by (10.27) its value dominates that of every `T ∈ S(U)`, as in the proof of
 (10.22). -/
-theorem lemma_10_7_maximizer (p q qs ps : Vec d) {M₁ M₂ S₁ S₂ : Vec d → Vec d}
-    (hM : a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂)
-    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) :
-    a.IsResponseMaximizer D p q qs ps (fun x => M₁ x - S₁ x) (fun x => M₂ x - S₂ x) := by
-  have hMR := a.isResponseField_of_isMuStarMaximizer D hM
-  have hSR := a.isResponseField_of_isMuMinimizer D hS
-  refine ⟨a.isResponseField_sub D hMR hSR, fun T₁ T₂ hT => ?_⟩
-  have h := a.responseValue_sub_minimizer_eq D (qs := qs) (ps := ps)
-    (a.isResponseField_add D hT hSR) hS
+theorem lemma_10_7_maximizer_of_isL2HodgeSet {U : Set (Vec d)} (hU : IsL2HodgeSet U)
+    (p q qs ps : Vec d) {M₁ M₂ S₁ S₂ : Vec d → Vec d}
+    (hM : a.IsMuStarMaximizer U qs ps M₁ M₂)
+    (hS : a.IsMuMinimizer U p q S₁ S₂) :
+    a.IsResponseMaximizer U p q qs ps (fun x => M₁ x - S₁ x) (fun x => M₂ x - S₂ x) := by
+  have hMR := a.isResponseField_of_isMuStarMaximizer hU.isOpen hU.isBounded hU.nonempty hM
+  have hSR := a.isResponseField_of_isMuMinimizer_of_isBounded hU.isOpen hU.isBounded hU.nonempty hS
+  refine ⟨a.isResponseField_sub hMR hSR, fun T₁ T₂ hT => ?_⟩
+  have h := a.responseValue_sub_minimizer_eq hU.isOpen hU.isBounded hU.nonempty
+    (qs := qs) (ps := ps)
+    (a.isResponseField_add hT hSR) hS
   have e1 : (fun x => (T₁ x + S₁ x) - S₁ x) = T₁ := funext fun x => add_sub_cancel_right _ _
   have e2 : (fun x => (T₂ x + S₂ x) - S₂ x) = T₂ := funext fun x => add_sub_cancel_right _ _
   rw [e1, e2] at h
-  rw [h, a.responseValue_sub_minimizer_eq D hMR hS]
-  have := hM.2.2 _ _ (a.isResponseField_add D hT hSR).1 (a.isResponseField_add D hT hSR).2.1
+  rw [h, a.responseValue_sub_minimizer_eq hU.isOpen hU.isBounded hU.nonempty hMR hS]
+  have := hM.2.2 _ _ (a.isResponseField_add hT hSR).1 (a.isResponseField_add hT hSR).2.1
   linarith
 
+
+/-- **Lemma 10.7, second statement**, on a bounded open convex domain `D`. -/
+theorem lemma_10_7_maximizer (p q qs ps : Vec d) {M₁ M₂ S₁ S₂ : Vec d → Vec d}
+    (hM : a.IsMuStarMaximizer (D : Set (Vec d)) qs ps M₁ M₂)
+    (hS : a.IsMuMinimizer (D : Set (Vec d)) p q S₁ S₂) :
+    a.IsResponseMaximizer D p q qs ps (fun x => M₁ x - S₁ x) (fun x => M₂ x - S₂ x) :=
+  a.lemma_10_7_maximizer_of_isL2HodgeSet (isL2HodgeSet_of_domain D) p q qs ps hM hS
 end GeneralCoefficientField
 
 end QSH

@@ -7,10 +7,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatConvolutionMeasurabil
 /-!
 # Section 8.6: Corollary 8.21, (8.75), the elliptic Step 3 for small radii
 
-Armstrong–Kuusi–Mourrat, the proof of Corollary 8.21 (AKM.txt 21443–21445: "we can obtain (8.75)
+Armstrong–Kuusi–Mourrat, the proof of Corollary 8.21 (p. 345: "we can obtain (8.75)
 from (8.74) by repeating the argument of Step 2 in the proof of Theorem 8.20 above, using the
 (elliptic) `C^{1,1}` regularity estimate. The details are left to the reader."). The argument
-repeated is Step 3 (AKM.txt 21270–21432); this module covers its small radii (21270–21420).
+repeated is Step 3 (pp. 343–345); this module covers its small radii.
 Filled gap: the details, deterministic, for a fixed coefficient field:
 
 * `norm_sub_le_of_correctedAffine_ball`: the step from (8.93) to the bound on `∇Ḡ(x - y) - ξ`.
@@ -27,7 +27,7 @@ Filled gap: the details, deterministic, for a fixed coefficient field:
   `√s ∈ [R/2, 3R/2]` are within `C|K|R^{1-θ}` of `(φ_{e_k})_{B_R(y)}`, and
   `|φ_{e_k}(z) - (φ_{e_k} ∗ Φ(|z - y|², ·))(y)| ⩽ C|K|R^{1-θ}` for almost every `z` with
   `R/2 ⩽ |z - y| ⩽ 3R/2` (the heat average at the variable scale `|z - y|²` of `F`, from (8.82));
-* `vectorRms_sub_twoScaleGrad_le`: the end of Step 3 in elliptic form (AKM.txt 21374–21416: the
+* `vectorRms_sub_twoScaleGrad_le`: the end of Step 3 in elliptic form (pp. 344–345: the
   bound on `∇P - ξ`, the comparison with `∇H`, and the final combination): with
   `p = ∇f(x - y)`, the `L̲²(B_r(x))` distance of `g` to
   `∇f(z - y) + ∑_k (∂_kf(z - y) ∇φ_k + (φ_k - h_k) ∇∂_kf(z - y))` (the gradient `∇F` of (8.75) for
@@ -1036,7 +1036,7 @@ theorem vectorRms_grad_sub_ellipticTwoScale_small_le_of_scales {Λ : ℝ} (hΛ :
   exact ⟨K₀, C, hK₀, hC, h'⟩
 
 /-- **Step 3 of the proof of Theorem 8.20 in elliptic form, small radii** (filled gap of
-AKM.txt 21443–21445). Constants: `K₀` of the slope step and `C`, depending on `d, Λ, K, C₁, C_E,
+p. 345). Constants: `K₀` of the slope step and `C`, depending on `d, Λ, K, C₁, C_E,
 G₁, G₂, θ` only. For `R = |x - y| ⩾ 1`, a scale `X ⩾ 1` and the radius `r ∈ [X, R^{1-δ₁}]`, with
 `4R^{1-δ₁} ⩽ R`, `X ⩽ R^{1-θ'}`, `2R^{1-θ'} ⩽ R` and `2K₀dK ⩽ (R^{1-θ'})^θ`:
 if `u - ψ`, `ψ = c + ξ·(· - x) + ∑ ξ_k φ_k`, is an `a`-harmonic function on `B_{R/2}(x)` with

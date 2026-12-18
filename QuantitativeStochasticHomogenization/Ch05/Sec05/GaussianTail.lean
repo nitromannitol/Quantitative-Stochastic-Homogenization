@@ -7,11 +7,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 # Theorem 5.32: vector fields with Gaussian tails
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32 (AKM 15125-15137). The field `F_m = F - Φ_m ∫F` of (5.144) "is not
+proof of Theorem 5.32 (p. 240). The field `F_m = F - Φ_m ∫F` of (5.144) "is not
 compactly supported. However, it has Gaussian tails, and therefore it is elementary to verify that
 the arguments exposed above also apply to `F_m`".
 
-Filled gap: (AKM 15134-15137) the class of fields with Gaussian tails. `HasGaussianTail F`: `F` is
+Filled gap: (p. 240) the class of fields with Gaussian tails. `HasGaussianTail F`: `F` is
 smooth and every iterated coordinate derivative of every component of `F` is bounded by
 `C e^{-|x|²/C}`. The class contains `C_c^∞` (`hasGaussianTail_of_hasCompactSupport`) and
 `Φ_m v` (`hasGaussianTail_heatKernel_smul`), and is closed under sums, scalar multiples and

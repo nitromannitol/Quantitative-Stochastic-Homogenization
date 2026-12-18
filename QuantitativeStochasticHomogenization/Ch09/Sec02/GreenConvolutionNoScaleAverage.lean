@@ -2,11 +2,11 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionNoScaleSl
 import QuantitativeStochasticHomogenization.Ch09.Sec02.GreenConvolutionNoScaleClose
 
 /-!
-# (8.60) without the scale: (8.65) and (8.67) with `(t ∧ s)^{1/2}` (FILL c95f; batch b26)
+# (8.60) without the scale: (8.65) and (8.67) with `(t ∧ s)^{1/2}`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 8.19, Step 3, (8.65) (AKM.txt 20488-20520), and Step 4,
-(8.67) (AKM.txt 20584-20602), for the gradient term `(t ∧ s)^{1/2} |∇_y P(t, x, ·)|` and with no
-scale. Filled gap (c95f; lc-chk2, coord-check-c95f §1):
+Armstrong–Kuusi–Mourrat, proof of Lemma 8.19, Step 3, (8.65) (p. 331), and Step 4,
+(8.67) (p. 332), for the gradient term `(t ∧ s)^{1/2} |∇_y P(t, x, ·)|` and with no
+scale. Filled gap:
 
 * `average_near_grad_noScale` ((8.65), balls `B_R(y)`, `R ≥ √s`): the three inequalities of the
   print, the first ("a triviality") on the balls `B_ρ(z)`, `ρ = R ∧ √t`, the second Hölder, the
@@ -14,10 +14,10 @@ scale. Filled gap (c95f; lc-chk2, coord-check-c95f §1):
   `(t ∧ s)^{1/2} ≤ ρ` absorbs the factor `ρ⁻¹`.
 * `average_far_grad_noScale` ((8.67), balls `B_R(x)`, `R ≥ √t`): the print's first two lines on the
   balls `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4` (for `s ≥ t` the print's `B_{√t/4}(z)`; for `s < t` the
-  balls `B_{√s/4}(z)` of c95f): (8.63) for both Gaussian ratios (`ρ ≤ √s`, `ρ ≤ √t`), Hölder, and
+  balls `B_{√s/4}(z)`): (8.63) for both Gaussian ratios (`ρ ≤ √s`, `ρ ≤ √t`), Hölder, and
   Lemma 8.2 with (E.8) at radius `ρ` (`green_slice_dy_radius`); `(t ∧ s)^{1/2} ρ⁻¹ = 4`.
 
-Exponents as in the print and coord-check-c95f: `α' = ½(α + β)` in `h`, `β₂ = ½(β + α₁)` for the
+Exponents as in the print: `α' = ½(α + β)` in `h`, `β₂ = ½(β + α₁)` for the
 Gaussian in the denominator (the print's `β' = ½(Λ⁻¹ + β)`) and the decay of `∇_y P`.
 -/
 
@@ -110,7 +110,7 @@ theorem average_le_of_small_balls_ns {R ρ k u γ : ℝ} (hρ : 0 < ρ) (hρR : 
 
 section Green
 
-/-- **(8.65) without the scale, with `(t ∧ s)^{1/2}`** (Filled gap (c95f)): for `R ≥ √s` and
+/-- **(8.65) without the scale, with `(t ∧ s)^{1/2}`** (Filled gap): for `R ≥ √s` and
 `q ∈ (0, 2]`,
 `⨍_{B_R(y)} ((t ∧ s)^{1/2} |∇_y P(t, x, ·)|)^q ≤ C' t^{-(q-1)d/2} ⨍_{B_R(y)} Φ(t/(qα), · - x)`,
 `C' = 2^d C₀^q q^{-d/2} (4π/α)^{-(q-1)d/2}`. The print's three inequalities on the balls `B_ρ(z)`,
@@ -118,7 +118,7 @@ section Green
 `ρ ≤ √t` (`green_slice_dy_radius`) in place of (8.52), as in (8.67), Remark 8.18, (9.9); then
 `(t ∧ s)^{1/2} ≤ ρ`. (8.52) is replaced only for `R < √t`. For `√t ≤ R` the third inequality is the print's
 "Caccioppoli (Lemma E.4) after integration in time, together with (E.8)", done as in `green_slice_dy_sqrt`: the
-difference of form F1 (lc-chk2, FORCED), with the citation erratum E-8.65-cite and the fill 8.5-c (i). -/
+difference of form, with the citation erratum E-8.65-cite and the fill 8.5-c (i). -/
 theorem average_near_grad_noScale {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 < α) (hαα : α < α₁)
     (hK : 0 < K) :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -192,8 +192,8 @@ theorem average_near_grad_noScale {Λ α α₁ K : ℝ} (hd : 2 ≤ d) (hα : 0 
   congr 2
   ring
 
-/-- **(8.67) on a ball `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4`** (AKM 20584-20600, the first two lines;
-Filled gap (c95f) for `s < t`, where the print's `B_{√t/4}(z)` becomes `B_{√s/4}(z)`): for
+/-- **(8.67) on a ball `B_ρ(z)`, `ρ = (t ∧ s)^{1/2}/4`** (p. 332, the first two lines;
+Filled gap for `s < t`, where the print's `B_{√t/4}(z)` becomes `B_{√s/4}(z)`): for
 `w ∈ B_ρ(z)`, `Φ(s/α', y - w) ≤ C Φ(s/α, y - z)` and `Φ(t/β, x - w)⁻¹ ≤ C Φ(t/β₂, x - z)⁻¹`
 ((8.63), since `ρ ≤ √s` and `ρ ≤ √t`); Hölder `L̲^q ≤ L̲²`; and the slice bound on `B_ρ(z)` at the
 time `t` with decay `β₂` (`hslice`, from `green_slice_dy_radius`). With
@@ -276,7 +276,7 @@ theorem average_ratio_grad_le_noScale {α α' β β₂ Cb t s : ℝ} (hα : 0 < 
     _ ≤ _ := hmain
     _ = _ := by rw [hfin]
 
-/-- **(8.67) without the scale, with `(t ∧ s)^{1/2}`** (AKM 20584-20600; Filled gap (c95f) for
+/-- **(8.67) without the scale, with `(t ∧ s)^{1/2}`** (p. 332; Filled gap for
 `s < t`): for `R ≥ √t` and `q ∈ (0, 2]`, with `α' = ½(α + β)`,
 `⨍_{B_R(x)} h^q ≤ C' s^{-(q-1)d/2} ⨍_{B_R(x)} Φ(s/(qα), · - y)`,
 `h(w) = (β/α')^{d/2} Φ(s/α', y - w) (t ∧ s)^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,

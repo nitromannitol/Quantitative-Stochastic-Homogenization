@@ -1,10 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338Implication348
 
 /-!
-# The implication (3.48) on half balls above a random scale (plan row H12b)
+# The implication (3.48) on half balls above a random scale
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, AKM 7962-7966: the proof "follows
-closely that of Theorem 3.8"), the step (3.48) of the proof of Theorem 3.8 (AKM 6518-6623), on the
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, p. 117: the proof "follows
+closely that of Theorem 3.8"), the step (3.48) of the proof of Theorem 3.8 (pp. 92–93), on the
 half balls `E_r = B_r ∩ H_e`, for zero data, above a random scale, as `implication_348_random`
 (Ch03/Sec03/Equation350.lean): (3.146)⁰ above the random scale of Lemma 3.31
 (`HalfSpaceFlat0.H50_zeroTrace_halfSpace`, the analogue of `equation_3_50`), `(i)_k` and `(ii)_k`
@@ -44,19 +44,19 @@ private theorem exists_scale_rpow_le_three (K₁ K₂ K₃ : ℝ) {ε₁ ε₂ �
   · exact (le_max_right _ _).trans ((le_max_left _ _).trans hr)
   · exact (le_max_right _ _).trans hr
 
-/-- **The implication (3.48) on half balls above a random scale, for zero data** (plan row H12b,
-as `implication_348_random`): `(i)_k` and `(ii)_k` on half balls give `(iii')_k` on half balls,
+/-- **The implication (3.48) on half balls above a random scale, for zero data**
+(`implication_348_random`): `(i)_k` and `(ii)_k` on half balls give `(iii')_k` on half balls,
 `HalfStatementIIIPrime`. The proof is the model's: (3.146)⁰ above the random scale
 (`H50_zeroTrace_halfSpace`, the role of `equation_3_50`) and the deterministic implication
 `implication_348_halfSpace` at the scale `r₀ = max(X_I, X_II, X₅₀, H)` (the book's
 `r₀ = H ∨ X_s`), with `δ ⩽ min(δ_I, δ_II, δ₀)`; `(ii)_k` is used for `p ∈ Ā_k⁰`, which lies in
 `Ā_k(H_e)`, with its trace clause at `q = p` (so the solution has zero trace).
 
-Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
-that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is
+Filled gap: Theorem 3.38 is left as Exercise 3.39 ('follows closely
+that of Theorem 3.8', p. 117); on H_e the iteration of the proof of (3.48) (p. 92) is
 run with the flatness of (3.146) taken over the zero-trace polynomials
 Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The printed proof of Lemma 3.35
-(AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
+(pp. 115–116) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
 vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
 infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in
 (3.146) do not decay at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1. -/

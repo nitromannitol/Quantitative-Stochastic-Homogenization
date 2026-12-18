@@ -30,10 +30,10 @@ these classes at `γ = (α(1+δ) + δ) ∧ d/s - η` gives `PilotLocalizationEst
 construction exponent below `α` (`exists_construction_exponent`)
 (`LinearSlopeEstimates`, `pilotLocalizationEstimates_of_gaussianInputs_slopeOn`).
 
-The printed route of Proposition 4.11 (AKM 10050-10079, 10474-10552) builds the localized
+The printed route of Proposition 4.11 (pp. 155, 162–163) builds the localized
 families at the same `α` as `Fluc(s, α)` and applies Lemmas 4.21-4.22 on the class
 `FlucLaw s α C` directly: from Lemmas 4.21-4.22 in the form used by Lemma 4.22, with the
-quantifiers of the approved statement of Lemma 4.21 (`FlucApproximationEstimates`), the estimate
+quantifiers of the statement of Lemma 4.21 (`FlucApproximationEstimates`), the estimate
 holds at `α_c := α` (`pilotLocalizationEstimates_of_flucApproximation`,
 `uniformLocalizationEstimates_of_flucApproximation`).
 
@@ -69,7 +69,7 @@ theorem aemeasurable_abs_J1Heat_sub_localizedJ1 (hΛ : 0 ≤ Λ) {δ γ α σ θ
       (localSigma_le_measurableSpace _) le_rfl
   exact (h1.sub h2.aemeasurable).abs
 
-/-- **Lemma 4.22 for a class of laws** (AKM 10491-10552): the stochastic form of the two halves
+/-- **Lemma 4.22 for a class of laws** (pp. 162–163): the stochastic form of the two halves
 of (4.91) on the bounded parts (`LocalizationApproximationUniformOn L`) gives
 `|J₁(Φ_{z,r}, p, q) - J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{-γ})` for every law of `L`, every
 localized family and `r ≥ 2`, with the same constant `C`. -/
@@ -208,12 +208,12 @@ theorem pilotLocalizationEstimates_of_slopeOn (hd : 2 ≤ d) (hΛ : 1 < Λ)
           hr p q hp hq⟩
 
 /-- **Lemmas 4.21-4.22 on the classes `FlucLaw`, in the form used by Lemma 4.22**: for the
-parameters (4.84) (AKM 10057-10063) `δ > 0`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`,
+parameters (4.84) (p. 155) `δ > 0`, `s ∈ (0, 2)`, `α ∈ (0, d/2]`,
 `0 < γ < (α(1+δ) + δ) ∧ d/s`, there are the constants `σ, θ ∈ (0, 1/2]` of Lemma 4.20 at
 `k = m` (4.86) and the constant `C₀` of `K` (4.87) such that, for every constant `CF` of
 `Fluc(s, α)` (4.85), there is `C` with the stochastic form of the two halves of (4.91) on the
 bounded parts for every law of `FlucLaw s α CF` and every localized family built at the SAME `α`.
-The quantifiers are those of the approved statement of Lemma 4.21 (`σ, θ, C₀` before `CF`, `C`
+The quantifiers are those of the statement of Lemma 4.21 (`σ, θ, C₀` before `CF`, `C`
 after `CF` and before the law). It is proved by `flucApproximationEstimates_holds`
 (`Ch04/Sec04/Lemma421Bridge.lean`) through the conclusion of Lemma 4.22: from (4.91)
 (`lemma_4_21_printed`) at the origin, and at every centre by the translation of the law. -/
@@ -224,8 +224,16 @@ def FlucApproximationEstimates (d : ℕ) (Λ : ℝ) : Prop :=
       ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
         LocalizationApproximationUniformOn (FlucLaw (d := d) (Λ := Λ) s α CF) s δ γ α σ θ C₀ C
 
-/-- **Proposition 4.11 for the localized energies, by the printed route** (AKM 10050-10079,
-10474-10552), in the range (4.84) `s ∈ (0, 2)`: fix (4.84) with
+/-- `FlucApproximationEstimates` for `α < d/s` (Proposition 4.11 extension): the same conclusion for
+`α ∈ (0, d/s)` in place of `α ∈ (0, d/2]`. -/
+def FlucApproximationEstimatesExt (d : ℕ) (Λ : ℝ) : Prop :=
+  ∀ δ s α γ : ℝ, 0 < δ → 0 < s → s < 2 → 0 < α → α < (d : ℝ) / s → 0 < γ →
+    γ < α * (1 + δ) + δ → γ < (d : ℝ) / s →
+    ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
+      ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
+        LocalizationApproximationUniformOn (FlucLaw (d := d) (Λ := Λ) s α CF) s δ γ α σ θ C₀ C
+
+/-- **Proposition 4.11 for the localized energies, by the printed route** (pp. 155, 162–163), in the range (4.84) `s ∈ (0, 2)`: fix (4.84) with
 `γ = (α(1+δ) + δ) ∧ d/s - η` and suppose `Fluc(s, α)` (4.85); the localized families are built at
 the same `α` (`α_c := α`), and Lemmas 4.21-4.22 on the class `FlucLaw s α C` give the
 localization estimate with one constant `D` for all laws. For `γ ≤ 0` the localization error is
@@ -258,6 +266,36 @@ theorem localizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
         localizationEstimate_of_nonpos hΛ0 hs0 (not_lt.mp hγ) one_pos one_pos one_pos hP W z r
           hr p q hp hq⟩
 
+/-- **Proposition 4.11 for the localized energies** for `α < d/s` (Proposition 4.11 extension), from
+`FlucApproximationEstimatesExt`; the proof of `localizationEstimates_of_flucApproximation`. -/
+theorem localizationEstimates_of_flucApproximationExt (hΛ : 1 < Λ)
+    (h : FlucApproximationEstimatesExt d Λ) {s α δ η C : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hδ : 0 < δ) (hη : 0 < η) (hC : 0 < C) :
+    ∃ αc σ θ C₀ D : ℝ, 0 < σ ∧ 0 < θ ∧ 0 < C₀ ∧ 0 < D ∧
+      ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+        ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α C →
+        ∀ W : LocalizedFamily d Λ δ (min (α * (1 + δ) + δ) ((d : ℝ) / s) - η) αc σ θ C₀,
+        ∀ (z : Vec d) (r : ℝ) (hr : 2 ≤ r) (p q : Vec d),
+          euclideanNorm p < 1 → euclideanNorm q < 1 →
+          AEOsBound P (fun a => |J1Heat a z r p q - localizedJ1 (W a z r hr) r p q|) s
+            (D * r ^ (-(min (α * (1 + δ) + δ) ((d : ℝ) / s) - η))) := by
+  have hΛ0 : 0 ≤ Λ := by linarith
+  obtain ⟨hαγ, hγs⟩ := pilot_exponent_bounds (d := d) (α := α) (δ := δ) hs0 hη
+  by_cases hγ : 0 < min (α * (1 + δ) + δ) ((d : ℝ) / s) - η
+  · have hγd : min (α * (1 + δ) + δ) ((d : ℝ) / s) - η < (d : ℝ) / s := by
+      rw [lt_div_iff₀ hs0]; linarith
+    obtain ⟨σ, θ, C₀, hσ, -, hθ, -, hC₀, happ⟩ := h δ s α _ hδ hs0 hs2 hα0 hαs hγ hαγ hγd
+    obtain ⟨D, hD, happ⟩ := happ C hC
+    exact ⟨α, σ, θ, C₀, D, hσ, hθ, hC₀, hD, fun P hP J hJ hF =>
+      localizationEstimateOn_of_approximationOn hΛ0 (fun P hP => hP.1) hσ hθ hC₀ happ P
+        ⟨hP, J, hJ, hF⟩⟩
+  · have hcap := localizationCap_pos (d := d) hΛ0
+    have hl2 : 0 < Real.log 2 ^ s⁻¹ := Real.rpow_pos_of_pos (Real.log_pos one_lt_two) _
+    exact ⟨α, 1, 1, 1, localizationCap d Λ / Real.log 2 ^ s⁻¹, one_pos, one_pos, one_pos,
+      by positivity, fun P hP _ _ _ W z r hr p q hp hq =>
+        localizationEstimate_of_nonpos hΛ0 hs0 (not_lt.mp hγ) one_pos one_pos one_pos hP W z r
+          hr p q hp hq⟩
+
 /-- **Proposition 4.11 at the exponents of the bootstrap, by the printed route**
 (`localizationEstimates_of_flucApproximation` for `s ∈ (1, 2)`). -/
 theorem pilotLocalizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
@@ -266,7 +304,7 @@ theorem pilotLocalizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
     localizationEstimates_of_flucApproximation hΛ h (by linarith) hs2 hα0 hα hδ hη hC
 
 /-- **Proposition 4.11 with constants chosen before the law, by the printed route**: the
-localized field of one localized family built at the same `α` (AKM 10474-10552, "complete the
+localized field of one localized family built at the same `α` (pp. 162–163, "complete the
 proof"). -/
 theorem uniformLocalizationEstimates_of_flucApproximation (hΛ : 1 < Λ)
     (h : FlucApproximationEstimates d Λ) : UniformLocalizationEstimates d Λ :=

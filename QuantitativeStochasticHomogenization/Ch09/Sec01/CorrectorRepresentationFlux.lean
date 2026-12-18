@@ -4,12 +4,11 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma824Identity
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Random
 
 /-!
-# The representation (9.3) of the corrector: the kernel as a divergence (library, piece E1 of P4)
+# The representation (9.3) of the corrector: the kernel as a divergence (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r, RULING b23-R4): the limit `T → ∞` in probability. The route sketched in
-batches/b23r-chk2.md (c) (lc-team-c) writes `∫ φ_e P_T K = ⟨P(T)φ_e, K⟩` with `K = ∇·F` for a
+`correctorRepresentation_9_3_statement` (p. 348), in its form as the limit `T → ∞` in
+probability. The route writes `∫ φ_e P_T K = ⟨P(T)φ_e, K⟩` with `K = ∇·F` for a
 field `F` at unit scale, and then
 `⟨v, K⟩ = −⟨∇v, F⟩`. This file gives `F` and that identity.
 
@@ -371,12 +370,12 @@ theorem kernelDiff_eq_integral_heatT {A : Mat d} (hsymm : A.transpose = A) {Λ :
         nlinarith)
       nlinarith
 
-/-- **The kernel as a divergence**, AKM.txt 21580–21595 (behind the formal (9.3)): for `s, s' > 0`
+/-- **The kernel as a divergence**, p. 348 (behind the formal (9.3)): for `s, s' > 0`
 and every `v` with weak gradient `Dv` on `ℝ^d` whose products with Gaussians centred at `x` are
 integrable, `∫ v(y) (P̄(s', x − y) − P̄(s, x − y)) dy = −∫ F(y) · Dv(y) dy` with
 `F(y) = ∫_s^{s'} ā∇P̄(r, y − x) dr` (`kernelFlux`).
 
-Filled gap (route b23r-chk2 (c), `K = ∇·F`): the heat equation of `P̄` in the time variable and
+Filled gap (`K = ∇·F`): the heat equation of `P̄` in the time variable and
 `integral_mul_heatT_eq` at each time, Fubini in `(y, r)`. -/
 theorem integral_mul_kernelDiff_eq {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hA : HomogenizedMatrixBounds A Λ) {v : Vec d → ℝ} {Dv : Vec d → Vec d}

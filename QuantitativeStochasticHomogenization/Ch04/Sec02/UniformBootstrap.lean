@@ -295,7 +295,7 @@ theorem uniform_flucEstimate_lt_half_dim {u ν a₀ α : ℝ} (hd : 1 ≤ d) (hu
   obtain ⟨K, hK, hK'⟩ := hstep a C ha (by linarith) hC
   exact ⟨K, hK, fun i => (hK' i (hF i)).mono_rate hK.le hinc⟩
 
-/-- ROUTE DEVIATION (erratum E-4.6-S3): the printed Step 3 (proof of Theorem 4.6, (4.31)) takes
+/-- Departure from the printed proof (erratum E-4.6-S3): the printed Step 3 (proof of Theorem 4.6, (4.31)) takes
 `δ := η/(d+1) ∧ d(2-s)/(2s) ∧ ½` and `α := (d - δ)/(2(1+δ))`; then `α(1+δ) + δ = d/2 + δ/2`, so
 Proposition 4.11 gives `Loc` only below `d/2 + δ/2`, while Proposition 4.12 with `β = d/2` needs
 an exponent above `d/2 (1+δ)`; and `d(2-s)/(2s)` does not keep `α(1+δ) + δ` below the cap `d/s`

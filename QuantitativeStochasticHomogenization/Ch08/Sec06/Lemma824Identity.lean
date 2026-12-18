@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.AppB.C11Flattening
 /-!
 # Lemma 8.24, (8.83): the equation of the two-scale expansion `H`
 
-Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.24 (AKM.txt 20885-20921):
+Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.24 (p. 337):
 
 "By a computation very similar to the one in the proof of Lemma 6.7, we obtain the identity
 (8.83) with `F_i = ∑_{j,k} ∂_j∂_kP̄(t, x - y)(S̃_{e_k,ij} - a_ij φ̃_{e_k})` and

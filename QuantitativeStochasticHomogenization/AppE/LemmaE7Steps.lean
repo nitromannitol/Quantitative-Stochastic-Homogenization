@@ -5,12 +5,12 @@ import QuantitativeStochasticHomogenization.AppB.H2Energy
 /-!
 # Steps of the proof of Lemma E.7
 
-Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (AKM.txt 30457-30599).
+Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (pp. 504–507).
 
 * The renormalized energy inequality with an initial term on `(0, t) × B_R` with zero lateral
   data: `∫_{B_R} F(u(·, t)) ≤ ∫_{B_R} F(u(·, 0))` for convex `F ≥ 0` with `F(0) = 0`. With
   `F(s) = |s| - ε log(1 + |s|/ε)`, whose derivative is the book's test function `u/(ε + u)` on
-  `u ≥ 0`, it is the testing step of (E.26) (AKM.txt 30586-30599).
+  `u ≥ 0`, it is the testing step of (E.26) (p. 507).
 -/
 
 open MeasureTheory Set Filter Function
@@ -489,7 +489,7 @@ theorem profile_le_sq {g : ℝ → ℝ} (hg : Continuous g) (hg0 : ∀ s, 0 ≤ 
 /-! ### The profile of the test function `u/(ε + u)` (for (E.26)) -/
 
 /-- `F_ε'' = ε/(ε + |s|)²`, so that `F_ε'(s) = s/(ε + |s|)`: the book's test function
-`u/(ε + u)` for `u ≥ 0` (AKM.txt 30588-30596). -/
+`u/(ε + u)` for `u ≥ 0` (p. 507). -/
 def gEps (ε s : ℝ) : ℝ := ε / (ε + |s|) ^ 2
 
 section GEps
@@ -609,12 +609,12 @@ variable (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {R : ℝ} (hR : 0 < R) {T 
     (hut : MemLp (fun x => u.toFun (x, t)) 2 (volume.restrict (ball (0 : Vec d) r)))
 include hΛ hR hu hH01 hu0 ht hr hrR hut
 
-/-- **(E.25) on `B_r`** (AKM.txt 30543-30548): `∫_{B_r} u(·, t)² ≤ ∫_{B_R} u(·, 0)²`.
-Filled gap (AKM.txt 30543-30548): Lemma E.4 with `ψ ≡ 1` applied from the initial time, by its
-own testing, because the library's Lemma E.4 (`lemma_E_4`, `E4_one`) has no initial term (`H¹_par`
-is only weakly continuous in time). FORM (forced by the library). The testing (test function
-`F_K'(u) ζ²`, `ζ` a cutoff of `B_R`) is run from `t = 0` with the initial term
-(`integral_ball_F_le`), with the truncated squares `F_K`, `K → ∞`. -/
+/-- **(E.25) on `B_r`** (p. 506): `∫_{B_r} u(·, t)² ≤ ∫_{B_R} u(·, 0)²`.
+Filled gap (p. 506): Lemma E.4 with `ψ ≡ 1` applied from the initial time, by its
+own testing, because the library's Lemma E.4 (`lemma_E_4`, `lemma_E_4_closedBall`, `E4_one`) has
+no initial term (`H¹_par` is only weakly continuous in time). Difference of form. The
+testing (test function `F_K'(u) ζ²`, `ζ` a cutoff of `B_R`) is run from `t = 0` with the initial
+term (`integral_ball_F_le`), with the truncated squares `F_K`, `K → ∞`. -/
 theorem E25_ball :
     ∫ x in ball (0 : Vec d) r, u.toFun (x, t) ^ 2 ≤
       ∫ x in ball (0 : Vec d) R, u.toFun (x, 0) ^ 2 := by
@@ -655,7 +655,7 @@ theorem E25_ball :
       exact (profile_gSq_eq (hN.trans (by exact_mod_cast hn))).symm
   exact le_of_tendsto' hlim hK
 
-/-- **(E.26) on `B_r`** (AKM.txt 30586-30599), the testing step: for `u(·, t) ≥ 0` (minimum
+/-- **(E.26) on `B_r`** (p. 507), the testing step: for `u(·, t) ≥ 0` (minimum
 principle), `∫_{B_r} u(·, t) ≤ ∫_{B_R} |u(·, 0)|`; the test function `u/(ε + u)` is `F_ε'(u)`, and
 `ε → 0`. -/
 theorem E26_ball (hpos : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) r)), 0 ≤ u.toFun (x, t)) :
@@ -913,7 +913,7 @@ theorem euclideanSq_smul_fun (c : ℝ) (x : Vec d) :
 /-- The `ε` of the proof of Lemma E.7: `ε = (1 - Λα)/2`, so that `Λα/(1 - ε) < 1`. -/
 def epsE7 (Λ α : ℝ) : ℝ := (1 - Λ * α) / 2
 
-/-- **The bound on `Λ/(1-ε)|∇ψ|² + ψ∂ₜψ`** (AKM.txt 30504-30508): since `α < Λ⁻¹`, there is
+/-- **The bound on `Λ/(1-ε)|∇ψ|² + ψ∂ₜψ`** (p. 505): since `α < Λ⁻¹`, there is
 `C(α, d, Λ)` with `Λ/(1-ε)|∇ψ|² + ψ∂ₜψ ≤ C(t+δ²)^{d-1} 1{|x|² ≤ C(t+δ²)}`. -/
 theorem psi_rhs_le {α : ℝ} (hΛ : 0 < Λ) (hα : 0 < α) (hαΛ : Λ * α < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ δ : ℝ, ∀ z ∈ psiDom d δ,
@@ -1099,7 +1099,7 @@ theorem H01_slice_psiC {R : ℝ} (hR : 0 < R) (α δ : ℝ) {I : Set ℝ}
   · funext x; simp only [PDE.parSlice]; ring
   · funext x; rw [hg x]; rfl
 
-/-- The explicit form of `Λ/(1-ε)|∇ψ|² + ψ∂ₜψ` (the "direct computation", AKM.txt 30494-30501). -/
+/-- The explicit form of `Λ/(1-ε)|∇ψ|² + ψ∂ₜψ` (the "direct computation", p. 505). -/
 theorem psi_rhs_eq {α : ℝ} (hΛ : 0 < Λ) (hα : 0 < α) (δ : ℝ) {z : Vec d × ℝ}
     (hz : z ∈ psiDom d δ) :
     Λ / (1 - epsE7 Λ α) * euclideanSq (PDE.parSpaceGrad (psiW d α δ) z) +
@@ -1130,7 +1130,7 @@ theorem wE23_nonneg {C : ℝ} (hC : 0 ≤ C) (δ : ℝ) {z : Vec d × ℝ} (hz :
   have : 0 < z.2 + δ ^ 2 := hz
   unfold wE23; split_ifs <;> positivity
 
-/-- **(E.23)** (AKM.txt 30510-30518), integrated between almost every two times: Lemma E.4 with
+/-- **(E.23)** (p. 505), integrated between almost every two times: Lemma E.4 with
 `ψ = ψ_{α,δ}` and the bound `psi_rhs_le`. -/
 theorem E23 {α : ℝ} (hΛ : 0 < Λ) (hα : 0 < α) (hαΛ : Λ * α < 1) :
     ∃ C : ℝ, 0 < C ∧ ∀ (δ R t₁ t₂ : ℝ), 0 < R → 0 ≤ t₁ → ∀ (a : CoefficientField d Λ)
@@ -1422,7 +1422,7 @@ theorem tendsto_weighted_sq {B : Set (Vec d)} (hB : MeasurableSet B)
   simp only [zero_add, sub_add_cancel] at this
   exact this
 
-/-! ### The initial weighted term (AKM.txt 30551-30556) -/
+/-! ### The initial weighted term (p. 506) -/
 
 theorem psiW_zero_sq_le {α δ : ℝ} (hα : 0 < α) (hδ : 0 < δ) {x : Vec d}
     (hx : x ∈ ball (0 : Vec d) δ) :
@@ -1484,7 +1484,7 @@ theorem init_weighted_le {α δ R M : ℝ} (hα : 0 < α) (hδ : 0 < δ) (hδR :
   ring_nf
   exact le_of_eq rfl
 
-/-! ### Poincaré's inequality in `H¹₀(B_R)` (for `t ≥ cδ⁻²`, AKM.txt 30565-30570) -/
+/-! ### Poincaré's inequality in `H¹₀(B_R)` (for `t ≥ cδ⁻²`, p. 506) -/
 
 theorem poincare_H01_ball (hd : 0 < d) {R : ℝ} (hR : 0 < R) {w : Vec d → ℝ} {g : Vec d → Vec d}
     (hw : H01 (ball (0 : Vec d) R) w g) :
@@ -1558,7 +1558,7 @@ theorem setIntegral_ball_le_of_forall_lt {R A : ℝ} (hR : 0 < R) {g : Vec d →
   · have : 0 < R / ((n : ℝ) + 2) := by positivity
     linarith
 
-/-! ### (E.23) integrated from the initial time (AKM.txt 30559-30564) -/
+/-! ### (E.23) integrated from the initial time (p. 506) -/
 
 theorem psiW_bound {α δ R : ℝ} (hδ : 0 < δ) (hR : 0 < R) (t : ℝ) :
     ∃ M, ∀ z ∈ ball (0 : Vec d) R ×ˢ Icc 0 t, |psiW d α δ z| ≤ M := by
@@ -1655,8 +1655,8 @@ theorem tendsto_setIntegral_Ioc {R t : ℝ} {g : Vec d × ℝ → ℝ}
   exact (Set.indicator_of_mem
     (show z ∈ ball (0 : Vec d) R ×ˢ Ioc (s n) t from ⟨hz.1, hn, hz.2.2⟩) g).symm
 
-/-- **(E.23) integrated on `(0, t)`** (AKM.txt 30559-30564): the inequality of `E23` with
-`s = 0`. Filled gap (AKM.txt 30559-30564, "We then integrate (E.23) in time"): (E.23) holds for
+/-- **(E.23) integrated on `(0, t)`** (p. 506): the inequality of `E23` with
+`s = 0`. Filled gap (p. 506, "We then integrate (E.23) in time"): (E.23) holds for
 almost every pair of times, so the initial term is reached by letting `s ↓ 0` along good times,
 with the strong `L²` continuity of `u` at `0` (the norm bound (E.25) and the weak continuity of
 `u`), the convergence of the weighted slice term, and of the space-time integrals. -/
@@ -1800,7 +1800,7 @@ theorem memLp_init {R : ℝ} {I : Set ℝ} (h0 : (0 : ℝ) ∈ I)
   · exact Set.indicator_of_mem hxK _
   · rw [Set.indicator_of_notMem hxK]; exact (hx hxK).symm
 
-/-- **(E.26)** (AKM.txt 30580-30599): `u(t, ·) ≥ 0` (minimum principle) and
+/-- **(E.26)** (pp. 506–507): `u(t, ·) ≥ 0` (minimum principle) and
 `∫_{B_R} u(t, ·) ≤ ∫_{B_R} u(0, ·)`. -/
 theorem E26_full (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {R : ℝ} (hR : 0 < R)
     (u : PDE.ParH1Function (ball (0 : Vec d) R) (Ici 0))
@@ -1834,9 +1834,9 @@ theorem E26_full (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ) {R : ℝ} (hR : 0 
     (hut.mono_measure (Measure.restrict_mono hrsub le_rfl))
     (ae_restrict_of_ae_restrict_of_subset hrsub hpos)
 
-/-! ### Lemma E.4 with `ψ ≡ 1` (for `t ⩾ cδ⁻²`, AKM.txt 30565-30570) -/
+/-! ### Lemma E.4 with `ψ ≡ 1` (for `t ⩾ cδ⁻²`, p. 506) -/
 
-/-- **Lemma E.4 with `ψ ≡ 1`** (AKM.txt 30565-30570): for almost every `s ≤ t`,
+/-- **Lemma E.4 with `ψ ≡ 1`** (p. 506): for almost every `s ≤ t`,
 `½∫u(t)² - ½∫u(s)² + ε∫∫|∇u|² ≤ 0`. -/
 theorem E4_one (a : CoefficientField d Λ) {R t₁ t₂ : ℝ}
     (u : PDE.ParH1Function (ball (0 : Vec d) R) (Ioo t₁ t₂))
@@ -1869,7 +1869,7 @@ theorem E4_one (a : CoefficientField d Λ) {R t₁ t₂ : ℝ}
   simp only [e0, mul_zero, integral_zero] at h
   exact h
 
-/-! ### Decay from the integrated energy inequality (t ⩾ cδ⁻², AKM.txt 30565-30572) -/
+/-! ### Decay from the integrated energy inequality (t ⩾ cδ⁻², p. 506) -/
 
 section Decay
 
@@ -2005,14 +2005,14 @@ theorem decay_exp (hκ : 0 ≤ κ) (hT0 : ∀ τ ∈ T, 0 ≤ φ τ) {t₁ t₂ 
 
 end Decay
 
-/-! ### The decay inequality from Lemma E.4 (`ψ ≡ 1`) and Poincaré (AKM.txt 30565-30570) -/
+/-! ### The decay inequality from Lemma E.4 (`ψ ≡ 1`) and Poincaré (p. 506) -/
 
 theorem restrict_prod_eq (S : Set (Vec d)) (J : Set ℝ) :
     volume.restrict (S ×ˢ J) = (volume.restrict S).prod (volume.restrict J) := by
   rw [Measure.volume_eq_prod, Measure.prod_restrict]
 
 /-- `φ(t) + (32R²)⁻¹ ∫ₛᵗ φ ≤ φ(s)` for `φ(τ) = ∫_{B_R} u(τ, ·)²` and almost every `s ≤ t`
-(Poincaré and Lemma E.4 with `ψ ≡ 1`, AKM.txt 30565-30570). -/
+(Poincaré and Lemma E.4 with `ψ ≡ 1`, p. 506). -/
 theorem energy_decay (hd : 0 < d) (a : CoefficientField d Λ) {R t₁ t₂ : ℝ} (hR : 0 < R)
     (u : PDE.ParH1Function (ball (0 : Vec d) R) (Ioo t₁ t₂))
     (hu : IsParabolicSolution a (ball (0 : Vec d) R) (Ioo t₁ t₂) u (fun _ => 0))
@@ -2064,7 +2064,7 @@ theorem energy_decay (hd : 0 < d) (a : CoefficientField d Λ) {R t₁ t₂ : ℝ
   rw [e]
   nlinarith
 
-/-! ### Lemma E.5 with `q = 1` in integral form (for (E.24), AKM.txt 30534-30540) -/
+/-! ### Lemma E.5 with `q = 1` in integral form (for (E.24), p. 506) -/
 
 theorem isCompact_closedEuclidean {r : ℝ} (hr : 0 < r) :
     IsCompact {x : Vec d | euclideanSq x ≤ r ^ 2} := by
@@ -2152,7 +2152,7 @@ theorem E5_real {ε : ℝ} (hε : 0 < ε) : ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : Co
   calc Y ≤ (max C 0 * (W⁻¹ * I)) ^ 2 * ((r / 2) ^ d * ω) := h3
     _ = max C 0 ^ 2 * ((r / 2) ^ d * ω) * (W⁻¹ * I) ^ 2 := by ring
 
-/-- **Decay for `t ⩾ t₀`** (the Poincaré step of AKM.txt 30565-30572):
+/-- **Decay for `t ⩾ t₀`** (the Poincaré step of p. 506):
 `∫_{B_R} u(t)² ≤ exp(-(t - s)/(64R²)) ∫_{B_R} u(s)²` for almost every `t₀ < s ≤ t < t₂`. -/
 theorem late_decay (hd : 0 < d) (a : CoefficientField d Λ) {R : ℝ} (hR : 0 < R)
     (u : PDE.ParH1Function (ball (0 : Vec d) R) (Ici 0))

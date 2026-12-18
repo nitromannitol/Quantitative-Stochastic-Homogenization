@@ -5,16 +5,16 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GreenInputs
 /-!
 # Theorem 8.16 for `G = ellipticGreenOf P` with (E.8) and the `d = 2` Hölder input discharged
 
-Armstrong–Kuusi–Mourrat, Section 8.5, Theorem 8.16 (AKM.txt 20070-20090), for the elliptic Green
+Armstrong–Kuusi–Mourrat, Section 8.5, Theorem 8.16 (pp. 324–325), for the elliptic Green
 function `G = ellipticGreenOf P` as in `Theorem816Green.lean`. Two of the named inputs of
 `theorem_8_16_ellipticGreenOf` and `theorem_8_16_ellipticGreenOf_two` hold for every parabolic
 Green function, and are discharged here:
 
-* (E.8) of Proposition E.1 (AKM 30198-30237), `GreenGradientEnergyBound DxP DyP α₂ K₂` with
+* (E.8) of Proposition E.1 (pp. 500–501), `GreenGradientEnergyBound DxP DyP α₂ K₂` with
   `0 ≤ K₂`, `0 < α₂`: `greenGradientEnergyBound_of_propositionE1 propositionE1_holds`
   (`Ch08/Sec06/Theorem820GreenInputs.lean`) at `α₂ = (2Λ)⁻¹ ∈ (0, Λ⁻¹)`, `K₂ = CE α₂`;
 * for `d = 2`, the oscillation of `P` on backward cylinders `NashHolderOscillationPar P γp Kp`
-  (AKM 20222-20229, from (8.47) and Nash's Hölder estimate, Proposition E.3):
+  (p. 327, from (8.47) and Nash's Hölder estimate, Proposition E.3):
   `nashHolderOscillationPar_two_of_pos` (`Ch08/Sec06/Theorem820Proved.lean`), for every `Λ > 0`,
   hence for every `Λ ≥ 1`.
 
@@ -34,8 +34,7 @@ namespace QSH
 /-- **Theorem 8.16 for `G = ellipticGreenOf P`, `d ≥ 3`, without (E.8)**: the conclusion of
 `theorem_8_16_ellipticGreenOf` (same constant, that of `theorem_8_16`) with its named input (E.8)
 (`GreenGradientEnergyBound DxP DyP α₂ K₂`, `0 ≤ K₂`, `0 < α₂`) discharged by
-`greenGradientEnergyBound_of_propositionE1 propositionE1_holds` at `α₂ = (2Λ)⁻¹` (AKM
-30198-30237). Open inputs (named hypotheses): the joint measurability of `∇ₓP` and `∇_y∇ₓP`,
+`greenGradientEnergyBound_of_propositionE1 propositionE1_holds` at `α₂ = (2Λ)⁻¹` (pp. 500–501). Open inputs (named hypotheses): the joint measurability of `∇ₓP` and `∇_y∇ₓP`,
 `MixedTimeSq` and `MixedTimeWeighted`. -/
 theorem theorem_8_16_ellipticGreenOf' (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd : 2 < d) (hΛ : 1 ≤ Λ)
     (hα₁ : 0 < α₁) (hK : 0 < K) (hγ : 0 < γ) (hKH : 0 < KH) (hCL : 0 < CL) :
@@ -76,9 +75,8 @@ theorem theorem_8_16_ellipticGreenOf' (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd 
 Hölder input, for every `Λ ≥ 1`**: the conclusion of `theorem_8_16_ellipticGreenOf_two` (same
 constant, that of `theorem_8_16`) with its named inputs (E.8) (`GreenGradientEnergyBound DxP DyP
 α₂ K₂`, `0 ≤ K₂`, `0 < α₂`) and `NashHolderOscillationPar P γp Kp` discharged:
-(E.8) by `greenGradientEnergyBound_of_propositionE1 propositionE1_holds` at `α₂ = (2Λ)⁻¹` (AKM
-30198-30237), and the oscillation on backward cylinders by `nashHolderOscillationPar_two_of_pos`
-(AKM 20222-20229), with `γp`, `Kp` fixed by `Λ` before the constant. Open inputs (named
+(E.8) by `greenGradientEnergyBound_of_propositionE1 propositionE1_holds` at `α₂ = (2Λ)⁻¹` (pp. 500–501), and the oscillation on backward cylinders by `nashHolderOscillationPar_two_of_pos`
+(p. 327), with `γp`, `Kp` fixed by `Λ` before the constant. Open inputs (named
 hypotheses): the joint measurability of `∇ₓP` and `∇_y∇ₓP`, `MixedTimeSq` and
 `MixedTimeWeighted`. -/
 theorem theorem_8_16_ellipticGreenOf_two' (d : ℕ) (Λ α₁ K γ KH CL : ℝ) (hd : d = 2)

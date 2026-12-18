@@ -6,9 +6,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532NonzeroMean
 /-!
 # Lemma 5.35, and Theorem 5.32 for test fields in `C_c^∞`
 
-Armstrong–Kuusi–Mourrat, Section 5.5, Lemma 5.35 (AKM 14882-14891). The print proves it in one
-sentence (AKM 14877-14880): it is "immediate from Theorem 5.26 and the definition of `b_r(z)`, see
-Definition 5.23". The steps (plan of qa-149):
+Armstrong–Kuusi–Mourrat, Section 5.5, Lemma 5.35 (p. 236). The print proves it in one
+sentence (p. 236): it is "immediate from Theorem 5.26 and the definition of `b_r(z)`, see
+Definition 5.23". The steps:
 1. the definition (5.62) of `b_r(z)` with `p = e_j`, `p' = e` (`Ch05/Sec05/Lemma535Steps.lean`);
 2. the centring: the left side of (5.128) is `Σ_j ½ (X_j⁺ - X_j⁻) + m_r` with `X_j^±` the left
    sides of (5.77) at `(F_j, e_j ± e, ā e_j)`, and `m_r → 0` (`Lemma535Steps.lean`);
@@ -178,10 +178,9 @@ finitely many observations of (5.77), (5.78) and finitely many `(F_j, e_j)` with
 `p·V(·, e) = ½(W(·, p + e, āp) - W(·, p - e, āp))` (Section 5.5, before (5.126)).
 
 This is the form used in the proof of Theorem 5.32 (`theorem_5_32_testFunctions`): there, after the
-rescaling `ψ = h(·/r)` of Lemma 5.36 (qa-081 §6 (c)), `F_j = ∇h_j = P_ā F'_j`
+rescaling `ψ = h(·/r)` of Lemma 5.36, `F_j = ∇h_j = P_ā F'_j`
 (`IsHelmholtzProjection`) for a zero-mean test `F'_j`, which is in `L¹ ∩ L^∞` by (5.140); its limit
-`+W(L_e ∇h)` turns into the `-W(L_e G)` of (5.137) through the corrected sign of (5.143) (ruling
-R3, item 3).
+`+W(L_e ∇h)` turns into the `-W(L_e G)` of (5.137) through the corrected sign of (5.143).
 
 Dependence: `η'` is that of `theorem_5_26` (depends on `d` only, chosen before `Λ` and the law);
 the limit depends on `P` through `μ` and on `ā = S.homogenized`. Proof route ("immediate" in the
@@ -193,7 +192,7 @@ Theorem 4.6 (ii) (`uniformExpectationJ1_holds`) `|E[b_{r^η}]| ≤ C r^{-ηd}` a
 In Lean: steps 1-2 are `coarsenedFluctuation_eq` and `tendsto_coarsenedMean`, step 4 is
 `whiteNoise_correctorNoiseMap_ae`; step 3 is `theorem_5_26` for the observations `ObsIndex535`, the
 continuous map `obsMap535` (`TendstoInDistribution.continuous_comp`) and Slutsky's lemma
-(`tendstoInDistribution_of_tendstoInMeasure_sub`). Filled gap (AKM 14877-14880, "immediate"): the
+(`tendstoInDistribution_of_tendstoInMeasure_sub`). Filled gap (p. 236, "immediate"): the
 centring and `m_r → 0` (step 2). -/
 theorem lemma_5_35 (hd : 2 ≤ d) :
     ∃ η' : ℝ, 1 / 2 < η' ∧ η' < 1 ∧
@@ -234,7 +233,7 @@ theorem lemma_5_35 (hd : 2 ≤ d) :
   intro η₁ hη₁ μ hμG hμ Ω _ Pw _ W hW η hη' hη1 m n k f hf pf qf z pz qz φ hφ F e hF
   have hη : 1 / 2 < η := h12.trans hη'
   have hd0 : 0 < d := by omega
-  have hcorrP := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hcorrP := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hen := hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S
   -- the observations of Theorem 5.26
   let σ := Fintype.equivFin (ObsIndex535 m k d)
@@ -312,14 +311,14 @@ the fluctuations written out. -/
 theorem lemma535Statement_holds (hd : 2 ≤ d) : Lemma535Statement.{u} d :=
   lemma_5_35 hd
 
-/-- **Theorem 5.32, (5.137), jointly with (5.77)-(5.78)** (ruling R3, item 8: the proved part).
+/-- **Theorem 5.32, (5.137), jointly with (5.77)-(5.78)** (the proved part).
 With `η'`, `P`, `Q` (law `μ`), `W` and `η` as in `theorem_5_26`, for finitely many observations of
 (5.77), (5.78) and finitely many `(F_j, e_j)` with `F_j ∈ C_c^∞(ℝ^d; ℝ^d)`, the vector of the left
 sides converges in law to the limits of (5.77)-(5.78) and `∫ F_j·∇Ψ_{e_j} = -V(P_ā F_j, e_j)`
 ((5.126), (5.12), (5.49)); `G_j` is the `L²` class of `P_ā F_j`
 (`WhiteNoise.IsHelmholtzProjection`) and `V(G, e) = W(L_e G)` (`correctorNoiseMap`).
 
-Sign: (5.141) and (5.143) both carry a sign error, which cancel (ruling R3, item 3); the limit is
+Sign: (5.141) and (5.143) both carry a sign error, which cancel; the limit is
 `-∫ ∇h·V` and (5.127) stands as printed. The convergence of `r^{d/2}(∇φ_e)(r·)` in `H^{-γ}_loc`
 (tightness, (5.136) by Theorem 4.24, Prokhorov) is not part of this statement.
 
@@ -327,7 +326,7 @@ Dependence: as in `theorem_5_26`; `ā` is `S.homogenized`. Proof route: (5.138)-
 Helmholtz decomposition `F = ā∇h + g` (decay (5.140) from the Green-function expansion with
 `∫ F = 0`),
 Lemma 5.35, Lemma 5.36 in its corrected, `L¹`-weighted form at `ψ = h(·/r)` (`lemma536Pairing`,
-`lemma_5_36_rescaled` in `drafts/ch5-524-536-statements.lean`), (5.142), and the approximation
+`lemma_5_36_rescaled`), (5.142), and the approximation
 (5.144)-(5.145) by [26, Thm 3.2]. In Lean: `theorem_5_32_testFunctions_of_lemma_5_35` with
 `lemma535Statement_holds`. -/
 theorem theorem_5_32_testFunctions (hd : 2 ≤ d) :

@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch01.Sec05.TwoScaleHat
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
+import QuantitativeStochasticHomogenization.Ch01.Sec04.Lemma113Domain
 
 /-!
 # Steps 2–4 of the proof of Theorem 1.17
@@ -8,12 +9,11 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 1.5, Steps 2, 3 and 4 of the proof of Theorem 1.17, for fixed data: from the bound (1.64)
 with constant `K₁` (`stepOneConstant`), the energy estimate of Lemma C.8 (`lemma_C_8_energy`)
 applied to `u^ε - w^ε ∈ H¹₀(U)` gives (1.66), `‖∇u^ε - ∇w^ε‖_{L̲²(U)} ≤ C K₁`; with the
-Poincaré inequality, the bounds `‖G_j Φ_j‖_{L²(U)} ≤ M ‖Φ_j‖_{L²(U)}` of the corrector part of
+bounds `‖G_j Φ_j‖_{L²(U)} ≤ M ‖Φ_j‖_{L²(U)}` of the corrector part of
 `w^ε` and the multiplier estimate on `Ĥ⁻¹(U)`, there is `C(U, d, Λ)` with
 `‖u^ε - u‖_{L̲²(U)} + ‖∇u^ε - ∇u‖_{Ĥ̲⁻¹(U)} + ‖a(·/ε)∇u^ε - ā∇u‖_{Ĥ̲⁻¹(U)} ≤
-C (K₁ + M ∑_j ‖Φ_j‖_{L²(U)})` (`exists_twoScale_steps`). The book bounds `‖u^ε - u‖_{L̲²(U)}` by
-Lemma 1.13; here it follows from the Poincaré inequality for `u^ε - w^ε` and the bound of
-`w^ε - u`.
+C (K₁ + M ∑_j ‖Φ_j‖_{L²(U)})` (`exists_twoScale_steps`). The gradient estimate gives the
+`L²` bound by Lemma 1.13 applied to the zero extension of `u^ε - u` (p. 35).
 -/
 
 open MeasureTheory Filter Set
@@ -338,12 +338,38 @@ theorem stepOneConstant_nonneg (U V : Set (Vec d)) (b : CoefficientField d Λ) (
     (mul_nonneg (mul_nonneg (Real.rpow_nonneg ENNReal.toReal_nonneg _) (by positivity))
       (Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun i _ => hN0 j i))
 
-/-- The constant of Steps 2–4 of the proof of Theorem 1.17 for the energy constant `C8` of
-(C.17) and `|U| = v`: with `R = v^{1/d}`, `s = v^{1/2}`, `c_U = s⁻¹ (R + 1)`, it is
-`√P C8 c_U + s⁻¹ + d (R C8 c_U + s⁻¹) + d R Λ C8 c_U + R s⁻¹ + s⁻¹ ((1 + d) R + d)`. -/
+/-- Step 4 of Theorem 1.17 (p. 35). Apply (1.45) to the zero extension of
+`u^ε - u` and use the gradient estimate for both bounds. -/
+theorem twoScale_rms_and_gradient_le [NeZero d] {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUcube : U ⊆ cube 0 1) (hU0 : volume U ≠ 0)
+    {w : Vec d → ℝ} {g : Vec d → Vec d} (hw : H01 U w g)
+    {a b X Y c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hX : 0 ≤ X) (hY : 0 ≤ Y)
+    (hL : lemma113DomainConstant d (volume U).toReal * (a + b) ≤ c)
+    (hC : a + b ≤ c)
+    (hg : vectorHatNegativeSobolevNorm U g ≤ ENNReal.ofReal (a * X + b * Y)) :
+    scalarRms volume U w ≤ c * (X + Y) ∧
+      vectorHatNegativeSobolevNorm U g ≤ ENNReal.ofReal (c * (X + Y)) := by
+  have hG := hg.trans (ENNReal.ofReal_le_ofReal
+    (show a * X + b * Y ≤ (a + b) * (X + Y) by
+      rw [mul_add]
+      exact add_le_add (mul_le_mul_of_nonneg_right (le_add_of_nonneg_right hb) hX)
+        (mul_le_mul_of_nonneg_right (le_add_of_nonneg_left ha) hY)))
+  have hXY := add_nonneg hX hY
+  refine ⟨?_, hG.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hC hXY))⟩
+  have hU : U ⊆ triadicCube d 0 := by simpa [triadicCube_eq_cube] using hUcube
+  have h := scalarRms_le_of_H01_of_subset_triadicCube_zero hUo hU hU0 hw
+  have hi := h.trans (mul_le_mul' le_rfl hG)
+  rw [← ENNReal.ofReal_mul (lemma113DomainConstant_nonneg d ENNReal.toReal_nonneg),
+    ← mul_assoc] at hi
+  exact (ENNReal.ofReal_le_ofReal_iff (mul_nonneg ((add_nonneg ha hb).trans hC) hXY)).1
+    (hi.trans (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right hL hXY)))
+
+/-- The constant of Steps 2–4, with the gradient constant multiplied by the factor
+from Lemma 1.13 on a subset of the unit cube for the `L²` estimate. -/
 def twoScaleStepsConstant (d : ℕ) [NeZero d] (Λ C8 v : ℝ) : ℝ :=
-  Real.sqrt (testPoincareConstant d) * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1))) +
-    (v ^ (1 / 2 : ℝ))⁻¹ +
+  lemma113DomainConstant d v *
+    (d * (v ^ ((1 : ℝ) / d) * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1)))) +
+      d * (v ^ (1 / 2 : ℝ))⁻¹) +
     (d * (v ^ ((1 : ℝ) / d) * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1)))) +
       d * (v ^ (1 / 2 : ℝ))⁻¹) +
     (d * v ^ ((1 : ℝ) / d) * (Λ * (C8 * ((v ^ (1 / 2 : ℝ))⁻¹ * (v ^ ((1 : ℝ) / d) + 1)))) +
@@ -352,7 +378,7 @@ def twoScaleStepsConstant (d : ℕ) [NeZero d] (Λ C8 v : ℝ) : ℝ :=
 
 theorem twoScaleStepsConstant_nonneg [NeZero d] {Λ C8 v : ℝ} (hΛ : 0 ≤ Λ) (hC8 : 0 ≤ C8)
     (hv : 0 ≤ v) : 0 ≤ twoScaleStepsConstant d Λ C8 v := by
-  have := testPoincareConstant_nonneg d
+  have := lemma113DomainConstant_nonneg d hv
   unfold twoScaleStepsConstant
   positivity
 
@@ -404,8 +430,6 @@ theorem twoScale_steps_of_energy [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
             (stepOneConstant U V b A η g G Φ M N + M * ∑ j, l2 U (Φ j))) := by
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
-  set CP := testPoincareConstant d with hCP
-  have hCP0 : 0 ≤ CP := testPoincareConstant_nonneg d
   set R := (volume U).toReal ^ ((1 : ℝ) / d) with hR
   set s := (volume U).toReal ^ (1 / 2 : ℝ) with hs
   have hR0 : 0 ≤ R := Real.rpow_nonneg ENNReal.toReal_nonneg _
@@ -414,17 +438,19 @@ theorem twoScale_steps_of_energy [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
   set cU := s⁻¹ * (R + 1) with hcU
   have hcU0 : 0 ≤ cU := mul_nonneg hs0 (by linarith)
   have hd0 : (0 : ℝ) ≤ d := Nat.cast_nonneg d
-  have q0 : 0 ≤ Real.sqrt CP * (C8 * cU) := by positivity
   have q3 : 0 ≤ d * (R * (C8 * cU)) := by positivity
   have q4 : 0 ≤ (d : ℝ) * s⁻¹ := by positivity
   have q5 : 0 ≤ d * R * (Λ * (C8 * cU)) + R * s⁻¹ + s⁻¹ * ((1 + d) * R + d) := by positivity
-  obtain ⟨c, hc⟩ : ∃ c : ℝ, c = Real.sqrt CP * (C8 * cU) + s⁻¹ + (d * (R * (C8 * cU)) + d * s⁻¹) +
+  have qL := mul_nonneg (lemma113DomainConstant_nonneg d
+    (show 0 ≤ (volume U).toReal from ENNReal.toReal_nonneg)) (add_nonneg q3 q4)
+  obtain ⟨c, hc⟩ : ∃ c : ℝ, c =
+      lemma113DomainConstant d (volume U).toReal * (d * (R * (C8 * cU)) + d * s⁻¹) +
+      (d * (R * (C8 * cU)) + d * s⁻¹) +
       (d * R * (Λ * (C8 * cU)) + R * s⁻¹ + s⁻¹ * ((1 + d) * R + d)) := ⟨_, rfl⟩
   have hc0 : 0 ≤ c := by rw [hc]; linarith
-  have c1 : Real.sqrt CP * (C8 * cU) ≤ c := by rw [hc]; linarith
-  have c2 : s⁻¹ ≤ c := by rw [hc]; linarith
-  have c3 : d * (R * (C8 * cU)) ≤ c := by rw [hc]; linarith
-  have c4 : d * s⁻¹ ≤ c := by rw [hc]; linarith
+  have cL : lemma113DomainConstant d (volume U).toReal *
+      (d * (R * (C8 * cU)) + d * s⁻¹) ≤ c := by rw [hc]; linarith
+  have cG : d * (R * (C8 * cU)) + d * s⁻¹ ≤ c := by rw [hc]; linarith
   have c5 : d * R * (Λ * (C8 * cU)) + R * s⁻¹ + s⁻¹ * ((1 + d) * R + d) ≤ c := by
     rw [hc]; linarith
   have hcc : twoScaleStepsConstant d Λ C8 (volume U).toReal = c := by rw [hc]; rfl
@@ -474,11 +500,6 @@ theorem twoScale_steps_of_energy [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
       h8'.trans (mul_le_mul' le_rfl (by rw [hcU, mul_assoc]; exact hneg))
     rw [← ENNReal.ofReal_mul hC8.le] at h1
     exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 h1
-  have hY0 : 0 ≤ C8 * (cU * K1) := by positivity
-  -- Poincaré for `u^ε - w^ε`
-  have hP := setIntegral_sq_le_of_H01 (0 : Vec d) one_pos hUcube hv
-  rw [one_pow, mul_one] at hP
-  have hvr := scalarRms_le_of_setIntegral_sq_le hCP0 hP
   -- the corrector part
   have hWl : l2 U (fun x => ∑ j, G j x * Φ j x) ≤ M * ∑ j, l2 U (Φ j) := by
     have hGΦ : ∀ j, MemLp (fun x => G j x * Φ j x) 2 (volume.restrict U) := fun j =>
@@ -491,40 +512,15 @@ theorem twoScale_steps_of_energy [NeZero d] (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
     rw [scalarRms_eq_inv_mul_l2 hUt hU0 hW.1]
     exact mul_le_mul_of_nonneg_left hWl hs0
   have hMS : 0 ≤ M * ∑ j, l2 U (Φ j) := mul_nonneg hM (Finset.sum_nonneg fun _ _ => l2_nonneg _ _)
-  refine ⟨?_, ?_, ?_⟩
-  · -- the `L²` bound
-    have e : (fun x => uε x - u x) = fun x => (uε x - u x - ∑ j, G j x * Φ j x) +
-        ∑ j, G j x * Φ j x := funext fun x => by ring
-    have hm : MemLp (fun x => (uε x - u x - ∑ j, G j x * Φ j x) + ∑ j, G j x * Φ j x) 2
-        (volume.restrict U) := hv.1.add hW.1
-    rw [e, scalarRms_eq_inv_mul_l2 hUt hU0 hm]
-    have h1 := l2_add_le hv.1 hW.1
-    rw [l2_eq_sqrt_mul_scalarRms hUt hv.1] at h1
-    have hsp : 0 < s := Real.rpow_pos_of_pos (ENNReal.toReal_pos hU0 hUt) _
-    have h2 : s⁻¹ * l2 U (fun x => (uε x - u x - ∑ j, G j x * Φ j x) + ∑ j, G j x * Φ j x) ≤
-        Real.sqrt CP * (C8 * (cU * K1)) + s⁻¹ * (M * ∑ j, l2 U (Φ j)) := by
-      calc s⁻¹ * l2 U (fun x => (uε x - u x - ∑ j, G j x * Φ j x) + ∑ j, G j x * Φ j x)
-          ≤ s⁻¹ * (s * scalarRms volume U (fun x => uε x - u x - ∑ j, G j x * Φ j x) +
-            M * ∑ j, l2 U (Φ j)) :=
-            mul_le_mul_of_nonneg_left (h1.trans (add_le_add le_rfl hWl)) hs0
-        _ = scalarRms volume U (fun x => uε x - u x - ∑ j, G j x * Φ j x) +
-            s⁻¹ * (M * ∑ j, l2 U (Φ j)) := by
-            rw [mul_add, ← mul_assoc, inv_mul_cancel₀ hsp.ne', one_mul]
-        _ ≤ _ := add_le_add (hvr.trans (mul_le_mul_of_nonneg_left hY (Real.sqrt_nonneg _))) le_rfl
-    refine h2.trans ?_
-    calc Real.sqrt CP * (C8 * (cU * K1)) + s⁻¹ * (M * ∑ j, l2 U (Φ j))
-        = (Real.sqrt CP * (C8 * cU)) * K1 + s⁻¹ * (M * ∑ j, l2 U (Φ j)) := by ring
-      _ ≤ c * K1 + c * (M * ∑ j, l2 U (Φ j)) :=
-          add_le_add (mul_le_mul_of_nonneg_right c1 hK1) (mul_le_mul_of_nonneg_right c2 hMS)
-      _ = c * (K1 + M * ∑ j, l2 U (Φ j)) := by ring
-  · -- the gradient bound
+  have hgrad : vectorHatNegativeSobolevNorm U (fun x => gε x - g x) ≤
+      ENNReal.ofReal (d * (R * (C8 * cU)) * K1 + d * s⁻¹ * (M * ∑ j, l2 U (Φ j))) := by
     refine (vectorHat_grad_le hU0 hUt hW hhm (fun x => by simp only [hh]; abel)
       (hY.trans le_rfl) hWr).trans (ENNReal.ofReal_le_ofReal ?_)
-    calc d * (R * (C8 * (cU * K1)) + s⁻¹ * (M * ∑ j, l2 U (Φ j)))
-        = d * (R * (C8 * cU)) * K1 + d * s⁻¹ * (M * ∑ j, l2 U (Φ j)) := by ring
-      _ ≤ c * K1 + c * (M * ∑ j, l2 U (Φ j)) :=
-          add_le_add (mul_le_mul_of_nonneg_right c3 hK1) (mul_le_mul_of_nonneg_right c4 hMS)
-      _ = c * (K1 + M * ∑ j, l2 U (Φ j)) := by ring
+    change d * (R * (C8 * (cU * K1)) + s⁻¹ * (M * ∑ j, l2 U (Φ j))) ≤ _
+    exact le_of_eq (by ring)
+  obtain ⟨hrms, hgrad'⟩ :=
+    twoScale_rms_and_gradient_le hUo hUcube hU0 hε q3 q4 hK1 hMS cL cG hgrad
+  refine ⟨hrms, hgrad', ?_⟩
   · -- the flux bound
     refine (vectorHat_flux_le hΛ hUo hUb hU0 hUV hV1 hVt hg hhm hη hη01 hG hGc hGU hGη hΦ hDΦ hhw hM
       hM0 hM1 hN0 hN hY).trans (ENNReal.ofReal_le_ofReal ?_)

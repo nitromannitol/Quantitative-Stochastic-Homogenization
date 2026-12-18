@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.AppD.DerivativeCommutation
 Proposition 5.14 reduces (5.20) to (5.34) "by Propositions B.13 and D.1". Proposition D.1 is
 stated for `p ∈ (1, ∞)`, while the step needs the endpoint `p = ∞`: the test side is in `W^{α,1}`
 and the field side is measured by `∫_0^1 t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt`. This file proves that
-endpoint bound directly, as a fill of the step.
+endpoint bound directly, as a filled gap.
 
 For `α > 0`, `N = ⌊α⌋`, `β = α - N` and `K = ⌊N/2⌋`, the Taylor formula of the heat semigroup
 (`integral_mul_heatTaylor`) writes `∫ u f` as the terms `∫ (Φ(1) ∗ u) Δ^k f`, `k ≤ K`, and the
@@ -495,7 +495,7 @@ theorem eLpNormEssSup_heatSmooth_antitone {p : ℝ} (hp : 1 ≤ p) {u : Vec d �
           exact abs_heat_convolution_le_of_ae_bound (sub_pos.mpr hlt) hb y)
     _ = E := ENNReal.ofReal_toReal hE
 
-/-- **The endpoint duality bound** (fill for "by Propositions B.13 and D.1" in the proof of
+/-- **The endpoint duality bound** (filled gap for "by Propositions B.13 and D.1" in the proof of
 Proposition 5.14): for `α ≥ 0` there is `C(d, α)` such that, for `u ∈ L^p(ℝ^d)`, `p ∈ (1, ∞)`,
 and a smooth test `f` supported in the ball `{‖z‖ ≤ R}`, `R ≥ 0`,
 `|∫ u f| ≤ C (∫_0^1 t^{α/2-1} ‖Φ(t) ∗ u‖_∞ dt + ‖Φ(1) ∗ u‖_∞) ‖f‖_{W^{α,1}}`, with the test norm
@@ -503,11 +503,10 @@ of (5.20) (`smoothSobolevOneNorm`). The time integral is the left side of (5.34)
 endpoint `p = ∞` of the first inequality of (D.2), which Proposition D.1 does not cover. The
 constant does not depend on `R`: the support enters only through the Taylor formula.
 
-Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (AKM 13375-13382): the first
+Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (p. 212): the first
 inequality of (D.2) at p = ∞, applied to the heat mollification of G₄ through the endpoint lemma of
 Proposition 5.14, ε → 0; B.13 is not needed at p = ∞; the boundary term t = 1 is bounded by (5.53).
-This lemma is that endpoint lemma; the same reading serves the identical words in Proposition 5.14
-(ruling of lc-chk3 on qa-275f2-form). -/
+This lemma is that endpoint lemma; the same reading serves the identical words in Proposition 5.14. -/
 theorem abs_integral_mul_le_heatTimeIntegral_of_norm_le (α : ℝ≥0) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {R : ℝ}, 0 ≤ R → ∀ {p : ℝ}, 1 < p → ∀ u : Vec d → ℝ,
       MemLp u (ENNReal.ofReal p) volume →
@@ -698,7 +697,7 @@ theorem eLpNormEssSup_unitCubeHeatHaarIncrement_one_le {n : ℕ} {α : ℝ} (hα
           show α / 2 * (2 / α) = 1 by field_simp, ENNReal.ofReal_one, one_mul]
     _ ≤ _ := mul_le_mul' le_rfl hlow
 
-/-- **The pairing at the Haar level `n`** (Proposition 5.14 with the endpoint fill): for `α > 0`
+/-- **The pairing at the Haar level `n`** (Proposition 5.14 with the endpoint filled gap): for `α > 0`
 there is `C(d, α)` such that, for every test `f` supported in the unit ball,
 `|∫ u_n(0) f| ≤ C (∫_0^1 t^{α/2-1} ‖u_n(t)‖_∞ dt) ‖f‖_{W^{α,1}}`, with the test norm of (5.20).
 The time integral is the left side of (5.34). -/

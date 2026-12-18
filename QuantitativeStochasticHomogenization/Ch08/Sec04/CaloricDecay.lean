@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CylinderOscillation
 /-!
 # Section 8.4: the decay estimates (3.50) and (3.51) on parabolic cylinders
 
-Armstrong–Kuusi–Mourrat, Theorem 8.12, AKM.txt 19806-19814: the proof "is almost the same as that
+Armstrong–Kuusi–Mourrat, Theorem 8.12, p. 320: the proof "is almost the same as that
 of Theorem 3.8 … With Lemma 8.11 in hand, we just need to replace balls by parabolic cylinders".
-The model is the beginning of the proofs of (3.46)-(3.49), AKM.txt 6029-6044: "Proposition 3.2 and
+The model is the beginning of the proofs of (3.46)-(3.49), pp. 84–85: "Proposition 3.2 and
 Lemma 3.6 yield the existence of `θ(s, k, d, Λ) ∈ (0, 1)` such that, for every `r ≥ r₀`,
 `u ∈ A(B_r)`, `k ∈ ℕ`, (3.50) `E_k(θr) ≤ ¼ θ^{1-δ/2} E_k(r) + C r^{-(k+δ)} ‖u‖_{L̲²(B_r)}` and
 (3.51) `E_{k+1}(θr) ≤ ¼ θ^{1-δ/2} E_{k+1}(r) + C r^{-(k+1+δ)} ‖u‖_{L̲²(B_r)}`", with one `θ` for
@@ -19,7 +19,7 @@ Lemma 8.11 above the scale `r₀`, and Lemma 8.11 replaces Lemma 3.6. The estima
 by `(θ r)^k` and `(θ r)^{k+1}`: the distance is `caloricFlatness A k u`, the book's `E_k` times
 `r^k`.
 
-One `θ` for `k` and `k + 1`: the proof of Lemma 8.11 (that of Lemma 3.6, AKM 5646-5672) works for
+One `θ` for `k` and `k + 1`: the proof of Lemma 8.11 (that of Lemma 3.6, p. 78) works for
 every `θ` below the threshold `min(¼, B^{-2/α})` chosen there (`lemma_8_11_small_ratio`, the same
 steps as `lemma_8_11`, for every such `θ`), so the minimum of the thresholds for `k` and `k + 1`
 serves both.
@@ -54,8 +54,8 @@ theorem cylinderOscillation_le_scalarRms {r : ℝ} (hr : 0 < r) {u : Vec d × �
   rw [h1]
   nlinarith [sq_nonneg (⨍ y in parabolicCylinder d r, u y)]
 
-/-- **Lemma 8.11 for every ratio below a threshold** (AKM 19740-19762; the proof of Lemma 3.6,
-AKM 5646-5672, on parabolic cylinders): the steps of `lemma_8_11` (the improvement step
+/-- **Lemma 8.11 for every ratio below a threshold** (p. 319; the proof of Lemma 3.6,
+p. 78, on parabolic cylinders): the steps of `lemma_8_11` (the improvement step
 `exists_caloricPoly_improvement`, (8.34), the infimum over `p ∈ Ā_k`), for every
 `θ ≤ θ₀ = min(¼, B^{-2/α})`, `B = 4 (C₁ + 1) 2^{k+1} 2^{(d+2)/2}`: the contraction factor
 `C₁ (2θ)^{k+1} 2^{(d+2)/2}` is at most `¼ θ^{k+1-α/2}` for each such `θ`. -/

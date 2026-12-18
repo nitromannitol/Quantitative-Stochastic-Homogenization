@@ -28,7 +28,7 @@ Chapter 7, Section 7.3, the proof of Theorem 7.16.
 * (7.56), (7.57): the global Theorem 7.7 (`theorem_7_7_global`) for `z^ε` and `v^ε - T_ε`;
 * the energy bounds `∫_U |∇z^ε|² ≤ ∫_U |F^ε|²` and `∫_U |∇(v^ε - T_ε)|² ≤ Λ² ∫_U |DT|²` (testing
   the equations with the solutions);
-* (7.58'), (7.59'), (7.60') in the printed grouping with the two energy terms kept (ROUTE DEVIATION,
+* (7.58'), (7.59'), (7.60') in the printed grouping with the two energy terms kept (departure from the printed proof,
   erratum 7.16-(7.58)-(7.59), see `exists_maximal_le_t716`): (7.58') from (7.56) and the energy
   bound; (7.59') for `∇v^ε = ∇(v^ε - T_ε) + DT` from (7.57), the energy bound and `ζ_ρ ∗ f ≤ C M_ρ f`;
   (7.60') by the split `∇(u^ε - w^ε) = ∇z^ε - ∇v^ε`;
@@ -402,11 +402,11 @@ private theorem dualExponent_le_t716 {p : ℝ} (hp : 2 < p) {q : ℝ≥0∞}
 
 /-! ## The core estimate: (7.56)-(7.60) -/
 
-/-- ROUTE DEVIATION (erratum 7.16-(7.58)-(7.59)): AKM 18614-18650. The print derives (7.58) and
+/-- Departure from the printed proof (erratum 7.16-(7.58)-(7.59)): pp. 298–299. The print derives (7.58) and
 (7.59) by "combining" (7.56), (7.57), the energy bounds and the passage from `ζ_{εX(·/ε)}` to `ζ_ε`;
 this needs `‖F^ε‖²_{L²(U)} ≤ C ‖ζ_{εX(·/ε)} ∗ 1_U |F^ε|²‖_{L^{p/2}(U)}` and
 `‖∇T^ε‖²_{L²(U)} ≤ C ‖M_{εX(·/ε)} |∇T^ε|²‖_{L^{p/2}(U)}`, which fail when `εX ≫ diam U` (for
-`ρ ≡ R ≥ diam U` the ratio grows like `R^d`). Replacement (lc-coord ruling, 8 Dec): the two energy
+`ρ ≡ R ≥ diam U` the ratio grows like `R^d`). Replacement: the two energy
 terms are kept in the printed grouping,
 * (7.58'): `‖M_ρ|∇z|²‖ ≤ C (‖F‖²_{L̲²(U)} + ‖ζ_ρ ∗ 1_U|F|²‖)` ((7.56) and the energy bound);
 * (7.59'): `‖M_ρ|∇v^ε|²‖ ≤ C (‖DT‖²_{L̲²(U)} + ‖M_ρ(1_U|DT|²)‖)` ((7.57), the energy bound,
@@ -422,9 +422,9 @@ book's `v^ε - T_ε`) solves `-∇·(b ∇v) = ∇·(b DT)` in `U` and `gw = gz 
 `‖M_ρ(1_U |gw|²)‖_{L̲^{p/2}(U)}` is at most
 `κ (‖ζ_ε ∗ 1_U|F|²‖_{L^{p/2}(U)} + ‖ζ_ε ∗ 1_U|DT|²‖_{L^{p/2}(U)})`.
 
-Difference of form (lc-chk3, 8 Dec, ra01 item 1): AKM 18593-18613 applies "the global Calderón–Zygmund
+Difference of form: p. 298 applies "the global Calderón–Zygmund
 estimate, Theorem 7.7" to (7.55) and (7.54), a global form printed nowhere (the printed (7.29) is local); Theorem
-7.7 is cited in its global deterministic form, as quoted at 18593 (`theorem_7_7_global`, scale `ρ`), twice, in the
+7.7 is cited in its global deterministic form (`theorem_7_7_global`, scale `ρ`), twice, in the
 printed order, giving (7.56) and (7.57). -/
 private theorem exists_maximal_le_t716 {Λ CL p : ℝ} (hd : 1 ≤ d) (hΛ : 1 ≤ Λ) (hCL : 0 < CL)
     (hp : 2 < p) {U : Set (Vec d)} (hUl : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
@@ -637,9 +637,9 @@ private theorem final_le_t716 {κ L P P' PT X1 X2 Z N : ℝ≥0∞} {C₁ C₂ e
 the energy bounds, (7.58')-(7.60') (erratum 7.16-(7.58)-(7.59)), the passage to the scale `ε` on
 `U`, then Proposition 7.17 on `U` and Lemma 7.18.
 
-Difference of form (lc-chk3, 8 Dec, ra01 item 3): AKM 18651-18652 "apply Proposition 7.17 and Lemma 7.18",
+Difference of form: p. 299 "apply Proposition 7.17 and Lemma 7.18",
 where the printed Proposition 7.17 bounds `‖|F^ε|² ∗ ζ_ε‖_{L^{p/2}(B_2)}` and (7.60) needs the norm on `U`; the
-approved Proposition 7.17 (any bounded open `V`) is applied with `V = U` in place of the printed `B_2`, after
+Proposition 7.17 (any bounded open `V`) is applied with `V = U` in place of the printed `B_2`, after
 `ζ_ε ∗ 1_U|F|² ≤ ζ_ε ∗ |F|²` on `U` (`hPP`) and `X(U + B_1) ≤ X(U + B_2)` (`hX`). -/
 theorem theorem_7_16_of_proposition_7_17_lemma_7_18 (h717 : proposition_7_17_statement)
     (h718 : lemma_7_18_statement) : theorem_7_16_statement := by

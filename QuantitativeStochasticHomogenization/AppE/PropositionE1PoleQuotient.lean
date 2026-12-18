@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication348Tools
 /-!
 # Proposition E.1, (E.9): Lemma E.4 on cylinders of `(0, ∞) × ℝ^d`
 
-Tools for Step 2 of the proof of Proposition E.1 (AKM.txt 30800-30810), where Lemma E.4 is applied
+Tools for Step 2 of the proof of Proposition E.1 (p. 510), where Lemma E.4 is applied
 twice: to `w_i = ∂_{x_i}P(·, x, ·)` (through its difference quotients in the pole `x`) and to
 `P(·, ·, z)`.
 
@@ -101,7 +101,7 @@ theorem measurableSet_cylinder (c : Vec d) (T ρ τ : ℝ) :
     MeasurableSet (ball c ρ ×ˢ Ioo (T - τ) T) :=
   (measurableSet_ball c ρ).prod measurableSet_Ioo
 
-/-- **Lemma E.4 on a cylinder of `(0, ∞) × ℝ^d`** (AKM.txt 30295-30320, in the form
+/-- **Lemma E.4 on a cylinder of `(0, ∞) × ℝ^d`** (p. 502, in the form
 `‖∇u‖_{L²(inner)} ≤ C R⁻¹ ‖u‖_{L²(outer)}` used in Step 2 of the proof of Proposition E.1):
 for `ε > 0` and `σ' ∈ (0, 1)` there is `K(ε, σ', Λ)` such that every solution `v` in
 `(0, ∞) × ℝ^d` satisfies, when `εR² < T`,

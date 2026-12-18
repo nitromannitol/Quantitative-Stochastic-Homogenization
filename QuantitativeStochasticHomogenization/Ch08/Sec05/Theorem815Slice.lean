@@ -3,9 +3,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenSliceLargeRadius
 /-!
 # Theorem 8.15, (8.51) and (8.52): the gradient of the Green function in time slices
 
-(8.51) for `r ∈ [X(x), √t/8]` by the printed display (AKM 20097-20131) with Remark 8.8
+(8.51) for `r ∈ [X(x), √t/8]` by the printed display (p. 325) with Remark 8.8
 (`green_slice_small`), for `r ∈ [√t/8, √t]` by the deterministic bound of erratum 8.5-c (ii)
-(`green_slice_large`), and (8.52) by the symmetry (E.3) (AKM 20132-20133):
+(`green_slice_large`), and (8.52) by the symmetry (E.3) (p. 325):
 `theorem_8_15_first_second`.
 -/
 
@@ -23,7 +23,7 @@ section Green
 variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
   {DxP DyP : ℝ → Vec d → Vec d → Vec d} {DDP : ℝ → Vec d → Vec d → Mat d}
 
-/-- **(8.51) for `r ∈ [X(x), √t/8]`**, by the printed display (AKM 20099-20131) with Remark 8.8:
+/-- **(8.51) for `r ∈ [X(x), √t/8]`**, by the printed display (p. 325) with Remark 8.8:
 Lemma 8.2 at the centre `(t + δ, x)` (slice ≤ cylinder), Lemma 8.1 for `P - c` (gradient ≤
 oscillation), Theorem 8.7 from `4r` up to `√t/2` (the hypothesis `ParabolicLipschitzEstimateAbove`),
 and the Nash–Aronson bound (8.47) on `Q_{√t/2}(t + δ, x)`; the exact time `t` by
@@ -174,9 +174,9 @@ end Green
 (8.53)), from the statements of Lemmas 8.1 and 8.2 at a general centre with constants `C₁`, `C₂`.
 The constant is that of `theorem_8_15_first_second_of_centred`.
 
-ROUTE DEVIATION (erratum 8.5-c, as in `theorem_8_15_first_second_of_centred`): the radii
-`r ∈ [√t/8, √t]` by the approved deterministic replacement `green_slice_large_of_grad`; the radii
-`r ∈ [X(x), √t/8]` by the printed display (`green_slice_small_of_grad`, AKM 20097-20131). -/
+Departure from the printed proof (erratum 8.5-c, as in `theorem_8_15_first_second_of_centred`): the radii
+`r ∈ [√t/8, √t]` by the deterministic replacement `green_slice_large_of_grad`; the radii
+`r ∈ [X(x), √t/8]` by the printed display (`green_slice_small_of_grad`, p. 325). -/
 theorem theorem_8_15_first_of_centred {Λ α α₁ K CL C₁ C₂ : ℝ} (hd : 2 ≤ d)
     (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
     (h81 : CentredLemma81 d Λ C₁) (h82 : CentredLemma82 d Λ C₂) :
@@ -257,13 +257,13 @@ centre (task M3) with constants `C₁`, `C₂`. The constant
 `C = (8 C₁ C₂ CL + 4 (16d + 1)^{d/2} C₁ C₂) K 2^{d/2} e^{α(1 + 1/ε)(d + 1)²/4} + 1`, with
 `ε = min(1, (α₁ - α)/(3α))`, depends on `(α, α₁, K, CL, d, Λ)` only (through `C₁`, `C₂`).
 
-ROUTE DEVIATION (erratum 8.5-c): AKM 20015-20017 claim (8.51) for every `r ∈ [X(x), √t]` when
-`√t ≥ X(x)`, but the display of the proof (20090-20111) covers only `r ≤ ½√(t - s)` and needs
+Departure from the printed proof (erratum 8.5-c): p. 324 claim (8.51) for every `r ∈ [X(x), √t]` when
+`√t ≥ X(x)`, but the display of the proof covers only `r ≤ ½√(t - s)` and needs
 `½√t ≥ X(x)`. The radii `r ∈ [√t/8, √t]` (including the case `X(x) ≤ √t < 8X(x)`) are proved by the
-approved deterministic replacement `green_slice_large` (covering by `C(d)` balls of radius `√t/8`,
+deterministic replacement `green_slice_large` (covering by `C(d)` balls of radius `√t/8`,
 Lemmas 8.2, 8.1 and (8.47) on each); the radii `r ∈ [X(x), √t/8]` follow the printed display
-(`green_slice_small`). The slice at the exact time `t` (8.5-c (i), a fill) is
-`green_slice_le_of_ae`. (8.52) is (8.51) at `(y, x)` with the symmetry (E.3), as printed (20132). -/
+(`green_slice_small`). The slice at the exact time `t` (8.5-c (i), a filled gap) is
+`green_slice_le_of_ae`. (8.52) is (8.51) at `(y, x)` with the symmetry (E.3), as printed. -/
 theorem theorem_8_15_first_second_of_centred_of_grad {Λ α α₁ K CL C₁ C₂ : ℝ} (hd : 2 ≤ d)
     (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) (hC₁ : 0 < C₁) (hC₂ : 0 < C₂)
     (h81 : CentredLemma81 d Λ C₁) (h82 : CentredLemma82 d Λ C₂) :

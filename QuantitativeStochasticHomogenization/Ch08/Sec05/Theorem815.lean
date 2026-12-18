@@ -4,15 +4,15 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.SolutionSlice
 # Section 8.5: the assembly of Theorem 8.15
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5, Theorem 8.15 (AKM.txt 20010-20046), proof 20097-20181.
+Chapter 8, Section 8.5, Theorem 8.15 (pp. 323–324), proof.
 
 * `theorem_8_15_mixed_of_parts`: (8.53) with the constant chosen before the data, from
-  `Theorem815FirstSecond` (p30m5's `theorem_8_15_first_second`), `GreenSliceLargeBound` (p30m5's
-  `green_slice_large`) and `SolutionSliceBound` (step 2 of the proof of (8.53));
+  `Theorem815FirstSecond` (`theorem_8_15_first_second`), `GreenSliceLargeBound`
+  (`green_slice_large`) and `SolutionSliceBound` (step 2 of the proof of (8.53));
 * `theorem_8_15_of_parts`: (8.51)-(8.53) with one constant.
 
-The exchange of integrals of AKM 20158-20168 and the `MemLp` part of (8.53) need the joint
-measurability of `∇ₓP` and of `∇ₓ∇_yP`. As ruled (lc-coord, 10 Dec), `theorem_8_15_statement`
+The exchange of integrals of p. 326 and the `MemLp` part of (8.53) need the joint
+measurability of `∇ₓP` and of `∇ₓ∇_yP`. `theorem_8_15_statement`
 takes it as two hypotheses right after `IsParabolicGreenRegular`; `theorem_8_15_of_parts` has
 them in that place, and `GreenDerivMeasurable` is their conjunction.
 -/
@@ -25,10 +25,10 @@ noncomputable section
 namespace QSH
 
 open Theorem815Mixed Theorem815Random in
-/-- **(8.53)** (AKM 20034-20046, proof 20134-20181), with the constant chosen before the data as
+/-- **(8.53)** (pp. 324–326), with the constant chosen before the data as
 in `theorem_8_15_statement`, from (8.51) (`Theorem815FirstSecond`), the large-radius bound
 (`GreenSliceLargeBound`) and the slice bound for a general solution (`SolutionSliceBound`), under
-the joint measurability `GreenDerivMeasurable` (ruled, 10 Dec). The exponent of (8.51) is
+the joint measurability `GreenDerivMeasurable`. The exponent of (8.51) is
 `β = (α + α₁)/2` and the cylinder is `B_{2√t}(y) × (t/2, (1+ε)t)` with `ε = min(1, (β-α)/(3α))`. -/
 theorem theorem_8_15_mixed_of_parts (h815 : Theorem815FirstSecond)
     (hlarge : GreenSliceLargeBound) (hsol : SolutionSliceBound) (d : ℕ) (Λ α α₁ K CL : ℝ)
@@ -80,8 +80,7 @@ theorem Theorem815Mixed.ofReal_mono_const {c c' A B : ℝ} (hA : 0 ≤ A) (hB : 
 open Theorem815Mixed Theorem815Random in
 /-- **Theorem 8.15, (8.51)-(8.53)**, the three conjuncts of `theorem_8_15_statement` with one
 constant (the maximum of the constants of (8.51)-(8.52) and of (8.53)). The two measurability
-hypotheses after `IsParabolicGreenRegular` are the two lines of the ruled statement (lc-coord,
-10 Dec); together they are `GreenDerivMeasurable DxP DDP`. -/
+hypotheses after `IsParabolicGreenRegular` are the two lines of the statement; together they are `GreenDerivMeasurable DxP DDP`. -/
 theorem theorem_8_15_of_parts (h815 : Theorem815FirstSecond) (hlarge : GreenSliceLargeBound)
     (hsol : SolutionSliceBound) (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hα : 0 < α) (hαα : α < α₁) (hK : 0 < K) (hCL : 0 < CL) :
@@ -131,9 +130,8 @@ theorem theorem_8_15_of_parts (h815 : Theorem815FirstSecond) (hlarge : GreenSlic
       (le_max_right _ _))⟩
 
 open Theorem815Mixed Theorem815Random in
-/-- **Theorem 8.15, (8.51)-(8.53)**, the conclusion of `theorem_8_15_statement` in the ruled form
-(lc-coord, 10 Dec), from (8.51)-(8.52) (`Theorem815FirstSecond`, p30m5's
-`theorem_8_15_first_second`) and the large-radius bound (`GreenSliceLargeBound`, p30m5's
+/-- **Theorem 8.15, (8.51)-(8.53)**, the conclusion of `theorem_8_15_statement` from (8.51)-(8.52) (`Theorem815FirstSecond`,
+`theorem_8_15_first_second`) and the large-radius bound (`GreenSliceLargeBound`,
 `green_slice_large`) only: step 2 of the proof of (8.53) is `SolutionSlice.solutionSliceBound`. -/
 theorem theorem_8_15_of_first_second (h815 : Theorem815FirstSecond)
     (hlarge : GreenSliceLargeBound) (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)

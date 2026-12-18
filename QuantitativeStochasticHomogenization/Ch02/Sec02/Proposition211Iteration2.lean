@@ -4,14 +4,14 @@ import QuantitativeStochasticHomogenization.Ch02.Sec02.Proposition211Iteration
 # The iteration in the proof of Proposition 2.11, continued: towards (2.61)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, proof of Proposition 2.11, AKM 4675-4732, with
+Section 2.2, proof of Proposition 2.11, p. 60, with
 `F̃_n = 3^{-κn/2} Σ_{m=0}^n 3^{κm/2} F_m` (`propIterFTilde`):
-* `F_0 ≤ C` (AKM 4680; `propIterF_le_const`, for every `n`);
-* the lower bound (AKM 4680-4690)
+* `F_0 ≤ C` (p. 60; `propIterF_le_const`, for every `n`);
+* the lower bound (p. 60)
   `F̃_n - F̃_{n+1} ≥ c 3^{-κn/2} Σ_{m=0}^n 3^{κm/2} τ_m - C 3^{-κn/2}`
   (`propIterFTilde_sub_succ_ge`), from (2.59) and `F_0 ≤ C`;
-* Lemma 2.16 summed over the `eᵢ` (AKM 4693; `propIterF_le_four_mul_of_forall`) and the double-sum
-  computation (2.62) (AKM 4693-4723): `F̃_n ≤ C 3^{-κn/2} + C 3^{-κn/2} Σ_{k=0}^n 3^{κk/2} τ_k`
+* Lemma 2.16 summed over the `eᵢ` (p. 60; `propIterF_le_four_mul_of_forall`) and the double-sum
+  computation (2.62) (p. 60): `F̃_n ≤ C 3^{-κn/2} + C 3^{-κn/2} Σ_{k=0}^n 3^{κk/2} τ_k`
   (`propIterFTilde_le`).
 
 With `q = 3^{κ/2}` and `s = 3^{-κ/2}` (`q s = 1`, `0 < s < 1`) the powers of `3` become natural
@@ -56,7 +56,7 @@ theorem propIter_geom_sum_le {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) (N : ℕ) :
   rw [le_div_iff₀ (by linarith), geom_sum_mul_neg]
   linarith [pow_nonneg hs0 N]
 
-/-- The identity behind the lower bound (AKM 4680-4690), for real sequences, with `q s = 1`:
+/-- The identity behind the lower bound (p. 60), for real sequences, with `q s = 1`:
 `s^n Σ_{m≤n} q^m F_m - s^{n+1} Σ_{m≤n+1} q^m F_m = s^n (Σ_{m≤n} q^m (F_m - F_{m+1}) - s F_0)`,
 so `c τ_m ≤ F_m - F_{m+1}` and `0 ≤ F_0 ≤ C₀` give
 `c s^n Σ_{m≤n} q^m τ_m - C₀ s^n ≤ s^n Σ_{m≤n} q^m F_m - s^{n+1} Σ_{m≤n+1} q^m F_m`. -/
@@ -176,7 +176,7 @@ theorem propIterF_nonneg [NeZero d] (P : Measure (CoefficientField d Λ)) (n : �
     dualityDefect_nonneg_all a (isOpen_triadicCube' n) (isBounded_triadicCube n)
       (convex_triadicCube n) (triadicCube_nonempty n) _ _
 
-/-- `F_n ≤ C` (AKM 4680, used there for `n = 0`), with `C = d (2Λ + 6)` (fill): by (2.46),
+/-- `F_n ≤ C` (p. 60, used there for `n = 0`), with `C = d (2Λ + 6)` (fill): by (2.46),
 `E[J(□_n, eᵢ, ā_n eᵢ)] ≤ E[J(□_n, eᵢ, 0)] = 4 E[J(□_n, eᵢ/2, 0)] ≤ 4 (½Λ + 3/2)`. -/
 theorem propIterF_le_const [NeZero d] {P : Measure (CoefficientField d Λ)}
     [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) (n : ℕ) : propIterF P n ≤ d * (2 * Λ + 6) := by
@@ -209,7 +209,7 @@ theorem propIterF_le_const [NeZero d] {P : Measure (CoefficientField d Λ)}
     rwa [integral_const, probReal_univ, one_smul] at h
   linarith
 
-/-- Lemma 2.16 summed over the `eᵢ` (AKM 4693): if `E[J(□_m, p, ā_m p)] ≤ B` for `p ∈ B₁`, then
+/-- Lemma 2.16 summed over the `eᵢ` (p. 60): if `E[J(□_m, p, ā_m p)] ≤ B` for `p ∈ B₁`, then
 `F_m ≤ 4dB`. The `eᵢ` are on the boundary of `B₁`; by the homogeneity
 `E[J(□_m, eᵢ/2, ā_m eᵢ/2)] = ¼ E[J(□_m, eᵢ, ā_m eᵢ)]` (fill). -/
 theorem propIterF_le_four_mul_of_forall [NeZero d] {P : Measure (CoefficientField d Λ)} (m : ℕ)
@@ -238,7 +238,7 @@ theorem propIterF_le_four_mul_of_forall [NeZero d] {P : Measure (CoefficientFiel
 
 /-! ## The lower bound and (2.62) -/
 
-/-- The lower bound of AKM 4680-4690: by (2.59) and `F_0 ≤ C`,
+/-- The lower bound of p. 60: by (2.59) and `F_0 ≤ C`,
 `F̃_n - F̃_{n+1} ≥ 2^{-d} 3^{-κn/2} Σ_{m=0}^n 3^{κm/2} τ_m - d (2Λ + 6) 3^{-κn/2}`. -/
 theorem propIterFTilde_sub_succ_ge [NeZero d] {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 1 ≤ Λ) (κ : ℝ) (hκ : 0 < κ) (n : ℕ) :
@@ -259,7 +259,7 @@ theorem propIterFTilde_sub_succ_ge [NeZero d] {P : Measure (CoefficientField d �
       rw [inv_mul_le_iff₀ (by positivity)]
       exact additivityDefect_le_two_pow_mul_propIterF_sub hP hΛ m) n
 
-/-- **(2.62)** (AKM 4693-4723): if Lemma 2.16 holds with exponent `κ > 0` and constant `K`, then `F̃_n ≤ C 3^{-κn/2} + C 3^{-κn/2} Σ_{k=0}^n 3^{κk/2} τ_k` with
+/-- **(2.62)** (p. 60): if Lemma 2.16 holds with exponent `κ > 0` and constant `K`, then `F̃_n ≤ C 3^{-κn/2} + C 3^{-κn/2} Σ_{k=0}^n 3^{κk/2} τ_k` with
 `C = 4dK / (1 - 3^{-κ/2})`: Lemma 2.16 summed over the `eᵢ`, then
 `Σ_{m=0}^n 3^{κm/2} 3^{-κm} ≤ C`, the exchange `Σ_{m=0}^n Σ_{k=0}^m = Σ_{k=0}^n Σ_{m=k}^n` and
 `Σ_{m=k}^n 3^{κ(2k-m)/2} ≤ C 3^{κk/2}`. -/
@@ -341,7 +341,7 @@ theorem propIterFTilde_nonneg [NeZero d] (P : Measure (CoefficientField d Λ)) (
   mul_nonneg (Real.rpow_nonneg (by norm_num) _) (Finset.sum_nonneg fun m _ =>
     mul_nonneg (Real.rpow_nonneg (by norm_num) _) (propIterF_nonneg P m))
 
-/-- ROUTE DEVIATION (erratum E-2.62a): AKM 4699 opens the display (2.62) with
+/-- Departure from the printed proof (erratum E-2.62a): p. 60 opens the display (2.62) with
 `F̃_{n+1} ⩽ F̃_n`, which the cited facts do not give (`F̃_{n+1} = 3^{-κ/2} F̃_n + F_{n+1}`); it is
 replaced by `F̃_{n+1} ≤ 2 F̃_n`, from `F_{n+1} ≤ F_n` ((2.59) and `τ_n ≥ 0`) and `F_n ≤ F̃_n`. -/
 theorem propIterFTilde_succ_le_two_mul [NeZero d] {P : Measure (CoefficientField d Λ)}
@@ -361,9 +361,9 @@ theorem propIterFTilde_succ_le_two_mul [NeZero d] {P : Measure (CoefficientField
     (Real.rpow_nonneg (by norm_num) _) hs1.le (Real.rpow_nonneg (by norm_num) _)
     (fun m => propIterF P m) (fun m => propIterF_nonneg P m) n hmono
 
-/-- **(2.61)** (AKM 4675-4732): there are `κ(d) > 0` (the exponent of Lemma 2.16) and, for every
+/-- **(2.61)** (p. 60): there are `κ(d) > 0` (the exponent of Lemma 2.16) and, for every
 `Λ ≥ 1`, `θ(d, Λ) ∈ [½, 1)` and `C(d, Λ) < ∞` such that `F̃_{n+1} ≤ θ F̃_n + C 3^{-κn/2}` for every
-law satisfying (0.10)–(0.11) and every `n`. Comparing the lower bound (AKM 4680-4690) with (2.62),
+law satisfying (0.10)–(0.11) and every `n`. Comparing the lower bound (p. 60) with (2.62),
 after `F̃_{n+1} ≤ 2 F̃_n` (erratum E-2.62a), gives `F̃_{n+1} ≤ c₁ (F̃_n - F̃_{n+1}) + C 3^{-κn/2}`,
 rearranged with `θ = C₁/(1 + C₁)`, `C₁ = max c₁ 1`. -/
 theorem propIterFTilde_succ_le [NeZero d] :
@@ -405,14 +405,14 @@ theorem propIterFTilde_succ_le [NeZero d] :
   set Z := propIterFTilde P κ (n + 1) with hZ
   set E := (3 : ℝ) ^ (-(κ / 2 * n)) with hE
   set S := ∑ k ∈ Finset.range (n + 1), (3 : ℝ) ^ (κ / 2 * k) * additivityDefect P k with hS
-  -- the comparison of the two displays (AKM 4726-4729)
+  -- the comparison of the two displays (p. 60)
   have hES : E * S ≤ 2 ^ d * (X - Z + C₀ * E) := by
     have h1' : (2 ^ d : ℝ)⁻¹ * (E * S) ≤ X - Z + C₀ * E := by linarith
     exact (inv_mul_le_iff₀ h2d).mp h1'
   have hm := mul_le_mul_of_nonneg_left hES hA2
   have key : (1 + 2 * A * 2 ^ d) * Z ≤ 2 * A * 2 ^ d * X + (2 * A + 2 * A * 2 ^ d * C₀) * E := by
     nlinarith
-  -- the rearrangement (AKM 4732)
+  -- the rearrangement (p. 60)
   have hZ' : Z ≤ 2 * A * 2 ^ d / (1 + 2 * A * 2 ^ d) * X +
       (2 * A + 2 * A * 2 ^ d * C₀) / (1 + 2 * A * 2 ^ d) * E := by
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div, le_div_iff₀ (by linarith)]

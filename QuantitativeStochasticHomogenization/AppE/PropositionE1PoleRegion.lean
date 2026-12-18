@@ -106,7 +106,7 @@ theorem exists_E4_params {ρ t₀ T : ℝ} (hρ : 0 < ρ) (ht₀ : 0 < t₀) (ht
 variable {Λ : ℝ} {β : ℝ} {C : ℝ → ℝ} {a : CoefficientField d Λ}
   {u : Vec d → Vec d × ℝ → ℝ} {Du : Vec d → Vec d × ℝ → Vec d}
 
-/-- **The limit of the pole difference quotients on a cylinder** (AKM.txt 30801-30803; Filled
+/-- **The limit of the pole difference quotients on a cylinder** (p. 510; Filled
 gap: the print differentiates the equation in the pole without argument; here Lemma E.4 is applied
 to the difference quotients `wᵢʰ`, which solve exactly, and the inequality, obtained integrated
 over the pole, the form used for (E.9), passes to the limit `h → 0` by weak compactness and lower
@@ -204,7 +204,7 @@ theorem exists_poleLimit (hE : ∀ y, E8Column β C a y (u y) (Du y)) (i : Fin d
   simp only at h1 h2
   rw [h1, h2, h3, neg_neg]
 
-/-- **The `D2` clause of Proposition E.1** for `∇_y∇ₓP = gradYX u` (AKM.txt 30801-30803; Filled
+/-- **The `D2` clause of Proposition E.1** for `∇_y∇ₓP = gradYX u` (p. 510; Filled
 gap, see `exists_poleLimit`): for almost every `(x, s)`, `s > 0`, `∇_y∇ₓP(s, x, ·)ᵢ` is the weak
 gradient of `∂_{x_i}P(s, x, ·)` on `ℝ^d`. -/
 theorem ae_hasWeakGradient_gradYX (hE : ∀ y, E8Column β C a y (u y) (Du y)) :

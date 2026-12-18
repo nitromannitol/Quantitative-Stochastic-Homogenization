@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppB.HalfBallH2
 /-!
 # Lemma B.19
 
-Armstrong–Kuusi–Mourrat, Appendix B, Lemma B.19 (AKM 28591-28646): the solution of the Neumann
+Armstrong–Kuusi–Mourrat, Appendix B, Lemma B.19 (pp. 471–472): the solution of the Neumann
 problem (B.15) on a cube with mean-zero right side `f ∈ L²` is in `H²` with (B.16).
 
 The printed proof: by translation and scaling, `□ = (0, 1)^d` (P1,
@@ -15,7 +15,7 @@ The printed proof: by translation and scaling, `□ = (0, 1)^d` (P1,
 solves (B.15) (P5, `AppB/LemmaB19Neumann.lean`); hence the given solution `w` is `w̃|_□` up to a
 constant, and `‖∇²w‖_{L²(□)} ≤ ‖∇²w̃‖_{L²(□̃)} = 2^{d/2}‖f‖_{L²(□)}`.
 
-* Filled gap (AKM 28646, "the restriction of `w̃` to `□` solves (B.15)", which identifies the given
+* Filled gap (p. 472, "the restriction of `w̃` to `□` solves (B.15)", which identifies the given
   `w` with it): two weak solutions of (B.15) have the same gradient (`neumann_grad_ae_eq`), and
   `∇²w` is then defined through the gradient of `w̃` (`IsW2p.of_grad_ae_eq`), in
   `neumann_H2_unitCube`.
@@ -65,7 +65,7 @@ private theorem memLp_sqrt_sum_sq {U : Set (Vec d)} {G : Fin d → Vec d → Vec
 end LemmaB19
 
 open LemmaB19 in
-/-- **Lemma B.19** (AKM 28591-28646), with `C(d) = 2^{d/2}`. -/
+/-- **Lemma B.19** (pp. 471–472), with `C(d) = 2^{d/2}`. -/
 theorem lemma_B_19 (d : ℕ) : LemmaB19Statement d := by
   refine ⟨Real.sqrt (2 ^ d), Real.sqrt_nonneg _, ?_⟩
   intro z R hR f hf hmean w Dw hw hweak

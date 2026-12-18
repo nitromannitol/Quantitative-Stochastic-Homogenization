@@ -12,7 +12,7 @@ in `AppB.DivergenceRepresentation` replaces an already represented source with f
 Sobolev norm by a divergence of an `L^p` field; it does not construct a representation for an
 arbitrary dual element.
 
-The proof follows the book (lines 29044-29047 of the text): (C.17) by testing the equation with
+The proof follows the book (p. 480): (C.17) by testing the equation with
 `u` (`lemma_C_8_energy`); (C.18) as in the proof of Lemma C.2 (`boundaryCaccioppoli`, with the
 Poincaré inequality in `H¹₀(B_r(z) ∩ U)`), with the volume factor
 `|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U| ≤ κ_U²` controlled by `κ_U < ∞` of (C.13), finite since `U` is

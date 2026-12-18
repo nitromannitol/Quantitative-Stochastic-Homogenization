@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331HalfSpaceExtensio
 /-!
 # Lemma 3.31 at the half space: the boundary Meyers estimate, uniform in `e`
 
-Filled gap (AKM 7679-7687: the two displays of the printed proof of Lemma 3.31, at `U = H_e`).
+Filled gap (p. 112: the two displays of the printed proof of Lemma 3.31, at `U = H_e`).
 `halfSpaceMeyers`: there are `δ(d, Λ) > 0` and `C(d, Λ)` such that for every unit vector `e` there
 is `T > 0` with: for `t ≤ T`, every solution `u ∈ H¹(B_t ∩ H_e)` of `-∇·(a(·/ε)∇u) = 0` with `u = g`
 on `B_t ∩ ∂H_e` is in `W^{1,2+δ}(B_{7t/8} ∩ H_e)` and
@@ -12,7 +12,7 @@ on `B_t ∩ ∂H_e` is in `W^{1,2+δ}(B_{7t/8} ∩ H_e)` and
 
 This is the library's proof of the boundary Meyers estimate (`boundaryMeyers_holds`,
 Lemma331BoundaryMeyers.lean) at `U = H_e`, step by step, with one change: the chart extension
-`g ∘ π` of the boundary data (`exists_chartExtension`, for bounded `U`, with a constant depending
+`g ∘ π` of the boundary data (`exists_chartExtension`, at small scales, with a constant depending
 on `U`) is `g ∘ π_e`, `π_e` the orthogonal projection onto `∂H_e` (`Lemma331HalfSpaceExtension`),
 with the constant `1` at every scale. So the constant `C` does not depend on `e`; only `T` (from
 Theorem C.7 on `B_t ∩ U`, the boundary density and the star-shapedness of `B_t ∩ U`, all
@@ -312,7 +312,7 @@ theorem meyersW1p {U : Set (Vec d)} (hUo : IsOpen U) {π : Vec d → Vec d} {t K
         rw [Real.norm_eq_abs (euclideanNorm _), abs_of_nonneg (euclideanNorm_nonneg _)]
         exact GraphCylinderGeometry.norm_le_euclideanNorm'' _)
 
-/-- Filled gap (AKM 7679-7687 at `U = H_e`): **the boundary Meyers estimate in the half space**,
+/-- Filled gap (p. 112 at `U = H_e`): **the boundary Meyers estimate in the half space**,
 with `δ(d, Λ)` and `C(d, Λ)` chosen before the unit vector `e`; `T(e)` after it. The library's
 `boundaryMeyers_holds` at `U = H_e` with the extension `g ∘ π_e` (constant `1`) in place of the
 chart extension. -/

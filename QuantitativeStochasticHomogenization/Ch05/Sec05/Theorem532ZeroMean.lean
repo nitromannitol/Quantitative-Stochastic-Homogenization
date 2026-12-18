@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.Proposition43
 # Theorem 5.32, step 5: (5.142) and (5.143) for the Helmholtz potential
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 5.5, proof of Theorem 5.32, AKM 15079-15110.
+Section 5.5, proof of Theorem 5.32, pp. 239–240.
 
 For `F` of zero mean with the Helmholtz–Hodge decomposition `F = ā∇h + g` (5.139), the book
 writes, with `w = φ_e ∗ Φ_{r^η}`,
@@ -18,7 +18,7 @@ writes, with `w = φ_e ∗ Φ_{r^η}`,
 * an integration by parts: `∫ ∇h·āe = 0`;
 * (5.142), by Lemma 5.24 and Theorem 4.1: `|∫ ∇h·b_{r^η}∇w| ≤ O_{s/2}(C r^{-ηd})`;
 * hence (5.143): `|∫ ā∇h·∇w + ∫ ∇h·b_{r^η}e| ≤ O_s(C r^{-η(d/2+κ)}) + O_{s/2}(C r^{-ηd})`
-  (the sign `+` of ruling R3, item 3).
+  (the sign `+`).
 
 As in `lemma_5_36_rescaled` (the corrected scaling), the integrals are taken at `ψ = h(·/r)` and
 multiplied by `r^{1-d/2}`: `r^{d/2} ∫ ā∇h(x)·∇w(rx) dx = r^{1-d/2} ∫ ā∇ψ·∇w`
@@ -559,7 +559,7 @@ theorem coarsenedCorrectorPairing_rescaled (hd : 2 ≤ d) (hΛ : 1 < Λ) {s : �
   congr 2
   ring
 
-/-- **(5.143)** (with the sign `+` of ruling R3, item 3), at `ψ = h(·/r)` and `ρ = r^η`, for `h`
+/-- **(5.143)** (with the sign `+`), at `ψ = h(·/r)` and `ρ = r^η`, for `h`
 with the hypotheses of Lemma 5.36, `∇h ∈ L¹` and `∫ ∇h = 0` (the integration by parts
 `∫ ∇h·āe = 0`): almost surely
 `r^{1-d/2} |∫ ā∇ψ·∇(φ_e ∗ Φ_ρ) + ∫ ∇ψ·b_ρ e| ≤ X₁ + X₂` with
@@ -644,7 +644,7 @@ theorem scaled_homogenizedCorrectorPairing_eq {P : Measure (CoefficientField d �
   ring
 
 /-- **(5.143) for the Helmholtz potential** `h = u^ā_F` of a mean-zero `F` with Gaussian tails
-(5.139)–(5.140) (for `F_m`, AKM 15134-15137):
+(5.139)–(5.140) (for `F_m`, p. 240):
 the hypotheses of `theorem_5_32_eq_5_143` hold by (5.140)
 (`decaysAtInfinity_helmholtzPotential`, `integrable_euclideanNorm_gradient_helmholtzPotential`) and
 the integration by parts `∫ ∇h·v = 0` (`integral_dot_gradient_helmholtzPotential_eq_zero`). -/

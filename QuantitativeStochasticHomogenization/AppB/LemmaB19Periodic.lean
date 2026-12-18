@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.Ch10.Sec02.PeriodicDualNorm
 /-!
 # Lemma B.19, steps P3-P4: the periodic solution and its `H²` estimate
 
-Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (AKM 28610-28630). On the periodic cell
+Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (p. 472). On the periodic cell
 `□̃ = (-1, 1)^d` let `w̃` be the `□̃`-periodic mean-zero solution of `-Δw̃ = f̃`; then
 `w̃ ∈ H²_per(□̃)` and `∫_□̃ |∇²w̃|² ⩽ ∫_□̃ f̃²`.
 
-Filled gap (AKM 28620-28630, the printed testing of `-Δ∂_j w̃ = ∂_j f̃` with `∂_j w̃` presupposes
+Filled gap (p. 472, the printed testing of `-Δ∂_j w̃ = ∂_j f̃` with `∂_j w̃` presupposes
 `∂_j w̃ ∈ H¹`): the testing identity is written in Fourier coefficients on the cell, which also
 gives the existence of `w̃` (P3). With `ξ_k = π k` (the frequencies of the cell of side `2`,
 `cellFreq 2`) and `F(k)` the coefficients of `f̃` (`F(0) = 0` since `∫ f̃ = 0`), the

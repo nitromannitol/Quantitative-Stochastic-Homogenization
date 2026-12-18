@@ -21,7 +21,7 @@ the implication `lemma_10_16_statement d → expected_blockJ_decay_statement d �
 * The sequence `F_n = Σ_α ½ e_α·(A_n - Ā_n)e_α` over the basis of `ℝ^{2d}`: it is controlled by
   Lemma 10.16 (`blockExcessSum_le_of_integral_bound`), satisfies (2.59) (`blockExcessSum_defect_le`)
   and dominates `½ X·(A_n - Ā_n)X` for `|X| ≤ 1` (`half_quad_sub_le_blockExcessSum`).
-* The passage to the limit matrix as printed (AKM 4759-4790, transposed): `τ_n ≤ c⁻¹ F_n`
+* The passage to the limit matrix as printed (p. 61, transposed): `τ_n ≤ c⁻¹ F_n`
   (`blockSubadditivityDefect_le_blockExcessSum`); (2.44) for `Ā_n` (`blockNormSq_averaged_sub_le`,
   from `blockVecDot_meanVec_sub_le`); the limit `Ã` of `Ā_n` (`exists_blockMat_limit`); (2.63) for `Ã`
   from (2.46) and (2.56) (`integral_blockJ_le_of_blockNormSq_sub_le`); Lemma 10.12 in expectation and

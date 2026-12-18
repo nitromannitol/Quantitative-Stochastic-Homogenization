@@ -7,18 +7,17 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD2Fractional
 /-!
 # Proposition 5.21, Step 1: the increment estimate (5.54)
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (AKM 13389-13399):
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (p. 212):
 "for every `x, y ∈ ℝ^d` satisfying `|y - x| ≤ 1` and `t ∈ (0, 1]`,
 `|W(χ₄ P_ā(χ [Φ(t, · - y) - Φ(t, · - x)]))| ≤ X ‖χ [Φ(t, · - y) - Φ(t, · - x)]‖_{W^{d,1}(ℝ^d)}
 ≤ C X t^{-(d+1)/2} |x - y|`, where the random variable `X` satisfies, by Proposition 5.14,
 `X ≤ O₂(C)`."
 
-FORM (checked lc-chk3 2026-12-09T23:34Z): difference of form (lc-chk3, qa-275c). (5.54) (AKM
-13389-13399) is taken with the `C^N` norm, `N = ⌊α⌋ + 2`, in place of `W^{d,1}`, because the bound
+Difference of form: (5.54) is taken with the `C^N` norm, `N = ⌊α⌋ + 2`, in place of `W^{d,1}`, because the bound
 `‖χ₄P_ā h‖_{W^{α,1}} ≤ C‖h‖_{W^{d,1}}` (`L^p` Calderón-Zygmund theory) is not in the library. The
 Lipschitz bound is then `C X t^{-(d+N+1)/2}|x - y|`, and the mesh is `t^M ℤ^d`,
-`M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{-d}ℤ^d` (13404) is read `t^d ℤ^d` (erratum E-5.21-mesh,
-approved lc-coord 04:55Z, spacing `≤ t^{(d+1)/2}`); in the `C^N` form the mesh is `t^M ℤ^d`.
+`M = ⌈(d+N+1)/2⌉`. The printed mesh `t^{-d}ℤ^d` is read `t^d ℤ^d` (erratum E-5.21-mesh,
+spacing `≤ t^{(d+1)/2}`); in the `C^N` form the mesh is `t^M ℤ^d`.
 
 Filled gap: `X` is the majorant of Proposition 5.14 / Exercise 5.20 on the closed Euclidean ball
 `B̄₈ ⊇ supp χ₄` (the print cites Proposition 5.14 for it). Here it is a hypothesis
@@ -531,7 +530,7 @@ theorem cutoffProjection_single {r : ℝ} (hr : 0 < r) (j : Fin d) (g : NoiseTes
   · intro h
     exact absurd (Finset.mem_univ j) h
 
-/-- **(5.54), in the `C^N` form** (FORM (checked lc-chk3 2026-12-09T23:34Z), see the module
+/-- **(5.54), in the `C^N` form** (difference of form, see the module
 docstring). Let `N = ⌊α⌋ + 2`. There is `C` such that, for every vector sample `W` and every `X`
 with `|W(f)| ≤ X ‖f‖_{W^{α,1}}` for the tests `f` supported in the closed Euclidean ball `B̄₈`
 (the majorant of Proposition 5.14 on `B̄₈ ⊇ supp χ₄`), every `t ∈ (0, 1]`, all `x, y` and every

@@ -6,9 +6,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41OscillationSteps
 Armstrong–Kuusi–Mourrat, proof of Theorem 4.1, Step 2, (4.131)-(4.135), for a fixed coefficient
 field and in every dimension `d`. This is the step (c) machinery of Proposition 6.2, (6.13), which
 the print obtains "by the same argument as Lemma 6.1" with the oscillation through Lemma 4.19, as
-for (6.14)/(6.15) (AKM 15612-15620).
+for (6.14)/(6.15) (p. 250).
 
-Filled gap: (approved lc-coord2 9 Dec 19:56Z). The deterministic bound
+Filled gap. The deterministic bound
 `⨍_{B_R} |φ - (φ ∗ Φ_R)(0)|² ≤ K (Y₁ + Y₂ + 1 + Y₃)` is `exists_ballOscillation_le`
 (`Theorem41OscillationSteps.lean`), which is stated for `d = 2`; its terms `Y₁, Y₂, Y₃` and the
 three estimates behind them are already stated there for every `d`. Only the last step changes:

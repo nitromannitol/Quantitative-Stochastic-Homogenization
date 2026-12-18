@@ -3,12 +3,12 @@ import EllipticRegularity.Parabolic.Cauchy.Duality.CauchyDuality
 /-!
 # The duality of two Cauchy solutions for two coefficient fields
 
-Library FILL behind the Duhamel identity (9.16) (AKM.txt 21739-21748, batch b17): the book says
+Library filled gap behind the Duhamel identity (9.16) (p. 351): the book says
 "This can be seen by computing the equation satisfied by `P(t, x, ·) − P_{x',r}(t, x, ·)` and
 applying the Duhamel formula". The duality of the elliptic regularity library
 (`PDE.Parabolic.Duality.cauchyDuality_core`) pairs a Cauchy solution `u` of `a` with a Cauchy
 solution `w` of the time-reflected transpose of the same field `a`. Here `w` solves the reflected
-transpose of a second field `b`, and the bulk terms of the product rule no longer cancel: they leave
+transpose of a second field `b`, and the bulk terms of the product rule do not cancel: they leave
 the remainder (`TwoFieldDuality.remainder`)
 `∑ᵢ ((a∇u)ᵢ (∇w)ᵢ(R z) − ((bᵀ ∘ R)∇w(R z))ᵢ (∇u)ᵢ)`, `R(x, τ) = (x, s + t − τ)`,
 which is `∇w(R z) · (a − b)∇u` for time-independent fields.
@@ -17,7 +17,7 @@ which is `∇w(R z) · (a − b)∇u` for time-independent fields.
 `∫ g u(t) − ∫ f w(t) = −∫_{ℝ^d × (s, t]} remainder`.
 
 The proof is that of `cauchyDuality_core`: the polarized energy identity
-(`energyData_cross_identity`) with a time-independent cutoff on a compact collar, now keeping the
+(`energyData_cross_identity`) with a time-independent cutoff on a compact collar, keeping the
 bulk term, then the exhaustion cutoffs `χₙ → 1`; the cutoff terms and the bulk term converge
 together by dominated convergence, with the majorant built from the mixed products of fluxes and
 solutions and from the remainder, both integrable on the slab since all of them are products of

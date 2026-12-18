@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Lemma536Joint
 /-!
 # Lemma 5.36: the bound at one centre
 
-Armstrong–Kuusi–Mourrat, Section 5.5, proof of Lemma 5.36, (5.131)–(5.132), with the fill of the
-ruling on Chapter 5 (item 1, last section (b)).
+Armstrong–Kuusi–Mourrat, Section 5.5, proof of Lemma 5.36, (5.131)–(5.132), as a filled gap.
 
 For a centre `x` and `r ≥ 1`, with `N(x) = ‖e + ∇φ_e‖_{L²(Φ_{x,r})}` (`lemma536Norm`) and the flux
 defect `H_r(x)` of (5.64):

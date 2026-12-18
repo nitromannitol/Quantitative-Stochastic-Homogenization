@@ -5,17 +5,16 @@ import QuantitativeStochasticHomogenization.Front.Assumptions.MeasurableVersionL
 /-!
 # Lemma 9.10, Step 2 on the `z`-side: locality of the cube integrals of `h_r`
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22704-22790.
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 366–367.
 
-ROUTE DEVIATION (erratum L910-S2). Step 2 runs on the `z`-side (check coord-check-L910-S1S2,
-ruling lc-coord2 10 Dec 02:24Z) with `h_r(z) = u′(r, τ, z) W_r(z)`,
+Departure from the printed proof (erratum L910-S2). Step 2 runs on the `z`-side with `h_r(z) = u′(r, τ, z) W_r(z)`,
 `W_r(z) = ∫ (ā − a(y)) ∇_yP_r(τ, z, y)·∇P̄(s, x − y) dy`. The printed step uses that the localized
 summands are local: here the integral of `h_r` over a set `Q ⊆ B_ρ(z′)` is almost surely equal to an
 `F(B_{ρ+r+1}(z′))`-measurable random variable
 (`exists_localSigma_ae_eq_setIntegral_localizedFlux`). Printed facts used: `g(y)` is
 `F(B₁(y))`-measurable, `∇_yP_r(τ, z, ·)` is `F(B_r(z))`-measurable (9.10) and vanishes off
 `B̄_{r−1}(z)` (9.11); library input: the measurable version of `a` is local
-(`measurable_coefficientVersion_local`). Difference of form (lc-chk2 FORCED, L910-RQ1), as in Lemma 9.4
+(`measurable_coefficientVersion_local`). Difference of form (forced), as in Lemma 9.4
 (`lemma_9_4_of`): `g` is not given jointly
 measurable for `F(U) ⊗ Borel`, so the integral is `F(U)`-measurable up to a null set, by conditional
 expectation (`integral_mul_integral_eq_condExp_mul`, `ae_eq_condExp_of_forall_integral_mul_eq`).
@@ -106,7 +105,7 @@ theorem integral_mul_integral_eq_condExp_mul_l910 {U : Set (Vec d)}
 end Helpers
 
 set_option maxHeartbeats 800000 in
-/-- ROUTE DEVIATION (erratum L910-S2): the localized summand is `h_r` on the `z`-side. Each integrand
+/-- Departure from the printed proof (erratum L910-S2): the localized summand is `h_r` on the `z`-side. Each integrand
 `g(y)·∇_yP_r(τ, z, y) W_r(z)` with `|y − z| ⩽ r − 1` is `F(B_{ρ+r+1}(z′))`-measurable
 (`localDependence`, (9.10), and `W_r(z)` through `measurable_coefficientVersion_local`); the
 integrands vanish almost everywhere off `B̄_{r−1}(z)` ((9.11)).
@@ -115,10 +114,10 @@ integrands vanish almost everywhere off `B̄_{r−1}(z)` ((9.11)).
 measurable `Q ⊆ B_ρ(z′)`, `∫_Q u′(r, τ, z) W_r(z) dz` is almost surely equal to an
 `F(B_{ρ+r+1}(z′))`-measurable random variable.
 
-Difference of form (lc-chk2 L910-RQ1, FORCED): AKM 22785-22786 "For each y ∈ ℝ^d, the random
+Difference of form (forced): p. 367 "For each y ∈ ℝ^d, the random
 variables f(r, y) and g_k(r, y) are F(B_r(y))-measurable and F(B_{2^k r}(y))-measurable, respectively.
 We may therefore apply Lemmas A.12 and A.4" passes from per-point measurability to the cube
-integrals; the printed per-point locality of `g` (21646, `localDependence`) gives no jointly
+integrals; the printed per-point locality of `g` (`localDependence`) gives no jointly
 `F(U) ⊗ Borel`-measurable version, so the cube integrals are almost surely equal to local variables
 (conditional expectation, as in Lemma 9.4), not local themselves, and Lemma A.12 is applied to the
 local versions, equal almost surely. -/

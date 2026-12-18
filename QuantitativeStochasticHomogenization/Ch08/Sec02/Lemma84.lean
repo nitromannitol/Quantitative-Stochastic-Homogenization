@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.AppB.DivergenceRepresentation
 /-!
 # Section 8.2: Lemma 8.4
 
-Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.4 (AKM 19164-19318), from the identity of the proof
+Armstrong–Kuusi–Mourrat, Section 8.2, Lemma 8.4 (pp. 309–311), from the identity of the proof
 (`Lemma84Identity.lean`), the multipliers `η ∂_{x_k} u` ((8.15), (8.16): `Lemma84Multipliers.lean`)
 and the global Meyers estimate (8.17) as a hypothesis.
 
@@ -645,7 +645,7 @@ theorem eLpMeanNormOn_lemma84Corrector_mul_le (hd : 0 < d) {Λ : ℝ} {a : Coeff
         rw [eLpMeanNormOn_two_eq_ofReal_scalarRms (by rw [hQvol]; exact one_ne_zero) hQ,
           ENNReal.ofReal_mul hB0, mul_assoc]
 
-/-- **Term 1 at a time** (AKM 19270-19283). For `U ⊆ □₀` and `|m| ≤ B` on `U`,
+/-- **Term 1 at a time** (p. 311). For `U ⊆ □₀` and `|m| ≤ B` on `U`,
 `‖Φ_k m‖_{H̲⁻¹(U)} ≤ B |U|⁻¹ ‖Φ_k‖_{L̲²(□₀)}`; with `m = ∂ₜψ_k(·, t)` this is the bound of
 `‖εφ^ε_{e_k} ∂ₜ(η∂_{x_k}u)‖` by `‖∂ₜ(η∂_{x_k}u)‖_{L^∞}` and (8.19). -/
 theorem negativeSobolevOneNorm_lemma84Term1_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
@@ -675,7 +675,7 @@ theorem negativeSobolevOneNorm_lemma84Term1_le (hd : 0 < d) {Λ : ℝ} {a : Coef
         ENNReal.ofReal_le_ofReal (mul_le_of_le_one_left ENNReal.toReal_nonneg h1)
     _ ≤ _ := ENNReal.ofReal_toReal_le
 
-/-- **Term 2 at a time** (AKM 19290-19296). For `U ⊆ □₀` and a `C¹` function `g` with `|g| ≤ M₀`
+/-- **Term 2 at a time** (p. 311). For `U ⊆ □₀` and a `C¹` function `g` with `|g| ≤ M₀`
 and `|∂_j g| ≤ M₁` on `U`,
 `‖g (a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k)_i‖_{H̲⁻¹(U)} ≤ |U|^{-1/2} (2M₀ + dM₁)
 ‖(a^ε(e_k + ∇φ_{e_k}(·/ε)) - aBar e_k)_i‖_{H̲⁻¹(□₀)}`: the print's bound by
@@ -711,7 +711,7 @@ private theorem aestronglyMeasurable_euclideanNorm_l84c {α : Type*} [Measurable
     (Finset.aestronglyMeasurable_fun_sum (f := fun i z => G z i * G z i) Finset.univ
       fun i _ => (hG i).mul (hG i))
 
-/-- **Term 3 at a time** (AKM 19298-19303). For `U ⊆ □₀` and a field `w` with `|w_i| ≤ B` on `U`,
+/-- **Term 3 at a time** (p. 311). For `U ⊆ □₀` and a field `w` with `|w_i| ≤ B` on `U`,
 `‖∇·(Φ_k w)‖_{H̲⁻¹(U)} ≤ d B |U|⁻¹ ‖Φ_k‖_{L̲²(□₀)}`; with `w = a^ε∇ψ_k(·, t)` this is the bound of
 `‖εφ^ε_{e_k} ∇(η∂_{x_k}u)‖` by `‖∇(η∂_{x_k}u)‖_{L^∞}` and (8.19). -/
 theorem negativeSobolevOneNorm_lemma84Term3_le (hd : 0 < d) {Λ : ℝ} {a : CoefficientField d Λ}
@@ -893,7 +893,7 @@ theorem spaceTimeMeanLpNorm_two_indicator_le {V S : Set (Vec d × ℝ)} (hSm : M
   rw [mul_comm]
   exact mul_le_mul_of_nonneg_left (eLpNorm_mono_measure g Measure.restrict_le_self) (by positivity)
 
-/-- **Term 4** (AKM 19305-19312), in time. For `U` bounded of positive measure, `V = U × I`, a
+/-- **Term 4** (p. 311), in time. For `U` bounded of positive measure, `V = U × I`, a
 continuous cutoff with `|1 - η| ≤ 1` and `|{η ≠ 1} ∩ V| ≤ C_S r`, coefficients with entries at most
 `Λ` and `Du ∈ L²(V)`, the time slices of `(1 - η)(a^ε - aBar)Du` have a measurable `L̲²(U)` norm
 and `(⨍_I ‖(1 - η)(a^ε - aBar)Du(·, t)‖²_{L̲²(U)} dt)^{1/2} ≤
@@ -1109,7 +1109,7 @@ private theorem final_algebra_l84c {Ca Cb CE CH ρ ρe N : ℝ} (hCa : 0 ≤ Ca)
 proof of Lemma 8.4: there is `δ₀(d, Λ, U) > 0` such that for `δ ∈ (0, δ₀]`,
 `‖∇u‖_{L̲^{2+δ}(I × U)} ≤ C ‖f‖_{W̲^{1,2+δ}_par(I × U)}` for the solution `u ∈ f + H¹_par,⊔(I × U)`
 of `∂ₜu - ∇·aBar∇u = 0` in `I × U`. The print states (8.17) for the full norm `‖u‖_{W^{1,2+δ}_par}`
-and does not prove it ("[7, Proposition B.2]", AKM 19155-19163); the proof of Lemma 8.4 uses only
+and does not prove it ("[7, Proposition B.2]", p. 309); the proof of Lemma 8.4 uses only
 its gradient part. -/
 def meyers_8_17_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d →
@@ -1130,12 +1130,12 @@ def meyers_8_17_statement : Prop :=
         ENNReal.ofReal C *
           parabolicSobolevNorm (U ×ˢ Ioo t₀ t₁) (ENNReal.ofReal (2 + δ)) f.toFun f.grad G
 
-/-- **Lemma 8.4** (AKM 19164-19318), from the global Meyers estimate (8.17): `δ₀` is the exponent
+/-- **Lemma 8.4** (pp. 309–311), from the global Meyers estimate (8.17): `δ₀` is the exponent
 of (8.17), and the four terms of the printed proof are bounded at each time by (8.15), (8.16)
 (`exists_lemma84_multipliers`), the definition of `E(ε)` and, for the fourth, Hölder's inequality
 with `|{η ≠ 1}| ≤ C r` (`exists_volume_cauchyDirichletCutoff_ne_one_le`) and (8.17). In the first
 three the factor `‖∇u‖_{L̲²(I × U)}` of the `L^∞` bounds (8.16) of the multipliers is bounded as in
-the print (AKM 19146-19148 with E3, 19272-19274, 19292, 19301) by the energy estimate
+the print (pp. 309 and 311 with E3) by the energy estimate
 `‖∇u‖_{L̲²} ≤ C(Λ) (‖∇f‖_{L̲²} + ‖G‖_{L̲²})` (`vectorRms_grad_le_of_parabolicDirichlet`) and then
 by `C ‖f‖_{W̲^{1,2+δ}_par}` (`ofReal_vectorRms_add_le_parabolicSobolevNorm`, (8.18)); (8.17) is used
 for the fourth term only. -/

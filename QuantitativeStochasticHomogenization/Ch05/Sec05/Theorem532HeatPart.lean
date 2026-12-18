@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532Law
 # Theorem 5.32, (5.137) ⇐ (5.138) for the heat-kernel part of `F_m`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32 (AKM 15041-15055 and 15127-15137).
+proof of Theorem 5.32 (pp. 239–240).
 
-Filled gap (AKM 15134-15137, 'elementary to verify'): the arguments for `F_m = F − Φ_m∫F`, verified
+Filled gap (p. 240, 'elementary to verify'): the arguments for `F_m = F − Φ_m∫F`, verified
 by linearity: the compactly supported part by the `C_c^∞` chain, the heat-kernel part by
 Theorem 4.1-type bounds.
 
@@ -502,7 +502,7 @@ theorem integral_meanPart_apply_eq_zero {F : Vec d → Vec d} (hFi : Integrable 
   simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   rw [integral_sub h1 h2, integral_mul_const, integral_heatKernel 0 hm, one_mul, h3, sub_self]
 
-/-- **(5.137) ⇐ (5.138) for `F_m`** (AKM 15134-15137): for `F ∈ C_c^∞`, `m ≥ 1`, `|e| < 1` and
+/-- **(5.137) ⇐ (5.138) for `F_m`** (p. 240): for `F ∈ C_c^∞`, `m ≥ 1`, `|e| < 1` and
 `0 ≤ η < 1`, `r^{d/2}∫ F_m·∇φ_e(r·) - r^{d/2}∫ F_m·∇(φ_e ∗ Φ_{r^η})(r·) → 0` in probability.
 The statement is linear in the test field: the part `F` is the `C_c^∞` chain
 (`tendstoInMeasure_correctorFluctuation_sub_smoothed`), the part `Φ_m ∫ F` is

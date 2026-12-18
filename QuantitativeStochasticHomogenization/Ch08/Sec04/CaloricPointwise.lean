@@ -7,11 +7,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 /-!
 # The parabolic (3.7) for caloric polynomials
 
-Armstrong–Kuusi–Mourrat, Section 3.3, (3.7) (AKM 5262-5272), with balls replaced by parabolic
-cylinders for Theorem 8.12 (AKM 19812-19814). The parabolic analogue of (3.7) is (8.30)
-(AKM 19612-19620): for an `A`-caloric `u` on `Q_R`, `‖∇ᵏ∂ₜˡ u‖_{L^∞(Q_{R/2})} ≤ C R^{-(k+2l)} ‖u‖`.
+Armstrong–Kuusi–Mourrat, Section 3.3, (3.7) (p. 71), with balls replaced by parabolic
+cylinders for Theorem 8.12 (p. 320). The parabolic analogue of (3.7) is (8.30)
+(pp. 316–317): for an `A`-caloric `u` on `Q_R`, `‖∇ᵏ∂ₜˡ u‖_{L^∞(Q_{R/2})} ≤ C R^{-(k+2l)} ‖u‖`.
 
-The proofs of (3.47) and (3.48) use (3.7) through (3.25) and (3.27) (AKM 5585-5616), which apply
+The proofs of (3.47) and (3.48) use (3.7) through (3.25) and (3.27) (p. 77), which apply
 it to the elements of `Ā_k`. `caloricPoly_pointwise_bound` is (3.7) in this form: for an `A`-caloric
 polynomial `p`, `A` constant symmetric with `1 ≤ A ≤ Λ`, every derivative of `p` of order `m` in the
 directions `eᵢ = (eᵢ, 0)`, `e_t = (0, 1)` (`spaceTimeBasis`) is bounded on `Q_{R/2}` by
@@ -79,8 +79,8 @@ theorem setIntegral_abs_le_volume_mul_scalarRms_cyl {f : Vec d × ℝ → ℝ} (
         field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left hav hpos.le
 
-/-- **The parabolic (3.7) for caloric polynomials** (AKM 5262-5272 with cylinders; (8.30),
-AKM 19612-19620). For `A` constant symmetric with `1 ≤ A ≤ Λ` and an `A`-caloric polynomial `p`,
+/-- **The parabolic (3.7) for caloric polynomials** (p. 71 with cylinders; (8.30),
+pp. 316–317). For `A` constant symmetric with `1 ≤ A ≤ Λ` and an `A`-caloric polynomial `p`,
 every derivative of order `m` in the directions `ι` is bounded on `Q_{R/2}` by
 `C_m R^{-w(ι)} ‖p‖_{L̲²(Q_R)}`, `w(ι)` the parabolic weight. -/
 theorem caloricPoly_pointwise_bound (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) :

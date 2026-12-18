@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Statements
 # Heat polynomials (8.32)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, (8.31)–(8.32), AKM.txt 19642–19720.
+Section 8.3, (8.31)–(8.32), pp. 317–318.
 
 The space `Ā_k(Q_∞)` of the book is `caloricPolys A k` (`Ch08/Sec03/CaloricPolynomials.lean`).
 For the heat equation (`A = I_d`), (8.32) describes it as the span of the products
@@ -421,7 +421,7 @@ theorem heatPolynomialProduct_mem_caloricPolys {k : ℕ} (β : Fin d → ℕ) (h
   exact evalSpaceTime_mem_caloricPolys_cg ((parabolicDegree_heatProductPoly_le_cg β).trans hβ)
     (caloricOpPoly_heatProductPoly_cg β)
 
-/-- **(8.32), first inclusion** (AKM.txt 19700–19701: "It is not difficult to verify that the set
+/-- **(8.32), first inclusion** (p. 318: "It is not difficult to verify that the set
 on the right-hand side of (8.32) is a subset of the set on the left-hand side."). -/
 theorem heatSpan_subset_caloricPolys (d k : ℕ) :
     ((Submodule.span ℝ {f : Vec d × ℝ → ℝ | ∃ β : Fin d → ℕ, ∑ j, β j ≤ k ∧
@@ -614,7 +614,7 @@ private theorem integrable_pow_mul_exp_cg (n : ℕ) :
   simp only [Real.rpow_natCast]
   rw [show -(1 / 4 : ℝ) * y ^ 2 = -(y ^ 2) / 4 by ring]
 
-/-- **Gaussian moments** (AKM.txt 19714–19716): `∫ y^{2k} exp(-y²/4) dy = √(4π) (2k)!/k!`. -/
+/-- **Gaussian moments** (p. 318): `∫ y^{2k} exp(-y²/4) dy = √(4π) (2k)!/k!`. -/
 theorem integral_pow_mul_exp_neg_sq_div_four (k : ℕ) :
     ∫ y : ℝ, y ^ (2 * k) * Real.exp (-(y ^ 2) / 4) =
       √(4 * Real.pi) * (2 * k).factorial / k.factorial := by
@@ -648,14 +648,14 @@ theorem integral_pow_mul_exp_neg_sq_div_four (k : ℕ) :
   rw [h4, h5]
   field_simp
 
-/-- The odd Gaussian moments vanish (the "symmetry" of AKM.txt 19702). -/
+/-- The odd Gaussian moments vanish (the "symmetry" of p. 318). -/
 theorem integral_pow_odd_mul_exp_neg_sq_div_four (k : ℕ) :
     ∫ y : ℝ, y ^ (2 * k + 1) * Real.exp (-(y ^ 2) / 4) = 0 := by
   have h := integral_neg_eq_self (fun y : ℝ => y ^ (2 * k + 1) * Real.exp (-(y ^ 2) / 4)) volume
   simp only [neg_sq, (show Odd (2 * k + 1) from ⟨k, rfl⟩).neg_pow, neg_mul, integral_neg] at h
   linarith
 
-/-- **The heat-kernel formula in one variable** (AKM.txt 19703–19713):
+/-- **The heat-kernel formula in one variable** (p. 318):
 `∫ (s + √t y)ⁿ exp(-y²/4) dy = √(4π) n! v_n(t, s)` for `t ≥ 0`, by the binomial formula and the
 Gaussian moments. -/
 theorem integral_add_sqrt_mul_pow_mul_exp (n : ℕ) (s : ℝ) {t : ℝ} (ht : 0 ≤ t) :
@@ -700,7 +700,7 @@ theorem integral_add_sqrt_mul_pow_mul_exp (n : ℕ) (s : ℝ) {t : ℝ} (ht : 0 
       omega
     rw [hodd, integral_pow_odd_mul_exp_neg_sq_div_four, mul_zero]
 
-/-- **The heat-kernel formula** (AKM.txt 19703–19713): for `t ≥ 0`,
+/-- **The heat-kernel formula** (p. 318): for `t ≥ 0`,
 `∫ ∏ⱼ (xⱼ + √t yⱼ)^{βⱼ} exp(-|y|²/4) dy = (4π)^{d/2} β! ∏ⱼ v_{βⱼ}(t, xⱼ)`. -/
 theorem integral_heatKernel_monomial (β : Fin d → ℕ) (x : Vec d) {t : ℝ} (ht : 0 ≤ t) :
     ∫ y : Vec d, (∏ j, (x j + √t * y j) ^ β j) * Real.exp (-(∑ j, y j ^ 2) / 4) =
@@ -721,7 +721,7 @@ theorem integral_heatKernel_monomial (β : Fin d → ℕ) (x : Vec d) {t : ℝ} 
     Fintype.card_fin]
   rfl
 
-/-- **The heat kernel applied to a monomial** (AKM.txt 19703–19706): for `t > 0`, the change of
+/-- **The heat kernel applied to a monomial** (p. 318): for `t > 0`, the change of
 variables `y ↦ x + √t y` gives
 `t^{-d/2} ∫ y^β exp(-|x - y|²/(4t)) dy = ∫ (x + √t y)^β exp(-|y|²/4) dy`. -/
 theorem heatKernel_monomial_eq (β : Fin d → ℕ) (x : Vec d) {t : ℝ} (ht : 0 < t) :
@@ -997,7 +997,7 @@ private theorem evalSpaceTime_neg_one_cg (P : MvPolynomial (Option (Fin d)) ℝ)
   ring
 
 /-- **The solution of the heat equation with a polynomial datum, in Gaussian form**
-(AKM.txt 19675–19715). Write the datum of `p = evalSpaceTime P` at time `-1` as
+(p. 318). Write the datum of `p = evalSpaceTime P` at time `-1` as
 `p(·, -1) = ∑_m a_m x^{β_m}`. For `s ≥ 0`, by the binomial formula and the Gaussian moments
 (`integral_heatKernel_monomial`),
 `∫ p(x + √s y, -1) exp(-|y|²/4) dy = (4π)^{d/2} ∑_m a_m β_m! ∏ⱼ v_{β_m,j}(s, xⱼ)`.
@@ -1025,7 +1025,7 @@ theorem integral_evalSpaceTime_neg_one_mul_exp (P : MvPolynomial (Option (Fin d)
   rw [integral_const_mul, integral_heatKernel_monomial _ x hs]
   ring
 
-/-- **The heat-kernel solution of a polynomial datum** (AKM.txt 19675–19715). For `s > 0`, the
+/-- **The heat-kernel solution of a polynomial datum** (p. 318). For `s > 0`, the
 heat kernel applied to the datum `p(·, -1) = ∑_m a_m x^{β_m}` of `p = evalSpaceTime P` is
 `(4π)^{d/2} ∑_m a_m β_m! ∏ⱼ v_{β_m,j}(s, xⱼ)` (the print omits the constant): the change of
 variables `y ↦ x + √s y` of `heatKernel_monomial_eq`, then
@@ -1063,7 +1063,7 @@ theorem heatKernel_evalSpaceTime_neg_one_eq (P : MvPolynomial (Option (Fin d)) �
   simp_rw [h3] at h2
   rw [h1, ← h2]
 
-/-- **(8.32), converse inclusion** (AKM.txt 19675–19719), as printed. Let `w` be a heat
+/-- **(8.32), converse inclusion** (p. 318), as printed. Let `w` be a heat
 polynomial of parabolic degree at most `k` and write its datum at time `-T`, `T = 1`, as
 `∑_β c_β x^β`, `|β| ≤ k`.
 1. The solution of the heat equation with this datum is, by the heat-kernel formula,
@@ -1216,7 +1216,7 @@ theorem tendsto_caloricPolys_growth {A : Mat d} {k : ℕ} {p : Vec d × ℝ → 
   · filter_upwards [eventually_ge_atTop 1] with r hr
     exact hle r hr
 
-/-- **`Ā_k ⊆ A_k(Q_∞)`** for the constant coefficient field `A` (AKM.txt 19775–19780, (8.31)): a
+/-- **`Ā_k ⊆ A_k(Q_∞)`** for the constant coefficient field `A` (p. 319, (8.31)): a
 caloric polynomial of parabolic degree at most `k` is a weak solution on every cylinder `Q_R`
 (the input `caloricPolys_weakSolution_statement`, row T3) and grows like `r^k`. -/
 theorem caloricPolys_subset_caloricGrowthSpace (hT3 : caloricPolys_weakSolution_statement d)

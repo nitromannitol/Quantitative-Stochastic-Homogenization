@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Mixed
 /-!
 # Proposition E.1 from Lemma E.8: `D2` is the mixed weak derivative
 
-A library alternative, NOT the printed route (AKM.txt 30800-30810; `propositionE1_of` uses
-`ae_hasWeakGradient_gradYX`, ruling c60fix-F1, route audit ra-c60 RQ1): the first clause of (E.9)
+A library alternative, NOT the printed route (p. 510; `propositionE1_of` uses
+`ae_hasWeakGradient_gradYX`): the first clause of (E.9)
 in `propositionE1_statement` for `D2` (AppE/PropositionE1Mixed.lean), for almost every `(x, t)`
 with `t > 0` and every `i`, `∇_y (∇ₓP(t, x, ·))_i = D2(t, x, ·)_i` weakly in `ℝ^d`, where
 `D2(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`.

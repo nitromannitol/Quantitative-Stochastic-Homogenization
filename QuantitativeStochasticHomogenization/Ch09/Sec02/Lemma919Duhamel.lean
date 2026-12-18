@@ -3,25 +3,25 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919KernelA
 /-!
 # Lemma 9.19, setup (sixth part): (9.84) for `K`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23676-23693: "by an integration by
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, p. 382: "by an integration by
 parts—passing the parabolic operator from K̃ to P and using that P is a solution—we find that
 ∫_t^{t+s} ∫_{Rd} (∂t − ∇z · a∇z) K̃(t′, z) P(t + s − t′, x, z) dz dt′ = K̃(t + s, x) − ∫_{Rd} K̃(t, z) P(s, x, z) dz
 = K(t + s, x, y) − ∫_{Rd} K(t, z, y)P(s, x, z) dz = ∫_t^{t+s} ∫_{Rd} (∂t − ∇z · a∇z) K(t′, z, y) P(t + s − t′, x, z) dz dt′. (9.84)"
 
-The identity is b20 (`duhamelTwoScale_statement`, an open input) applied to the two-scale class.
+The identity is `duhamelTwoScale_statement`, a named hypothesis applied to the two-scale class.
 Here:
 * `deriv_twoScaleFirstMoment`, `twoScaleFirstMomentGrad_eq`: at positive times, `∂ₜK` and `∇ₓK` of
   the statement of Lemma 9.19 are the time derivative and the gradient of the two-scale class of
   the coefficients `A`, `B_k` of `K` (`twoScaleClassTime`, `twoScaleClassGrad`);
 * `duhamel_kernel_of`: (9.84) for `K` (the outer equality) at one coefficient field, from the
-  conclusion of b20 for the coefficients of `K` clamped to `[t, t + s]` (in the class by
+  conclusion of `duhamelTwoScale_statement` for the coefficients of `K` clamped to `[t, t + s]` (in the class by
   `kernel_isTwoScaleCoefficients`): the integrand of `lemma_9_19_statement` is interval integrable
   on `[t, t + s]` and its integral is `K(t + s, x, y) − ∫ K(t, z, y) P(s, x, z) dz`; `duhamel_kernel`:
-  the same almost surely, from b20 and the heat calculus of the correctors;
+  the same almost surely, from `duhamelTwoScale_statement` and the heat calculus of the correctors;
 * `tildeA`, `tildeB` (and their time densities): the coefficients of `K̃` (9.83); `tilde_left`,
   `tilde_right`: (9.83), `K̃(t, ·) = K(t, ·, y)` and `K̃(t + s, x) = K(t + s, x, y)`;
 * `duhamel_9_84`: (9.84), the integral for `K̃` equals the integral for `K`, with the integrability
-  of the integrand for `K̃` (the conclusion of b20).
+  of the integrand for `K̃` (the conclusion of `duhamelTwoScale_statement`).
 -/
 
 open MeasureTheory Set Filter
@@ -124,7 +124,7 @@ section Kernel
 variable {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ)
   (DyG : ℝ → Vec d → Vec d → Vec d) (φ : Fin d → Vec d → ℝ) (Dφ : Fin d → Vec d → Vec d)
 
-/-- **(9.84) for `K`**, at one coefficient field: if the conclusion of b20 holds for the
+/-- **(9.84) for `K`**, at one coefficient field: if the conclusion of `duhamelTwoScale_statement` holds for the
 coefficients of `K` clamped to `[t, t + s]` (they are in the class, `kernel_isTwoScaleCoefficients`),
 then the integrand of `lemma_9_19_statement` is interval integrable on `[t, t + s]` and
 `∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K(t′, z, y) P(t + s − t′, x, z) dz dt′ = K(t + s, x, y) − ∫ K(t, z, y) P(s, x, z) dz`. -/
@@ -204,7 +204,7 @@ theorem duhamel_kernel_of (x y : Vec d)
 
 end Kernel
 
-/-- **(9.84) for `K` from b20**: almost surely, if the potentials are continuous, then for every
+/-- **(9.84) for `K` from `duhamelTwoScale_statement`**: almost surely, if the potentials are continuous, then for every
 `y` at which `t ↦ m(t, y)` is differentiable at positive times, every `0 < t`, `0 < s` such that
 `∂ₜm(·, y)` is bounded on `[t, t + s]` (by (9.63), Lemma 9.14), and every `x`, the integrand of
 `lemma_9_19_statement` is interval integrable on `[t, t + s]` and
@@ -310,14 +310,14 @@ theorem tilde_right :
 
 end Tilde
 
-/-- **(9.84)**, AKM.txt 23676-23693, almost surely: for continuous potentials, every `y` at which
+/-- **(9.84)**, p. 382, almost surely: for continuous potentials, every `y` at which
 `t ↦ m(t, y)` is differentiable at positive times, `0 < t`, `2 ≤ s` with `∂ₜm(·, y)` bounded on
-`[t, t + s]`, and every `x`: the integrand of b20 for `K̃` (9.83) is integrable in `z` at every
+`[t, t + s]`, and every `x`: the integrand of `duhamelTwoScale_statement` for `K̃` (9.83) is integrable in `z` at every
 `t′ ∈ [t, t + s)` and interval integrable in `t′`, and
 `∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K̃(t′, z)P(t + s − t′, x, z) dz dt′
   = ∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K(t′, z, y)P(t + s − t′, x, z) dz dt′`
 (both sides in the weak form of `lemma_9_19_statement`), both being
-`K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz` by b20 and (9.83). -/
+`K(t + s, x, y) − ∫ K(t, z, y)P(s, x, z) dz` by `duhamelTwoScale_statement` and (9.83). -/
 theorem duhamel_9_84 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ}
     (hΛ : 1 ≤ Λ) (P : Measure (CoefficientField d Λ))
     (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)

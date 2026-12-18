@@ -11,19 +11,19 @@ import EllipticRegularity.Parabolic.WeakSlice.DuBoisReymond
 /-!
 # Appendix E: Proposition E.3 in the case used (balls, data vanishing near the lateral boundary)
 
-Armstrong–Kuusi–Mourrat, Proposition E.3, AKM.txt 30267-30300. This is the named hypothesis of
-lc-coord's ruling (9 Dec): Proposition E.3 has no printed proof (the book cites Nash and Moser), so
-Lemma E.8, Proposition E.1 and Chapter 9 are proved from the one case of E.3 they use. Their rows
-are conditional on it.
+Armstrong–Kuusi–Mourrat, Proposition E.3, pp. 501–502. This is the named hypothesis
+through which Lemma E.8, Proposition E.1 and Chapter 9 are proved: Proposition E.3 has no printed
+proof (the book cites Nash and Moser), so they are proved from the one case of E.3 they use. Their
+rows are conditional on it.
 
-The uses (all in the proof of Lemma E.8, AKM.txt 30603-30720). Proposition E.1 (30754-30815) and
+The uses (all in the proof of Lemma E.8, pp. 507–509). Proposition E.1 and
 Chapter 9 use Lemma E.8 and (E.7), not E.3 directly.
-1. Step 1, 30667: "by Proposition E.3, u_δ is continuous on [0, ∞) × ℝ^d", with u_δ solving (E.34)
+1. Step 1: "by Proposition E.3, u_δ is continuous on [0, ∞) × ℝ^d", with u_δ solving (E.34)
    in `(0, ∞) × B_{1/δ}(y)`, `u_δ = 0` on the lateral boundary and `u_δ(0, ·) = γ_δ(· - y)`, where
    `γ_δ` is smooth and supported in `B_δ`. Used at every point, with `δ` fixed.
-2. Step 1, 30672: "by Lemma E.4 and Proposition E.3 the norm of u_δ in the spaces indicated in
+2. Step 1: "by Lemma E.4 and Proposition E.3 the norm of u_δ in the spaces indicated in
    (E.28) is uniformly bounded in δ". Away from `(0, y)`, uniformly as the radius `1/δ → ∞`.
-3. Step 2, 30694: "the L^∞–L² estimate provided by Proposition E.3 implies (E.30)". This is the
+3. Step 2: "the L^∞–L² estimate provided by Proposition E.3 implies (E.30)". This is the
    bound at interior points, on cylinders of radius `~ (εt)^{1/2}`, uniformly in `δ`.
 The data is `ψ(t, x) = η(t) γ_δ(x - y)`, with `η` a smooth cutoff equal to `1` at the initial time.
 It is smooth and vanishes near the lateral boundary. In uses 2-3, `ψ = 0` on the cylinders `Q_{2r}`,
@@ -32,7 +32,7 @@ so the `ψ` term vanishes there. Uses 2-3 need a constant that is the same for e
 ## The implication from Proposition E.3
 
 `propositionE3_balls_of_propositionE3` derives the ball statement from `propositionE3_statement`
-(with the range of erratum E3-r) by the parabolic scaling `Φ(x, s) = (y + R x, R² s)` of batch b6:
+(with the range of erratum E3-r) by the parabolic scaling `Φ(x, s) = (y + R x, R² s)`:
 E.3 is applied once, on `U = B₁` (a bounded Lipschitz domain, `isLipschitzDomain_ball`), to
 `u ∘ Φ`, `ψ ∘ Φ` and the coefficient field `x ↦ a(y + R x)`. The `L^∞` norm and the mean `L²` norm
 are invariant, the `C^{0,γ'}_par` seminorms scale by `R^{γ'}`, `Φ⁻¹(Q_ρ(t, x) ∩ B_R(y) × I) =
@@ -41,7 +41,7 @@ Proposition E.3 has no printed proof, so this is a library lemma; there is no pr
 Under erratum E3-gamma, E.3 gives `γ` after `U`; the ball statement keeps one `γ` for every ball,
 namely `γ := γ(B₁)`, since only `U = B₁` is used.
 
-Two notes of the statement audit (c31):
+Two notes:
 1. `d = 0`. Then `B₁` is a point and `diam B₁ = 0`, so scaling gives nothing. The ball statement
    holds directly: the equation says `∂ₜu = 0`, so `u` is constant in time (du Bois-Reymond, with
    the weak continuity of `u`), and the bound holds with `γ = 1`, `C = 1`. This is `balls_zero`.
@@ -60,8 +60,8 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Proposition E.3 on balls** (named hypothesis; AKM.txt 30267-30300, in the case used by the
-proof of Lemma E.8, AKM.txt 30665-30694). The printed statement:
+/-- **Proposition E.3 on balls** (named hypothesis; pp. 501–502, in the case used by the
+proof of Lemma E.8, p. 508). The printed statement:
 
 "Proposition E.3 There exist γ(d, Λ) > 0 and, for each bounded open connected interval I ⊆ R and
 Lipschitz domain U ⊆ Rd , a constant C(U, d, Λ) < ∞ such that the following holds. Let β ∈ (0, 1],
@@ -76,7 +76,7 @@ a compact subset of `B_R(y)`, so `u = 0` near the lateral boundary and `u = ψ` 
 of erratum E3-r, since `diam B_R = 2R`. The constant is `C(d, Λ)`, the same for every ball, and the
 Hölder seminorm of `ψ` is scaled by `R^β`. This is what the parabolic scaling
 `(x, t) ↦ (y + Rx, R²t)` gives from the corrected E.3 on `B_1`, since the seminorm of
-`ψ(y + R·, R²·)` is `R^β [ψ]_{C^{0,β}_par}` (batch b6). -/
+`ψ(y + R·, R²·)` is `R^β [ψ]_{C^{0,β}_par}`. -/
 def propositionE3_balls_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∃ γ : ℝ, 0 < γ ∧ ∃ C : ℝ, ∀ (y : Vec d) (R : ℝ), 0 < R → ∀ t₀ t₁ : ℝ, t₀ < t₁ →
     ∀ β ∈ Ioc (0 : ℝ) 1, ∀ (a : CoefficientField d Λ) (ψ : Vec d × ℝ → ℝ), ContDiff ℝ ∞ ψ →
@@ -992,7 +992,7 @@ theorem balls_zero (Λ : ℝ) : propositionE3_balls_statement 0 Λ := by
       rw [ENNReal.ofReal_one, one_mul]
       exact h3.trans le_self_add
 
-/-- **Proposition E.3 on balls, from Proposition E.3** (batch b6; library lemma, E.3 has no
+/-- **Proposition E.3 on balls, from Proposition E.3** (library lemma, E.3 has no
 printed proof). For `d ⩾ 1` by the parabolic scaling from `B₁` (`balls_of_E3_pos`); for `d = 0`
 directly (`balls_zero`, note 1 of the module docstring). -/
 theorem propositionE3_balls_of_propositionE3 {d : ℕ} {Λ : ℝ}

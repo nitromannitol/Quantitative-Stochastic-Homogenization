@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Front.Notation
 # Definition B.7: the Besov space `B^{p,p}_α(∂U)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix B, Definition B.7. The print (AKM.txt 28380-28403):
+Appendix B, Definition B.7. The print (pp. 467–468):
 
 > We also need to define the Besov space `B^{p,p}_α(∂U)`, where `∂U` is the boundary of a
 > Lipschitz domain `U`. This is because we need a relatively sharp version of the Sobolev trace
@@ -26,7 +26,7 @@ Defined here, for a set `Γ ⊆ ℝ^d` (to be applied to `Γ = ∂U = frontier U
 * `IsBesov α p Γ v`: `v ∈ L^p(Γ)` and `[v]_{B^{p,p}_α(Γ)} < ∞`;
 * `besovSeminorm_const`: the seminorm of a constant is zero (`p ∈ (0, ∞)`).
 
-Reading choices (statement review qa-b7d):
+Reading choices:
 
 * The measure `σ` is `μH[d - 1]` of `Vec d`, the measure of `proposition_B_15_lp_uniform_statement`
   (`AppB/TraceStatements.lean`). It is the Hausdorff measure of the supremum distance of `Vec d`;
@@ -56,7 +56,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The Besov seminorm** `[v]_{B^{p,p}_α(Γ)}` of Definition B.7 (AKM.txt 28385-28394):
+/-- **The Besov seminorm** `[v]_{B^{p,p}_α(Γ)}` of Definition B.7 (pp. 467–468):
 `[v]^p := (1 − α) ∫_Γ ∫_Γ |v(x) − v(y)|^p / |x − y|^{d−1+αp} dσ(x) dσ(y)`, with
 `σ = μH[d - 1]` and `|x − y|` the Euclidean norm. Meant for `α ∈ (0, 1)`, `p ∈ [1, ∞)` and
 `Γ = ∂U` with `U` a Lipschitz domain; `p = ∞` is excluded (erratum E-B7-pinf: the print's
@@ -68,12 +68,12 @@ def besovSeminorm (α : ℝ) (p : ℝ≥0∞) (Γ : Set (Vec d)) (v : Vec d → 
     ∂μH[(d : ℝ) - 1]) ^ (1 / p.toReal)
 
 /-- **The Besov norm** `‖v‖_{B^{p,p}_α(Γ)} := ‖v‖_{L^p(Γ)} + [v]_{B^{p,p}_α(Γ)}` of
-Definition B.7 (AKM.txt 28401-28403), with `L^p(Γ)` for `σ = μH[d - 1]` restricted to `Γ`. -/
+Definition B.7 (p. 468), with `L^p(Γ)` for `σ = μH[d - 1]` restricted to `Γ`. -/
 def besovNorm (α : ℝ) (p : ℝ≥0∞) (Γ : Set (Vec d)) (v : Vec d → ℝ) : ℝ≥0∞ :=
   eLpNorm v p ((μH[(d : ℝ) - 1] : Measure (Vec d)).restrict Γ) + besovSeminorm α p Γ v
 
 /-- **The Besov space** `B^{p,p}_α(Γ) := {v ∈ L^p(Γ) : [v]_{B^{p,p}_α(Γ)} < ∞}` of
-Definition B.7 (AKM.txt 28397-28399), as a predicate on `v`. -/
+Definition B.7 (p. 468), as a predicate on `v`. -/
 def IsBesov (α : ℝ) (p : ℝ≥0∞) (Γ : Set (Vec d)) (v : Vec d → ℝ) : Prop :=
   MemLp v p ((μH[(d : ℝ) - 1] : Measure (Vec d)).restrict Γ) ∧ besovSeminorm α p Γ v < ⊤
 

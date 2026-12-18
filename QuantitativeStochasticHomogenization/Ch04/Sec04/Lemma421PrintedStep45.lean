@@ -9,15 +9,15 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421Printed
 # Lemma 4.21 by the printed route: Steps 4 and 5, (4.101) and (4.102)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21 (pp. 160-161), AKM 10378-10459.
+Section 4.4, proof of Lemma 4.21 (pp. 160-161), pp. 160–161.
 
-Step 4 (AKM 10378-10400): "Applying statement (iii)₁ of Theorem 3.8 and using that `r ⩾ Y_γs`, we
+Step 4 (p. 160): "Applying statement (iii)₁ of Theorem 3.8 and using that `r ⩾ Y_γs`, we
 deduce, for each `j`, the existence of `u_j ∈ A₁` satisfying, for every `ρ ∈ [r, S/2]`,
 `‖w_j − u_j‖_{L̲²(B_{2ρ})} ⩽ C (ρ/S)² ‖w_j − v_j‖_{L̲²(B_S)}`. By the Caccioppoli inequality, this
 yields `‖∇w_j − ∇u_j‖_{L̲²(B_ρ)} ⩽ C (ρ/S) (1/S) ‖w_j − v_j‖_{L̲²(B_S)}`. Applying (4.99) [...]
 Taking the supremum over `ρ ∈ [r, S/2]`, we obtain (4.101)."
 
-Step 5 (AKM 10401-10459): the layer-cake formula (4.90) for `‖∇w_j − ∇u_j‖²_{L²(Φ_r^δ)}`, with the
+Step 5 (pp. 160–161): the layer-cake formula (4.90) for `‖∇w_j − ∇u_j‖²_{L²(Φ_r^δ)}`, with the
 truncated heat kernel `Φ_r^δ = Φ_r 1_{B_T}` of (4.89), split at `rt = S/2`: below, (4.101); above,
 "we just give up the volume factor", `‖∇w_j‖_{L̲²(B_T)}` and `‖∇u_j‖_{L̲²(B_T)}` bounded by `C`;
 then Lemma A.4 and `(r/S)² S^{−2α} = r^{−2γ}`.
@@ -303,7 +303,7 @@ private theorem step5_pointwise {r S T K M t : ℝ} (hr : 0 < r) (ht : 1 < t) (h
           gcongr
           exact hreal.trans (le_add_of_nonneg_left hA)
 
-/-- **Step 5 of the proof of Lemma 4.21, (4.102)**, deterministic, as printed (AKM 10401-10459):
+/-- **Step 5 of the proof of Lemma 4.21, (4.102)**, deterministic, as printed (pp. 160–161):
 let `F = |∇w − ∇u|²` with (4.101) in the form `∫_{B_ρ} F ≤ |B_ρ| (ρK)²` for `ρ ∈ [r, S/2]`
 (`K = C S^{−2} ‖w − v‖_{L̲²(B_S)}` from `estimate_4_101_det`) and the energy bound
 `∫_{B_T} F ≤ |B_T| M²`. Then, with the truncated heat kernel `Φ_r^δ = Φ_r 1_{B_T}` of (4.89),
@@ -404,7 +404,7 @@ private theorem rpow_mul_exp_neg_le {κ q : ℝ} (hκ : 0 < κ) :
     _ = 2 ^ n * n.factorial := by rw [mul_assoc, he, mul_one]
 
 /-- **The exponents of Step 5**: with `S = r^{1+δ−ε}` and `ε ≤ (α(1+δ) + δ − γ)/(1+α)` (the
-definition of `ε`, AKM 10063-10066), `(r/S)² S^{−2α} ≤ r^{−2γ}` for `r ≥ 1` (the print writes `=`,
+definition of `ε`, p. 155), `(r/S)² S^{−2α} ≤ r^{−2γ}` for `r ≥ 1` (the print writes `=`,
 which holds when `ε` is the first term of the minimum). -/
 theorem scale_4_102 {r α δ γ ε : ℝ} (hr : 1 ≤ r) (hα : 0 ≤ α)
     (hε : ε ≤ (α * (1 + δ) + δ - γ) / (1 + α)) :

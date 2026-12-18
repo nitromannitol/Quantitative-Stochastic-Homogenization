@@ -4,13 +4,12 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Existence
 import QuantitativeStochasticHomogenization.Ch05.Sec03HeuristicScalingLimit
 
 /-!
-# Proposition 5.21: the approved statement (smooth-test form)
+# Proposition 5.21: the statement (smooth-test form)
 
 Armstrong–Kuusi–Mourrat, Section 5.2, Proposition 5.21 ((5.45)-(5.48)). The statement
-`WhiteNoise.SmoothUnitBallGradientGFFMajorant` is the one approved in Chapter 5 batch 3
-(drafts/ch5-521-535-statements.lean, review qa-105), copied verbatim, with the divergence of a
+`WhiteNoise.SmoothUnitBallGradientGFFMajorant` is stated with the divergence of a
 smooth vector test (`testDivergence`). `VecNoiseSample`, `vecPairing` and `vecSmoothSobolevOneNorm`
-of the approved batch are those of `VectorWhiteNoiseMajorant` (same definitions).
+are those of `VectorWhiteNoiseMajorant` (same definitions).
 -/
 
 open MeasureTheory ProbabilityTheory Filter
@@ -52,10 +51,10 @@ Not part of this statement (the open part, as for Proposition 5.14): `∇Ψ ∈ 
 (ii) the bound on every ball `B_R`, from translation invariance of the law and a covering by unit
 balls.
 
-Proof route (the book's, with ruling R3, item 4): `W` a vector white noise of covariance `Q`
+Proof route (the book's): `W` a vector white noise of covariance `Q`
 (Proposition 5.14, Exercise 5.20), `∇Ψ(f) := W(P_ā f)` (5.49) through the cutoffs
 `∇Ψ_r(f) = W(χ_r P_ā f)`; (5.50)-(5.51) by (5.52)-(5.57), with the mesh `t r^{-d/2}` in (5.57) and
-the `W^{α,p}` reading of (5.54) (qa-081 §3 (c)); Step 2a of Proposition 5.14, Propositions B.13 and
+the `W^{α,p}` reading of (5.54); Step 2a of Proposition 5.14, Propositions B.13 and
 D.1 as in `SmoothUnitBallSobolevMajorant`; then the constant uniform in `ā` by comparison with
 (5.44) (a filled step: the book's estimates (5.54) and (5.57) depend on the ellipticity ratio). -/
 def SmoothUnitBallGradientGFFMajorant : Prop :=

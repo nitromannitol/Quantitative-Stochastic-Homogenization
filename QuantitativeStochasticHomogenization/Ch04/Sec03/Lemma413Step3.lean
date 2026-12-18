@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Polarization
 /-!
 # Lemma 4.13, Step 3: (4.40) and (4.41)
 
-Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 3 (AKM 8904-8943):
+Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 3 (pp. 136–137):
 `sup_{w ∈ A₁(x,r)} |∫ Φ_{x,r} (a - a_{x,r}) ∇w| = O_s(C r^{-α})` (4.40). On `{r ≥ 𝒴(x)}`, by (4.27)
 every `w ∈ A₁(x, r)` has the gradient of a maximizer `v(·, Φ_{x,r}, 0, q)` with `|q| ≤ C`, and by
 the linearity of `q ↦ ∇v(·, Φ_{x,r}, 0, q)` the supremum is at most `C Σⱼ` of (4.37) at `q = eⱼ`
@@ -176,7 +176,7 @@ theorem norm_integral_commutator_le_l413 (a : CoefficientField d Λ) (hΛ : 0 �
 variable {P : Measure (CoefficientField d Λ)} {S : HomogenizationData P}
   {J : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ}
 
-/-- **(4.41) on the event of Proposition 4.3** (AKM 8925-8936): if (4.10) holds at `Φ_{z,r}` with
+/-- **(4.41) on the event of Proposition 4.3** (p. 137): if (4.10) holds at `Φ_{z,r}` with
 error `ε ≤ 1/(4Λ)`, then for every `w ∈ A₁(z, r)` and every matrix `B`,
 `|∫ Φ_{z,r} (a - B)∇w|
 ≤ √2 Λ Σⱼ |∫ Φ_{z,r} a∇v(·, Φ_{z,r}, 0, eⱼ) - B ∫ Φ_{z,r} ∇v(·, Φ_{z,r}, 0, eⱼ)|`:
@@ -235,7 +235,7 @@ section Step3
 variable {P : Measure (CoefficientField d Λ)}
   {J : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ}
 
-/-- **Lemma 4.13, Step 3, (4.40)** (AKM 8904-8943): with the bound (4.37) of Step 2 at `q = eⱼ`
+/-- **Lemma 4.13, Step 3, (4.40)** (pp. 136–137): with the bound (4.37) of Step 2 at `q = eⱼ`
 (constant `K₂`), `|a_{z,r}| ≤ K₀`, and the scale `X` of Proposition 4.3 with `X(z) = O_{sα}(C_X)`,
 for `r ≥ r₀` large enough that the error of Proposition 4.3 is at most `1/(4Λ)`, there is `Z` with
 `Z = O_s(C r^{-α})` and `|∫ Φ_{z,r} (a - a_{z,r})∇w| ≤ Z` for every `w ∈ A₁(z, r)`, almost surely.

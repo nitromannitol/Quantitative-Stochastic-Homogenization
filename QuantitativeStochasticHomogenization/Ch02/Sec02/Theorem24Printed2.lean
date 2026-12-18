@@ -4,17 +4,17 @@ import QuantitativeStochasticHomogenization.Ch02.Sec02.Theorem24Printed
 # Theorem 2.4 by the printed proof: Steps 3 and 4
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, the proof of Theorem 2.4 (AKM 4806-4819), after Steps 1 and 2
+Section 2.2, the proof of Theorem 2.4 (p. 62), after Steps 1 and 2
 (`Theorem24Printed.lean`).
 
-* Step 3 (AKM 4806-4815): (2.64), Lemma 2.7 and (2.65) `(a + b)^{1/2} ≤ a^{1/2} + ½ a^{-1/2} b`
+* Step 3 (p. 62): (2.64), Lemma 2.7 and (2.65) `(a + b)^{1/2} ≤ a^{1/2} + ½ a^{-1/2} b`
   (`sqrt_add_le_sqrt_add_div`) give
   `|a(□_n) - ā| + |a*(□_n) - ā| ≤ C 3^{-mα/2} + O₁(C 3^{mα/2 - d(n-m)})`
   (`estimate_step_3`). Lemma 2.7 is used in its form without bounds on the matrix
   (`frobeniusNorm_sub_add_le_of_dualityDefect_le`); the supremum over `B₁` of the nonnegative
   quadratic form `p ↦ J(□_n, p, ā p)` is at most `2^d Σᵢ J(□_n, eᵢ, ā eᵢ) = 2^d · 4 Σᵢ J(□_n, eᵢ/2,
   ā eᵢ/2)` (fill), and (2.64) is applied at the points `eᵢ/2 ∈ B₁`.
-* Step 4 (AKM 4817-4819): `m` is the closest integer to `(d - s) n / (d + α/2)`, and `α` is
+* Step 4 (p. 62): `m` is the closest integer to `(d - s) n / (d + α/2)`, and `α` is
   shrunk to `α / (2d + α)` (`theorem_2_4_printed`, with the statement of `theorem_2_4`).
 -/
 
@@ -88,7 +88,7 @@ theorem frobeniusNorm_le_sqrt_halfBasisDefect [NeZero d] (P : Measure (Coefficie
       ((homogenizedMatrix P).mulVec (unitVector i)) :=
     mul_nonneg (by positivity)
       (Finset.sum_nonneg fun i _ => dualityDefect_nonneg_all a hUo hUb hUc hne _ _)
-  have h := frobeniusNorm_sub_add_le_of_dualityDefect_le a hUo hUb hUc hne
+  have h := frobeniusNorm_sub_add_le_of_dualityDefect_le_convex a hUo hUb hUc hne
     (homogenizedMatrix P)
     (Real.sqrt_nonneg (2 ^ d * ∑ i, dualityDefect a (triadicCube d n) (unitVector i)
       ((homogenizedMatrix P).mulVec (unitVector i)))) fun p hp => by
@@ -105,7 +105,7 @@ theorem frobeniusNorm_le_sqrt_halfBasisDefect [NeZero d] (P : Measure (Coefficie
   rw [hsum] at h
   exact h
 
-/-- **Step 3 of the proof of Theorem 2.4** (AKM 4806-4815): there are `α ∈ (0, ½]` and
+/-- **Step 3 of the proof of Theorem 2.4** (p. 62): there are `α ∈ (0, ½]` and
 `c₀, c₁ > 0` such that, for every law satisfying (0.10)-(0.11) and `m ≤ n`,
 `|a(□_n) - ā| + |a*(□_n) - ā| ≤ c₀ 3^{-mα/2} + O₁(c₁ 3^{mα/2} 3^{-d(n-m)})`. From (2.64) at
 `eᵢ/2`, `Σᵢ J(□_n, eᵢ/2, ā eᵢ/2) ≤ d A + Σᵢ (J(□_n, eᵢ/2, ā eᵢ/2) - A)₊` with
@@ -222,9 +222,9 @@ theorem estimate_step_3 (hd : 2 ≤ d) (hΛ : 1 < Λ) :
 
 /-! ## Step 4 and Theorem 2.4 -/
 
-/-- **Theorem 2.4 by the printed proof** (AKM 4795-4819), with the statement of `theorem_2_4`:
+/-- **Theorem 2.4 by the printed proof** (pp. 61–62), with the statement of `theorem_2_4`:
 Steps 1-3 (`estimate_step_3`), then, for `s ∈ (0, d)`, `m` the closest integer to
-`(d - s) n / (d + α/2)` and `α` shrunk to `α / (2d + α)` (AKM 4817-4819). -/
+`(d - s) n / (d + α/2)` and `α` shrunk to `α / (2d + α)` (p. 62). -/
 theorem theorem_2_4_printed (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     ∃ α : ℝ, 0 < α ∧ α ≤ 1 / 2 ∧ ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧
       ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ n : ℕ,

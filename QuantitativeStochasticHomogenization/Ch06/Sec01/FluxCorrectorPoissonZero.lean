@@ -1,6 +1,7 @@
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPoissonSlopes
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxPotentialIdentification
 import QuantitativeStochasticHomogenization.Ch03.Sec03.CorrectorTensorIdentity
+import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorGradAeEq
 
 /-!
 # The weak Poisson equation at zero slope
@@ -28,20 +29,9 @@ private theorem zeroCorrector_grad (φ : Corrector P (0 : Vec d))
 private theorem ae_corrector_grad_zero (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
     (φ : Corrector P (0 : Vec d)) :
     ∀ᵐ a ∂P, ∀ᵐ x ∂(volume : Measure (Vec d)), φ.grad a x = 0 := by
-  obtain ⟨κ, C, hκ, hC, hpk⟩ := exists_highContrastCorrectorPackage d hd
-  obtain ⟨pk⟩ := hpk Λ hΛ.le P hP
-  filter_upwards [ae_dilated_eq_highContrast hP hd hκ hC.le pk φ,
-    ae_dilated_eq_highContrast hP hd hκ hC.le pk (zeroCorrector φ)] with a hφ hzero
-  have hdil : dilatedGradient (φ.grad a) =ᵐ[volume] fun _ => 0 := by
-    filter_upwards [hφ.2.2, hzero.2.2] with x hx hz
-    have h0 : dilatedGradient ((zeroCorrector φ).grad a) x = 0 := by
-      simp only [dilatedGradient, zeroCorrector_grad]
-    rw [← hz, h0] at hx
-    exact hx
-  have hq : Measure.QuasiMeasurePreserving (fun x : Vec d => (2 : ℝ)⁻¹ • x) volume volume :=
-    Measure.quasiMeasurePreserving_smul volume (inv_ne_zero two_ne_zero)
-  filter_upwards [hq.ae hdil] with x hx
-  simpa only [dilatedGradient, smul_inv_smul₀ (two_ne_zero' ℝ)] using hx
+  filter_upwards [Corrector.ae_grad_eq hd hΛ.le hP φ (zeroCorrector φ)] with a ha
+  filter_upwards [ha] with x hx
+  rw [hx, zeroCorrector_grad]
 
 private theorem meanFlux_zero (hd : 2 ≤ d) (hΛ : 1 < Λ) (hP : LawHypotheses P)
     (φ : Corrector P (0 : Vec d)) : meanFlux φ = 0 := by

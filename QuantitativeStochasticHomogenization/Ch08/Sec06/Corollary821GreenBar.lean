@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Gradient
 # Section 8.6: Corollary 8.21, the bounds on `Ḡ` for (8.75)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-(8.49)–(8.50) (AKM.txt 19906–19920) and the proof of (8.75) by the elliptic analogue of Step 3
-of the proof of Theorem 8.20 (AKM.txt 21443–21445 and 21274–21426). In that argument the role of (8.92) for `P̄` is played by the bounds
+(8.49)–(8.50) (p. 322) and the proof of (8.75) by the elliptic analogue of Step 3
+of the proof of Theorem 8.20 (pp. 343–345). In that argument the role of (8.92) for `P̄` is played by the bounds
 `|∇Ḡ(w)| ⩽ C |w|^{1-d}` and `|∇²Ḡ(w)| ⩽ C |w|^{-d}` and the expansion
 `|Ḡ(w + v) - Ḡ(w) - ∇Ḡ(w)·v| ⩽ C |v|² |w|^{-d}` for `2|v| ⩽ |w|`. The print uses these without
 proof (filled gap):

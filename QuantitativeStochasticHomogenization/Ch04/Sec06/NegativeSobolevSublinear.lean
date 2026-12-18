@@ -1,5 +1,6 @@
 import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevLinearEstimates
 import QuantitativeStochasticHomogenization.Ch04.Sec01.J1HeatFormula
+import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317AllCorrectors
 
 /-!
 # Section 4.6: (4.126) from the commutator estimate and the linear estimate
@@ -7,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.J1HeatFormula
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 (4.126). The Gaussian energy of `e + ∇φ_e(·/ε)` at the unit scale needed in
 `negativeSobolevCorrector_of_corrector_energy_bounds` follows from the energy bound of
-Lemma 3.17 above the minimal scale (`sublinearCorrectors`):
+Lemma 3.17 above the minimal scale (`exists_corrector_bounds`):
 
 * if `∫_{B_R} f ≤ M R^d` for `R ≥ X ≥ 1`, then `∫ Φ_{0,ρ} f ≤ K_d M X^d` for every `ρ ≥ 1`, from the
   shell decomposition of the heat kernel above the scale `X` and the comparison
@@ -227,7 +228,7 @@ theorem unitScaleEnergy_of_sublinear_at {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2) (
         ∀ ε : ℝ, 0 < ε → ε < 1 / 2 → ∃ R : CoefficientField d Λ → ℝ, OsBound P R t C₁ ∧
           ∀ᵐ a ∂P, vectorGaussianEnergy (fun x => e + (S.linearize.corrector e).grad a (ε⁻¹ • x)) ^
             (1 / 2 : ℝ) ≤ ENNReal.ofReal (R a) := by
-  obtain ⟨β, C, hβ, hC, hE8⟩ := sublinearCorrectors d hd Λ hΛ
+  obtain ⟨β, C, hβ, hC, hE8⟩ := exists_corrector_bounds d hd Λ hΛ
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hd0 : (0 : ℝ) < d := by linarith
   have hτ : (0 : ℝ) < (d : ℝ) / 2 := by positivity
@@ -249,11 +250,10 @@ theorem unitScaleEnergy_of_sublinear_at {t : ℝ} (ht : 1 ≤ t) (ht2 : t < 2) (
       OsBound P X (t * ((d : ℝ) / 2)) Cs ∧ ∀ᵐ a ∂P, 1 ≤ X a ∧ ∀ r : ℝ, X a ≤ r →
         Real.sqrt (⨍ x in ball 0 r, euclideanSq ((S.corrector (unitVector i)).grad a x)) ≤ C := by
     intro i
-    obtain ⟨hne, hall⟩ := hE8s P hP (unitVector i) (hunit i) (S.corrector (unitVector i))
-    obtain ⟨X, hXm, hXo, hXa⟩ := hall (Classical.choice hne)
+    obtain ⟨X, hXm, hXo, hX1, hXa⟩ := hE8s P hP
     refine ⟨X, hXm, hXo, ?_⟩
-    filter_upwards [hXa] with a ha
-    exact ⟨ha.1, fun r hr => (ha.2 r hr).2⟩
+    filter_upwards [hXa (unitVector i) (hunit i) (S.corrector (unitVector i))] with a ha
+    exact ⟨hX1 a, fun r hr => (ha r hr).2⟩
   choose X hXm hXo hXa using hX
   set Y : Fin d → CoefficientField d Λ → ℝ := fun i a => max (X i a) 1 with hYdef
   have hY0 : ∀ i a, 0 ≤ Y i a := fun i a => zero_le_one.trans (le_max_right _ _)

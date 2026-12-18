@@ -13,7 +13,7 @@ The proof is the book's: the quadratic response (2.17) in each `Uⱼ`, tested wi
 `v` (`IsAHarmonic.mono`), summed with the weights `|Uⱼ|/|U|`; the functional of (2.9) is additive
 over the partition (`defectTrialEnergy_eq_sum_of_partition`). The book states the lemma for
 Lipschitz domains; here `U` is bounded and open and the pieces are open sets, with the maximizers
-given (they exist for convex sets, `exists_isDefectMaximizer`).
+given (they exist on bounded Lipschitz domains, `exists_isDefectMaximizer`).
 -/
 
 open MeasureTheory Filter Set

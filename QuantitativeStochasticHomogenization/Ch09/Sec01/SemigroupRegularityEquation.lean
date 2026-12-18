@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.SemigroupRegularityParH1
 /-!
 # The solution (9.2) solves (9.1) in `(0, ∞) × ℝ^d`
 
-Library FILL for `semigroupSolution_regular_statement` (batch b16, AKM.txt 21516–21526), piece P5b.
+Filled gap for `semigroupSolution_regular_statement` (p. 347).
 On a cylinder `B_R × [t₀, t₁]`, `t₀ > 0`, with `s = t₀/2`:
 
 * `u(t, x) = ∫ u(s, z) P(t − s, z, x) dz` (the semigroup identity and (E.3));

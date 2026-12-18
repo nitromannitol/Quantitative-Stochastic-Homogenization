@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819Near
 # The weighted time bound of `∇ₓP` near the pole, from (E.8)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.5, plan row M10 (part a). The bridge `GreenEllipticBridge.lean` proves the `DG` clauses of
+Section 8.5. The bridge `GreenEllipticBridge.lean` proves the `DG` clauses of
 Theorem 8.16 for `G = ellipticGreenOf P` (`d ≥ 3`) under the explicit hypothesis
 `GreenGradientTimeSq DxP y`: `∫_A (∫_0^∞ |∂_iP(t, w, y)| dt)² dw < ∞` on every annulus `A` around
 `y`. This file derives it from the Gaussian energy bound (E.8) (`GreenGradientEnergyBound`):

@@ -981,4 +981,71 @@ theorem abs_hessian_anisoKernel_le_sharp {u : ℝ} (hu : 0 < u) {e : Fin d → �
         field_simp
         ring
 
+/-! ## The semigroup of the products -/
+
+/-- **The semigroup of the products**, zeroth order:
+`∫ Φ_e(c − u) Φ_{e'}(u) du = Φ_{e+e'}(c)` (the semigroup of `Φ^ā` in the frame of `ā`, used in
+Step 7 of the proof of Proposition 4.27, p. 188). -/
+theorem integral_anisoKernel_sub_mul_anisoKernel_zero {e e' : Fin d → ℝ} (he : ∀ k, 0 < e k)
+    (he' : ∀ k, 0 < e' k) (c : Vec d) :
+    ∫ u, anisoKernel e 0 (c - u) * anisoKernel e' 0 u =
+      anisoKernel (fun k => e k + e' k) 0 c := by
+  simp only [anisoKernel, prodFun]
+  simp only [Pi.zero_apply, heatKernel1D_zero, Pi.sub_apply]
+  simp_rw [← Finset.prod_mul_distrib]
+  have h := integral_fintype_prod_volume_eq_prod (𝕜 := ℝ)
+    (fun (k : Fin d) (u : ℝ) => heatKernel1 (e k) (c k - u) * heatKernel1 (e' k) u)
+  rw [h]
+  exact Finset.prod_congr rfl fun k _ => integral_heatKernel1_sub_mul (he k) (he' k) (c k)
+
+/-- **The semigroup of the products**, first order in the coordinate `j`:
+`∫ ∂_jΦ_e(c − u) Φ_{e'}(u) du = ∂_jΦ_{e+e'}(c)` (differentiation under the integral). -/
+theorem integral_anisoKernel_single_sub_mul_anisoKernel_zero {e e' : Fin d → ℝ}
+    (he : ∀ k, 0 < e k) (he' : ∀ k, 0 < e' k) (j : Fin d) (c : Vec d) :
+    ∫ u, anisoKernel e (Pi.single j 1) (c - u) * anisoKernel e' 0 u =
+      anisoKernel (fun k => e k + e' k) (Pi.single j 1) c := by
+  have hee : ∀ k, 0 < e k + e' k := fun k => add_pos (he k) (he' k)
+  have hn : ∀ k, (0 : Fin d → ℕ) k ≤ 1 := fun _ => zero_le_one
+  obtain ⟨C0, hC0⟩ := exists_abs_anisoKernel_le_const he 0
+  have hK1 : ∀ i, ∃ C, ∀ v, |coordinateDerivative i (anisoKernel e 0) v| ≤ C := fun i => by
+    obtain ⟨C, hC⟩ := exists_abs_anisoKernel_le_const he (0 + Pi.single i 1)
+    exact ⟨C, fun v => by rw [coordinateDerivative_anisoKernel he (hn i)]; exact hC v⟩
+  have h := coordinateDerivative_integral_comp_sub (contDiff_anisoKernel e 0) ⟨C0, hC0⟩ hK1
+    (integrable_anisoKernel_zero he') j c
+  have hfun : (fun x => ∫ u, anisoKernel e 0 (x - u) * anisoKernel e' 0 u) =
+      anisoKernel (fun k => e k + e' k) 0 :=
+    funext (integral_anisoKernel_sub_mul_anisoKernel_zero he he')
+  rw [hfun, coordinateDerivative_anisoKernel hee (hn j), zero_add] at h
+  rw [h]
+  refine integral_congr_ae (Eventually.of_forall fun u => ?_)
+  simp only
+  rw [coordinateDerivative_anisoKernel he (hn j), zero_add]
+
+/-- The first-order products are integrable, with `∫ |∂_mΦ_e| ≤ 1 + 1/(2e_m)`
+(from `|w_m| ≤ 1 + w_m²` and `∫ w_m² Φ_e = 2e_m`). -/
+theorem integral_abs_anisoKernel_single_le {e : Fin d → ℝ} (he : ∀ k, 0 < e k) (m : Fin d) :
+    Integrable (fun w => |anisoKernel e (Pi.single m 1) w|) ∧
+      ∫ w, |anisoKernel e (Pi.single m 1) w| ≤ 1 + 1 / (2 * e m) := by
+  have hem := he m
+  have hg : Integrable (fun w : Vec d =>
+      (2 * e m)⁻¹ * (anisoKernel e 0 w + w m ^ 2 * anisoKernel e 0 w)) :=
+    ((integrable_anisoKernel_zero he).add (integrable_sq_mul_anisoKernel_zero he m)).const_mul _
+  have hpt : ∀ w : Vec d, |anisoKernel e (Pi.single m 1) w| ≤
+      (2 * e m)⁻¹ * (anisoKernel e 0 w + w m ^ 2 * anisoKernel e 0 w) := fun w => by
+    have hK := anisoKernel_zero_pos he w
+    have hw : |w m| ≤ 1 + w m ^ 2 := by nlinarith [abs_nonneg (w m), sq_abs (w m)]
+    rw [anisoKernel_single, abs_mul, abs_neg, abs_of_pos hK, abs_div,
+      abs_of_pos (by positivity : (0 : ℝ) < 2 * e m), div_eq_inv_mul]
+    have h2 : 0 < (2 * e m)⁻¹ := by positivity
+    nlinarith [mul_le_mul_of_nonneg_left hw (mul_nonneg h2.le hK.le)]
+  have hi : Integrable (fun w => |anisoKernel e (Pi.single m 1) w|) :=
+    hg.mono' (contDiff_anisoKernel e _).continuous.abs.aestronglyMeasurable
+      (Eventually.of_forall fun w => by rw [Real.norm_eq_abs, abs_abs]; exact hpt w)
+  refine ⟨hi, (integral_mono hi hg hpt).trans_eq ?_⟩
+  rw [integral_const_mul, integral_add (integrable_anisoKernel_zero he)
+    (integrable_sq_mul_anisoKernel_zero he m), integral_anisoKernel_zero he,
+    integral_sq_mul_anisoKernel_zero he m]
+  field_simp
+  ring
+
 end QSH

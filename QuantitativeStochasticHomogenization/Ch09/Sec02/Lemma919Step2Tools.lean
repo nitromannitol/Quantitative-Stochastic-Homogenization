@@ -3,22 +3,22 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Display94
 /-!
 # Lemma 9.19, Step 2: tools for (9.102)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, AKM.txt 24038-24099. The tools of the
-near/far split of erratum L919-S2 (`teams/C/errata/L919-S2.md`; design `tasks/c95S2.out.md` §2, §4):
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, pp. 387–388. The tools of the
+near/far split of erratum L919-S2:
 
-* `twoScale_sub_terminal_eq`: the decomposition of Step 2 (AKM.txt 24056-24069),
+* `twoScale_sub_terminal_eq`: the decomposition of Step 2 (pp. 387–388),
   `K(t′, z, y) − K̄(z) = A(z) + B(z) − B̄(z)` with
   `A(z) = Q(t′, z, y) − Q(T, x, y) − ∇ₓQ(T, x, y) · (z − x)`,
   `B(z) = ∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)) ∂_{x_k}Q(t′, z, y)`,
   `B̄(z) = ∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(T, ·))(y)) ∂_{x_k}Q(T, x, y)`.
-* N1 `abs_time_sub_le`: the time increment of the printed "by (9.90)": the mean value inequality
+* `abs_time_sub_le`: the time increment of the printed "by (9.90)": the mean value inequality
   on `[t′, T] ⊂ [T/3, T]` with `τ|∂ₜQ| ≤ CΦ(τ/β, ·)` and `Φ(τ/β, w) ≤ 3^{d/2}Φ(T/β, w)`
   (`phiShort_le_three`).
-* N2 `abs_taylor_two_le`: Taylor's formula to second order on the segment `[x, z]`,
+* `abs_taylor_two_le`: Taylor's formula to second order on the segment `[x, z]`,
   `|f(z) − f(x) − ∇f(x) · (z − x)| ≤ |z − x|² sup_{[x,z]} |∇²f|`, the space increment of "by (9.90)".
-* N3 `phiShort_le_of_mem_ball`: (8.63) (`heatKernel_div_le_of_mem_ball_left`, AKM.txt 20430-20453)
+* `phiShort_le_of_mem_ball`: (8.63) (`heatKernel_div_le_of_mem_ball_left`, p. 330)
   in the shorthand `Φ(T/β, ·)`: `Φ(T/β, w − y) ≤ cΦ(T/α, x − y)` for `|w − x| < √T`.
-* N6: the Gaussian tail of the Nash–Aronson majorant on `|z − x| ≥ √T`, `r ≤ 2`
+* The Gaussian tail of the Nash–Aronson majorant on `|z − x| ≥ √T`, `r ≤ 2`
   (`greenGauss_le_tail`), the moment absorption `(1 + |z − x|²)Γ(r/γ′) ≤ cΓ(r/γ)`
   (`one_add_sq_mul_greenGauss_le`), its mass (`integral_greenGauss`), and
   `e^{−cT} ≤ c^{−1/2}T^{−1/2}` (`exp_neg_mul_le_inv_sqrt`).
@@ -36,8 +36,8 @@ variable {d : ℕ}
 
 /-! ## The decomposition of Step 2 -/
 
-/-- **The decomposition of Step 2** (AKM.txt 24056-24069), exact from (9.59) and the definition of
-`K̄` (AKM.txt 23705-23709): `K(t′, z, y) − K̄(z) = A(z) + B(z) − B̄(z)`. -/
+/-- **The decomposition of Step 2** (pp. 387–388), exact from (9.59) and the definition of
+`K̄` (p. 382): `K(t′, z, y) − K̄(z) = A(z) + B(z) − B̄(z)`. -/
 theorem twoScale_sub_terminal_eq (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ)
     (t' T : ℝ) (x y z : Vec d) :
     twoScaleFirstMoment A G φ t' z y - terminalExpansion A G φ T x y z =
@@ -48,7 +48,7 @@ theorem twoScale_sub_terminal_eq (A : Mat d) (G : ℝ → Vec d → Vec d → �
   simp only [twoScaleFirstMoment, terminalExpansion, kernelCoeffB, terminalCoeffB]
   ring
 
-/-! ## N1: the time increment -/
+/-! ## The time increment -/
 
 /-- `Φ(τ/β, w) ≤ 3^{d/2}Φ(T/β, w)` for `T/3 ≤ τ ≤ T`, `β ≥ 0`. -/
 theorem phiShort_le_three {β τ T : ℝ} (hβ : 0 ≤ β) (hτ : T / 3 ≤ τ) (hτT : τ ≤ T) (hT : 0 < T)
@@ -74,7 +74,7 @@ theorem phiShort_le_three {β τ T : ℝ} (hβ : 0 ≤ β) (hτ : T / 3 ≤ τ) 
         mul_le_mul h1 h3 (Real.exp_pos _).le (by positivity)
     _ = _ := by rw [h2]; ring
 
-/-- **N1, the time increment of "by (9.90)"** (AKM.txt 24070-24078, erratum L919-S2, R1): for
+/-- **The time increment of "by (9.90)"** (p. 388, erratum L919-S2): for
 `g` differentiable on `[t′, T]` with `τ|g′(τ)| ≤ CΦ(τ/β, w)`, `1 ≤ t′`, `t′ ≤ T ≤ t′ + 2`,
 `|g(t′) − g(T)| ≤ 6 · 3^{d/2} C T⁻¹ Φ(T/β, w)` (mean value inequality). -/
 theorem abs_time_sub_le {g : ℝ → ℝ} {β C t' T : ℝ} (hβ : 0 ≤ β) (ht' : 1 ≤ t') (htT : t' ≤ T)
@@ -123,7 +123,7 @@ theorem abs_time_sub_le {g : ℝ → ℝ} {β C t' T : ℝ} (hβ : 0 ≤ β) (ht
     _ ≤ B * 2 := mul_le_mul_of_nonneg_left (by linarith) hB0
     _ = _ := by rw [hB]; ring
 
-/-! ## N2: Taylor's formula to second order -/
+/-! ## Taylor's formula to second order -/
 
 /-- `Df(x)h = ∇f(x) · h`. -/
 theorem fderiv_apply_eq_dot_gradient_s2 (v : Vec d → ℝ) (x h : Vec d) :
@@ -177,8 +177,8 @@ theorem hasDerivAt_line {F : Vec d → ℝ} (hF : Differentiable ℝ F) (x v : V
   rw [fderiv_apply_eq_dot_gradient_s2] at h
   exact h
 
-/-- **N2, Taylor's formula to second order on `[x, z]`** (the space increment of "by (9.90)",
-AKM.txt 24070-24078, erratum L919-S2, R1): for `f` of class `C²`, if `|∇²f| ≤ S` on the segment,
+/-- **Taylor's formula to second order on `[x, z]`** (the space increment of "by (9.90)",
+p. 388, erratum L919-S2): for `f` of class `C²`, if `|∇²f| ≤ S` on the segment,
 then `|f(z) − f(x) − ∇f(x) · (z − x)| ≤ |z − x|² S`. -/
 theorem abs_taylor_two_le {f : Vec d → ℝ} (hf : ContDiff ℝ 2 f) (x z : Vec d) {S : ℝ}
     (hS : ∀ θ ∈ Icc (0 : ℝ) 1, hessianNorm f (x + θ • (z - x)) ≤ S) :
@@ -252,7 +252,7 @@ theorem abs_taylor_two_le {f : Vec d → ℝ} (hf : ContDiff ℝ 2 f) (x z : Vec
     _ ≤ euclideanSq v * S * (1 - 0) := h
     _ = euclideanSq (z - x) * S := by rw [hv]; ring
 
-/-! ## N3: (8.63) in the shorthand -/
+/-! ## (8.63) in the shorthand -/
 
 /-- The constant of `phiShort_le_of_mem_ball`. -/
 def nearConst (d : ℕ) (α β : ℝ) : ℝ :=
@@ -265,7 +265,7 @@ theorem nearConst_pos {α β : ℝ} (hα : 0 < α) (hαβ : α < β) : 0 < nearC
   have := lemma819StepTwoConst_pos (d := d) hα hαβ
   positivity
 
-/-- **N3, (8.63)** (AKM.txt 20430-20453, `heatKernel_div_le_of_mem_ball_left` with `s := T` and
+/-- **(8.63)** (p. 330, `heatKernel_div_le_of_mem_ball_left` with `s := T` and
 centre `x`), in the shorthand `Φ(T/γ, w) = T^{−d/2}exp(−γ|w|²/(4T))`: for `|w − x| < √T`,
 `Φ(T/β, w − y) ≤ cΦ(T/α, x − y)`, `c = nearConst d α β`. -/
 theorem phiShort_le_of_mem_ball {α β T : ℝ} (hα : 0 < α) (hαβ : α < β) (hT : 0 < T)
@@ -284,7 +284,7 @@ theorem phiShort_le_of_mem_ball {α β T : ℝ} (hα : 0 < α) (hαβ : α < β)
         mul_le_mul_of_nonneg_left h hKβ
     _ = _ := by unfold nearConst; field_simp
 
-/-! ## N6: the Gaussian weights -/
+/-! ## The Gaussian weights -/
 
 theorem euclideanSq_nonneg_s2 (w : Vec d) : 0 ≤ euclideanSq w := by
   unfold euclideanSq dot
@@ -299,7 +299,7 @@ theorem greenGauss_eq_phiShort (γ r : ℝ) (x z : Vec d) :
   unfold greenGauss phiShort
   ring_nf
 
-/-- **N6, the Gaussian tail** (erratum L919-S2, R2): on `|z − x|² ≥ T`, for `r ≤ 2` and
+/-- **The Gaussian tail** (erratum L919-S2): on `|z − x|² ≥ T`, for `r ≤ 2` and
 `γ ≤ γ′`, `Γ(r/γ′) ≤ e^{−(γ′ − γ)T/8}Γ(r/γ)`, with `Γ = greenGauss` the Nash–Aronson majorant. -/
 theorem greenGauss_le_tail {γ γ' r T : ℝ} (hγ : γ ≤ γ') (hr : 0 < r) (hr2 : r ≤ 2) (x z : Vec d)
     (hzx : T ≤ euclideanSq (z - x)) :
@@ -338,7 +338,7 @@ theorem mul_exp_neg_le_inv {c : ℝ} (hc : 0 < c) (q : ℝ) :
     _ ≤ c⁻¹ * 1 := mul_le_mul_of_nonneg_left h2 (inv_nonneg.2 hc.le)
     _ = c⁻¹ := mul_one _
 
-/-- **N6, the moment absorption**: for `γ < γ′` and `0 < r ≤ 2`,
+/-- **The moment absorption**: for `γ < γ′` and `0 < r ≤ 2`,
 `(1 + |z − x|²)Γ(r/γ′) ≤ (1 + 8/(γ′ − γ))Γ(r/γ)`. -/
 theorem one_add_sq_mul_greenGauss_le {γ γ' r : ℝ} (hγ : γ < γ') (hr : 0 < r) (hr2 : r ≤ 2)
     (x z : Vec d) :
@@ -378,7 +378,7 @@ theorem one_add_norm_le_two_mul (w : Vec d) :
   have hn : 0 ≤ euclideanNorm w := Real.sqrt_nonneg _
   nlinarith [sq_nonneg (euclideanNorm w - 1)]
 
-/-- **N6, the mass of the Nash–Aronson majorant**: `∫Γ(r/γ)(z) dz = (4π/γ)^{d/2}`. -/
+/-- **The mass of the Nash–Aronson majorant**: `∫Γ(r/γ)(z) dz = (4π/γ)^{d/2}`. -/
 theorem integral_greenGauss {γ r : ℝ} (hγ : 0 < γ) (hr : 0 < r) (x : Vec d) :
     Integrable (greenGauss γ r x) ∧ ∫ z, greenGauss γ r x z = (4 * Real.pi / γ) ^ ((d : ℝ) / 2) := by
   have e : greenGauss γ r x = fun z =>
@@ -392,7 +392,7 @@ theorem integral_greenGauss {γ r : ℝ} (hγ : 0 < γ) (hr : 0 < r) (x : Vec d)
   rw [integral_const_mul, integral_sub_right_eq_self (fun z => euclideanHeatKernel (r / γ) z) x,
     integral_euclideanHeatKernel (by positivity), mul_one]
 
-/-- **N6**: `e^{−cT} ≤ (√c)⁻¹(√T)⁻¹` for `c, T > 0` (`√u ≤ e^u`). -/
+/-- `e^{−cT} ≤ (√c)⁻¹(√T)⁻¹` for `c, T > 0` (`√u ≤ e^u`). -/
 theorem exp_neg_mul_le_inv_sqrt {c T : ℝ} (hc : 0 < c) (hT : 0 < T) :
     Real.exp (-(c * T)) ≤ (Real.sqrt c)⁻¹ * (Real.sqrt T)⁻¹ := by
   have hu : Real.sqrt (c * T) ≤ Real.exp (c * T) := by

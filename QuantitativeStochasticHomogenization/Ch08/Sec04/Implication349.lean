@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication347
 # The implication (3.49) for Theorem 8.12, by the print
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815): the proof of (3.49), "(i)_{k+1}, (ii)_{k+1}
-and (iii')_{k+1} imply (iii)_k" (AKM.txt 6624-6680), for one coefficient field `a`, following the
+replaced by parabolic cylinders (p. 320): the proof of (3.49), "(i)_{k+1}, (ii)_{k+1}
+and (iii')_{k+1} imply (iii)_k" (pp. 93–94), for one coefficient field `a`, following the
 print. The printed theorem is `caloric_implication_349`.
 
 * `ψ ∈ A_{k+1}(Q_∞)` from `(iii')_{k+1}` (3.74);
@@ -18,7 +18,7 @@ print. The printed theorem is `caloric_implication_349`.
 
 Notes on the print: in (3.75) the factor `2` of the print (from `C r^{-δ} ≤ 1`) is `1 + C₂`
 (from `r^{-δ} ≤ 1`, `r ≥ r₀ ≥ 1`); `‖p_ψ‖_{L̲²(Q_R)} ≤ C ‖u‖_{L̲²(Q_R)}` is (3.74) at `r = R`
-with `(i)_{k+1}` and the smallness `C₁ r₀^{-δ} ≤ 1/2` (the choice of `H` in (3.43), AKM 6082).
+with `(i)_{k+1}` and the smallness `C₁ r₀^{-δ} ≤ 1/2` (the choice of `H` in (3.43), p. 85).
 -/
 
 open MeasureTheory Filter Set Topology
@@ -41,7 +41,7 @@ theorem scalarRms_le_pow_mul_sum_parabolicParts {P : MvPolynomial (Option (Fin d
   exact Finset.sum_le_sum fun m hm => mul_le_mul_of_nonneg_right
     (pow_le_pow_right₀ hr (Nat.lt_succ_iff.1 (Finset.mem_range.1 hm))) (Real.sqrt_nonneg _)
 
-/-- **The implication (3.49) for Theorem 8.12, by the print** (AKM 6624-6680, with cylinders):
+/-- **The implication (3.49) for Theorem 8.12, by the print** (pp. 93–94, with cylinders):
 for one coefficient field `a`, `(iii')_{k+1}`, `(i)_{k+1}` and `(ii)_{k+1}` above the scale
 `r₀ ≥ 1`, with `C₁ r₀^{-δ} ≤ 1/2` for the constant of `(i)_{k+1}`, give `(iii)_k`: every
 `u ∈ A(Q_R)`, `R ≥ r₀`, has some `φ ∈ A_k(Q_∞)` with

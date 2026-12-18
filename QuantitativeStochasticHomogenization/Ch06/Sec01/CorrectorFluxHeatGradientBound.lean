@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAver
 import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticHeatGradientBound
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorDivergenceProof
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatPotentialSmallTime
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Heat gradient decay for the actual corrector flux
@@ -46,7 +47,7 @@ theorem exists_corrector_flux_heatGrad_bound (d : ℕ) (hd : 2 ≤ d)
   let F : CoefficientField d K → Vec d → ℝ := fun a y => representativeFlux φ a y k - c
   have hFm : Measurable (fun p : CoefficientField d K × Vec d => F p.1 p.2) :=
     (measurable_representativeFlux φ k).sub_const _
-  have hgood := ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ
+  have hgood := ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ
   have hF : ∀ᵐ a ∂P, HasGaussianMoments (F a) :=
     hgood.mono fun a ha => (ha.moments k).sub_const (ha.measurable k) c
   have hEq (a : CoefficientField d K) : ∀ᵐ v ∂(volume : Measure (Vec d)),

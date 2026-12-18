@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HeatKernelMass
 /-!
 # Space-time `L¹` bounds of `∇_yP` from (E.8)
 
-Library FILL for `semigroupSolution_regular_statement` (batch b16, AKM.txt 21516–21526), first
-piece. The solution (9.2) of (9.1), `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy`, is controlled through
+Filled gap for `semigroupSolution_regular_statement` (p. 347). The solution (9.2) of (9.1), `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy`, is controlled through
 space-time integrals of `∇_yP`. These come from the bound (E.8) of Proposition E.1 on backward
 cylinders, `r ‖∇_yP(·, x, ·)‖_{L̲²(Q_r(t, y))} ≤ C t^{-d/2} exp(-α|x - y|²/(4t))` for
 `r ≤ √t/2` (`HasGradYCylinderBound`), by Hölder's inequality and an average over the centers of the
@@ -31,7 +30,7 @@ namespace SemigroupRegularity
 
 variable {d : ℕ}
 
-/-- **The bound (E.8) for `∇_yP`** (AKM.txt 30204–30258, Proposition E.1) with constants `C`, `α`,
+/-- **The bound (E.8) for `∇_yP`** (pp. 500–501, Proposition E.1) with constants `C`, `α`,
 for one kernel `DyG t x y = ∇_yP(t, x, y)`: for every `t > 0`, `x, y` and `r ∈ (0, √t/2]`,
 `r ‖∇_yP(·, x, ·)‖_{L̲²(Q_r(t, y))} ≤ C t^{-d/2} exp(-α|x - y|²/(4t))`. This is the second term of
 (E.8); `greenBounds_of_propositionE1` gives it for every parabolic Green function. -/

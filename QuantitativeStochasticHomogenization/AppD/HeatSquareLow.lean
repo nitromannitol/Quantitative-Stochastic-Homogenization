@@ -22,7 +22,7 @@ We follow the book, with `v(t, x) = (Φ(t, ·) ∗ f)(x)`, step by step.
 * Integration by parts, `∇^{k+1} v(t) = ∇^k Φ(t/2, ·) ∗ ∇v(t/2)`, and Hölder's inequality with the
   weights `g_k(t, ·)` and `Φ(t, ·)` (`heatGradSq_succ_pointwise_le`).
 * (D.9) for `g_k` (`lintegral_heatMaximalKernel_mul_regBase_le`, whose docstring writes out the
-  steps the book leaves implicit, marked FILL), giving the pointwise bound.
+  steps the book leaves implicit), giving the pointwise bound.
 * Hölder's inequality in `x` with the exponents `2/(2 - q)` and `2/q`, the contraction of the `L¹`
   norm `∫_0^∞ ∫ W_ε ≤ ‖f‖^q_{L^q}` (`lintegral_dissipation_le`), and Lemma D.4
   (`lintegral_heatSquare_rpow_le_of_le_two`). The limit `ε → 0` is taken at the end, on balls (which
@@ -822,8 +822,8 @@ theorem measurable_heatSmooth_at {f : Vec d → ℝ} (hf : Measurable f) (s : �
 
 /-- **The step "By (D.9)" of Step 2**: `g_k(t, ·) ∗ (|v(t/2)| + ε)^{2-q} ≤ C ((C₀ M f)^{2-q} + ε^{2-q})`.
 
-FILL: the book states `sup_{t>0} (g_k(t, ·) ∗ |v(t, ·)|^{2-q})(x) ≤ C (M f(x))^{2-q}` "by (D.9)"
-(AKM.txt, Appendix D, proof of Proposition D.2 for `α ∈ ℕ`, Step 2). The omitted steps, written out:
+Filled gap: the book states `sup_{t>0} (g_k(t, ·) ∗ |v(t, ·)|^{2-q})(x) ≤ C (M f(x))^{2-q}` "by (D.9)"
+(Appendix D, proof of Proposition D.2 for `α ∈ ℕ`, Step 2). The omitted steps, written out:
 (a) `g_k(t, ·) ≤ C Φ(2t, ·)` (`heatMaximalKernel_le_heat_two`) and
 `(|v| + ε)^{2-q} ≤ |v|^{2-q} + ε^{2-q}`;
 (b) Jensen's inequality for the concave power `2 - q` and the probability density `Φ(2t, x - ·)`;
@@ -1089,7 +1089,7 @@ theorem lintegral_maximalFunction_rpow_le_appD {ψ : Vec d → ℝ} {q : ℝ} (h
 `∫ (∫_0^∞ t^{m+1} |∇^{m+1}(Φ(t, ·) ∗ f)|² dt/t)^{q/2} dx ≤ C ∫ |f|^q`. The pointwise bound
 `t^m |∇^{m+1} v(t, x)|² ≤ C ((M f)^{2-q} + ε^{2-q}) (Φ(t, ·) ∗ W_ε(t/2))(x)`, Hölder's inequality
 in `x` with the exponents `2/(2 - q)` and `2/q`, the contraction `∫∫ Φ ∗ W_ε ≤ 2 ‖f‖^q_{L^q}`
-and Lemma D.4, then `ε → 0`. FILL: the limit `ε → 0` is taken on balls, which have finite measure
+and Lemma D.4, then `ε → 0`. Filled gap: the limit `ε → 0` is taken on balls, which have finite measure
 (the book takes it on `ℝ^d` directly). For `q = 2` the factor
 `(M f)^{2-q}` is `1` and Hölder's inequality is not needed. -/
 theorem lintegral_heatSquare_rpow_le_of_le_two (m : ℕ) {q : ℝ} (hq1 : 1 < q) (hq2 : q ≤ 2) :

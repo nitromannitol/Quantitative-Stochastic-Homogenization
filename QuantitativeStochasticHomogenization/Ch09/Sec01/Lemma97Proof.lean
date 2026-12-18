@@ -3,13 +3,14 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma97Assembly
 /-!
 # Lemma 9.7: Step 1 and Step 4
 
-Armstrong–Kuusi–Mourrat, Lemma 9.7, AKM.txt 22172-22366, the two parts of the proof that do not
+Armstrong–Kuusi–Mourrat, Lemma 9.7, pp. 358–361, the two parts of the proof that do not
 involve the cells of Step 2:
 
-* Step 1 ((9.32)): `|E ∫ u(t, y) P̄(s, x - y) dy| ≤ C t^{d/4} s^{-1/2-d/4}`
-  (`exists_abs_integral_expectation_le`), from (9.33)
-  (`abs_integral_expectation_mul_homogenizedHeatKernel_le`) and the periodization error
-  (`periodizationError_le_rpow`); for `s < 2` from the bound `|u(t, ·)| ≤ C t^{-1/2}` (9.8).
+* Step 1 ((9.32)): `|E ∫ u(t, y) P̄(s, x - y) dy| ≤ C t^{-1/2} exp(-s)`
+  (`exists_abs_integral_expectation_exp_le`), from (9.33) and Exercise 3.24
+  (`abs_integral_expectation_mul_homogenizedHeatKernel_le`, `periodizationError_le`).
+  For `s ≤ 2` use `|u(t, ·)| ≤ C t^{-1/2}` (9.8). The polynomial bound used in Step 4 is
+  `exists_abs_integral_expectation_le`.
 * Step 4 ((9.31) and Lemma A.4): if `|Y + V_k| ≤ ε_k → 0`, `|E Y| ≤ c`, `|V_0 - E V_0| ≤ O₂(θ₀)` and
   `|(V_{k+1} - V_k) - E(V_{k+1} - V_k)| ≤ O₂(θ_k)` with `∑ θ_k < ∞`, then
   `|Y| ≤ O₂(c (log 2)^{-1/2} + θ₀ + ∑ θ_k)` (`osBound_of_telescope`).
@@ -29,9 +30,7 @@ variable {d : ℕ} {Λ : ℝ}
 `|Y| ≤ |E Y| + |Ṽ_0| + ∑_k |Ṽ_{k+1} - Ṽ_k|` and summed by Lemma A.4.
 
 Filled gap: (9.31) is used in this inequality form (the printed equality needs the limit
-`Ṽ_k → -(Y - E Y)`, which is `hYV` with `ε_k → 0`). At the assembly the scales are
-`r_k = 2^{k+1} √t`, starting at `r₀ = 2√t` instead of the printed `√t`, since Lemma 9.3 as stated
-needs `r ≥ 2`. -/
+`Ṽ_k → -(Y - E Y)`, which is `hYV` with `ε_k → 0`). -/
 theorem osBound_of_telescope {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {Y : Ω → ℝ} {V D : ℕ → Ω → ℝ} {ε θ : ℕ → ℝ} {c θ₀ : ℝ}
     (hYm : Measurable Y) (hYi : Integrable Y P) (hVi : ∀ k, Integrable (V k) P)
@@ -97,12 +96,106 @@ theorem cellScale_eq {Cc M m σ c A : ℝ} (hM : M * σ = m) (hc : 0 ≤ c) (k :
   rw [e1, Real.sqrt_mul (mul_nonneg (by positivity) hc), Real.sqrt_mul (by positivity), ← hM]
   ring
 
-/-- **Step 1 of Lemma 9.7** ((9.32)): `|E ∫ u(t, y) P̄(s, x - y) dy| ≤ C t^{d/4} s^{-1/2-d/4}`.
+/-- **Step 1 of Lemma 9.7** ((9.32)): the mean of the pairing with `P̄(s)` has exponential decay
+in `s`. Exercise 3.24 supplies the periodization error at scale `√(s/2)` and Lemma 9.2 covers
+`s ≤ 2`. The spatial pairing and its expectation are integrable. -/
+theorem exists_abs_integral_expectation_exp_le (hreg : semigroupSolution_regular_statement d Λ)
+    (hE1 : propositionE1_statement d Λ) (hd : 0 < d) (hΛ : 1 ≤ Λ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
+      (g : CoefficientField d Λ → Vec d → Vec d)
+      (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
+      (DxG DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d),
+      IsSemigroupDecayData P g G DxG DyG → ∀ t : ℝ, 1 ≤ t → ∀ s : ℝ, 1 ≤ s → ∀ x : Vec d,
+        (∀ a, Integrable (fun y => semigroupSolution g DyG a t y *
+            homogenizedHeatKernel (homogenizedMatrix P) s (x - y))) ∧
+        Integrable (fun a => ∫ y, semigroupSolution g DyG a t y *
+            homogenizedHeatKernel (homogenizedMatrix P) s (x - y)) P ∧
+        |∫ a, (∫ y, semigroupSolution g DyG a t y *
+            homogenizedHeatKernel (homogenizedMatrix P) s (x - y)) ∂P| ≤
+          C / Real.sqrt t * Real.exp (-s) := by
+  have hΛ0 : 0 ≤ Λ := by linarith
+  obtain ⟨Cu, hCu, hUb⟩ := exists_abs_semigroupSolution_le hE1 hΛ
+  obtain ⟨Kg, hKg, hloc⟩ := exists_lintegral_ball_solutionGradient_le hE1 hΛ hd
+  set B := (d : ℝ) * (1 + thetaError 1) ^ d * thetaError 1
+  have hθ := thetaError_nonneg (t := 1) one_pos
+  have hB : 0 ≤ B := by dsimp [B]; positivity
+  set D := (B + 1) * Real.exp (4 * Real.pi ^ 2 + 2)
+  have hD0 : 0 < D := by dsimp [D]; positivity
+  refine ⟨Cu * D, mul_pos hCu hD0, fun P g G DxG DyG hD t ht s hs x => ?_⟩
+  have : IsProbabilityMeasure P := hD.law.1
+  have ht0 : 0 < t := zero_lt_one.trans_le ht
+  have hs0 : 0 < s := zero_lt_one.trans_le hs
+  obtain ⟨Du, hDu, hsol, -⟩ := hreg P g G DxG DyG hD
+  have hsym : (homogenizedMatrix P).transpose = homogenizedMatrix P :=
+    homogenizedMatrix_transpose hD.law hΛ0
+  have hbd : HomogenizedMatrixBounds (homogenizedMatrix P) Λ := fun ξ =>
+    ⟨euclideanSq_le_dot_homogenizedMatrix hD.law hΛ0 ξ,
+      (homogenizedMatrix_dot_bounds hD.law hΛ0 ξ).2⟩
+  let K : Vec d → ℝ := fun y => homogenizedHeatKernel (homogenizedMatrix P) s (x - y)
+  have hKi : Integrable K := (integrable_homogenizedHeatKernel hsym hbd hs0).comp_sub_left x
+  have hKm : Measurable K := (contDiff_kernelSlice (homogenizedMatrix P) s x).continuous.measurable
+  have hu : ∀ a y, |semigroupSolution g DyG a t y| ≤ Cu / Real.sqrt t :=
+    fun a y => hUb P g G DxG DyG hD a t ht0 y
+  have huKi (a : CoefficientField d Λ) :
+      Integrable fun y => semigroupSolution g DyG a t y * K y := by
+    have hum := (measurable_semigroupSolution_prod hD t).comp
+      (measurable_const.prodMk measurable_id : Measurable fun y : Vec d => (a, y))
+    exact hKi.bdd_mul hum.aestronglyMeasurable (Eventually.of_forall fun y =>
+      (Real.norm_eq_abs _).trans_le (hu a y))
+  obtain ⟨hYi, hYeq⟩ := integral_expectation_mul_of_integrable hD hu hKm hKi
+  refine ⟨huKi, hYi, ?_⟩
+  change |∫ a, (∫ y, semigroupSolution g DyG a t y * K y) ∂P| ≤ _
+  have hCut : 0 ≤ Cu / Real.sqrt t := by positivity
+  by_cases hs2 : 2 ≤ s
+  · rw [hYeq]
+    have hmean := abs_integral_expectation_mul_homogenizedHeatKernel_le hΛ hD hDu hsol
+      hCu.le (hUb P g G DxG DyG hD) hKg.le (hloc P g G DxG DyG Du hD hDu hsol)
+      hsym hbd ht hs0 x
+    have hper := periodizationError_le (d := d) (r := Real.sqrt (s / 2))
+      (Real.one_le_sqrt.2 (by linarith))
+    rw [Real.sq_sqrt (by linarith : 0 ≤ s / 2)] at hper
+    have hπ : 1 ≤ 2 * Real.pi ^ 2 := by nlinarith [Real.pi_gt_three]
+    have hexp : Real.exp (-(4 * Real.pi ^ 2 * (s / 2 - 1))) ≤
+        Real.exp (4 * Real.pi ^ 2 + 2 + -s) :=
+      Real.exp_le_exp.mpr (by nlinarith [mul_le_mul_of_nonneg_right hπ hs0.le])
+    have hscale : B * Real.exp (-(4 * Real.pi ^ 2 * (s / 2 - 1))) ≤ D * Real.exp (-s) := by
+      dsimp only [D]
+      rw [mul_assoc (B + 1), ← Real.exp_add]
+      exact mul_le_mul (by linarith) hexp (Real.exp_pos _).le (by linarith)
+    rw [Real.sq_sqrt (by linarith : 0 ≤ s / 2)] at hmean
+    exact (hmean.trans (mul_le_mul_of_nonneg_right (hper.trans hscale) hCut)).trans_eq (by ring)
+  · obtain ⟨Qf, lam, hQf, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsym hbd
+    have hdet0 : 0 ≤ (homogenizedMatrix P).det := by linarith [one_le_det_of_frame hlam hdet]
+    have hK0 : ∀ y, 0 ≤ K y := fun y => homogenizedHeatKernel_nonneg hdet0 hs0 _
+    have hKabs : ∫ y, |K y| = 1 := by
+      rw [integral_congr_ae (Eventually.of_forall fun y => abs_of_nonneg (hK0 y))]
+      show ∫ y, homogenizedHeatKernel (homogenizedMatrix P) s (x - y) = 1
+      rw [integral_sub_left_eq_self (homogenizedHeatKernel (homogenizedMatrix P) s) volume x]
+      exact integral_homogenizedHeatKernel hsym hbd hs0
+    have hYb (a : CoefficientField d Λ) :
+        |∫ y, semigroupSolution g DyG a t y * K y| ≤ Cu / Real.sqrt t := by
+      calc |∫ y, semigroupSolution g DyG a t y * K y|
+          ≤ ∫ y, |semigroupSolution g DyG a t y * K y| := abs_integral_le_integral_abs
+        _ ≤ ∫ y, Cu / Real.sqrt t * |K y| :=
+          integral_mono (huKi a).abs (hKi.abs.const_mul _) fun y => by
+            rw [abs_mul]
+            exact mul_le_mul_of_nonneg_right (hu a y) (abs_nonneg _)
+        _ = Cu / Real.sqrt t := by rw [integral_const_mul, hKabs, mul_one]
+    have hEYb : |∫ a, (∫ y, semigroupSolution g DyG a t y * K y) ∂P| ≤ Cu / Real.sqrt t := by
+      simpa using
+        (norm_integral_le_of_norm_le_const (μ := P) (f := fun a =>
+          ∫ y, semigroupSolution g DyG a t y * K y)
+          (Eventually.of_forall fun a => (Real.norm_eq_abs _).trans_le (hYb a)))
+    have hscale : 1 ≤ D * Real.exp (-s) := by
+      dsimp only [D]
+      rw [mul_assoc, ← Real.exp_add]
+      exact one_le_mul_of_one_le_of_one_le (by linarith)
+        (Real.one_le_exp (by linarith [sq_nonneg Real.pi]))
+    calc |∫ a, (∫ y, semigroupSolution g DyG a t y * K y) ∂P| ≤ Cu / Real.sqrt t := hEYb
+      _ ≤ D * Real.exp (-s) * (Cu / Real.sqrt t) := le_mul_of_one_le_left hCut hscale
+      _ = (Cu * D) / Real.sqrt t * Real.exp (-s) := by ring
 
-Filled gap: the print states (9.32) with the rate `C t^{-1/2} exp(-s/C)` "arguing as in
-Exercise 3.24"; here the rate is the polynomial `C t^{d/4} s^{-1/2-d/4}` (periodization error
-`≤ C r^{-β}` with `β = 1 + d/2`), which is what Step 4 uses. For `s < 2` it is the sup
-bound (9.8). -/
+/-- The bound of (9.32) at the polynomial rate used in the telescoping estimate. -/
 theorem exists_abs_integral_expectation_le (hreg : semigroupSolution_regular_statement d Λ)
     (hE1 : propositionE1_statement d Λ) (hd : 0 < d) (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, 0 < C ∧ ∀ (P : Measure (CoefficientField d Λ))
@@ -113,118 +206,34 @@ theorem exists_abs_integral_expectation_le (hreg : semigroupSolution_regular_sta
         |∫ a, (∫ y, semigroupSolution g DyG a t y *
             homogenizedHeatKernel (homogenizedMatrix P) s (x - y)) ∂P| ≤
           C * (t ^ ((d : ℝ) / 4) * s ^ (-(1 / 2 : ℝ) - (d : ℝ) / 4)) := by
-  have hΛ0 : 0 ≤ Λ := by linarith
-  obtain ⟨Cu, hCu, hUb⟩ := exists_abs_semigroupSolution_le hE1 hΛ
-  obtain ⟨Kg, hKg, hloc⟩ := exists_lintegral_ball_solutionGradient_le hE1 hΛ hd
-  obtain ⟨Cp, hCp, hper⟩ :=
-    periodizationError_le_rpow (d := d) (β := 1 + (d : ℝ) / 2) (by positivity)
-  set β : ℝ := 1 / 2 + (d : ℝ) / 4 with hβdef
-  have hβ0 : 0 < β := by rw [hβdef]; positivity
-  have h2β : (0 : ℝ) < 2 ^ β := Real.rpow_pos_of_pos two_pos β
-  refine ⟨(Cp + 1) * Cu * 2 ^ β, mul_pos (mul_pos (by linarith) hCu) h2β,
-    fun P g G DxG DyG hD t ht s hts x => ?_⟩
-  have : IsProbabilityMeasure P := hD.law.1
-  have ht0 : 0 < t := by linarith
-  have hs0 : 0 < s := by linarith
-  have hst : 0 < Real.sqrt t := Real.sqrt_pos.2 ht0
-  have hst1 : 1 ≤ Real.sqrt t := Real.one_le_sqrt.2 ht
-  obtain ⟨Du, hDu, hsol, -⟩ := hreg P g G DxG DyG hD
-  have hsym : (homogenizedMatrix P).transpose = homogenizedMatrix P :=
-    homogenizedMatrix_transpose hD.law hΛ0
-  have hbd : HomogenizedMatrixBounds (homogenizedMatrix P) Λ := fun ξ =>
-    ⟨euclideanSq_le_dot_homogenizedMatrix hD.law hΛ0 ξ,
-      (homogenizedMatrix_dot_bounds hD.law hΛ0 ξ).2⟩
-  obtain ⟨Qf, lam, hQf, hlam, hdet, hinv⟩ := exists_inverse_eigenframe hsym hbd
-  have hdet0 : 0 ≤ (homogenizedMatrix P).det := by linarith [one_le_det_of_frame hlam hdet]
-  set K : Vec d → ℝ := fun y => homogenizedHeatKernel (homogenizedMatrix P) s (x - y) with hKdef
-  have hKi : Integrable K := (integrable_homogenizedHeatKernel hsym hbd hs0).comp_sub_left x
-  have hKm : Measurable K := (contDiff_kernelSlice (homogenizedMatrix P) s x).continuous.measurable
-  have hK0 : ∀ y, 0 ≤ K y := fun y => homogenizedHeatKernel_nonneg hdet0 hs0 _
-  have hKabs : ∫ y, |K y| = 1 := by
-    rw [integral_congr_ae (Eventually.of_forall fun y => abs_of_nonneg (hK0 y))]
-    show ∫ y, homogenizedHeatKernel (homogenizedMatrix P) s (x - y) = 1
-    rw [integral_sub_left_eq_self (homogenizedHeatKernel (homogenizedMatrix P) s) volume x]
-    exact integral_homogenizedHeatKernel hsym hbd hs0
-  set u := semigroupSolution g DyG with hudef
-  have hUb' : ∀ a y, |u a t y| ≤ Cu / Real.sqrt t := fun a y => hUb P g G DxG DyG hD a t ht0 y
-  have hum : ∀ a, Measurable fun y => u a t y := fun a =>
-    (measurable_semigroupSolution_prod hD t).comp (measurable_const.prodMk measurable_id)
-  have huK : ∀ a, Integrable fun y => u a t y * K y := fun a =>
-    hKi.bdd_mul (hum a).aestronglyMeasurable
-      (Eventually.of_forall fun y => (Real.norm_eq_abs _).trans_le (hUb' a y))
-  have hCut : Cu / Real.sqrt t ≤ Cu := div_le_self hCu.le hst1
-  have hTeq : s ^ (-(1 / 2 : ℝ) - (d : ℝ) / 4) = s ^ (-β) := by
-    congr 1
-    rw [hβdef]
-    ring
-  rw [hTeq]
-  have htd : 1 ≤ t ^ ((d : ℝ) / 4) := Real.one_le_rpow ht (by positivity)
-  have hsβ0 : 0 < s ^ (-β) := Real.rpow_pos_of_pos hs0 _
-  by_cases hs2 : 2 ≤ s
-  · have hint : Integrable (fun p : CoefficientField d Λ × Vec d => u p.1 t p.2 * K p.2)
-        (P.prod volume) := by
-      refine ((hKi.norm.const_mul (Cu / Real.sqrt t)).comp_snd P).mono'
-        ((measurable_semigroupSolution_prod hD t).mul
-          (hKm.comp measurable_snd)).aestronglyMeasurable (Eventually.of_forall fun p => ?_)
-      simp only [norm_mul, Real.norm_eq_abs]
-      exact mul_le_mul_of_nonneg_right (hUb' p.1 p.2) (abs_nonneg _)
-    have hEYeq : ∫ a, (∫ y, u a t y * K y) ∂P = ∫ y, (∫ a, u a t y ∂P) * K y := by
-      calc ∫ a, (∫ y, u a t y * K y) ∂P = ∫ y, ∫ a, u a t y * K y ∂P :=
-            integral_integral_swap (f := fun a y => u a t y * K y) hint
-        _ = ∫ y, (∫ a, u a t y ∂P) * K y :=
-            integral_congr_ae (Eventually.of_forall fun y => integral_mul_const _ _)
-    have hS1 := abs_integral_expectation_mul_homogenizedHeatKernel_le hΛ hD hDu hsol
-      hCu.le (fun a τ hτ y => hUb P g G DxG DyG hD a τ hτ y) hKg.le
-      (fun a τ hτ y => hloc P g G DxG DyG Du hD hDu hsol a τ hτ y) hsym hbd ht hs0 x
-    have hr : 1 ≤ Real.sqrt (s / 2) := Real.one_le_sqrt.2 (by linarith)
-    have hp := hper (Real.sqrt (s / 2)) hr
-    have hpow : Real.sqrt (s / 2) ^ (-(1 + (d : ℝ) / 2)) = s ^ (-β) * 2 ^ β := by
-      rw [Real.sqrt_eq_rpow, ← Real.rpow_mul (by positivity),
-        Real.div_rpow hs0.le (by norm_num), div_eq_mul_inv, ← Real.rpow_neg (by norm_num)]
-      congr 2
-      · rw [hβdef]
-        ring
-      · rw [hβdef]
-        ring
-    rw [hpow] at hp
-    rw [hEYeq]
-    calc |∫ y, (∫ a, u a t y ∂P) * K y|
-        ≤ ((1 + thetaError (Real.sqrt (s / 2) ^ 2)) ^ d - 1) * (Cu / Real.sqrt t) := hS1
-      _ ≤ (Cp * (s ^ (-β) * 2 ^ β)) * Cu :=
-          mul_le_mul hp hCut (div_nonneg hCu.le hst.le)
-            (mul_nonneg hCp.le (mul_nonneg hsβ0.le h2β.le))
-      _ = Cp * (Cu * 2 ^ β * s ^ (-β)) := by ring
-      _ ≤ (Cp + 1) * (Cu * 2 ^ β * s ^ (-β)) :=
-          mul_le_mul_of_nonneg_right (by linarith)
-            (mul_nonneg (mul_nonneg hCu.le h2β.le) hsβ0.le)
-      _ ≤ (Cp + 1) * (Cu * 2 ^ β * s ^ (-β)) * t ^ ((d : ℝ) / 4) :=
-          le_mul_of_one_le_right (mul_nonneg (by linarith)
-            (mul_nonneg (mul_nonneg hCu.le h2β.le) hsβ0.le)) htd
-      _ = (Cp + 1) * Cu * 2 ^ β * (t ^ ((d : ℝ) / 4) * s ^ (-β)) := by ring
-  · have hYb : ∀ a, |∫ y, u a t y * K y| ≤ Cu / Real.sqrt t := fun a => by
-      calc |∫ y, u a t y * K y| ≤ ∫ y, |u a t y * K y| := abs_integral_le_integral_abs
-        _ ≤ ∫ y, Cu / Real.sqrt t * |K y| :=
-            integral_mono (huK a).abs (hKi.abs.const_mul _) fun y => by
-              rw [abs_mul]
-              exact mul_le_mul_of_nonneg_right (hUb' a y) (abs_nonneg _)
-        _ = Cu / Real.sqrt t := by rw [integral_const_mul, hKabs, mul_one]
-    have hEYb : |∫ a, (∫ y, u a t y * K y) ∂P| ≤ Cu / Real.sqrt t := by
-      have h := norm_integral_le_of_norm_le_const (μ := P) (f := fun a => ∫ y, u a t y * K y)
-        (Eventually.of_forall fun a => (Real.norm_eq_abs _).trans_le (hYb a))
-      simpa using h
-    have h22 : (2 : ℝ) ^ β * 2 ^ (-β) = 1 := by
-      rw [← Real.rpow_add two_pos, add_neg_cancel, Real.rpow_zero]
-    have hsβ2 : (2 : ℝ) ^ (-β) ≤ s ^ (-β) :=
-      Real.rpow_le_rpow_of_nonpos hs0 (by linarith) (by linarith)
-    calc |∫ a, (∫ y, u a t y * K y) ∂P| ≤ Cu := hEYb.trans hCut
-      _ = Cu * (2 ^ β * 2 ^ (-β)) := by rw [h22, mul_one]
-      _ ≤ (Cp + 1) * Cu * 2 ^ β * (t ^ ((d : ℝ) / 4) * s ^ (-β)) := by
-          have h3 : 0 ≤ Cu * 2 ^ β := mul_nonneg hCu.le h2β.le
-          have h4 : (2 : ℝ) ^ (-β) ≤ t ^ ((d : ℝ) / 4) * s ^ (-β) := by nlinarith
-          have h5 : 0 ≤ Cp * Cu * 2 ^ β * (t ^ ((d : ℝ) / 4) * s ^ (-β)) :=
-            mul_nonneg (mul_nonneg (mul_nonneg hCp.le hCu.le) h2β.le)
-              (mul_nonneg (by linarith) hsβ0.le)
-          nlinarith
+  obtain ⟨C, hC, h⟩ := exists_abs_integral_expectation_exp_le hreg hE1 hd hΛ
+  let β : ℝ := 1 / 2 + (d : ℝ) / 4
+  let m : ℕ := d + 2
+  have hm : 0 < (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
+  refine ⟨C * m.factorial, mul_pos hC hm, fun P g G DxG DyG hD t ht s hts x => ?_⟩
+  have hs := ht.trans hts
+  have hs0 := zero_lt_one.trans_le hs
+  have hβm : β ≤ (m : ℝ) := by dsimp [β, m]; push_cast; linarith [Nat.cast_nonneg (α := ℝ) d]
+  have hmajor : s ^ β ≤ m.factorial * Real.exp s := by
+    have hpow := Real.pow_div_factorial_le_exp s hs0.le m
+    rw [div_le_iff₀ hm] at hpow
+    exact (Real.rpow_le_rpow_of_exponent_le hs hβm).trans
+      (by rw [Real.rpow_natCast]; simpa only [mul_comm] using hpow)
+  have hdec : Real.exp (-s) ≤ m.factorial * s ^ (-β) := by
+    rw [Real.rpow_neg hs0.le, ← div_eq_mul_inv, le_div_iff₀ (Real.rpow_pos_of_pos hs0 _)]
+    calc Real.exp (-s) * s ^ β ≤ Real.exp (-s) * (m.factorial * Real.exp s) :=
+          mul_le_mul_of_nonneg_left hmajor (Real.exp_pos _).le
+      _ = m.factorial := by rw [mul_left_comm, ← Real.exp_add]; simp
+  have hc : C / Real.sqrt t ≤ C := div_le_self hC.le (Real.one_le_sqrt.2 ht)
+  have ht' : 1 ≤ t ^ ((d : ℝ) / 4) := Real.one_le_rpow ht (by positivity)
+  rw [show -(1 / 2 : ℝ) - (d : ℝ) / 4 = -β by dsimp [β]; ring]
+  exact (h P g G DxG DyG hD t ht s hs x).2.2.trans (calc
+    C / Real.sqrt t * Real.exp (-s) ≤ C * (m.factorial * s ^ (-β)) :=
+      mul_le_mul hc hdec (Real.exp_pos _).le hC.le
+    _ = C * m.factorial * s ^ (-β) := by ring
+    _ ≤ C * m.factorial * (t ^ ((d : ℝ) / 4) * s ^ (-β)) :=
+      mul_le_mul_of_nonneg_left
+        (le_mul_of_one_le_left (Real.rpow_nonneg hs0.le _) ht') (mul_nonneg hC.le hm.le))
 
 /-- `∫ |G₂ - G₁| ≤ ∫ |F - G₁| + ∫ |F - G₂|`, for the differences of the localized kernels. -/
 theorem lintegral_norm_sub_le_add {F G₁ G₂ : Vec d → Vec d}
@@ -248,9 +257,14 @@ theorem lintegral_norm_sub_le_add {F G₁ G₂ : Vec d → Vec d}
     _ ≤ ENNReal.ofReal a + ENNReal.ofReal b := add_le_add h1 h2
     _ = ENNReal.ofReal (a + b) := (ENNReal.ofReal_add ha hb).symm
 
-/-- **Lemma 9.7** (AKM.txt 22164-22366), from the regularity of the solution (`hreg`),
+/-- **Lemma 9.7** (pp. 358–361), from the regularity of the solution (`hreg`),
 Proposition E.1 (`hE1`, through Lemma 9.2 and (9.9)) and Lemma 9.3 (`h93`): for `t ≥ 1`, `s ≥ t`
-and every `x`, `|∫ u(t, y) P̄(s, x - y) dy| ≤ O₂(C t^{d/4} s^{-1/2-d/4})`. -/
+and every `x`, `|∫ u(t, y) P̄(s, x - y) dy| ≤ O₂(C t^{d/4} s^{-1/2-d/4})`.
+
+Departure from the printed proof (erratum E-L97-r)
+The printed first radius `√t` on p. 358 is smaller than `2` for `1 ≤ t < 4`.
+Lemma 9.3 requires `r ≥ 2`. Taking `r_k = 2^{k+1} √t` starts the telescope at `2√t`
+and preserves the ratio of successive radii. -/
 theorem lemma_9_7_of
     (hreg : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → semigroupSolution_regular_statement d Λ)
     (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ) (h93 : lemma_9_3_statement) :

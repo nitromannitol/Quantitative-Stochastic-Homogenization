@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientSigma
 /-!
 # Lemma 3.16 by the printed route: the first-order correctors from Theorem 3.8
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.16, AKM 6939-6969: "According to Theorem 3.8, to every
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.16, pp. 99–100: "According to Theorem 3.8, to every
 `u ∈ A_1`, there corresponds a unique—up to additive constants—element of `Ā_1`. Conversely, every
 `p ∈ Ā_1` is associated to an element of `A_1` which is again unique up to additive constants.
 Therefore there exists a canonical bijection between `∇A_1` and `∇Ā_1`. Identifying the latter with

@@ -4,12 +4,12 @@ import QuantitativeStochasticHomogenization.Ch02.Sec02.Proposition211Iteration2
 # The iteration in the proof of Proposition 2.11, continued: (2.56)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, proof of Proposition 2.11, AKM 4733-4758: the iteration of (2.61),
+Section 2.2, proof of Proposition 2.11, pp. 60–61: the iteration of (2.61),
 `F̃_n ≤ θ^n F̃_0 + C Σ_{k=0}^n θ^k 3^{-κ(n-k)/2}` (`propIter_iterate`), the bound
 `Σ_{k=0}^n θ^k 3^{-κ(n-k)/2} ≤ C n (θ ∨ 3^{-κ/2})^n ≤ C θ'^n` with `θ'` closer to `1`
 (`propIter_sum_pow_le`, `nat_succ_mul_pow_le`), `F̃_0 = F_0 ≤ C`, hence `F̃_n ≤ C θ'^n`, and with
 `θ' = 3^{-α}` the estimate (2.56) `E_n ≤ C 3^{-nα}` (`estimate_2_56`), through `E_n ≤ 2^d F_n`
-(2.58) and `F_n ≤ F̃_n` (AKM 4672-4673).
+(2.58) and `F_n ≤ F̃_n` (p. 60).
 -/
 
 open MeasureTheory
@@ -22,7 +22,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## Real sequences -/
 
-/-- The iteration of `X_{n+1} ≤ θ X_n + C ρ^n` (AKM 4733-4740):
+/-- The iteration of `X_{n+1} ≤ θ X_n + C ρ^n` (p. 60):
 `X_n ≤ θ^n X_0 + (C/ρ) Σ_{k=0}^n θ^k ρ^{n-k}`. -/
 theorem propIter_iterate {θ C ρ : ℝ} (hθ : 0 ≤ θ) (hρ : 0 < ρ) (hC : 0 ≤ C) (X : ℕ → ℝ)
     (h : ∀ n, X (n + 1) ≤ θ * X n + C * ρ ^ n) (n : ℕ) :
@@ -46,7 +46,7 @@ theorem propIter_iterate {θ C ρ : ℝ} (hθ : 0 ≤ θ) (hρ : 0 < ρ) (hC : 0
     rw [e, pow_succ]
     nlinarith [h n, hih, e2]
 
-/-- `Σ_{k=0}^n θ^k ρ^{n-k} ≤ (n + 1) (θ ∨ ρ)^n` (AKM 4747). -/
+/-- `Σ_{k=0}^n θ^k ρ^{n-k} ≤ (n + 1) (θ ∨ ρ)^n` (p. 60). -/
 theorem propIter_sum_pow_le {θ ρ : ℝ} (hθ : 0 ≤ θ) (hρ : 0 ≤ ρ) (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), θ ^ k * ρ ^ (n - k) ≤ ((n : ℝ) + 1) * max θ ρ ^ n := by
   calc ∑ k ∈ Finset.range (n + 1), θ ^ k * ρ ^ (n - k) ≤
@@ -60,7 +60,7 @@ theorem propIter_sum_pow_le {θ ρ : ℝ} (hθ : 0 ≤ θ) (hρ : 0 ≤ ρ) (n :
     _ = ((n : ℝ) + 1) * max θ ρ ^ n := by
         rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one]
 
-/-- `(n + 1) r^n ≤ Σ_{k=0}^n r^k ≤ 1/(1 - r)` for `0 ≤ r < 1` (fill: the constant of AKM 4747). -/
+/-- `(n + 1) r^n ≤ Σ_{k=0}^n r^k ≤ 1/(1 - r)` for `0 ≤ r < 1` (filled gap: the constant of p. 60). -/
 theorem nat_succ_mul_pow_le {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) (n : ℕ) :
     ((n : ℝ) + 1) * r ^ n ≤ 1 / (1 - r) := by
   calc ((n : ℝ) + 1) * r ^ n = ∑ _k ∈ Finset.range (n + 1), r ^ n := by
@@ -84,7 +84,7 @@ theorem propIter_le_tilde {q s : ℝ} (hqs : q * s = 1) (hs0 : 0 ≤ s) (hq0 : 0
 
 /-! ## `F_n ≤ F̃_n` and `F̃_0 = F_0` -/
 
-/-- `F_n ≤ F̃_n` (AKM 4672-4673). -/
+/-- `F_n ≤ F̃_n` (p. 60). -/
 theorem propIterF_le_propIterFTilde [NeZero d] (P : Measure (CoefficientField d Λ)) (κ : ℝ)
     (n : ℕ) : propIterF P n ≤ propIterFTilde P κ n := by
   unfold propIterFTilde
@@ -99,16 +99,16 @@ theorem propIterFTilde_zero (P : Measure (CoefficientField d Λ)) (κ : ℝ) :
 
 /-! ## (2.56) -/
 
-/-- ROUTE DEVIATION (erratum E-2.56-alpha, approved 2026-12-09): AKM 4757 takes
+/-- Departure from the printed proof (erratum E-2.56-alpha): p. 61 takes
 `α := log 3/|log θ|` "so that `θ = 3^{-α}`"; the printed quotient is inverted, and here
 `α := |log θ'|/log 3`, so that `θ' = 3^{-α}` as the text says.
 
-**(2.56)** (AKM 4733-4758): there is `κ(d) > 0` and, for every `Λ ≥ 1`, there are `α(d, Λ) > 0`
+**(2.56)** (pp. 60–61): there is `κ(d) > 0` and, for every `Λ ≥ 1`, there are `α(d, Λ) > 0`
 and `C(d, Λ) < ∞` such that `F̃_n ≤ C 3^{-nα}`, `F_n ≤ C 3^{-nα}` and `E_n ≤ C 3^{-nα}` for every
 law satisfying (0.10)–(0.11) and every `n`. The iteration of (2.61) gives
 `F̃_n ≤ θ^n F̃_0 + C Σ_{k=0}^n θ^k 3^{-κ(n-k)/2}`; with `μ = θ ∨ 3^{-κ/2}` the sum is at most
 `(n + 1) μ^n ≤ C θ'^n` for `θ' = (1 + μ)/2` ("making θ closer to 1"); `F̃_0 = F_0 ≤ C`; so
-`F̃_n ≤ C θ'^n`. AKM 4757 takes "`α := log 3/|log θ|` so that `θ = 3^{-α}`"; the quotient as printed
+`F̃_n ≤ C θ'^n`. p. 61 takes "`α := log 3/|log θ|` so that `θ = 3^{-α}`"; the quotient as printed
 is inverted, and the stated property `θ' = 3^{-α}` is used: `α = |log θ'|/log 3`. Then
 `E_n ≤ 2^d F_n` (2.58) and `F_n ≤ F̃_n`. -/
 theorem estimate_2_56 [NeZero d] :

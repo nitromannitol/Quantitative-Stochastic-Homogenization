@@ -1,12 +1,12 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820FirstTerm
 
 /-!
-# Section 8.6, Theorem 8.20, Step 2: term 2 of the fill (c) of erratum 8.20-x
+# Section 8.6, Theorem 8.20, Step 2: term 2 of the filled gap of erratum 8.20-x
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 2 (AKM.txt 21228–21265).
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 2 (pp. 342–343).
 
-ROUTE DEVIATION (erratum 8.20-x, gap; ruled fill (c), coord-check 8.20-s-x): see
-`Theorem820FirstTerm.lean`. Term 2 of the fill is
+Departure from the printed proof (erratum 8.20-x, gap): see
+`Theorem820FirstTerm.lean`. Term 2 is
 `∫ (P(τ, x, z) − P̄(τ, x − z)) P̄(T, z − y) dz` with `τ ⩽ ρ₀ T`. Both kernels have mass `1`
 ((E.4) and `integral_homogenizedHeatKernel`), so the term is
 `∫ (P(τ, x, z) − P̄(τ, x − z)) (g(z) − g(x)) dz`, `g = P̄(T, · − y)`. The mean value theorem and
@@ -15,8 +15,6 @@ ROUTE DEVIATION (erratum 8.20-x, gap; ruled fill (c), coord-check 8.20-s-x): see
 envelopes of the two kernels at the scale `√τ` absorb it and give the first moment `C √τ`. The
 result is `C (τ/T)^{1/2} gaussianDecay α T (x − y)` (`theorem_8_20_second_term`).
 
-The ruling's sketch uses the second-order Taylor expansion and the first moments; the first-order
-expansion used here gives the same factor `(τ/T)^{1/2}`.
 -/
 
 open MeasureTheory Set Filter
@@ -276,9 +274,9 @@ theorem abs_integral_mul_homogenizedHeatKernel_le {A : Mat d} {a β ε τ T C₁
     integral_gaussianDecay_g9 (by positivity) hτ, hM]
   ring
 
-/-! ## Term 2 of the fill (c) -/
+/-! ## Term 2 -/
 
-/-- **Theorem 8.20, Step 2, term 2** (erratum 8.20-x, fill (c)): for `d ≥ 2`, `α ∈ (0, Λ⁻¹)` and
+/-- **Theorem 8.20, Step 2, term 2** (erratum 8.20-x): for `d ≥ 2`, `α ∈ (0, Λ⁻¹)` and
 `CA` of (8.47) there are `C` and `ρ₀ > 0` such that, for `aBar`, `P` a Green function with (8.47),
 `τ, T > 0` with `τ ⩽ ρ₀ T` and every `x, y`,
 `|∫ (P(τ, x, z) − P̄(τ, x − z)) P̄(T, z − y) dz| ⩽ C (τ/T)^{1/2} gaussianDecay α T (x − y)`.

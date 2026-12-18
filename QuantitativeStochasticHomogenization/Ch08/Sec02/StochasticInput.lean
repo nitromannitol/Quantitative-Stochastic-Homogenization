@@ -86,8 +86,8 @@ theorem volume_real_ball_le_inv_smul_triadicCube_zero (hd : 1 ≤ d) {ε : ℝ} 
 `‖ε φ̃^ε‖_{L̲²(□₀)} ≤ ε (2√d)^{d/2} (⨍_{B_{√d/ε}} |φ - (φ)_{B_{√d/ε}}|²)^{1/2}`, with
 `φ̃^ε = φ(·/ε) - ⨍_{□₀} φ(·/ε)` (`cubeNormalizedCorrector`).
 
-Difference of form (lc-chk3, 8 Dec, ra04 F1): `E(ε)` has `‖∇φ_{e_k}(·/ε)‖_{H⁻¹(□₀)}` (19141-19144), "estimate
-it using Lemma 3.17" (19474); the approved `E(ε)` (RULING-8-2 item 3) has `‖εφ̃^ε_{e_k}‖_{L̲²(□₀)}`, bounded
+Difference of form: `E(ε)` has `‖∇φ_{e_k}(·/ε)‖_{H⁻¹(□₀)}`, "estimate
+it using Lemma 3.17"; the `E(ε)` used here has `‖εφ̃^ε_{e_k}‖_{L̲²(□₀)}`, bounded
 here by the first term of (3.85), `‖φ − (φ)_{B_r}‖_{L̲²(B_r)}`, rescaled. -/
 theorem scalarRms_cubeNormalizedCorrector_le (hd : 1 ≤ d) {ε : ℝ} (hε : 0 < ε) {φ : Vec d → ℝ}
     (hφ : MemLp φ 2 (volume.restrict (ball 0 (Real.sqrt d / ε)))) :
@@ -579,8 +579,8 @@ theorem cauchyDirichletCorrectorError_le_of_one_lt_mul (hd : 1 ≤ d) {Λ : ℝ}
 Lemma 3.17 (`lemma_3_17_joint_rates`) with the correctors of `homogenizationDataExists`, the
 bounds (3.85) on `B_r`, `r = √d/ε ≥ X`, rescaled to `□₀`.
 
-Difference of form (lc-chk3, 8 Dec, ra04 F3): "define `X_s` in terms of `E(ε)` and estimate it using Lemma
-3.17" (19474), with no statement printed; the library statement `1 ≤ X = O_s(C)` and `E(ε) ≤ Cε^{β(d−s)}` when
+Difference of form: "define `X_s` in terms of `E(ε)` and estimate it using Lemma
+3.17", with no statement printed; the library statement `1 ≤ X = O_s(C)` and `E(ε) ≤ Cε^{β(d−s)}` when
 `εX ≤ 1` carries it, in the minimal-scale shape of Lemma 3.17. -/
 theorem section_8_2_stochastic_input : section_8_2_stochastic_input_statement := by
   intro d Λ hd hΛ
@@ -683,8 +683,7 @@ correctors of `section_8_2_stochastic_input`, `E(ε) ≤ C ε^{β(d - s)}` for `
 `E(ε) ≤ C (ε R)^{d/2}` for `ε R > 1` (`cauchyDirichletCorrectorError_le_of_one_lt_mul`, from (3.86)
 `‖∇φ_e‖_{L̲²(B_r)} ≤ C` at `r = √d R ≥ R`).
 
-Filled gap: the print's E(ε) is bounded on εX_s > 1 by (3.86) and the volume ratio (ruling on E11,
-9 Dec); the Poincaré step comes from the form of E(ε) in RULING-8-2 item 3. -/
+Filled gap: the print's E(ε) is bounded on εX_s > 1 by (3.86) and the volume ratio; the Poincaré step comes from the form of E(ε) used here. -/
 theorem section_8_2_stochastic_input_two_regimes :
     ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ β : ℝ, 0 < β ∧
     ∀ s : ℝ, 0 < s → s < d → ∃ C : ℝ, 0 < C ∧

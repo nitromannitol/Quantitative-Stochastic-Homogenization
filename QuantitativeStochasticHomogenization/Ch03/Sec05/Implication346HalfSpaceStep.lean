@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Bound353
 /-!
 # The estimate (3.53) on a family of sets, and (3.46) on half balls for homogeneous `q`
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (AKM 7962-7966: "the proof of Theorem 3.38
-follows closely that of Theorem 3.8"), plan row H10b: Steps 1 and 2 of the proof of (3.46)
-(AKM 6051-6156) on the half balls `E_r = B_r ∩ H_e`.
+Armstrong–Kuusi–Mourrat, Section 3.5, Exercise 3.39 (p. 117: "the proof of Theorem 3.38
+follows closely that of Theorem 3.8"): Steps 1 and 2 of the proof of (3.46)
+(pp. 85–87) on the half balls `E_r = B_r ∩ H_e`.
 
 * `Family353 E k q D`: the facts on a family of sets `E_r` used by the library proof of (3.53)
   (`bound_353`, Bound353.lean), which uses the balls `B_r` only through them: `E_r` increases with
@@ -517,7 +517,7 @@ private theorem tendsto_of_estimate {n k : ℕ} {e : Vec (n + 1)} (he : euclidea
       _ = Cg * r⁻¹ := by field_simp; ring
 
 /-- **(3.46) on half balls for homogeneous `q`**, deterministic (the analogue of
-`implication_346_homogeneous`, plan row H10b; AKM 6051-6156 on `E_r = B_r ∩ H_e`). For
+`implication_346_homogeneous`; pp. 85–87 on `E_r = B_r ∩ H_e`). For
 `q ∈ Ā_k` homogeneous of degree `k ⩾ 1`, given above a scale `r₀`:
 * (3.52) on half balls: solutions `u ∈ A(E_r)` with `u = q` on `B_r ∩ ∂H_e` and
   `‖u − q‖_{L̲²(E_r)} ⩽ C₅₂ r^{−δ} ‖q‖_{L̲²(E_r)}` (the form of
@@ -526,8 +526,7 @@ private theorem tendsto_of_estimate {n k : ℕ} {e : Vec (n + 1)} (he : euclidea
   `φ ∈ A_{k−1}(H_e)` with zero trace and `‖w − φ‖_{L̲²(E_r)} ⩽ C₃ (r/R)^{k−δ/2} ‖w‖_{L̲²(E_R)}`;
 * `(i)_{k−1}`: every `φ ∈ A_{k−1}(H_e)` is `C₁ R^{−δ}`-close to some `p ∈ Ā_{k−1}(H_e)`;
 * the growth (3.27) of `Ā_{k−1}(H_e)`, `‖p‖_{L̲²(E_{tρ})} ⩽ C₂₇ t^{k−1} ‖p‖_{L̲²(E_ρ)}` (for the
-  polynomials of `Ā_{k−1}` it is `scalarRms_poly_growth`; on `Ā_{k−1}(H_e)` it follows from (3.143),
-  plan gap G3, card H11);
+  polynomials of `Ā_{k−1}` it is `scalarRms_poly_growth`; on `Ā_{k−1}(H_e)` it follows from (3.143));
 there is `u ∈ A_k(H_e)` with the trace `q` on `∂H_e` and
 `‖u − q‖_{L̲²(E_{2^j r₀})} ⩽ C (2^j r₀)^{−δ} ‖q‖_{L̲²(E_{2^j r₀})}` for every `j`.
 

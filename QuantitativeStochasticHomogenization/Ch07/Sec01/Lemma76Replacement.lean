@@ -27,7 +27,7 @@ and a ball `B_r(x)` with `ρ(x) < 4r` (the case `ρ(x) ≥ 4r` is Step 2, `lemma
   `f_u(z)` for every `z`. The radii `t ≥ r` are compared with the
   ball `B_{t+7r}(z)` (or bounded by Poincaré when `t + 7r > 1/8`), the radii `t ∈ [ρ(y), r)` with
   the radius `r` by the Lipschitz estimate (3.17) for `v` at the centre `y`.
-* The approximation: `exists_lemma76_approximation`, `f_{x,r}` as printed (AKM 17720-17724): the
+* The approximation: `exists_lemma76_approximation`, `f_{x,r}` as printed (p. 285): the
   maximum over the radii of the oscillations of `v = v_r` (the oscillation part
   `f_v - ‖∇v‖_{L̲²(B_1)}` of `f_v`) plus the additive term `‖∇u‖_{L̲²(B_1)}` of `u`, which cancels in
   `f - f_{x,r}` (Step 5). It satisfies
@@ -532,7 +532,7 @@ theorem exists_lemma76F_replacement_le {CL : ℝ} (hCL : 0 < CL) :
 /-- **The approximations `f_{x,r}` of Lemma 7.6** in the form of the hypotheses (7.6)-(7.7) of
 Lemma 7.2 (`lemma_7_2_ball_center`), on a ball `B_r(x)` with `ρ(x) < 4r`, `r ≤ 1/8` and
 `B_{2r}(x) ⊆ B_{3/4}`: `f_{x,r} = (f_v - ‖∇v‖_{L̲²(B_1)}) + ‖∇u‖_{L̲²(B_1)}` as printed (AKM
-17720-17724), with `v = v_r` of Step 3, satisfies
+p. 285), with `v = v_r` of Step 3, satisfies
 `‖f_{x,r}‖_{L^∞(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))} + A ‖f‖_{L̲²(B_{2r}(x))}` ((7.22) with (7.24),
 (7.25)) and `‖f - f_{x,r}‖_{L̲²(B_r(x))} ≤ A ‖G‖_{L̲²(B_{2r}(x))}` ((7.23)), where
 `f = lemma76F ρ u g`, `G = lemma76G ρ F` and `A = A(d, Λ, CL)`. -/

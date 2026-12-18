@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.AppD.LpTestDuality
 /-!
 # Appendix D, the observation of Proposition D.5, `α ∉ ℕ`: the Gagliardo seminorm by duality
 
-Part of the filled gap d5l, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
-(AKM.txt 30018-30020; FILL ROUTE check lc-chk2 d5l: SOUND), step (F3) of the route: the seminorm
+Part of a filled gap, conjunct F (`α = m + β`, `β ∈ (0, 1)`) of `liftingObservation_statement`
+(p. 496). The seminorm
 `[G]_{β,q}` is `(1 - β)^{1/q}` times the `L^q` norm on `ℝ^d × ℝ^d` of the quotient
 `(G x - G y) / |x - y|^{d/q + β}` (`fractionalSeminorm_eq_lintegral_prod`), which vanishes on the
 diagonal; the generic duality `eLpNorm_restrict_le_testSup` on the open set `{x ≠ y}` bounds it by
@@ -13,7 +13,7 @@ the pairings with `H ∈ C_c^∞({x ≠ y})`, `‖H‖_{L^{q'}} ≤ 1` (`fractio
 each pairing is `∫ G · T H` with `T H (x) = ∫ (κ(x, y) - κ(y, x)) dy`, `κ = H / |x - y|^{d/q + β}`
 (`integral_gagliardoQuotient_mul_eq`), a test in `C_c^∞(ℝ^d)` (`contDiff_gagliardoDual`,
 `hasCompactSupport_gagliardoDual`; the parametric integral is a convolution with the constant `1`).
-The constant `(1 - β)^{1/q}` is that of `fractionalSeminorm` (checked before this step).
+The constant `(1 - β)^{1/q}` is that of `fractionalSeminorm`.
 -/
 
 open MeasureTheory Filter Set
@@ -228,7 +228,7 @@ theorem locallyIntegrableOn_gagliardoQuotient {β q : ℝ} (hβ : 0 < β) (hq : 
   exact mul_le_mul (inv_anti₀ (Real.rpow_pos_of_pos hδ0 _) (Real.rpow_le_rpow hδ0.le hrp he0.le))
     (abs_sub _ _) (abs_nonneg _) (inv_nonneg.mpr (Real.rpow_nonneg hδ0.le _))
 
-/-- **(F3) The seminorm by duality on `ℝ^d × ℝ^d`**: for `G ∈ L^q(ℝ^d)`,
+/-- **The seminorm by duality on `ℝ^d × ℝ^d`**: for `G ∈ L^q(ℝ^d)`,
 `[G]_{β,q} ≤ (1 - β)^{1/q} sup {|∫∫ (G x - G y)/|x - y|^{d/q+β} H| : H ∈ C_c^∞({x ≠ y}),
 ‖H‖_{L^{q'}} ≤ 1}`. -/
 theorem fractionalSeminorm_le_testSup {β q : ℝ} (hβ : 0 < β) (hβ1 : β < 1) (hq : 1 < q)

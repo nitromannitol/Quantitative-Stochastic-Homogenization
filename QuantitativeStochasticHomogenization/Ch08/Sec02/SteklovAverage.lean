@@ -5,9 +5,9 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 /-!
 # Section 8.2, (8.17): backward Steklov averages in time
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19162).
+Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (p. 309).
 Filled gap: (8.17) is cited; the energy inequality up to the parabolic boundary is proved by
-Steklov averaging (RULING-8-2 item 7, step 4 of the route in `GlobalMeyersEnergy.lean`). This file
+Steklov averaging (step 4 of the route in `GlobalMeyersEnergy.lean`). This file
 is the analysis of the averages, with no equation.
 
 The backward Steklov average of `f : ℝ → ℝ` is `f_h(t) = h⁻¹ ∫_0^h f(t - σ) dσ` (`steklovAvg`).

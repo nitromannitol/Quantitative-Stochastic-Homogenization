@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec01.DefectMaximizer
 # Lemma 2.2: basic properties of `J`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.1, Lemma 2.2, (2.11)–(2.17), for a bounded open convex nonempty set `U` (see
+Section 2.1, Lemma 2.2, (2.11)–(2.17), for a bounded Lipschitz domain `U` (see
 `lemma_2_1` for the domains).
 
 * `coarseDualInvMatrix a U`: the symmetric matrix `a*⁻¹(U)` with `μ*(U, q) = ½ q·a*⁻¹(U)q`, the
@@ -14,8 +14,8 @@ Section 2.1, Lemma 2.2, (2.11)–(2.17), for a bounded open convex nonempty set 
   (`isDefectMaximizer_sum`), so by (2.6) and (2.19) `μ*(U, q) = J(U, 0, q) = ½ q·Bq` with
   `B_{ij} = ⨍_U ∇v(·, U, 0, eᵢ)·a∇v(·, U, 0, eⱼ)`, the quadratic form (2.20), and `a*⁻¹(U) = B`
   (`exists_coarseDualInvMatrix_eq`); then `p·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, p)·a∇v(·, U, 0, q)`
-  (`dot_coarseDualInvMatrix_eq_setAverage`, AKM 3735-3738) and, by (2.16), (2.14).
-* fill: the book defines `a*(U)` through `a*⁻¹(U)` (AKM 3723-3728) without showing that the matrix
+  (`dot_coarseDualInvMatrix_eq_setAverage`, p. 44) and, by (2.16), (2.14).
+* Filled gap: the book defines `a*(U)` through `a*⁻¹(U)` (p. 44) without showing that the matrix
   of `μ*(U, ·)` is invertible; `Λ⁻¹ Id ≤ a*⁻¹(U)` by (2.4) and Lemma 1.1
   (`inv_mul_le_dot_coarseDualInvMatrix`, `isUnit_det_coarseDualInvMatrix`).
 * (2.11), following the printed proof (Step 3): `a(U) ≤ Λ Id` is Lemma 1.1; `a*(U) ≤ a(U)` is (2.4)
@@ -75,17 +75,17 @@ theorem integral_parallelogram (a : CoefficientField d Λ) {U : Set (Vec d)} {g�
 (2.19) for `J(U, 0, ·) = μ*(U, ·)`. A library form: `lemma_2_2` does not use it (Step 2 writes the
 matrix `a*⁻¹(U)` explicitly, `exists_coarseDualInvMatrix_eq`). -/
 theorem dualEnergy_parallelogram [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (q₁ q₂ : Vec d) :
     dualEnergy a U (q₁ + q₂) + dualEnergy a U (q₁ - q₂) =
       2 * dualEnergy a U q₁ + 2 * dualEnergy a U q₂ := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
-  obtain ⟨v₁, g₁, h₁⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 q₁
-  obtain ⟨v₂, g₂, h₂⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 q₂
-  have hs := h₁.linearCombination hUo hUb hUc hne h₂ 1 1
-  have hd := h₁.linearCombination hUo hUb hUc hne h₂ 1 (-1)
+  obtain ⟨v₁, g₁, h₁⟩ := exists_isDefectMaximizer a hUL hUb 0 q₁
+  obtain ⟨v₂, g₂, h₂⟩ := exists_isDefectMaximizer a hUL hUb 0 q₂
+  have hs := h₁.linearCombination hUL hUb h₂ 1 1
+  have hd := h₁.linearCombination hUL hUb h₂ 1 (-1)
   simp only [one_smul, one_mul, smul_zero, add_zero] at hs
   simp only [one_smul, one_mul, smul_zero, add_zero, neg_smul, neg_one_mul,
     ← sub_eq_add_neg] at hd
@@ -104,7 +104,7 @@ def coarseDualInvMatrix (a : CoefficientField d Λ) (U : Set (Vec d)) : Mat d :=
   polarizationMatrix (dualEnergy a U)
 
 /-- **The coarse-grained matrix `a*(U)`** of Lemma 2.2 and Remark 2.3.
-fill: the book defines a*(U) through a*⁻¹(U) (AKM 3723-3728) without showing that the matrix of
+Filled gap: the book defines a*(U) through a*⁻¹(U) (p. 44) without showing that the matrix of
 μ*(U, ·) is invertible; Λ⁻¹ Id ≤ a*⁻¹(U) by (2.4) and Lemma 1.1 (`isUnit_det_coarseDualInvMatrix`). -/
 def coarseDualMatrix (a : CoefficientField d Λ) (U : Set (Vec d)) : Mat d :=
   (coarseDualInvMatrix a U)⁻¹
@@ -245,9 +245,9 @@ private theorem setAverage_dot_sum_eq_dualMaximizerMatrix (a : CoefficientField 
 
 section Step2
 
-variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-  (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
-include hUo hUb hUc hne
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUL : IsLipschitzDomain U)
+  (hUb : Bornology.IsBounded U)
+include hUL hUb
 
 /-- **(2.18)** for the maximizers `v(·, U, 0, eᵢ)`: `Σᵢ qᵢ v(·, U, 0, eᵢ)` is a maximizer
 `v(·, U, 0, q)`. -/
@@ -260,11 +260,11 @@ private theorem isDefectMaximizer_sum {v : Fin d → Vec d → ℝ} {g : Fin d �
     intro s
     induction s using Finset.induction_on with
     | empty =>
-      have h := (hmax 0).linearCombination hUo hUb hUc hne (hmax 0) 0 0
+      have h := (hmax 0).linearCombination hUL hUb (hmax 0) 0 0
       simp only [zero_smul, add_zero, zero_mul] at h
       simpa only [Finset.sum_empty] using h
     | insert j s hj ih =>
-      have h := ih.linearCombination hUo hUb hUc hne (hmax j) 1 (q j)
+      have h := ih.linearCombination hUL hUb (hmax j) 1 (q j)
       simp only [one_smul, one_mul, smul_zero, add_zero] at h
       simp only [Finset.sum_insert hj]
       convert h using 1 <;> exact add_comm _ _
@@ -279,10 +279,10 @@ private theorem dualEnergy_eq_dualMaximizerMatrix {v : Fin d → Vec d → ℝ}
     (q : Vec d) :
     dualEnergy a U q = (1 / 2 : ℝ) * dot q ((dualMaximizerMatrix a U g).mulVec q) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
   rw [← dualityDefect_zero_left a hU0 hU hΛ,
-    (isDefectMaximizer_sum a hUo hUb hUc hne hmax q).dualityDefect_eq hUb hU0,
+    (isDefectMaximizer_sum a hUL hUb hmax q).dualityDefect_eq hUb hU0,
     ← setAverage_dot_sum_eq_dualMaximizerMatrix a (fun i => (hmax i).1.1.2.1) q q,
     setAverage_eq, setAverage_eq, integral_const_mul, smul_eq_mul, smul_eq_mul]
   ring
@@ -293,45 +293,45 @@ private theorem exists_coarseDualInvMatrix_eq :
     ∃ (v : Fin d → Vec d → ℝ) (g : Fin d → Vec d → Vec d),
       (∀ i, IsDefectMaximizer a U 0 (unitVector i) (v i) (g i)) ∧
         coarseDualInvMatrix a U = dualMaximizerMatrix a U g := by
-  choose v g hmax using fun i : Fin d => exists_isDefectMaximizer a hUo hUb hUc hne 0 (unitVector i)
+  choose v g hmax using fun i : Fin d => exists_isDefectMaximizer a hUL hUb 0 (unitVector i)
   refine ⟨v, g, hmax, ?_⟩
   have h : dualEnergy a U = fun q => (1 / 2 : ℝ) * dot q ((dualMaximizerMatrix a U g).mulVec q) :=
-    funext (dualEnergy_eq_dualMaximizerMatrix a hUo hUb hUc hne hmax)
+    funext (dualEnergy_eq_dualMaximizerMatrix a hUL hUb hmax)
   rw [coarseDualInvMatrix, h, polarizationMatrix_half_dot'' (dualMaximizerMatrix_transpose a U g)]
 
 end Step2
 
 section Matrices
 
-variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-  (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
-include hUo hUb hUc hne
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUL : IsLipschitzDomain U)
+  (hUb : Bornology.IsBounded U)
+include hUL hUb
 
 theorem coarseDualInvMatrix_transpose :
     (coarseDualInvMatrix a U).transpose = coarseDualInvMatrix a U := by
-  obtain ⟨v, g, -, hB⟩ := exists_coarseDualInvMatrix_eq a hUo hUb hUc hne
+  obtain ⟨v, g, -, hB⟩ := exists_coarseDualInvMatrix_eq a hUL hUb
   rw [hB]
   exact dualMaximizerMatrix_transpose a U g
 
 /-- **`μ*(U, q) = ½ q·a*⁻¹(U)q`** (Remark 2.3). -/
 theorem dualEnergy_eq_coarseDualInvMatrix (q : Vec d) :
     dualEnergy a U q = (1 / 2 : ℝ) * dot q ((coarseDualInvMatrix a U).mulVec q) := by
-  obtain ⟨v, g, hmax, hB⟩ := exists_coarseDualInvMatrix_eq a hUo hUb hUc hne
+  obtain ⟨v, g, hmax, hB⟩ := exists_coarseDualInvMatrix_eq a hUL hUb
   rw [hB]
-  exact dualEnergy_eq_dualMaximizerMatrix a hUo hUb hUc hne hmax q
+  exact dualEnergy_eq_dualMaximizerMatrix a hUL hUb hmax q
 
 /-- `q·a*⁻¹(U)q ≥ Λ⁻¹|q|²`, from (2.4) at `p = Λ⁻¹q` and `μ(U, p) ≤ ½Λ|p|²`.
-fill: the book defines a*(U) through a*⁻¹(U) (AKM 3723-3728) without showing that the matrix of
+Filled gap: the book defines a*(U) through a*⁻¹(U) (p. 44) without showing that the matrix of
 μ*(U, ·) is invertible; Λ⁻¹ Id ≤ a*⁻¹(U) by (2.4) and Lemma 1.1. -/
 theorem inv_mul_le_dot_coarseDualInvMatrix (q : Vec d) :
     Λ⁻¹ * euclideanSq q ≤ dot q ((coarseDualInvMatrix a U).mulVec q) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ1 : 1 ≤ Λ := one_le_of_coefficientField a
   have hΛ : 0 < Λ := zero_lt_one.trans_le hΛ1
   have h4 := dot_le_dirichletEnergy_add_dualEnergy a hUb hU0 (Λ⁻¹ • q) q
   have hD := dirichletEnergy_le a hU0 hU hΛ.le (Λ⁻¹ • q)
-  rw [dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne] at h4
+  rw [dualEnergy_eq_coarseDualInvMatrix a hUL hUb] at h4
   have e1 : dot (Λ⁻¹ • q) q = Λ⁻¹ * euclideanSq q := by
     simp only [euclideanSq, dot, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, mul_assoc]
   have e2 : euclideanSq (Λ⁻¹ • q) = Λ⁻¹ ^ 2 * euclideanSq q := by
@@ -348,7 +348,7 @@ theorem isUnit_det_coarseDualInvMatrix : IsUnit (coarseDualInvMatrix a U).det :=
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
   refine (Matrix.isUnit_iff_isUnit_det _).mp (Matrix.mulVec_injective_iff_isUnit.mp ?_)
   intro x y hxy
-  have h := inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne (x - y)
+  have h := inv_mul_le_dot_coarseDualInvMatrix a hUL hUb (x - y)
   rw [Matrix.mulVec_sub, hxy, sub_self] at h
   simp only [dot, Pi.zero_apply, mul_zero, Finset.sum_const_zero] at h
   have h0 : euclideanSq (x - y) = 0 :=
@@ -358,25 +358,25 @@ theorem isUnit_det_coarseDualInvMatrix : IsUnit (coarseDualInvMatrix a U).det :=
 theorem coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec (p : Vec d) :
     (coarseDualInvMatrix a U).mulVec ((coarseDualMatrix a U).mulVec p) = p := by
   rw [coarseDualMatrix, Matrix.mulVec_mulVec,
-    Matrix.mul_nonsing_inv _ (isUnit_det_coarseDualInvMatrix a hUo hUb hUc hne), Matrix.one_mulVec]
+    Matrix.mul_nonsing_inv _ (isUnit_det_coarseDualInvMatrix a hUL hUb), Matrix.one_mulVec]
 
 theorem coarseDualMatrix_transpose : (coarseDualMatrix a U).transpose = coarseDualMatrix a U := by
   rw [coarseDualMatrix, Matrix.transpose_nonsing_inv,
-    coarseDualInvMatrix_transpose a hUo hUb hUc hne]
+    coarseDualInvMatrix_transpose a hUL hUb]
 
 theorem inv_coarseDualMatrix : (coarseDualMatrix a U)⁻¹ = coarseDualInvMatrix a U :=
-  Matrix.nonsing_inv_nonsing_inv _ (isUnit_det_coarseDualInvMatrix a hUo hUb hUc hne)
+  Matrix.nonsing_inv_nonsing_inv _ (isUnit_det_coarseDualInvMatrix a hUL hUb)
 
 /-- **`a*(U) ≤ a(U)`**, (2.11): (2.4) at `q = a*(U)p`. -/
 theorem coarseDualMatrix_le_coarseMatrix (p : Vec d) :
     dot p ((coarseDualMatrix a U).mulVec p) ≤ dot p ((coarseMatrix a U).mulVec p) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
   set s := (coarseDualMatrix a U).mulVec p
   have h4 := dot_le_dirichletEnergy_add_dualEnergy a hUb hU0 p s
-  rw [dirichletEnergy_eq_coarseMatrix a hU0 hU hΛ, dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne,
-    coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUo hUb hUc hne, dot_comm' s p] at h4
+  rw [dirichletEnergy_eq_coarseMatrix a hU0 hU hΛ, dualEnergy_eq_coarseDualInvMatrix a hUL hUb,
+    coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUL hUb, dot_comm' s p] at h4
   linarith
 
 /-- **(2.12)**: `J(U, p, q) = ½ p·a(U)p + ½ q·a*⁻¹(U)q - p·q`. -/
@@ -384,10 +384,10 @@ theorem dualityDefect_eq_coarseMatrix (p q : Vec d) :
     dualityDefect a U p q = (1 / 2 : ℝ) * dot p ((coarseMatrix a U).mulVec p) +
       (1 / 2 : ℝ) * dot q ((coarseDualInvMatrix a U).mulVec q) - dot p q := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
   rw [dualityDefect, dirichletEnergy_eq_coarseMatrix a hU0 hU hΛ,
-    dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne]
+    dualEnergy_eq_coarseDualInvMatrix a hUL hUb]
 
 /-- **The bilinear form of `a*⁻¹(U)`** (Step 2 of the proof of Lemma 2.2): by the identity
 `q·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, q)·a∇v(·, U, 0, q)` and (2.18),
@@ -397,10 +397,10 @@ theorem dot_coarseDualInvMatrix_eq_setAverage {p q : Vec d} {v₁ v₂ : Vec d �
     {g₁ g₂ : Vec d → Vec d} (h₁ : IsDefectMaximizer a U 0 p v₁ g₁)
     (h₂ : IsDefectMaximizer a U 0 q v₂ g₂) :
     dot p ((coarseDualInvMatrix a U).mulVec q) = ⨍ x in U, dot (g₁ x) ((a x).mulVec (g₂ x)) := by
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  obtain ⟨v, g, hmax, hB⟩ := exists_coarseDualInvMatrix_eq a hUo hUb hUc hne
-  have e₁ := h₁.ae_eq hUb hU0 (isDefectMaximizer_sum a hUo hUb hUc hne hmax p)
-  have e₂ := h₂.ae_eq hUb hU0 (isDefectMaximizer_sum a hUo hUb hUc hne hmax q)
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
+  obtain ⟨v, g, hmax, hB⟩ := exists_coarseDualInvMatrix_eq a hUL hUb
+  have e₁ := h₁.ae_eq hUb hU0 (isDefectMaximizer_sum a hUL hUb hmax p)
+  have e₂ := h₂.ae_eq hUb hU0 (isDefectMaximizer_sum a hUL hUb hmax q)
   rw [hB, ← setAverage_dot_sum_eq_dualMaximizerMatrix a (fun i => (hmax i).1.1.2.1) p q,
     setAverage_eq, setAverage_eq]
   congr 1
@@ -415,10 +415,10 @@ following the printed proof: `eᵢ·a*⁻¹(U)q = ⨍_U ∇v(·, U, 0, eᵢ)·a�
 theorem coarseDualInvMatrix_mulVec_eq {q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hmax : IsDefectMaximizer a U 0 q v g) :
     (coarseDualInvMatrix a U).mulVec q = fun i => ⨍ x in U, g x i := by
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   funext i
-  obtain ⟨v', g', h'⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 (unitVector i)
-  have h1 := dot_coarseDualInvMatrix_eq_setAverage a hUo hUb hUc hne h' hmax
+  obtain ⟨v', g', h'⟩ := exists_isDefectMaximizer a hUL hUb 0 (unitVector i)
+  have h1 := dot_coarseDualInvMatrix_eq_setAverage a hUL hUb h' hmax
   rw [dot_unitVector_left] at h1
   -- (2.16) for `v(·, U, 0, eᵢ)` tested with `w = v(·, U, 0, q)`
   have hfv := h'.setIntegral_dot_eq hUb hU0 hmax.1
@@ -440,10 +440,10 @@ Hence `½ q·a*⁻¹(U)q ≤ ½ ⨍_U q·a⁻¹q` (the book's `½ q·(⨍_U a⁻
 theorem dot_coarseDualInvMatrix_le_setAverage_inv (q : Vec d) :
     dot q ((coarseDualInvMatrix a U).mulVec q) ≤ ⨍ x in U, dot q ((a x)⁻¹.mulVec q) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
   have := isFiniteMeasure_restrict.mpr hU
-  obtain ⟨v, g, hmax⟩ := exists_isDefectMaximizer a hUo hUb hUc hne 0 q
+  obtain ⟨v, g, hmax⟩ := exists_isDefectMaximizer a hUL hUb 0 q
   have hg := hmax.1.1.2.1
   have hgi : ∀ i, Integrable (fun x => g x i) (volume.restrict U) := fun i =>
     (hg.eval i).integrable one_le_two
@@ -452,7 +452,7 @@ theorem dot_coarseDualInvMatrix_le_setAverage_inv (q : Vec d) :
     exact integrable_finsetSum _ fun i _ => (hgi i).const_mul (q i)
   -- (2.14): `q·a*⁻¹(U)q = ⨍_U q·∇v(·, U, 0, q)`
   have hX : dot q ((coarseDualInvMatrix a U).mulVec q) = ⨍ x in U, dot q (g x) := by
-    rw [coarseDualInvMatrix_mulVec_eq a hUo hUb hUc hne hmax]
+    rw [coarseDualInvMatrix_mulVec_eq a hUL hUb hmax]
     simp only [dot, setAverage_eq, smul_eq_mul]
     rw [integral_finsetSum _ fun i _ => (hgi i).const_mul (q i), Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
@@ -460,7 +460,7 @@ theorem dot_coarseDualInvMatrix_le_setAverage_inv (q : Vec d) :
     ring
   -- (2.19): `⨍_U ½ ∇v·a∇v = J(U, 0, q) = μ*(U, q) = ½ q·a*⁻¹(U)q`
   have h19 := hmax.dualityDefect_eq hUb hU0
-  rw [dualityDefect_zero_left a hU0 hU hΛ, dualEnergy_eq_coarseDualInvMatrix a hUo hUb hUc hne]
+  rw [dualityDefect_zero_left a hU0 hU hΛ, dualEnergy_eq_coarseDualInvMatrix a hUL hUb]
     at h19
   -- Young's inequality with `a⁻¹`
   have hY : ∀ x, dot q (g x) ≤ (1 / 2 : ℝ) * dot q ((a x)⁻¹.mulVec q) +
@@ -483,9 +483,9 @@ last step by `a⁻¹ ≤ Id` (`dot_le_inv_young`). -/
 theorem dot_coarseDualInvMatrix_le (q : Vec d) :
     dot q ((coarseDualInvMatrix a U).mulVec q) ≤ euclideanSq q := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have := isFiniteMeasure_restrict.mpr hU
-  refine (dot_coarseDualInvMatrix_le_setAverage_inv a hUo hUb hUc hne q).trans ?_
+  refine (dot_coarseDualInvMatrix_le_setAverage_inv a hUL hUb q).trans ?_
   have hb := integral_mono (integrable_dot_inv_mulVec a hU q) (integrable_const (euclideanSq q))
     fun x => (dot_le_inv_young (a.symmetric x) (fun ξ => (a.elliptic x ξ).1) q 0).2.2
   rw [← setAverage_const hU0 hU (euclideanSq q)]
@@ -499,26 +499,27 @@ theorem le_coarseDualMatrix (p : Vec d) :
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
   set M := coarseDualInvMatrix a U
   set s := (coarseDualMatrix a U).mulVec p
-  have hMs : M.mulVec s = p := coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUo hUb hUc hne p
-  have h0 := inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne (p - s)
+  have hMs : M.mulVec s = p := coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUL hUb p
+  have h0 := inv_mul_le_dot_coarseDualInvMatrix a hUL hUb (p - s)
   have hnn : 0 ≤ Λ⁻¹ * euclideanSq (p - s) :=
     mul_nonneg (inv_nonneg.mpr hΛ.le) (euclideanSq_nonneg _)
   have e : dot (p - s) (M.mulVec (p - s)) = dot p (M.mulVec p) - dot p (M.mulVec s) -
       dot s (M.mulVec p) + dot s (M.mulVec s) := by
     simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
     ring
-  have hsym := dot_mulVec_comm_of_symm (coarseDualInvMatrix_transpose a hUo hUb hUc hne) s p
+  have hsym := dot_mulVec_comm_of_symm (coarseDualInvMatrix_transpose a hUL hUb) s p
   rw [e, hsym, hMs] at h0
-  have hle := dot_coarseDualInvMatrix_le a hUo hUb hUc hne p
+  have hle := dot_coarseDualInvMatrix_le a hUL hUb p
   have hc : dot s p = dot p s := dot_comm' s p
   change dot p p ≤ dot p s
   change dot p (M.mulVec p) ≤ dot p p at hle
   linarith
 
-omit hUc in
+omit hUL hUb in
 /-- **(2.13)**: `a(U)p = -⨍_U a∇v(·, U, p, 0)` for the maximizer `v(·, U, p, 0)` of (2.9), from
 Lemma 2.1 (it is minus the minimizer of `μ(U, p)`) and (1.49). -/
-theorem coarseMatrix_mulVec_eq {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+theorem coarseMatrix_mulVec_eq (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hne : U.Nonempty)
+    {p : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
     (hmax : IsDefectMaximizer a U p 0 v g) :
     (coarseMatrix a U).mulVec p = fun i => -⨍ x in U, (a x).mulVec (g x) i := by
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
@@ -545,14 +546,14 @@ end Matrices
 /-- **Subadditivity (2.15)** for a partition of `U`, up to a null set, by pairwise disjoint open
 sets: `J(U, p, q) ≤ Σᵢ |Uᵢ|/|U| J(Uᵢ, p, q)`. -/
 theorem dualityDefect_le_sum_of_partition [NeZero d] (a : CoefficientField d Λ) {ι : Type*}
-    [Fintype ι] {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
-    (hUc : Convex ℝ U) (hne : U.Nonempty) {Q : ι → Set (Vec d)} (hQo : ∀ k, IsOpen (Q k))
+    [Fintype ι] {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
+    {Q : ι → Set (Vec d)} (hQo : ∀ k, IsOpen (Q k))
     (hdisj : Pairwise (Function.onFun Disjoint Q)) (hsub : ∀ k, Q k ⊆ U)
     (hcover : volume (U \ ⋃ k, Q k) = 0) (p q : Vec d) :
     dualityDefect a U p q ≤ ∑ k, (volume.real (Q k) / volume.real U) * dualityDefect a (Q k) p q := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
-  obtain ⟨v, g, hmax⟩ := exists_isDefectMaximizer a hUo hUb hUc hne p q
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
+  obtain ⟨v, g, hmax⟩ := exists_isDefectMaximizer a hUL hUb p q
   have hint := integrable_defectIntegrand a hU p q hmax.1.1.2.1
   have hae : U =ᵐ[volume] ⋃ k, Q k := by
     refine ae_eq_set.mpr ⟨hcover, ?_⟩
@@ -584,7 +585,7 @@ theorem dualityDefect_le_sum_of_partition [NeZero d] (a : CoefficientField d Λ)
 
 /-! ## Lemma 2.2 -/
 
-/-- **Lemma 2.2 (Basic properties of `J`).** For a bounded open convex nonempty set `U ⊆ ℝ^d`:
+/-- **Lemma 2.2 (Basic properties of `J`).** For a bounded Lipschitz domain `U ⊆ ℝ^d`:
 
 * *representation as a quadratic form*: `a*(U)` is symmetric with inverse `a*⁻¹(U)`,
   `Id ≤ a*(U) ≤ a(U) ≤ Λ Id` (2.11), `J(U, p, q) = ½ p·a(U)p + ½ q·a*⁻¹(U)q - p·q` (2.12),
@@ -597,8 +598,8 @@ theorem dualityDefect_le_sum_of_partition [NeZero d] (a : CoefficientField d Λ)
   `⨍_U ∇w·a∇v = ⨍_U (-p·a∇w + q·∇w)` for every `w ∈ A(U)` (2.16);
 * *quadratic response* (2.17): for every `w ∈ A(U)`,
   `⨍_U ½ (∇w - ∇v)·a(∇w - ∇v) = J(U, p, q) - ⨍_U (-½ ∇w·a∇w - p·a∇w + q·∇w)`. -/
-theorem lemma_2_2 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) :
+theorem lemma_2_2 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
     ((coarseDualMatrix a U).transpose = coarseDualMatrix a U ∧
       (coarseDualMatrix a U)⁻¹ = coarseDualInvMatrix a U ∧
       (∀ p : Vec d, euclideanSq p ≤ dot p ((coarseDualMatrix a U).mulVec p) ∧
@@ -626,25 +627,101 @@ theorem lemma_2_2 [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo 
       ⨍ x in U, (1 / 2 : ℝ) * dot (h x - g x) ((a x).mulVec (h x - g x)) =
         dualityDefect a U p q - defectTrialEnergy a U p q h) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hV : 0 < volume.real U := ENNReal.toReal_pos hU0 hU
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField a)
-  refine ⟨⟨coarseDualMatrix_transpose a hUo hUb hUc hne, inv_coarseDualMatrix a hUo hUb hUc hne,
-    fun p => ⟨le_coarseDualMatrix a hUo hUb hUc hne p,
-      coarseDualMatrix_le_coarseMatrix a hUo hUb hUc hne p,
-      (coarseMatrix_bounds a hU0 hU hΛ p).2⟩, dualityDefect_eq_coarseMatrix a hUo hUb hUc hne,
-    fun p v g h => coarseMatrix_mulVec_eq a hUo hUb hne h,
-    fun q v g h => coarseDualInvMatrix_mulVec_eq a hUo hUb hUc hne h⟩,
+  refine ⟨⟨coarseDualMatrix_transpose a hUL hUb, inv_coarseDualMatrix a hUL hUb,
+    fun p => ⟨le_coarseDualMatrix a hUL hUb p,
+      coarseDualMatrix_le_coarseMatrix a hUL hUb p,
+      (coarseMatrix_bounds a hU0 hU hΛ p).2⟩, dualityDefect_eq_coarseMatrix a hUL hUb,
+    fun p v g h => coarseMatrix_mulVec_eq a hUL.1 hUb hUL.2.1.nonempty h,
+    fun q v g h => coarseDualInvMatrix_mulVec_eq a hUL hUb h⟩,
     fun ι _ Q hQo hdisj hsub hcover p q =>
-      dualityDefect_le_sum_of_partition a hUo hUb hUc hne hQo hdisj hsub hcover p q,
-    fun p q => ⟨exists_isDefectMaximizer a hUo hUb hUc hne p q,
+      dualityDefect_le_sum_of_partition a hUL hUb hQo hdisj hsub hcover p q,
+    fun p q => ⟨exists_isDefectMaximizer a hUL hUb p q,
       fun v₁ v₂ g₁ g₂ h₁ h₂ => h₁.ae_eq hUb hU0 h₂, fun v g hv => ⟨fun hmax w h hw => ?_,
-        fun hfv => isDefectMaximizer_of_setIntegral_dot_eq hUo hUb hUc hne hv fun w h hw => ?_⟩⟩,
+        fun hfv => isDefectMaximizer_of_setIntegral_dot_eq hUL hUb hv fun w h hw => ?_⟩⟩,
     fun p q v w g h hmax hw => hmax.setAverage_sub_eq hUb hU0 hw⟩
   · simp only [setAverage_eq, smul_eq_mul]
     rw [hmax.setIntegral_dot_eq hUb hU0 hw]
   · have h := hfv w h hw
     simp only [setAverage_eq, smul_eq_mul] at h
     exact mul_left_cancel₀ (inv_ne_zero hV.ne') h
+
+/-! ## Bounded open convex nonempty sets
+
+The statements of this section are for bounded open convex nonempty sets, which are bounded
+Lipschitz domains (`isLipschitzDomain_of_convex`). -/
+
+section Convex
+
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+  (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+include hUo hUb hUc hne
+
+theorem coarseDualInvMatrix_transpose_convex :
+    (coarseDualInvMatrix a U).transpose = coarseDualInvMatrix a U :=
+  coarseDualInvMatrix_transpose a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb
+
+theorem inv_mul_le_dot_coarseDualInvMatrix_convex (q : Vec d) :
+    Λ⁻¹ * euclideanSq q ≤ dot q ((coarseDualInvMatrix a U).mulVec q) :=
+  inv_mul_le_dot_coarseDualInvMatrix a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb q
+
+theorem dualityDefect_eq_coarseMatrix_convex (p q : Vec d) :
+    dualityDefect a U p q = (1 / 2 : ℝ) * dot p ((coarseMatrix a U).mulVec p) +
+      (1 / 2 : ℝ) * dot q ((coarseDualInvMatrix a U).mulVec q) - dot p q :=
+  dualityDefect_eq_coarseMatrix a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb p q
+
+theorem coarseDualInvMatrix_mulVec_eq_convex {q : Vec d} {v : Vec d → ℝ} {g : Vec d → Vec d}
+    (hmax : IsDefectMaximizer a U 0 q v g) :
+    (coarseDualInvMatrix a U).mulVec q = fun i => ⨍ x in U, g x i :=
+  coarseDualInvMatrix_mulVec_eq a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hmax
+
+theorem dot_coarseDualInvMatrix_le_convex (q : Vec d) :
+    dot q ((coarseDualInvMatrix a U).mulVec q) ≤ euclideanSq q :=
+  dot_coarseDualInvMatrix_le a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb q
+
+/-- **Lemma 2.2** for a bounded open convex nonempty set `U` (the statement of `lemma_2_2` for convex
+sets). -/
+theorem lemma_2_2_convex :
+    ((coarseDualMatrix a U).transpose = coarseDualMatrix a U ∧
+      (coarseDualMatrix a U)⁻¹ = coarseDualInvMatrix a U ∧
+      (∀ p : Vec d, euclideanSq p ≤ dot p ((coarseDualMatrix a U).mulVec p) ∧
+        dot p ((coarseDualMatrix a U).mulVec p) ≤ dot p ((coarseMatrix a U).mulVec p) ∧
+        dot p ((coarseMatrix a U).mulVec p) ≤ Λ * euclideanSq p) ∧
+      (∀ p q : Vec d, dualityDefect a U p q = (1 / 2 : ℝ) * dot p ((coarseMatrix a U).mulVec p) +
+        (1 / 2 : ℝ) * dot q ((coarseDualInvMatrix a U).mulVec q) - dot p q) ∧
+      (∀ (p : Vec d) (v : Vec d → ℝ) (g : Vec d → Vec d), IsDefectMaximizer a U p 0 v g →
+        (coarseMatrix a U).mulVec p = fun i => -⨍ x in U, (a x).mulVec (g x) i) ∧
+      ∀ (q : Vec d) (v : Vec d → ℝ) (g : Vec d → Vec d), IsDefectMaximizer a U 0 q v g →
+        (coarseDualInvMatrix a U).mulVec q = fun i => ⨍ x in U, g x i) ∧
+    (∀ (ι : Type) [Fintype ι] (Q : ι → Set (Vec d)), (∀ k, IsOpen (Q k)) →
+      Pairwise (Function.onFun Disjoint Q) → (∀ k, Q k ⊆ U) → volume (U \ ⋃ k, Q k) = 0 →
+      ∀ p q : Vec d, dualityDefect a U p q ≤
+        ∑ k, (volume.real (Q k) / volume.real U) * dualityDefect a (Q k) p q) ∧
+    (∀ p q : Vec d, (∃ (v : Vec d → ℝ) (g : Vec d → Vec d), IsDefectMaximizer a U p q v g) ∧
+      (∀ (v₁ v₂ : Vec d → ℝ) (g₁ g₂ : Vec d → Vec d), IsDefectMaximizer a U p q v₁ g₁ →
+        IsDefectMaximizer a U p q v₂ g₂ → g₁ =ᵐ[volume.restrict U] g₂) ∧
+      ∀ (v : Vec d → ℝ) (g : Vec d → Vec d), IsAHarmonic a U v g →
+        (IsDefectMaximizer a U p q v g ↔ ∀ (w : Vec d → ℝ) (h : Vec d → Vec d),
+          IsAHarmonic a U w h → ⨍ x in U, dot (h x) ((a x).mulVec (g x)) =
+            ⨍ x in U, (-dot p ((a x).mulVec (h x)) + dot q (h x)))) ∧
+    (∀ (p q : Vec d) (v w : Vec d → ℝ) (g h : Vec d → Vec d), IsDefectMaximizer a U p q v g →
+      IsAHarmonic a U w h →
+      ⨍ x in U, (1 / 2 : ℝ) * dot (h x - g x) ((a x).mulVec (h x - g x)) =
+        dualityDefect a U p q - defectTrialEnergy a U p q h) :=
+  lemma_2_2 a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb
+
+end Convex
+
+theorem dualityDefect_le_sum_of_partition_convex [NeZero d] (a : CoefficientField d Λ) {ι : Type*}
+    [Fintype ι] {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U)
+    (hUc : Convex ℝ U) (hne : U.Nonempty) {Q : ι → Set (Vec d)} (hQo : ∀ k, IsOpen (Q k))
+    (hdisj : Pairwise (Function.onFun Disjoint Q)) (hsub : ∀ k, Q k ⊆ U)
+    (hcover : volume (U \ ⋃ k, Q k) = 0) (p q : Vec d) :
+    dualityDefect a U p q ≤
+      ∑ k, (volume.real (Q k) / volume.real U) * dualityDefect a (Q k) p q :=
+  dualityDefect_le_sum_of_partition a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hQo hdisj
+    hsub hcover p q
 
 end QSH

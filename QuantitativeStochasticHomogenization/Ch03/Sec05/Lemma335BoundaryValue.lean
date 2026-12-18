@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec02.HarmonicPolynomialGrowth
 /-!
 # Step 35.6 of Lemma 3.35: the Taylor polynomial of `v_r` vanishes on `∂H_e`
 
-The proof of Lemma 3.35 (AKM 7872-7880) takes for `p − q` the Taylor polynomial at `0` of the
+The proof of Lemma 3.35 (pp. 115–116) takes for `p − q` the Taylor polynomial at `0` of the
 replacement `v_r`, which vanishes on `B_r ∩ ∂H_e`; so this polynomial vanishes on `∂H_e` (its
 purely tangential coefficients are tangential derivatives of `v_r = 0` at `0`). Here `v_r = 0`
 on `∂H_e` is in the sense of traces (`VanishesOnFrontierWithin`) and `v_r` is smooth in the open

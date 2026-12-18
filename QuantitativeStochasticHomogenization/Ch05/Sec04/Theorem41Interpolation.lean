@@ -376,7 +376,7 @@ section Decay
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **(4.132)** (Theorem 4.1, Step 2, `d ≥ 3`, in the approved range of exponents): there is
+/-- **(4.132)** (Theorem 4.1, Step 2, `d ≥ 3`, in the range of exponents): there is
 `ε ∈ (0, ½)` such that, with `s̄ = 2 + ε`, for every `s ∈ (0, s̄² / (2 (s̄ - 1)))` there is
 `C(s, d, Λ)` with `|∫ Φ_{x,r} ∇φ_e| ≤ O_s(C r^{-d/s̄})` for every admissible law, every
 `e ∈ B₁`, every first-order corrector `φ_e` (for instance `S.corrector e` for a homogenization

@@ -15,25 +15,25 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma92Of
 /-!
 # Remark 4.28, (4.169): the deterministic kernel side
 
-Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (AKM.txt 12097–12180), in `d = 2`. The proof
-of (4.169) works with the difference of kernels `f_r − Φ_r` (AKM.txt 12106–12116), centred at the
+Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (pp. 188–189), in `d = 2`. The proof
+of (4.169) works with the difference of kernels `f_r − Φ_r` (pp. 188–189), centred at the
 point `x` of (4.169):
 
   `g(z) := f_r(x − z) − Φ_{x,r}(z)`,  `f_r(y) = r^{-2} f(y/r)`  (`Remark428.kernelDiff`).
 
 This file collects the facts about `g` that do not involve the corrector. Under erratum E-4.28-f
-(`∇f ∈ L¹`, `∫ |z||f| < ∞`) and ruling b23b-u, `f` enters only through `‖f‖_{L¹}`,
+(`∇f ∈ L¹`, `∫ |z||f| < ∞`), `f` enters only through `‖f‖_{L¹}`,
 `‖∇f‖_{L¹}` and `∫ |z||f|`, and `‖f‖_{L¹} ≤ |B₁|^{1/2}‖f‖₂ + ∫ |z||f|`.
 
 * The scalings (`z ↦ x − r z`): `∫ f_r(x − ·) = ∫ f`, `‖f_r(x − ·)‖_{L¹} = ‖f‖_{L¹}`,
   `∫ |z − x||f_r(x − z)| dz = r ∫ |z||f|`, and the weak gradient of `f_r(x − ·)` is
   `−r^{-3} (∇f)(r^{-1}(x − ·))`, with `L¹` norm `r^{-1}‖∇f‖_{L¹}`.
-* Mass zero (`∫ f = 1 = ∫ Φ_r`, AKM.txt 12106): `∫ g = 0`.
+* Mass zero (`∫ f = 1 = ∫ Φ_r`, p. 188): `∫ g = 0`.
 * `‖g‖_{L¹} ≤ ‖f‖_{L¹} + 1`, `‖∂ᵢg‖_{L¹} ≤ r^{-1}(‖∂ᵢf‖_{L¹} + 4)` and
   `∫ |z − x||g| ≤ r (∫ |z||f| + 4)`: the `C` of the printed `O_s(C(1 + ‖∇f‖_{L¹}))`
-  (AKM.txt 12130) and of the `L¹` form of the exercise estimate (AKM.txt 12145).
+  (p. 189) and of the `L¹` form of the exercise estimate (p. 189).
 * `g ∈ L²` and the heat calculus of `g` (`HeatCalculusData`).
-* Filled gap (E-4.28-f, lc-chk2 aside, small times): the unit-ball Sobolev sum in `d = 2`,
+* Filled gap (E-4.28-f, small times): the unit-ball Sobolev sum in `d = 2`,
   `∫ ‖u‖_{L²(B_1(w))} dw ≤ C (‖u‖_{L¹} + ‖∇u‖_{L¹})` (`W^{1,1} ⊂ L²` on the balls `B_1(w)`,
   summed over the centres). Route: the Gagliardo–Nirenberg–Sobolev inequality of Mathlib for
   `χ_w (Φ(ε) ∗ u)` (`χ_w` a cutoff of `B_2(w)`, equal to one on `B_1(w)`), the average over
@@ -59,7 +59,7 @@ def rescaledKernel (f : Vec 2 → ℝ) (r : ℝ) (x z : Vec 2) : ℝ :=
 def rescaledGrad (g : List (Fin 2) → Vec 2 → ℝ) (r : ℝ) (x z : Vec 2) : Vec 2 :=
   fun i => -(r ^ (-2 : ℝ) * r⁻¹) * g [i] (r⁻¹ • (x - z))
 
-/-- `g(z) = f_r(x − z) − Φ_{x,r}(z)`, the difference of kernels of AKM.txt 12106. -/
+/-- `g(z) = f_r(x − z) − Φ_{x,r}(z)`, the difference of kernels of p. 188. -/
 def kernelDiff (f : Vec 2 → ℝ) (r : ℝ) (x z : Vec 2) : ℝ :=
   rescaledKernel f r x z - heatKernel x r z
 
@@ -205,7 +205,7 @@ theorem integrable_kernelDiff (hf : Integrable f) (hr : 0 < r) (x : Vec 2) :
     Integrable (kernelDiff f r x) :=
   (integrable_rescaledKernel hf hr x).sub (integrable_heatKernel x hr)
 
-/-- **Mass zero** (AKM.txt 12106): `∫ g = ∫ f − ∫ Φ_r = 0`. -/
+/-- **Mass zero** (p. 188): `∫ g = ∫ f − ∫ Φ_r = 0`. -/
 theorem integral_kernelDiff (hf : Integrable f) (hf1 : ∫ y, f y = 1) (hr : 0 < r) (x : Vec 2) :
     ∫ z, kernelDiff f r x z = 0 := by
   rw [show kernelDiff f r x = fun z => rescaledKernel f r x z - heatKernel x r z from rfl,
@@ -226,7 +226,7 @@ theorem integral_abs_kernelDiff_le (hf : Integrable f) (hr : 0 < r) (x : Vec 2) 
           integral_heatKernel x hr]
 
 /-- `∫ |z − x||g(z)| dz ≤ r (∫ |y||f| + 4)`: the moment behind the `L¹` form of the exercise
-estimate (AKM.txt 12145). -/
+estimate (p. 189). -/
 theorem integral_moment_kernelDiff_le (hf : Integrable f)
     (hm : Integrable (fun y => euclideanNorm y * |f y|)) (hr : 0 < r) (x : Vec 2) :
     Integrable (fun z => euclideanNorm (z - x) * |kernelDiff f r x z|) ∧
@@ -271,7 +271,7 @@ theorem hasWeakGradient_kernelDiff (hw : HasWeakGradient univ f (fun y i => g [i
   hasWeakGradient_sub (hasWeakGradient_rescaledKernel hw hr x)
     (hasWeakGradient_of_contDiff (contDiff_heatKernel x r))
 
-/-- `‖∂ᵢg‖_{L¹} ≤ r^{-1}(‖∂ᵢf‖_{L¹} + 4)`: the `‖∇f_r‖_{L¹} + ‖∇Φ_r‖_{L¹}` of AKM.txt 12130. -/
+/-- `‖∂ᵢg‖_{L¹} ≤ r^{-1}(‖∂ᵢf‖_{L¹} + 4)`: the `‖∇f_r‖_{L¹} + ‖∇Φ_r‖_{L¹}` of p. 189. -/
 theorem integral_abs_kernelDiffGrad_le (hg : ∀ i : Fin 2, Integrable (g [i])) (hr : 0 < r)
     (x : Vec 2) (i : Fin 2) :
     Integrable (fun z => kernelDiffGrad g r x z i) ∧
@@ -534,7 +534,7 @@ theorem eLpNorm_heatSmooth_ball_le {D : ℝ} (hD : 0 < D) (hcut : ∀ (z : Vec 2
     rw [fderiv_of_notMem_tsupport (𝕜 := ℝ) hts, ← ofReal_norm, norm_zero,
       ENNReal.ofReal_zero]
 
-/-- **The unit-ball Sobolev sum** (`d = 2`), filled gap (E-4.28-f, lc-chk2 aside): for `u ∈ L²`
+/-- **The unit-ball Sobolev sum** (`d = 2`), filled gap (E-4.28-f): for `u ∈ L²`
 with `u ∈ L¹` and weak gradient `∇u ∈ L¹`,
 `∫ ‖u‖_{L²(B_1(w))} dw ≤ C (‖u‖_{L¹} + Σᵢ ‖∂ᵢu‖_{L¹})`. Fatou's lemma in `w` as `ε → 0`
 (`Φ(ε) ∗ u → u` in `L²` of every ball, `tendsto_eLpNorm_heatSmooth_sub`). -/

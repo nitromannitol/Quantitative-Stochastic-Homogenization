@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletDissipation
 /-!
 # The Cauchy–Dirichlet problem on `(0, T) × B_R`: uniqueness
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), card 4 of the route of `AppE/CauchyDirichletMollified.lean`. Two solutions of
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (see `AppE/CauchyDirichletMollified.lean`). Two solutions of
 `(∂ₜ - ∇·a∇)u = 0` on `(0, T) × B_R` with slices in `H¹₀(B_R)` for almost every time and the same
 initial value agree: at every time almost everywhere in `B_R`, and their gradients almost
 everywhere in `B_R × (0, T)` (`ballSolution_unique`). The difference of two energy functions

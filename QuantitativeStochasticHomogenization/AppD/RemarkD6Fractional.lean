@@ -5,11 +5,10 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1Distribution
 /-!
 # Remark D.6, (D.27): the local version of Proposition D.1 for `α ∉ ℕ`
 
-Armstrong–Kuusi–Mourrat, Remark D.6 (AKM.txt 30074-30124), (D.27) (AKM.txt 30083-30087), with the
-printed proof of the first inequality of (D.2) (Proposition D.1 for `α ∉ ℕ`, Step 1, AKM.txt
-29916-29966), localized as the proof of the Remark says (AKM.txt 30096-30124). The weight is
+Armstrong–Kuusi–Mourrat, Remark D.6 (p. 497), (D.27) (p. 497), with the
+printed proof of the first inequality of (D.2) (Proposition D.1 for `α ∉ ℕ`, Step 1), localized as the proof of the Remark says (p. 497). The weight is
 `Ψ(x) = exp(-|x|) = expWeight x`, `q = p/(p - 1)`, `m = ⌊α⌋`, `β = α - m`, and the Taylor order is
-`k = ⌊m/2⌋ + 1` (`α = 2(k - 1) + β'` with `β' ∈ (0, 2)`, AKM.txt 29921).
+`k = ⌊m/2⌋ + 1` (`α = 2(k - 1) + β'` with `β' ∈ (0, 2)`, p. 494).
 
 ## The steps
 * `integral_mul_heatSmooth_add_eq_Lp`: (D.22), `ρ^{(j)}(t) = ∫ (u ∗ Φ(t/2)) (Δ^j g ∗ Φ(t/2))`, for
@@ -19,7 +18,7 @@ printed proof of the first inequality of (D.2) (Proposition D.1 for `α ∉ ℕ`
 * `lintegral_expWeight_heatSmooth_half_le`, `le_lintegral_weight_of_quarter`: the time
   `τ ∈ (1/4, 1/2)` of (D.24) in `L^p(Ψ)`;
 * `lintegral_remainder_test_fractional_le`: the test side of the remainder, Proposition D.2 (D.4)
-  near `B₂` and the Gaussian decay of the kernel away from `B₂` (AKM.txt 30098-30110);
+  near `B₂` and the Gaussian decay of the kernel away from `B₂` (p. 497);
 * `ZeroExtensionBoundGT1`, `fractionalSobolevSeminorm_le_of_sobolevNormOn`: the zero extension
   bound that the localization needs (Filled gap, D6-frac);
 * `enorm_integral_mul_le_heatFlow_Lp` (the pathwise bound) and `remarkD6_D27_of_zeroExtension`.
@@ -175,7 +174,7 @@ theorem integrable_expWeight_rpow_heatSmooth {a : ℝ} (ha : 0 < a) (ha1 : a ≤
   exact (lintegral_expWeight_heatSmooth_le ha ha1 hp hFm).trans_lt
     (ENNReal.mul_lt_top ENNReal.ofReal_lt_top hFi)
 
-/-- **(D.22) for `F ∈ L^p(Ψ)`** (AKM.txt 29816-29832):
+/-- **(D.22) for `F ∈ L^p(Ψ)`** (p. 493):
 `∫ F (Φ(a + b) ∗ χ) = ∫ (Φ(a) ∗ F) (Φ(b) ∗ χ)` for `0 < a ≤ 1`, `b > 0`.
 As `integral_mul_heatSmooth_add_eq` (AppD/RemarkD6Integer.lean), with the
 Gaussian moments of `L^p(Ψ)` in place of those of `L²(Ψ)` (the class of (D.27) is `L^p(Ψ)`,
@@ -199,7 +198,7 @@ theorem integral_mul_heatSmooth_add_eq_Lp {p : ℝ} (hp : 1 < p) {F : Vec d → 
       (stronglyMeasurable_heatSmooth hFm a).aestronglyMeasurable
       (integrable_expWeight_rpow_heatSmooth ha ha1 hp hFm hF) (by positivity)) hχ hcχ]
 
-/-- **Hölder's inequality with the weight** `Ψ^{1/p} Ψ^{-1/p}` (AKM.txt 29929-29937, localized):
+/-- **Hölder's inequality with the weight** `Ψ^{1/p} Ψ^{-1/p}` (p. 494, localized):
 `|∫ f g| ≤ ‖f‖_{L^p(Ψ)} ‖g‖_{L^q(Ψ^{1-q})}`. -/
 theorem enorm_integral_mul_le_weighted {p q : ℝ} (hpq : p.HolderConjugate q) {f g : Vec d → ℝ}
     (hf : AEStronglyMeasurable f volume) (hg : AEStronglyMeasurable g volume) :
@@ -237,7 +236,7 @@ theorem enorm_integral_mul_le_weighted {p q : ℝ} (hpq : p.HolderConjugate q) {
 
 /-! ## The boundary terms `ρ^{(j)}(1)`, `j < k` -/
 
-/-- **A boundary term** `ρ^{(j)}(1)` (AKM.txt 29960-29964, localized): `∫ F Φ(1) ∗ χ =
+/-- **A boundary term** `ρ^{(j)}(1)` (p. 495, localized): `∫ F Φ(1) ∗ χ =
 ∫ (Φ(1/2) ∗ F) (Φ(1/2) ∗ χ)`, then Hölder's inequality with `Ψ^{1/p} Ψ^{-1/p}`. -/
 theorem enorm_integral_mul_heatSmooth_one_le_weightedLp {p q : ℝ} (hpq : p.HolderConjugate q)
     {F : Vec d → ℝ} (hFm : Measurable F)
@@ -258,8 +257,8 @@ theorem enorm_integral_mul_heatSmooth_one_le_weightedLp {p q : ℝ} (hpq : p.Hol
 /-- `∫ Ψ |Φ(1/2) ∗ F|^p ≤ 2^{d/2} e² ∫ Ψ |Φ(t) ∗ F|^p` for `t ∈ (1/4, 1/2)`:
 `Φ(1/2) ∗ F = Φ(1/2 - t) ∗ (Φ(t) ∗ F)` and the contraction of `L^p(Ψ)`.
 
-Filled gap (AKM.txt 29882-29891, "Since the heat kernel contracts L^p-norms"), in `L^p(Ψ)` as
-Remark D.6 says (AKM.txt 30074-30076): the contraction holds there up to the constant
+Filled gap (p. 494, "Since the heat kernel contracts L^p-norms"), in `L^p(Ψ)` as
+Remark D.6 says (p. 497): the contraction holds there up to the constant
 `2^{d/2} e²` (`lintegral_expWeight_rpow_heatKernel_le`, AppD/RemarkD6Local.lean). -/
 theorem lintegral_expWeight_heatSmooth_half_le {p : ℝ} (hp : 1 < p) {F : Vec d → ℝ}
     (hFm : Measurable F) (hF : Integrable (fun x => Real.exp (-euclideanNorm x) * |F x| ^ p))
@@ -279,7 +278,7 @@ theorem lintegral_expWeight_heatSmooth_half_le {p : ℝ} (hp : 1 < p) {F : Vec d
   exact lintegral_expWeight_heatSmooth_le hs (by linarith [ht.1]) hp
     (stronglyMeasurable_heatSmooth hFm t).measurable
 
-/-- **The time `τ ∈ (1/4, 1/2)`** (AKM.txt 29871-29879): if `A₀ ≤ c A(t)` for every
+/-- **The time `τ ∈ (1/4, 1/2)`** (p. 494): if `A₀ ≤ c A(t)` for every
 `t ∈ (1/4, 1/2)`, then `A₀ ≤ 4^{a+1} c ∫_0^1 t^a A(t) dt/t` (the average over `(1/4, 1/2)`). -/
 theorem le_lintegral_weight_of_quarter {A : ℝ → ℝ≥0∞} {A₀ c : ℝ≥0∞} (hc : c ≠ ⊤)
     (hA : ∀ t ∈ Ioo (1 / 4 : ℝ) (1 / 2), A₀ ≤ c * A t) {a : ℝ} (ha : 0 < a) :
@@ -325,7 +324,7 @@ theorem le_lintegral_weight_of_quarter {A : ℝ → ℝ≥0∞} {A₀ c : ℝ≥
 
 /-! ## The test side of the remainder -/
 
-/-- **The test side of the remainder** (AKM.txt 29944-29958 and 30098-30110), in
+/-- **The test side of the remainder** (p. 495), in
 `L^q(Ψ^{1-q})`: `∫_0^{1/2} t^b ∫ exp((q - 1)|x|) |Φ(t) ∗ Δ^K ψ|^q dx dt/t ≤ T`,
 `b = q(2K - (m + β))/2`, for the tests with `‖ψ‖_{L¹} ≤ V` and `[ψ]_{W^{m+β,q}(ℝ^d)} ≤ Z`:
 Proposition D.2, (D.4) (`propositionD2_fractional`, with `2K > m` derivatives) where the weight is
@@ -463,7 +462,7 @@ theorem lintegral_remainder_test_fractional_le (m K : ℕ) (hmK : m < 2 * K) {β
 for `β ∈ (0, 1)`, `q > 1`, `βq > 1` there is `C < ∞` with
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ C (‖h‖^q_{L^q(B₁)} + [h]^q_{W^{β,q}(B₁)})` for every `h ∈ C_c^∞(B₁)`.
 
-Filled gap (AKM.txt 30096-30097): the zero extension bound behind "localize in (D.22)", proved for
+Filled gap (p. 497): the zero extension bound behind "localize in (D.22)", proved for
 `βq < 1` in FractionalHardy.lean, and for `βq > 1` in FractionalHardyGT1.lean
 (`zeroExtensionBoundGT1`).
 At `βq = 1` it does not hold (STATEMENT ERRATUM D6-frac, AppD/RemarkD6Statements.lean). -/
@@ -523,7 +522,7 @@ theorem fractionalSeminormOn_le_sobolevNormOn {α : ℝ} (hαn : α ≠ (⌊α�
     (ENNReal.ofReal q) U ((List.ofFn w).foldr coordinateDerivative g)) (fun _ _ => bot_le)
     (Finset.mem_univ w)
 
-/-- **The seminorm of (D.4) on `ℝ^d` of the tests** (the localization, AKM.txt 30096-30097):
+/-- **The seminorm of (D.4) on `ℝ^d` of the tests** (the localization, p. 497):
 for `ψ ∈ C_c^∞(B₁)` in the unit ball of `W^{α,q}(B₁)`, `α = m + β ∉ ℕ`, `βq ≠ 1`,
 `∑_{|w| = m} [∂_w ψ]_{W^{β,q}(ℝ^d)} ≤ Z`, by the zero extension bound for each `∂_w ψ`. -/
 theorem fractionalSobolevSeminorm_le_of_sobolevNormOn (hZ : ZeroExtensionBoundGT1 d) {α : ℝ}
@@ -572,12 +571,11 @@ theorem fractionalSobolevSeminorm_le_of_sobolevNormOn (hZ : ZeroExtensionBoundGT
 
 /-! ## Remark D.6, (D.27) -/
 
-/-- **The pathwise bound of the pairing** (Proposition D.1 for `α ∉ ℕ`, Step 1, AKM.txt
-29916-29966, localized as in Remark D.6, AKM.txt 30096-30124): for a test `ψ` in the unit ball of
+/-- **The pathwise bound of the pairing** (Proposition D.1 for `α ∉ ℕ`, Step 1, localized as in Remark D.6, p. 497): for a test `ψ` in the unit ball of
 `W^{α,q}(B₁)`, `q = p/(p - 1)`, `|∫ F ψ| ≤ K (∫_0^1 t^{pα/2} ‖Φ(t) ∗ F‖^p_{L^p(Ψ)} dt/t)^{1/p}`.
-The Taylor formula (D.21) has the order `k = ⌊m/2⌋ + 1` (AKM.txt 29921); the terms `j < k`
-(AKM.txt 29960-29964) are `enorm_integral_mul_heatSmooth_one_le_weightedLp` with the time
-`τ ∈ (1/4, 1/2)`; the remainder (AKM.txt 29923-29958) is (D.22), Hölder in `x` with the weight,
+The Taylor formula (D.21) has the order `k = ⌊m/2⌋ + 1` (p. 494); the terms `j < k`
+(p. 495) are `enorm_integral_mul_heatSmooth_one_le_weightedLp` with the time
+`τ ∈ (1/4, 1/2)`; the remainder (pp. 494–495) is (D.22), Hölder in `x` with the weight,
 Hölder in `t` (`lintegral_Ioc_mul_rpow_le`) and `lintegral_remainder_test_fractional_le`. -/
 theorem enorm_integral_mul_le_heatFlow_Lp (hZ : ZeroExtensionBoundGT1 d) {α : ℝ} (hα : 0 < α)
     (hαn : α ≠ (⌊α⌋₊ : ℝ)) {p : ℝ} (hp : 1 < p) (hβq : (α - ⌊α⌋₊) * (p / (p - 1)) ≠ 1) :
@@ -735,11 +733,11 @@ theorem enorm_integral_mul_le_heatFlow_Lp (hZ : ZeroExtensionBoundGT1 d) {α : �
           rw [ENNReal.mul_rpow_of_nonneg (ENNReal.ofReal (2 ^ a)) S hp']
           ring
 
-/-- **Remark D.6, (D.27)** (AKM.txt 30083-30087), from the zero extension bound for `βq > 1`: for
+/-- **Remark D.6, (D.27)** (p. 497), from the zero extension bound for `βq > 1`: for
 `α ∈ (0, ∞) \ ℕ`, `p ∈ (1, ∞)` with `(α - ⌊α⌋) p/(p - 1) ≠ 1`,
 `‖u‖_{W^{-α,p}(B₁)} ≤ C/|α - [α]| (∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(Ψ)})^p dt/t)^{1/p}`.
-The proof is the printed one (AKM.txt 30096-30124 with 29916-29966); the one input the book does
-not state is the zero extension bound (`ZeroExtensionBoundGT1`, Filled gap, AKM.txt 30096-30097),
+The proof is the printed one (p. 497); the one input the book does
+not state is the zero extension bound (`ZeroExtensionBoundGT1`, Filled gap, p. 497),
 proved for `βq < 1`; for `βq > 1` a hypothesis here, discharged by `zeroExtensionBoundGT1` in
 `remarkD6_D27`. -/
 theorem remarkD6_D27_of_zeroExtension (hZ : ZeroExtensionBoundGT1 d) :

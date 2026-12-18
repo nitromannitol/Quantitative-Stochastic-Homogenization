@@ -8,11 +8,11 @@ import QuantitativeStochasticHomogenization.AppC.GlobalMeyersUniform
 # Theorem 1.17 on the class `G_η`, with the constants before the domain
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Theorem 1.17 (AKM 2997-3000) on the members of the class `G_η` of graph cylinders of side `b`
+Theorem 1.17 (p. 30) on the members of the class `G_η` of graph cylinders of side `b`
 (`InGraphClass η b`, rotated charts) contained in `□₀`. Filled gap (L331-unif): the proof of
 Lemma 3.31 applies Theorem 2.18, hence Theorem 1.17, on the domains `W_t` of the class with
 constants that must not depend on `W_t`. On `G_η`, `η ∈ [0, 1/8]`, the exponent `β(δ, d, Λ, η)`
-and the constant `C(δ, d, Λ, η, b)` are chosen before the domain (the printed order of AKM 2998:
+and the constant `C(δ, d, Λ, η, b)` are chosen before the domain (the printed order of p. 30:
 `β` does not depend on `U`; for a general `U` see erratum E-1.62-delta0).
 
 The proof is `theorem_1_17_of_estimates_class` with the inputs, all uniform on the class:
@@ -95,7 +95,7 @@ theorem exists_multipliers_of_inGraphClass (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {η :
 
 /-- **Theorem 1.17 on the class `G_η`, with the constants before the domain** (Filled gap
 (L331-unif); on `G_η` the exponent `β(δ, d, Λ, η)` is chosen before `W`, the printed order of
-AKM 2998; for a general `U` see erratum E-1.62-delta0). For `d ≥ 2`, `η ∈ [0, 1/8]`, `b > 0` and
+p. 30; for a general `U` see erratum E-1.62-delta0). For `d ≥ 2`, `η ∈ [0, 1/8]`, `b > 0` and
 `δ > 0` there are `β > 0` and `C < ∞` such that the conclusion of
 `theorem_1_17_of_isLipschitzDomain` holds with these `β, C` on every `U ∈ G_η` of side `b` with
 `U ⊆ □₀`. -/

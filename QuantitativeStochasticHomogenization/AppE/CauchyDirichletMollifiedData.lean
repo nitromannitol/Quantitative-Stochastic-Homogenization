@@ -4,8 +4,7 @@ import EllipticRegularity.Parabolic.Cauchy.Lions.MollifiedEnergyData
 /-!
 # The Cauchy–Dirichlet problem on `U`: energy data of the interior mollified field
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), continuing `AppE/CauchyDirichletMollified.lean`. For the Lions pair `u` over the tests
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1, continuing `AppE/CauchyDirichletMollified.lean`. For the Lions pair `u` over the tests
 of an open set `U` (`DomainRepresents`), a scale `ε > 0` and the interior set
 `U_ε := {x | Metric.closedBall x ε ⊆ U}` (sup norm), the representative `w` of the
 mollification `u_ε` supplies the hypotheses of the abstract energy identity

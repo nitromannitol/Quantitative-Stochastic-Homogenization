@@ -134,8 +134,8 @@ theorem printed_column_rho_le {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ 
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) :
     ∃ C cₑ K₁ K₀ G₁ G₂ : ℝ, 0 < C ∧ 0 < cₑ ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧ 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
-      J1Structure H a → ∀ {D : Mat d} {μ C₁ R₀ : ℝ},
-      SublinearCorrectorFamily a D μ C₁ R₀ → 0 < μ →
+      J1Structure H a → ∀ {μ C₁ R₀ : ℝ},
+      SublinearCoordinates a μ C₁ R₀ → 0 < μ →
       ∀ (Am : Mat d) (CIm δm CIIIm C20m σ₀m Xm : ℝ) (A1 : Mat d) (CI δ CIII C20 σ₀ θ1 X : ℝ)
       (r S T C₀ C₀' c Z t Cz Ct g p α Kρ : ℝ) (j : Fin d) (v : HarmonicA1 a)
       (w : LocalHarmonic a 0 T) (hr : 0 < r),
@@ -166,7 +166,7 @@ theorem printed_column_rho_le {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {σ θ 
           Kρ * g * (max Z 0 / (Cz * S ^ (1 - α)) + 1) := by
   obtain ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, hcol⟩ :=
     printed_column_on_event (d := d) hd hΛ hσ hθ hθ1 hm
-  refine ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, fun H a hJ D μ C₁ R₀ F hμ Am CIm δm
+  refine ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, fun H a hJ μ C₁ R₀ F hμ Am CIm δm
     CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ C₀' c Z t Cz Ct g p α Kρ j v w hr hEm hCIm
     hδm hCIIIm hC20m hσm hXmS hexp hE hCIII hXr hRr h2rS hST hT1 hC₀ hC₀' hC₁ hsmall hmin hvT
     hobj ht hCz hCt hg hp hp1 hSa ha hb hc hc' hKρ => ?_⟩
@@ -272,8 +272,8 @@ theorem printed_column_on_good_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) 
     (hθ : 0 < θ) (hθ1 : θ ≤ 1) {m : ℕ} (hm : 1 ≤ m) :
     ∃ C cₑ K₁ K₀ G₁ G₂ : ℝ, 0 < C ∧ 0 < cₑ ∧ 0 ≤ K₁ ∧ 0 < K₀ ∧ 0 ≤ G₁ ∧ 0 ≤ G₂ ∧
     ∀ {P : Measure (CoefficientField d Λ)} (H : HomogenizationData P) (a : CoefficientField d Λ),
-      J1Structure H a → HomogenizedMatrixBounds H.homogenized Λ → ∀ {D : Mat d} {μ C₁ R₀ : ℝ},
-      SublinearCorrectorFamily a D μ C₁ R₀ → 0 < μ →
+      J1Structure H a → HomogenizedMatrixBounds H.homogenized Λ → ∀ {μ C₁ R₀ : ℝ},
+      SublinearCoordinates a μ C₁ R₀ → 0 < μ →
       ∀ (Am : Mat d) (CIm δm CIIIm C20m σ₀m Xm : ℝ) (A1 : Mat d) (CI δ CIII C20 σ₀ θ1 X : ℝ)
       (r S T C₀ Z Cz ε ε' C₃ Ct g p α Kρ : ℝ) (j : Fin d) (v : HarmonicA1 a)
       (w : LocalHarmonic a 0 T) (hr : 0 < r),
@@ -319,7 +319,7 @@ theorem printed_column_on_good_event {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) 
           Kρ * g * (max Z 0 / (Cz * S ^ (1 - α)) + 1) := by
   obtain ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, hcol⟩ :=
     printed_column_rho_le (d := d) hd hΛ hσ hθ hθ1 hm
-  refine ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, fun H a hJ hA D μ C₁ R₀ F hμ Am
+  refine ⟨C, cₑ, K₁, K₀, G₁, G₂, hC, hcₑ, hK₁, hK₀, hG₁, hG₂, fun H a hJ hA μ C₁ R₀ F hμ Am
     CIm δm CIIIm C20m σ₀m Xm A1 CI δ CIII C20 σ₀ θ1 X r S T C₀ Z Cz ε ε' C₃ Ct g p α Kρ j v w hr
     hΨ hv hε hJε hε' hG h386 hev hRC₀ hmin hEm hCIm hδm hCIIIm hC20m hσm hXmS hexp hE hCIII hXr
     hRr h2rS hST hT1 hC₁ hsmall hCz hCt hg hp hp1 hSa ha hb hc hc' hKρ => ?_⟩

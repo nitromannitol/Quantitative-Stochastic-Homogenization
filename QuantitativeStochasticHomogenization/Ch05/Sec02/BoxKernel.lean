@@ -12,7 +12,7 @@ for the coefficients of the box kernel in a Hilbert basis of `L²(Fin d → ℝ)
 (`hasSum_kernelCoeff_sq`), and introduces the finite Gaussian-weighted measure
 `weightMeasure d`, under which `x ↦ ∏ i, |x i|` is integrable.
 Adapted from EinsteinFull/WhiteNoise/BoxKernel.lean in
-https://github.com/nitromannitol/einstein-relation-lean/tree/0a64c41cdfc48f9d12b619bd70dad470199ce9ba
+https://github.com/nitromannitol/einstein-relation-lean
 (Apache-2.0).
 -/
 

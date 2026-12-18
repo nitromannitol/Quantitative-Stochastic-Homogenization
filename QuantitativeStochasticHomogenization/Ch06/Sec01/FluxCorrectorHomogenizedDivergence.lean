@@ -1,11 +1,12 @@
 import Mathlib.Analysis.Calculus.BumpFunction.Convolution
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorDivergenceProof
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # The flux-corrector divergence (6.6)
 
-Armstrong–Kuusi–Mourrat, Lemma 6.1, (6.6), Step 4 of the proof (AKM 15561-15574): the rows of
+Armstrong–Kuusi–Mourrat, Lemma 6.1, (6.6), Step 4 of the proof (p. 249): the rows of
 the flux corrector have weak divergence `a(e + ∇φ_e) - ā e`, for the homogenized matrix `ā` of
 the given homogenization data. The term `g_e·∇∂_iΦ` vanishes since `g_e` is solenoidal (the trace
 identity of the truncations of (6.7),
@@ -175,7 +176,7 @@ theorem FluxCorrector.ae_trace_identity_of_test (hd : 2 ≤ d) (hΛ : 1 < Λ)
   have hgood : ∀ᵐ a ∂P, HeatFormulaHypotheses (representativeFlux φ a) ∧
       HasWeakDivergence Set.univ (representativeFlux φ a) (fun _ => 0) ∧
       IsHeatSelectedFluxGradient (representativeFlux φ a) (S.grad a) := by
-    filter_upwards [ae_heatFormulaHypotheses_representativeFlux hd hΛ hP he φ, S.heat_selected,
+    filter_upwards [ae_heatFormulaHypotheses_representativeFlux_printed hd hΛ hP he φ, S.heat_selected,
       φ.harmonic] with a hg hS hharm
     refine ⟨hg, ?_, isHeatSelectedFluxGradient_congr_ae (representativeFlux_ae_eq φ a).symm hS⟩
     have h1 := hasWeakDivergence_add hharm (hasWeakDivergence_const (-meanFlux φ))
@@ -358,7 +359,7 @@ theorem FluxCorrector.ae_hasWeakDivergence_homogenized (hd : 2 ≤ d) (hΛ : 1 <
     rw [ae_all_iff]
     intro n
     exact S.ae_trace_identity_of_test hd hΛ hP H he j (isSpatialTest_bumpTest n (x : Vec d))
-  filter_upwards [hall, ae_heatFormulaHypotheses_representativeFlux hd hΛ hP he φ,
+  filter_upwards [hall, ae_heatFormulaHypotheses_representativeFlux_printed hd hΛ hP he φ,
     S.weak_gradient] with a ha hg hwS
   intro j
   have hloc_g : LocallyIntegrable (fun y => representativeFlux φ a y j) volume :=

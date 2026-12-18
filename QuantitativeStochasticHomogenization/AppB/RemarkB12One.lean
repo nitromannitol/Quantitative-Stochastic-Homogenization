@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Front.BallBasics
 /-!
 # Remark B.12 for `α = 1`: one constant for every ball and every cube
 
-Armstrong–Kuusi–Mourrat, Appendix B, Remark B.12 (AKM 28465-28469): "In the case when U is either
+Armstrong–Kuusi–Mourrat, Appendix B, Remark B.12 (p. 469): "In the case when U is either
 a ball or a cube, for which the above inequality is mainly applied in this book, the constant C
 above has the form C = C(d, p)/(d − αp)^{1−1/p}. See [96, Sect. 10.2.3]."
 

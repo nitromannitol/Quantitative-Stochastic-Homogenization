@@ -3,8 +3,7 @@ import Mathlib
 /-!
 # Arzelà–Ascoli on the compacts of a set with a compact exhaustion
 
-Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
-30667–30700): the approximations `u^δ` are uniformly bounded and equicontinuous on every compact
+Library filled gap (no book statement) for the limit `δ → 0` in the proof of Lemma E.8: the approximations `u^δ` are uniformly bounded and equicontinuous on every compact
 subset of `(0, ∞) × ℝ^d` (Proposition E.3 on balls), and a subsequence converges locally uniformly.
 
 * `exists_subseq_tendstoUniformlyOn_of_exhaustion`: for a set `S` of a topological space with an

@@ -3,14 +3,14 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338Base
 /-!
 # Theorem 3.26 at `U = H_e` with constant data, and (i)₀ of Theorem 3.38
 
-Armstrong–Kuusi–Mourrat, Section 3.5. Filled gap (G8): the print's base case uses Theorem 3.3
-(AKM 6016-6026); its half-space analogue, Theorem 3.26 at U = H_e (AKM 7362-7395, 7783), is not
-in the library (the approved statement has U bounded, E-3.26-bounded, whose counterexample needs a
+Armstrong–Kuusi–Mourrat, Section 3.5. Filled gap: the print's base case uses Theorem 3.3
+(p. 84); its half-space analogue, Theorem 3.26 at U = H_e (pp. 106–107, 114), is not
+in the library (the statement has U bounded, E-3.26-bounded, whose counterexample needs a
 non-flat boundary at large scales); it is proved here for H_e with constant data by the printed
 proof of Theorem 3.26 (Lemma 3.31 at H_e and the Lemma 3.32 iteration with the flat decay of
 Lemma 3.30).
 
-The flat decay (3.141) is taken in the form allowed by the ruling (condition 2): Lemma 3.35 at
+The flat decay (3.141) is taken in the following form: Lemma 3.35 at
 `m = 1` plus the trace bound of erratum E-3.35-q, in the printed class `L_g = {c + q·x}`
 (`g = c`, `∇_T g(0) = 0`).
 
@@ -21,12 +21,12 @@ The flat decay (3.141) is taken in the form allowed by the ruling (condition 2):
   `|p(0)|` by `‖w − q·x − p‖_{L̲²(E_s)}`; `q' = q + b`; the slope by `slope_le_scalarRms`.
 * `theorem_3_26_halfSpace`: (3.114) at `U = H_e`, `g = c`: for `r ∈ [X, R]`,
   `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C R⁻¹ ‖u − c‖_{L̲²(E_R)}`, `C(s, d, Λ)`, `X = max(X_{3.31}, H)` as in
-  `statementIIIPrime_zero`. The proof of Lemma 3.32 (AKM 7712-7781): (3.140) from Lemma 3.31
+  `statementIIIPrime_zero`. The proof of Lemma 3.32 (pp. 112–114): (3.140) from Lemma 3.31
   (`exists_approx`), (3.141) from `exists_flat_improvement`, `θ` with `Cθ = ½` (here
   `θ = (16 C 2^{d/2})⁻¹`), the recursion for `E₁`, the summation of the slopes and the
   reabsorption of `M = max E₀` (`discrete_flatness_iteration`, the iteration of Lemma 3.4 to which
   the print refers). No chart and no `R₀`: `|E_r| = ½|B_r|`.
-* `halfSpaceGrowthSpace_zero`, `statementI_zero`: (i)₀ as printed (AKM 6019-6024): for
+* `halfSpaceGrowthSpace_zero`, `statementI_zero`: (i)₀ as printed (p. 84): for
   `u ∈ A_0(H_e)` with trace `c` and `r ⩾ X`,
   `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C limsup_R R⁻¹ ‖u − c‖_{L̲²(E_R)} = 0`, so `A_0(H_e)` is the constants,
   and (3.148) holds with `p = c`.
@@ -124,7 +124,7 @@ private theorem memLp_dot_halfBall (e : Vec (n + 1)) (t : ℝ) (v : Vec (n + 1))
     MemLp (fun x => dot v x) 2 (volume.restrict (ball 0 t ∩ halfSpace e)) :=
   (memLp_dot_ball v t).mono_measure (Measure.restrict_mono inter_subset_left le_rfl)
 
-/-- **(3.141) on `H_e` with constant data** (filled gap G8, module docstring): an `ā`-harmonic
+/-- **(3.141) on `H_e` with constant data** (filled gap, module docstring): an `ā`-harmonic
 `w ∈ H¹(E_r)` with `w = 0` on `B_r ∩ ∂H_e` and any `q` give `q'` with
 `‖w − q'·x‖_{L̲²(E_s)} ⩽ C (s/r)² ‖w − q·x‖_{L̲²(E_r)}` (`s ∈ (0, r]`) and
 `r|q' − q| ⩽ C ‖w − q·x‖_{L̲²(E_r)}`, `C = C(d, Λ)`: Lemma 3.35 at `m = 1` and `traceBound`. -/
@@ -346,7 +346,7 @@ private theorem flat_step {e : Vec (n + 1)} (he : euclideanNorm e = 1) {C₁ θ 
     nlinarith
 
 /-- **The iteration of the proof of Lemma 3.32** ("the rest of the proof is very similar to
-Lemma 3.4", AKM 7752-7781), along the radii `θ^j R`: from the steps (3.140)-(3.141) at every
+Lemma 3.4", pp. 113–114), along the radii `θ^j R`: from the steps (3.140)-(3.141) at every
 `ρ ∈ [X, R]` (the flatness `fl ρ q = ‖u − c − q·x‖_{L̲²(E_ρ)}` contracts with the factor
 `4Cθ²2^{d/2}`, `Cθ ⩽ ½`, up to the error `b K ρ^{−κ} osc ρ`, and the slopes move by
 `(2C/ρ)(K ρ^{−κ} osc ρ + 2^{d/2} fl ρ q)`), the recursion for `E₁ = fl/r`, the summation of the
@@ -504,12 +504,12 @@ private theorem flat_iteration {C₁ θ b β γ s₂ K κ X R D : ℝ} {osc : �
         mul_le_mul hfac hDj₀ hDn (mul_nonneg (Real.rpow_nonneg hθi _) hθi)
     _ = _ := by ring
 
-/-- **Theorem 3.26 at `U = H_e` with constant data** (filled gap G8, module docstring), (3.114)
+/-- **Theorem 3.26 at `U = H_e` with constant data** (filled gap, module docstring), (3.114)
 with `g = c`, `ε = 1`: for `d ⩾ 2`, `Λ > 1`, `s ∈ (0, d)` there are `C(s, d, Λ)` and `C_X`, and for
 every unit `e` and law `P` a random scale `X ⩽ O_s(C_X)`, `X = max(X_{3.31}, H)`, with: for a.e.
 `a`, every `R ⩾ X`, every `a`-harmonic `u ∈ H¹(E_R)` with `u = c` on `B_R ∩ ∂H_e` and every
 `r ∈ [X, R]`, `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C R⁻¹ ‖u − c‖_{L̲²(E_R)}`. Proof of Theorem 3.26 from
-Lemmas 3.31 and 3.32 (AKM 7783): `exists_approx` ((3.140)), `exists_flat_improvement` ((3.141)),
+Lemmas 3.31 and 3.32 (p. 114): `exists_approx` ((3.140)), `exists_flat_improvement` ((3.141)),
 `flat_step`, `flat_iteration`; `H` makes the sum of the errors `C r^{−α(d−s)}` small. -/
 theorem theorem_3_26_halfSpace {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (hsd : s < d) :
@@ -537,7 +537,7 @@ theorem theorem_3_26_halfSpace {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ
   obtain ⟨s₂, hs₂def⟩ : ∃ s₂ : ℝ, s₂ = 2 ^ D := ⟨_, rfl⟩
   have hs₂1 : 1 ≤ s₂ := by rw [hs₂def]; exact Real.one_le_rpow one_le_two hD
   have hCs : 1 ≤ C₁ * s₂ := by nlinarith
-  -- `θ` with `Cθ = ½` (AKM 7744)
+  -- `θ` with `Cθ = ½` (p. 113)
   obtain ⟨θ, hθdef⟩ : ∃ θ : ℝ, θ = 1 / (16 * (C₁ * s₂)) := ⟨_, rfl⟩
   have hθ0 : 0 < θ := by rw [hθdef]; exact div_pos one_pos (by linarith)
   have hcontr : 4 * C₁ * θ * s₂ ≤ 1 / 2 := by
@@ -656,7 +656,7 @@ theorem theorem_3_26_halfSpace {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ
   refine key.trans_eq ?_
   ring
 
-/-- **(i)₀ on half balls: `A_0(H_e)` is the constants** (filled gap G8, AKM 6019-6024): for a.e.
+/-- **(i)₀ on half balls: `A_0(H_e)` is the constants** (filled gap, p. 84): for a.e.
 `a`, every `u ∈ A_0(H_e)` with trace `c` has `‖u − c‖_{L̲²(E_R)} = 0` for every `R`, since for
 `r ⩾ X`, `r⁻¹ ‖u − c‖_{L̲²(E_r)} ⩽ C limsup_R R⁻¹ ‖u − c‖_{L̲²(E_R)} = 0`
 (`theorem_3_26_halfSpace`; the growth of `u` is `o(R)`). -/
@@ -734,7 +734,7 @@ theorem const_mem_halfSpaceHarmonicSpace (A : Mat (n + 1)) {e : Vec (n + 1)}
     filter_upwards [eventually_gt_atTop 0] with r hr
     rw [scalarRms_const_of (volume_halfBall_ne_zero he hr) (volume_halfBall_ne_top e r)]
 
-/-- **(i)₀ on half balls in the form (3.148)** (filled gap G8): for a.e. `a`, every
+/-- **(i)₀ on half balls in the form (3.148)** (filled gap): for a.e. `a`, every
 `u ∈ A_0(H_e)` has `p = c ∈ Ā_0(H_e)` (its trace) with `‖u − p‖_{L̲²(E_R)} = 0`, hence
 `‖u − p‖_{L̲²(E_R)} ⩽ C R^{−δ} ‖p‖_{L̲²(E_R)}` for every `δ`, `C ⩾ 0` and `R ⩾ X`. -/
 theorem statementI_zero {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)

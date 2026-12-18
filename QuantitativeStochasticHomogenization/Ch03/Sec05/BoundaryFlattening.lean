@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppC.VitaliCovering
 /-!
 # The flattened problem at a boundary point (proof of Lemma 3.29, Step 2)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Steps 1-2 (AKM 7531-7563): with `ũ = u ∘ Φ⁻¹` and
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Steps 1-2 (p. 110): with `ũ = u ∘ Φ⁻¹` and
 `g̃ = g ∘ Φ⁻¹`, "`ũ` satisfies the equation `∇_y · b(y)∇_y ũ(y) = 0` in `E_r`", with the
 transformed coefficient `b` (`flattenedCoefficient`, `b = (DΦ a DΦᵀ) ∘ Φ⁻¹`, whose entries are
 the printed `b_{ij}` when the chart is `Q = Id`, `i = d`), and

@@ -10,13 +10,12 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.WeakRestriction
 /-!
 # Theorem 8.20: the `C^{1,1}` estimate of Step 3 from Theorem 8.12 and the assembly
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM 21290-21300, (8.93)): "by Theorem 8.12
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (p. 343, (8.93)): "by Theorem 8.12
 (applied with `k = 1`) ... there exist `ξ ∈ ℝ^d` and `c ∈ ℝ` such that, for every
 `r ∈ [X(x), √t/2]`, `‖P(·, ·, y) - (c + ℓ_ξ + φ_ξ)‖_{L̲²(Q_r(t,x))} ≤ ...`". The element of
 `A_1(Q_∞)` given by Theorem 8.12 `(iii)_1` is written `c + ℓ_ξ + φ_ξ`: this uses the description
-`A_1(Q_∞) = {c + ℓ_ξ + φ_ξ}` of the time-independent elements (AKM 19811-19813, "the same as
-Theorem 3.8"), which is the named input `CaloricA1Classification` here (ruling (c) of the card,
-in the form of the ruling (A) for plan row N13; plan rows N12/N13 discharge it).
+`A_1(Q_∞) = {c + ℓ_ξ + φ_ξ}` of the time-independent elements (p. 320, "the same as
+Theorem 3.8"), which is the named input `CaloricA1Classification` here (`caloricA1Classification_of_8_3` discharges it).
 
 * `CaloricA1Classification`: almost surely every `φ ∈ A_1(Q_∞)` equals `c + ℓ_ξ + φ_ξ` almost
   everywhere on `Q_∞ = ℝ^d × (-∞, 0]`;
@@ -46,14 +45,14 @@ variable {d : ℕ}
 
 /-! ## The named input: the time-independent description of `A_1(Q_∞)` -/
 
-/-- **`A_1(Q_∞) = {c + ℓ_ξ + φ_ξ}`** (AKM 19811-19813, the parabolic counterpart of the
-description of `A_1` in Theorem 3.8, used in (8.93) at AKM 21294-21300): for `d ≥ 2`, `Λ > 1`,
+/-- **`A_1(Q_∞) = {c + ℓ_ξ + φ_ξ}`** (p. 320, the parabolic counterpart of the
+description of `A_1` in Theorem 3.8, used in (8.93) on p. 343): for `d ≥ 2`, `Λ > 1`,
 every law satisfying the standing assumptions and every homogenization data `S`, almost surely
 every element `φ` of `A_1(Q_∞)` is, almost everywhere on `Q_∞ = ℝ^d × (-∞, 0]`, of the form
 `c + ℓ_ξ + φ_ξ` (`correctedAffine`) for some `ξ ∈ ℝ^d` and `c ∈ ℝ`. Only the inclusion
-`A_1(Q_∞) ⊆ {c + ℓ_ξ + φ_ξ}` is stated; the printed equality follows with (8.39). A named input
-(card ruling (c)); proved from Theorem 8.3 (random form) in
-`caloricA1Classification_of_8_3` (`CaloricDimensionRandom.lean`, plan row N12). -/
+`A_1(Q_∞) ⊆ {c + ℓ_ξ + φ_ξ}` is stated; the printed equality follows with (8.39). A named input,
+proved from Theorem 8.3 (random form) in
+`caloricA1Classification_of_8_3` (`CaloricDimensionRandom.lean`). -/
 def CaloricA1Classification : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∀ Pr : Measure (CoefficientField d Λ), LawHypotheses Pr →
   ∀ S : HomogenizationData Pr, ∀ᵐ a ∂Pr, ∀ φ ∈ caloricGrowthSpace a 1,
@@ -250,7 +249,7 @@ theorem exists_timeShift_solution {Λ : ℝ} (a : CoefficientField d Λ) (x : Ve
 /-! ## The `C^{1,1}` hypothesis at a centre -/
 
 /-- **`CaloricC11At` from `(iii)_1` at the centre `(t₀, x)` and the description of `A_1(Q_∞)`**
-(AKM 21290-21300, (8.93)). Let the corrector potentials have the weak gradients of the data and
+(p. 343, (8.93)). Let the corrector potentials have the weak gradients of the data and
 be locally square integrable, let every element of `A_1(Q_∞)` be `c + ℓ_ξ + φ_ξ` almost everywhere
 on `Q_∞`, and let `(iii)_1` hold at `(t₀, x)` above `X > 0`: every solution `u` in
 `B_R(x) × (t₀ - R², t₀]`, `R ≥ X`, is approximated by `ψ(·, · - t₀)` for some `ψ ∈ A_1(Q_∞)`.
@@ -338,7 +337,7 @@ theorem caloricC11At_of_approx {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
     exact hbd r hr hrR
 
 /-- **`CaloricC11At` above the lattice scale, from Theorem 8.3 (random form) and
-`CaloricA1Classification`** (AKM 21290-21300, (8.93)): for `s ∈ (0, d)` there are `C` and
+`CaloricA1Classification`** (p. 343, (8.93)): for `s ∈ (0, d)` there are `C` and
 `C_Z > 0` such that for every law there is a lattice family `Z ≥ 1`, `Z(z) = X₀(a(z + ·)) ≤
 O_s(C_Z)` (`caloric_iii_one_above_lattice_of_8_3` and stationarity), such that for every
 homogenization data `S`, almost surely, for every lattice family `Y ≥ Z` whose Remark 8.14
@@ -372,7 +371,7 @@ theorem ae_caloricC11At_of_8_3 (h83 : theorem_8_3_random_statement)
 /-! ## Theorem 8.20 -/
 
 /-- **Theorem 8.20 from `Theorem820ScaleInputs`, Theorem 8.3 (random form) and
-`CaloricA1Classification`** (AKM 21119-21432; the route and the errata 8.20-large, 8.20-E1,
+`CaloricA1Classification`** (pp. 340–345; the route and the errata 8.20-large, 8.20-E1,
 8.20-s of `theorem_8_20_of_envelope_inputs_above`). The Step 3 inputs: Lemmas 8.1 and 8.2 at a
 centre (`lemma_8_1_at`, `lemma_8_2_at`); the lower lattice family `Z(z) = X₀(a(z + ·))` of the
 scales of Theorem 8.12 `(i)_1`, `(iii)_1` at the lattice points, with `C_Z` chosen after `s`; the

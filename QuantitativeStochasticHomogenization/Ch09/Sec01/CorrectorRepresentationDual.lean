@@ -5,16 +5,17 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.GramSpace
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma914Moment
 
 /-!
-# The representation (9.3) of the corrector: the bound on `u_e` (library, piece P1 of card c80)
+# The representation (9.3) of the corrector: the bound on `u_e`
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
+`correctorRepresentation_9_3_statement` (p. 348).
 The book takes `g = a e` in (9.1)–(9.2), `u_e(t, y) = -∫ a(z)e · ∇_zP(t, y, z) dz`. Since
-`|a(z)e| ≤ Λ|e|`, the `L∞` bound of (9.8) (AKM.txt 21676–21677, there for `|g| ≤ 1`) gives
+`|a(z)e| ≤ Λ|e|`, the `L∞` bound of (9.8) (p. 350, there for `|g| ≤ 1`) gives
 `|u_e(t, y)| ≤ Λ|e| C t^{-1/2}`; this file records it for a single coefficient field, with no
 joint measurability of `∇_yP` assumed (the measurable version `gradYVersion` of Section 9.2 is
 used inside the proof). Consequence: `t ↦ ∫ u_e(t, y) K(y) dy` is interval integrable on `[0, T]`
-for every integrable `K` (the second half of the first conjunct of b23).
+for every integrable `K` (the second half of the first conjunct of
+`correctorRepresentation_9_3_statement`).
 -/
 
 open MeasureTheory Set Filter
@@ -38,7 +39,7 @@ theorem euclideanNorm_coeff_mulVec_le (hΛ : 1 ≤ Λ) (a : CoefficientField d �
     euclideanNorm ((a z).mulVec e) ≤ Λ * euclideanNorm e :=
   Lemma914.euclideanNorm_coefficient_mulVec_le (by linarith) a z e
 
-/-- **The `L∞` bound of `u_e`** (from (9.8), AKM.txt 21676–21677, with `g = a e`):
+/-- **The `L∞` bound of `u_e`** (from (9.8), p. 350, with `g = a e`):
 `|∫ a(z)e · ∇_zP(t, y, z) dz| ≤ Λ|e| C t^{-1/2}` for a single parabolic Green function with
 weak `z`-gradients at every time; `C` depends only on `d, Λ` (Proposition E.1). -/
 theorem exists_abs_coeffSolution_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) :
@@ -112,7 +113,8 @@ theorem aestronglyMeasurable_integral_coeffSolution_mul (a : CoefficientField d 
     hU.neg.mul hK.comp_snd
   exact hg.integral_prod_right'
 
-/-- **Interval integrability in time** (second half of the first conjunct of b23): for an
+/-- **Interval integrability in time** (second half of the first conjunct of
+`correctorRepresentation_9_3_statement`): for an
 integrable `K` and `T ≥ 0`, `t ↦ ∫ u_e(t, y) K(y) dy` is interval integrable on `[0, T]`, where
 `u_e = semigroupSolution (a ·) e`; from `|u_e(t, ·)| ≤ Λ|e| C t^{-1/2}`
 (`exists_abs_coeffSolution_le`). -/

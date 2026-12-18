@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.CorrectorHeatAverage
 /-!
 # Lemma 9.19, Step 1: the corrector bound (9.94) and its use in (9.95), (9.96)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23858-23906:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, pp. 384–385:
 
 "For the second term in (9.92), we apply Theorem 4.1 and Remark 3.19 to obtain, for
 k ∈ {1, . . . , d} and t′ ⩾ 1, z ∈ R^d,
@@ -25,7 +25,7 @@ C O(C(t′)^{−3/2}Φ(t′/β, z − y)) (9.95). We also obtain, by (9.94), tha
   `corrector_zero_one` for `Λ = 1`). Filled gap, as in Lemma 9.15: the change of centre `z → y`
   gives the factor `1 + |z − y|/√t′`, absorbed later by `Φ(t′/β, ·) → Φ(t′/α, ·)`, `α < β`
   (`one_add_mul_phiShort_le`). For `d > 2` the printed exponent is `2 + δ`; it is used here at
-  `O_s`, `s < 2` (RULING c95h, Q2: "(9.82) needs only O_σ"). For `d = 2` the printed factor is
+  `O_s`, `s < 2` ((9.82) needs only `O_σ`). For `d = 2` the printed factor is
   `log^{1/2}(1 + t′ + |z − y|)`; the factor `log^{1/2}(1 + t′)(1 + |z − y|/√t′)` used here is the
   one of Lemma 9.15.
 * `aeOsBound_integral_abs_sub_mul`: Lemma A.4 (`Induction973.lemmaA4`) for
@@ -75,7 +75,7 @@ theorem sqrt_log_two_le_dimLog {t : ℝ} (ht : 1 ≤ t) :
 
 /-! ## (9.94) -/
 
-/-- **(9.94)** (AKM.txt 23858-23866), for every `d ≥ 2`, `Λ ≥ 1` and exponent `s ∈ [1, 2)`:
+/-- **(9.94)** (pp. 384–385), for every `d ≥ 2`, `Λ ≥ 1` and exponent `s ∈ [1, 2)`:
 `|φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)| ≤ O_s(M dimLog(1 + t′)(1 + |z − y|/√t′))` for `t′ ≥ 1`
 (Theorem 4.1 and Remark 3.19, through the corrector bounds of Lemma 9.15). For `d = 2`, (4.147)
 of Proposition 4.27 is a hypothesis, as in `lemma_9_15_of`. -/
@@ -416,7 +416,7 @@ theorem abs_heatAverageTimeDeriv_le (f : Vec d → ℝ) {t : ℝ} (ht : 0 < t) (
 
 /-! ## (9.95) and (9.96) integrated -/
 
-/-- **(9.95) integrated in `z`** (AKM.txt 23867-23880 with the semigroup step of (9.97), Lemma A.4):
+/-- **(9.95) integrated in `z`** (p. 385 with the semigroup step of (9.97), Lemma A.4):
 for `α < β < Λ⁻¹`, `r > 0`, `t′ ≥ 1`, almost surely `z ↦ |φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)|
 Φ(t′/β, z − y)r^{−d/2}exp(−α|z − x|²/(4r))` is integrable, and its integral is
 `O_s(C dimLog(1 + t′)(r + t′)^{−d/2}exp(−α|x − y|²/(4(r + t′))))`, `s = max σ 1`. -/
@@ -489,7 +489,7 @@ theorem integral_9_95
         mul_le_mul_of_nonneg_left hwle (mul_pos hM hL).le
     _ = _ := by rw [hcdef]; ring
 
-/-- **(9.96), the corrector factor** (AKM.txt 23881-23895, "by (9.94)"): for `t′ ≥ 1`, almost
+/-- **(9.96), the corrector factor** (p. 385, "by (9.94)"): for `t′ ≥ 1`, almost
 surely `w ↦ |φ_{e_k}(w) − (φ_{e_k} ∗ Φ(t′, ·))(y)|Φ(2t′, w − y)` is integrable, and its integral is
 `O_s(C dimLog(1 + t′))`, `s = max σ 1` (Lemma A.4). With `abs_heatAverageTimeDeriv_le` this gives
 `|∂ₜ(φ_{e_k} ∗ Φ(t′, ·))(y)| ≤ O_s(C dimLog(1 + t′)/t′)`. -/

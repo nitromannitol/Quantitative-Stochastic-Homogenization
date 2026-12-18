@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec05.SmoothCutoff
 /-!
 # Proposition E.3: the De Giorgi energy hypothesis for `(u - k)₊` up to the lateral boundary
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: proved in
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: proved in
 the book by the parabolic De Giorgi–Nash–Moser theory. The De Giorgi bound of
 `PropositionE3DeGiorgi` takes the Caccioppoli inequality in the form `E3.HasDeGiorgiEnergy`. This
 file derives it, for the extension by zero outside `U × (t₀, t₁)` of `(u - k)₊`, from the
@@ -24,7 +24,7 @@ is arbitrary (near, on or off `∂U`). Cylinders reaching the initial time are n
   for `(u - k)₊` with `ψ ≤ k` and for `(-u - k)₊` with `ψ ≥ -k` on the cylinder.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the energy hypothesis of the De Giorgi
-iteration behind AKM.txt 30288–30289.
+iteration behind p. 501.
 -/
 
 open MeasureTheory Set Filter

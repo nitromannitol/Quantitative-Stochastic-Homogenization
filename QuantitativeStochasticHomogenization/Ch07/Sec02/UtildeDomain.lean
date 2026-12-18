@@ -4,17 +4,17 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.PushIn
 # The domain `Ũ` of Lemma 7.15: components and the existence lemma
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 7.15, the choice of the domain `Ũ` (AKM.txt 18109–18113): "we select `Ũ` to be a
+proof of Lemma 7.15, the choice of the domain `Ũ` (p. 291): "we select `Ũ` to be a
 `C^{1,γ}` domain satisfying `B_{3/4} ∩ U ⊆ Ũ ⊆ B_1 ∩ U` and `B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`".
 
-Filled gap (AKM.txt 18109–18113): the print gives no construction of `Ũ`.
+Filled gap (p. 291): the print gives no construction of `Ũ`.
 
-Ruling Q1: `Ũ` is a bounded open set with `C^{1,γ}` boundary, a finite disjoint union of `C^{1,γ}`
+`Ũ` is a bounded open set with `C^{1,γ}` boundary, a finite disjoint union of `C^{1,γ}`
 domains. A connected `Ũ` need not exist. In the horseshoe of CORRESPONDENCE (E4), `B_1 ∩ U` has two
 components that both meet `B_{3/4}`. The rest of the proof of Lemma 7.15 does not use the
 connectedness of `Ũ`.
 
-Contents (route §2.5 (v) and §2.6):
+Contents:
 * `IsC1GammaChartOn γ Ω N`: a one-sided orthogonal `C^{1,γ}` chart of `Ω` on `N`, as in
   Definition B.1. `IsC1GammaOpenSet γ Ω`: Definition B.1 without connectedness.
 * `exists_preconnected_piece`, `exists_connected_chart`: a chart can be shrunk to a cylinder
@@ -401,7 +401,7 @@ theorem frontier_inter_subset_of_inter_eq {X : Type*} [TopologicalSpace X] {A B 
     have hz' : z ∈ A ∩ O := h.symm ▸ (⟨interior_subset hz.1, hz.2⟩ : z ∈ B ∩ O)
     exact hz'.1
 
-/-- **The properties of `Ũ`** (union form, ruling Q1):
+/-- **The properties of `Ũ`** (union form):
 * `Ũ` is a bounded open set with `C^{1,γ}` boundary;
 * `B_{3/4} ∩ U ⊆ Ũ ⊆ B_{7/8} ∩ U` and `B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`;
 * `Ũ` has finitely many components, each a `C^{1,γ}` domain, and distinct components are a

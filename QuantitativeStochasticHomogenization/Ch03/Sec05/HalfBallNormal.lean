@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.ScalarRmsCalculus
 /-!
 # Lemma 3.30, fourth step: the normal derivatives from the equation
 
-Armstrong–Kuusi–Mourrat, Section 3.5, the proof of Lemma 3.30 (AKM 7491-7505): "By the equation,
+Armstrong–Kuusi–Mourrat, Section 3.5, the proof of Lemma 3.30 (p. 109): "By the equation,
 we deduce the existence of a bounded matrix `A_m` such that `∂_d² u_{m−1}(x) = A_m ∇u_m(x)`.
 Indeed, this follows from the positivity of `a_dd` [...]. Using this formula repeatedly it is easy
 to see that there exists a bounded matrix `B_m` such that `∇^m u = B_m ∇u_{m−1}`." Here the

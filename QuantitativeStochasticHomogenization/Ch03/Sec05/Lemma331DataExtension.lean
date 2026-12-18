@@ -6,9 +6,9 @@ import QuantitativeStochasticHomogenization.AppB.C11Lipschitz
 import QuantitativeStochasticHomogenization.Ch04.Sec04.CoordinateMinimizerCoercivity
 
 /-!
-# Lemma 3.31: the chart extension `g̃` of the boundary data (piece 1 of `BoundaryMeyersStatement`)
+# Lemma 3.31: the chart extension `g̃` of the boundary data (used in `BoundaryMeyersStatement`)
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688), the
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), the
 right side of the boundary Meyers estimate: it contains `‖∇g‖_{L^∞(B_t ∩ ∂U)}`, the gradient of `g`
 on the boundary only, while `g ∈ C¹(ℝ^d)`. As in (3.127), `g` is replaced by the extension
 `g̃ = g ∘ π` of `g|_{∂U}`, `π` the vertical projection onto the graph of the chart
@@ -142,43 +142,55 @@ theorem exists_mem_segment_frontier {U : Set (Vec d)} (hUo : IsOpen U) {x y : Ve
     ⟨y, right_mem_segment ℝ x y, hy'⟩
   exact hpc (subset_closure hpU)
 
-/-- The frontier of a bounded `C^{1,γ}` domain is a null set. -/
+/-- The frontier of a `C^{1,γ}` domain is a null set: by the layer bound in a chart ball
+(`exists_volume_frontier_layer_ball_le`) it is locally null, so null
+(`measure_null_of_locally_null`). -/
 theorem volume_frontier_eq_zero [NeZero d] {γ₀ : ℝ≥0} {U : Set (Vec d)}
-    (hU : IsCkAlphaDomain 1 γ₀ U) (hUb : Bornology.IsBounded U) : volume (frontier U) = 0 := by
-  obtain ⟨r₀, C, hr₀, hC, h⟩ :=
-    exists_volume_thickening_frontier_le (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb
-  have hle : ∀ r : ℝ, 0 < r → r ≤ r₀ → volume (frontier U) ≤ ENNReal.ofReal (C * r) :=
-    fun r hr hrr => (measure_mono fun x hx => Metric.self_subset_thickening hr _ hx).trans
-      (h r hr hrr)
+    (hU : IsCkAlphaDomain 1 γ₀ U) : volume (frontier U) = 0 := by
+  have hL := isLipschitzDomain_of_isCkAlphaDomain_one hU
+  refine measure_null_of_locally_null _ fun x hx => ?_
+  obtain ⟨ρ, C, hρ, hC, h⟩ := exists_volume_frontier_layer_ball_le hL hx
+  refine ⟨frontier U ∩ Metric.ball x ρ, inter_mem_nhdsWithin _ (Metric.ball_mem_nhds x hρ), ?_⟩
   refine le_antisymm (ENNReal.le_of_forall_pos_le_add fun η hη _ => ?_) bot_le
-  set r : ℝ := min r₀ (η / C)
-  have hr : 0 < r := lt_min hr₀ (by positivity)
-  refine (hle r hr (min_le_left _ _)).trans ?_
-  rw [zero_add]
-  refine ENNReal.ofReal_le_of_le_toReal ?_
-  rw [ENNReal.coe_toReal]
-  calc C * r ≤ C * (η / C) := mul_le_mul_of_nonneg_left (min_le_right _ _) hC.le
-    _ = η := by field_simp
+  set r : ℝ := min (ρ / 2) (η / (C + 1)) with hrdef
+  have hC1 : 0 < C + 1 := by linarith
+  have hr : 0 < r := lt_min (by linarith) (div_pos (by exact_mod_cast hη) hC1)
+  have hrρ : r < ρ := (min_le_left _ _).trans_lt (by linarith)
+  calc volume (frontier U ∩ Metric.ball x ρ)
+      ≤ volume {y ∈ Metric.ball x ρ | ∃ w ∈ frontier U, dist y w < r} :=
+        measure_mono fun y hy => ⟨hy.2, y, hy.1, by rw [dist_self]; exact hr⟩
+    _ ≤ ENNReal.ofReal (C * r) := h r hr hrρ
+    _ ≤ 0 + (η : ℝ≥0∞) := by
+        rw [zero_add]
+        refine ENNReal.ofReal_le_of_le_toReal ?_
+        rw [ENNReal.coe_toReal]
+        calc C * r ≤ (C + 1) * (η / (C + 1)) :=
+              mul_le_mul (by linarith) (min_le_right _ _) hr.le hC1.le
+          _ = η := by field_simp
 
-/-- **The chart extension of the boundary data** (piece 1 of `BoundaryMeyersStatement`, see the
-module docstring). Filled gap (L331-unif). -/
-theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
-    (hU : IsCkAlphaDomain 1 γ₀ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ (T C : ℝ) (π : Vec d → Vec d), 0 < T ∧ 0 < C ∧ π 0 = 0 ∧
-      ContDiffOn ℝ 1 π (ball 0 (2 * T)) ∧
-      ∀ t : ℝ, 0 < t → t ≤ T →
+/-- **The chart extension of the boundary data, in a chart ball** (used in
+`BoundaryMeyersStatement`). For a chart ball `(Q, i, ψ)` at `0` and
+`r₁ > 0` with `|∇ψ| ≤ 1/16` on the ball `B_{r₁}` of horizontal coordinates, the
+conclusion of `exists_chartExtension` holds with `T = min ρ (min r₁ ε) / 2` and
+`C = 1 + d² (1 + 2d)`. Filled gap (L331-unif). -/
+theorem exists_chartExtension_of_chartBall (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
+    (hU : IsCkAlphaDomain 1 γ₀ U) (h0 : (0 : Vec d) ∈ frontier U)
+    {H ρ ε r₁ : ℝ} {Q : Mat d} {i : Fin d} {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
+    (hch : IsC1HolderChartBall U γ₀ H 0 ρ Q i ψ ε) (hr₁ : 0 < r₁)
+    (hslope₁ : ∀ z ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) r₁, ‖fderiv ℝ ψ z‖ ≤ 1 / 16) :
+    ∃ π : Vec d → Vec d, π 0 = 0 ∧ ContDiffOn ℝ 1 π (ball 0 (2 * (min ρ (min r₁ ε) / 2))) ∧
+      ∀ t : ℝ, 0 < t → t ≤ min ρ (min r₁ ε) / 2 →
         (∀ x ∈ ball (0 : Vec d) (15 / 16 * t), π x ∈ ball 0 t ∩ frontier U) ∧
         ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
           (∀ x ∈ ball (0 : Vec d) (15 / 16 * t),
             euclideanNorm (gradient (fun y => g (π y)) x) ≤
-              C * euclideanNorm (gradient g (π x))) ∧
+              (1 + d ^ 2 * (1 + 2 * d)) * euclideanNorm (gradient g (π x))) ∧
           ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
             VanishesOnFrontierWithin (ball 0 t) U (fun x => u x - g x)
                 (fun x => G x - gradient g x) →
             VanishesOnFrontierWithin (ball 0 t) U (fun x => u x - g (π x))
                 (fun x => G x - gradient (fun y => g (π y)) x) := by
   have : NeZero d := ⟨by omega⟩
-  obtain ⟨H, ρ, ε, Q, i, ψ, -, hch, hD⟩ := exists_c1HolderChartBall_fderiv_eq_zero hU h0
   have hz0 : coordsExcept i (Q *ᵥ (0 : Vec d)) = 0 := by rw [Matrix.mulVec_zero]; rfl
   have hψ0 : ψ 0 = 0 := by
     have h := hch.apply_eq hU.1 h0
@@ -193,11 +205,6 @@ theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
   have hfr := frontier_inter_eq_graph_of_continuousOn hU.1 (isOpen_ball 0 ρ) hQ
     hψC.1.continuousOn hmaps hset
   -- the slope of `ψ` is at most `1/16` near `0`
-  have hψd : ContinuousOn (fderiv ℝ ψ) (Metric.ball 0 ε) :=
-    hψC.1.continuousOn_fderiv_of_isOpen Metric.isOpen_ball le_rfl
-  obtain ⟨r₁, hr₁, hr₁c⟩ := Metric.continuousAt_iff.1
-    (hψd.continuousAt (Metric.isOpen_ball.mem_nhds (Metric.mem_ball_self hε))) (1 / 16)
-    (by norm_num)
   set r : ℝ := min r₁ ε with hrdef
   have hr : 0 < r := lt_min hr₁ hε
   have hrε : Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) r ⊆ Metric.ball 0 ε :=
@@ -206,10 +213,7 @@ theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
     fun z hz => (hψC.1.differentiableOn one_ne_zero).differentiableAt
       (Metric.isOpen_ball.mem_nhds (hrε hz))
   have hslope : ∀ z ∈ Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) r, ‖fderiv ℝ ψ z‖ ≤ 1 / 16 :=
-    fun z hz => by
-      have h := hr₁c (lt_of_lt_of_le hz (min_le_left _ _))
-      rw [hD, dist_zero_right] at h
-      exact h.le
+    fun z hz => hslope₁ z (Metric.ball_subset_ball (min_le_left _ _) hz)
   have hψL : LipschitzOnWith (Real.toNNReal (1 / 16)) ψ
       (Metric.ball (0 : {k : Fin d // k ≠ i} → ℝ) r) := by
     refine (convex_ball _ _).lipschitzOnWith_of_nnnorm_fderiv_le (𝕜 := ℝ) hψdiff fun z hz => ?_
@@ -320,7 +324,7 @@ theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
       exact h.1
   have hπfix : ∀ z ∈ ball (0 : Vec d) ρ, z ∈ frontier U → π z = z := fun z hz hzf =>
     chartGraphProj_eq_self ((hgraph z hz).1 hzf)
-  refine ⟨T, 1 + d ^ 2 * K, π, hT, by positivity, ?_, hπC, fun t ht htT => ?_⟩
+  refine ⟨π, ?_, hπC, fun t ht htT => ?_⟩
   · refine chartGraphProj_eq_self ?_
     rw [hz0, hψ0, Matrix.mulVec_zero]
     rfl
@@ -428,7 +432,7 @@ theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
     have hcg := LipschitzWith.hasWeakGradient_lineDerivGradient hc (ball (0 : Vec d) t)
     -- the derivative of `c` off `∂U`
     have hfrnull : ∀ᵐ x ∂(volume.restrict (ball (0 : Vec d) t)), x ∉ frontier U :=
-      ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (volume_frontier_eq_zero hU hUb))
+      ae_restrict_of_ae (measure_eq_zero_iff_ae_notMem.1 (volume_frontier_eq_zero hU))
     have hgrad : lineDerivGradient c =ᵐ[volume.restrict (ball (0 : Vec d) t)]
         U.indicator (fun x => gradient g x - gradient (fun y => g (π y)) x) := by
       filter_upwards [hfrnull, ae_restrict_mem (isOpen_ball (0 : Vec d) t).measurableSet]
@@ -467,6 +471,28 @@ theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
         simp only [Pi.add_apply, Pi.sub_apply]
         ring
       · simp only [indicator_of_notMem hxU, add_zero]
+
+/-- **The chart extension of the boundary data** (used in `BoundaryMeyersStatement`). Filled gap (L331-unif). -/
+theorem exists_chartExtension (hd : 1 ≤ d) {γ₀ : ℝ≥0} {U : Set (Vec d)}
+    (hU : IsCkAlphaDomain 1 γ₀ U) (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ (T C : ℝ) (π : Vec d → Vec d), 0 < T ∧ 0 < C ∧ π 0 = 0 ∧
+      ContDiffOn ℝ 1 π (ball 0 (2 * T)) ∧
+      ∀ t : ℝ, 0 < t → t ≤ T →
+        (∀ x ∈ ball (0 : Vec d) (15 / 16 * t), π x ∈ ball 0 t ∩ frontier U) ∧
+        ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+          (∀ x ∈ ball (0 : Vec d) (15 / 16 * t),
+            euclideanNorm (gradient (fun y => g (π y)) x) ≤
+              C * euclideanNorm (gradient g (π x))) ∧
+          ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+            VanishesOnFrontierWithin (ball 0 t) U (fun x => u x - g x)
+                (fun x => G x - gradient g x) →
+            VanishesOnFrontierWithin (ball 0 t) U (fun x => u x - g (π x))
+                (fun x => G x - gradient (fun y => g (π y)) x) := by
+  obtain ⟨H, ρ, ε, Q, i, ψ, -, hch, hD⟩ := exists_c1HolderChartBall_fderiv_eq_zero hU h0
+  obtain ⟨hε, r₁, hr₁, hr₁c⟩ := hch.exists_slope_radius (c := 1 / 16) (by norm_num)
+  obtain ⟨π, hπ0, hπC, hπ⟩ := exists_chartExtension_of_chartBall hd hU h0 hch hr₁
+    fun z hz => by simpa [hD] using (hr₁c z hz).le
+  exact ⟨_, _, π, div_pos (lt_min hch.1 (lt_min hr₁ hε)) two_pos, by positivity, hπ0, hπC, hπ⟩
 
 end Lemma331DataExtension
 

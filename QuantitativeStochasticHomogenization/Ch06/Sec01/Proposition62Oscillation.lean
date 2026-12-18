@@ -2,6 +2,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62OscillationA
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorExistence
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorLinearFamily
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorSlopeBounds
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Uniform oscillation of the flux corrector
@@ -17,18 +18,15 @@ open MeasureTheory
 
 namespace QSH
 
-/-- Filled gap (fill (3) of rw09d, approved lc-coord2 9 Dec 19:56Z; route (A), approved lc-coord2
-2026-12-12): (6.13) by the argument of Lemma 6.1 with Proposition 3.21 (AKM 15618-15620), the
-oscillation through Lemma 4.19 as for (6.14) and (6.15) (AKM 15612-15613): the heat averages of
+/-- Filled gap: (6.13) by the argument of Lemma 6.1 with Proposition 3.21 (p. 250), the
+oscillation through Lemma 4.19 as for (6.14) and (6.15) (p. 250): the heat averages of
 `∇S` at the rate of Proposition 3.21 above an enlarged random scale
-(`exists_fluxCorrector_heatGradient_rate_far`, fill (2)), the small scales by Lemma 6.1 Step 2
+(`exists_fluxCorrector_heatGradient_rate_far`), the small scales by Lemma 6.1 Step 2
 (deterministic) with Prop 3.21 / (3.103) in place of (3.87)
 (`exists_fluxCorrector_smallScale_bound`), the rate itself from the printed proof of
-Proposition 3.21 (`proposition_3_21_printed_rate`, fill (1)); the assembly is
-`exists_fluxCorrector_oscillation_rate`. `β ≤ 1/(4d)` once for the whole of (6.13) (C1 of
-fc-rw613b2): at `β = 1/(2d)` the margin of the `X'²` term vanishes; the exponent of the statement
-is `β_in/2`, the factor 2 absorbing the constants that depend on `s` into the scale (R1 of
-fc-rw613b2: the constants depending on `s` are absorbed into the scale `X_s`). (6.14)
+Proposition 3.21 (`proposition_3_21_printed_rate`); the assembly is
+`exists_fluxCorrector_oscillation_rate`. `β ≤ 1/(4d)` once for the whole of (6.13): at `β = 1/(2d)` the margin of the `X'²` term vanishes; the exponent of the statement
+is `β_in/2`, the factor 2 absorbing the constants that depend on `s` into the scale `X_s`. (6.14)
 (`proposition_6_2_stationary`) and (6.15) (`proposition_6_2_planar_oscillation`) follow the print.
 
 **Proposition 6.2, (6.13).** The heat-selected flux correctors of the linearized
@@ -62,7 +60,7 @@ theorem proposition_6_2_oscillation (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 <
   have hunit (i : Fin d) : euclideanNorm (unitVector i) = 1 := by
     simp [euclideanNorm, euclideanSq, dot, unitVector, Pi.single_apply]
   let T : ∀ i : Fin d, FluxCorrector (H.corrector (unitVector i)) := fun i =>
-    Classical.choice (nonempty_fluxCorrector hd hK hP (hunit i) (H.corrector (unitVector i)))
+    Classical.choice (nonempty_fluxCorrector_printed hd hK hP (hunit i) (H.corrector (unitVector i)))
   refine ⟨H, H.linearizedFluxCorrector T, ?_⟩
   intro s
   obtain ⟨X, hXos, hX1, hX⟩ := hosc P hP H hH s s.property.1 s.property.2

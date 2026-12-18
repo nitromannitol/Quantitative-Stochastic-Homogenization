@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Implication346HalfSpaceRa
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Equation350HalfSpace
 
 /-!
-# The half balls as a `Family347`, and the data term of (3.146) (plan row H11a1)
+# The half balls as a `Family347`, and the data term of (3.146)
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), Steps 1–2 of the proof of (3.47) (AKM 6157-6262) on the half balls
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), Steps 1–2 of the proof of (3.47) (pp. 87–88) on the half balls
 `E_r = B_r ∩ H_e`: the inputs of `HalfSpace347.steps_12_347` (GrowthIterationHalfSpace.lean).
 
 * `family347_halfBall`: the half balls are a `Family347` with `D = d/2`

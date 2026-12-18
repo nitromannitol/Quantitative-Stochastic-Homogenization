@@ -1,19 +1,16 @@
 /-
-Moved from einstein-relation-lean (https://github.com/nitromannitol/einstein-relation-lean):
-commit 9ff210bd4ddf435139a6c8db07a1547e2bcb7eb6, files
+Taken from einstein-relation-lean (https://github.com/nitromannitol/einstein-relation-lean), files
 `EinsteinFull/Homogenization/OsBoundMax.lean`, `EinsteinFull/Homogenization/AKMOsCalculus.lean`,
 `EinsteinFull/Homogenization/StretchedExponentialTail.lean`,
-`EinsteinFull/Homogenization/AKMCenteredOsBound.lean` and
-`EinsteinFull/Homogenization/AKMFiniteRangeSums.lean`; commit
-3c88f7631ee1ec7d82adfc66c504c3f4d95f004c, file
+`EinsteinFull/Homogenization/AKMCenteredOsBound.lean`,
+`EinsteinFull/Homogenization/AKMFiniteRangeSums.lean` and
 `EinsteinFull/Homogenization/AKMCenteredOsBoundCalculus.lean`.
 Changes: the namespace is `QSH` and the docstrings cite the book directly; the statements of
 Lemmas A.1, A.3, A.9 and A.12 in the form of the book, and the passage between `|X| ≤ O_s(θ)` and
 `X = O_s(θ)`, are added.
 The layer-cake bound `lintegral_ofReal_exp_le_two_of_tail` and `osBound_of_tail` are adapted,
 through the file `StretchedExponentialTail.lean` above, from subdiffusive-process
-(https://github.com/nitromannitol/subdiffusive-process), commit
-4c6b8fa60357a07fd5713e5104a6cc70f8e432dc, file
+(https://github.com/nitromannitol/subdiffusive-process), file
 `SubdiffusiveProcess/Probability/Orlicz/TailConverse.lean` (`integrable_exp_le_two_of_tail` and
 `ogammaLE_of_all_level_tail`), licensed under the Apache License 2.0.
 -/

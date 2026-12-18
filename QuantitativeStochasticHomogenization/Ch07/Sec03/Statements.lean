@@ -258,7 +258,7 @@ is `C(s, p, U, V, d, Λ)` with, for every law satisfying (0.10)-(0.11), random v
 almost surely correctors and flux correctors `D` with `X_{ε,p}(V)` and `X¹_ε(U)` at most `X_ε` and
 `X²_ε(U)` at most `Y_ε`, for every `ε ∈ (0, 1/2]`.
 
-Not a statement of the book: Section 7.3 uses (6.25) (18382, "as explained in Remark 6.5") and
+Not a statement of the book: Section 7.3 uses (6.25) (p. 295, "as explained in Remark 6.5") and
 (7.52) ("as in the proof of Lemma 6.13") at the exponent `qp/(q-p)` (here `p = lpTwoScaleExponent`),
 on a neighbourhood of `U` and on the layer of `U`, for the same correctors, while
 `section_6_3_stochastic_input_statement` gives one choice of correctors per set. The proof is that of
@@ -367,6 +367,40 @@ in Section 6.3), the estimates of the scale being hypotheses at each `ε` (their
 is part of `IsBoundaryLipschitzScale`). -/
 def theorem_7_16_random_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ δ : ℝ, 0 < δ ∧
+  ∀ (s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 0 < s → s < 2 → 0 < γ → γ ≤ 1 →
+    IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
+  ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧
+    (∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : ℝ → CoefficientField d Λ → Vec d → ℝ,
+        IsBoundaryLipschitzScale P U (s * d / 2) CX CL X) ∧
+    ∀ (α p : ℝ) (q : ℝ≥0∞), 0 < α → α ≤ 1 → 2 < p → ENNReal.ofReal p < q →
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+    ∃ Y : ℝ → CoefficientField d Λ → ℝ,
+      (∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+        OsBound P (Y ε) (twoScaleIntegrabilityExponent d s δ)
+          (C * lpDirichletTwoScaleRate d p α ε)) ∧
+      ∀ X : ℝ → CoefficientField d Λ → Vec d → ℝ,
+        IsBoundaryLipschitzScale P U (s * d / 2) CX CL X →
+      ∀ᵐ a ∂P, ∃ D : CorrectorData a (homogenizedMatrix P), ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      LipschitzEstimateAbove (fun x => a.field (ε⁻¹ • x)) (fun x => ε * X ε a (ε⁻¹ • x)) CL →
+      BoundaryLipschitzEstimateAbove (fun x => a.field (ε⁻¹ • x)) U
+        (fun x => ε * X ε a (ε⁻¹ • x)) CL →
+      ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d),
+      IsW1p Set.univ q u Du → (α = 1 → ∀ k : Fin d, IsW1p Set.univ q (fun x => Du x k) (D2u k)) →
+      ∀ (uε : Vec d → ℝ) (gε : Vec d → Vec d),
+      H01 U (fun x => uε x - u x) (fun x => gε x - Du x) →
+      HasWeakDivergence U
+        (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - (homogenizedMatrix P).mulVec (Du x))
+        (fun _ => 0) →
+      ∀ Dw : Vec d → Vec d, HasWeakGradient U (twoScaleExpansion ε u Du D.φ) Dw →
+        normalizedLqNorm U (p / 2)
+            (coarsenedMaximalFunction (fun x => ε * X ε a (ε⁻¹ • x))
+              (indicatorSqNorm U fun x => gε x - Dw x)) ^ (1 / 2 : ℝ) ≤
+          ENNReal.ofReal (Y ε a) * sobolevOnePlusNorm α q u Du D2u
+
+/-- The random form of Theorem 7.16 including `Λ = 1`, with the same scale and rate. -/
+def theorem_7_16_random_statement_of_one_le : Prop :=
+  ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 ≤ Λ → ∃ δ : ℝ, 0 < δ ∧
   ∀ (s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 0 < s → s < 2 → 0 < γ → γ ≤ 1 →
     IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
   ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧

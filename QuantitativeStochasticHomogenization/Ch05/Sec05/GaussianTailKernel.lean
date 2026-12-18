@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.GaussianTail
 # Theorem 5.32: convolution of a Riesz-bounded kernel with a function of Gaussian decay
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32 (AKM 15134-15137). Filled gap: (AKM 15134-15137) the arguments apply to
+proof of Theorem 5.32 (p. 240). Filled gap: (p. 240) the arguments apply to
 `F_m` with Gaussian tails. The potential `u = ∫ ∇Γ_ā(x - y)·F(y) dy` of (5.139) is, after the
 change of variables `y ↦ x - y`, a sum of convolutions `x ↦ ∫ K(y) g(x - y) dy` of kernels with
 `|K(z)| ≤ C|z|^{1-d}` and functions `g` of Gaussian decay. For such `g` the derivatives fall on

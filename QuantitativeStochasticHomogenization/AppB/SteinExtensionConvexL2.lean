@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppB.SteinExtensionConvex
 /-!
 # Proposition B.14 on convex domains: the `L²` bound of Stein's operator outside `Ū`
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28493-28505), the extension theorem.
-Filled gap: AKM 28493-28505 gives no proof and cites Stein, Chapter VI.5. Plan row X4, the step
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470), the extension theorem.
+Filled gap: pp. 469–470 gives no proof and cites Stein, Chapter VI.5. The step
 after `AppB/SteinExtensionConvex.lean`: the `L²` bound of Stein's operator in the region
 `T = {x ∉ Ū, δ(x) ≤ r/8}` where it samples `U`,
 
@@ -19,9 +19,8 @@ the λ-measure is the two-point measure `2 δ_1 - δ_2`, which has the same two 
 and gradients of the two sides match on `∂U`, the `∇²δ = O(1/δ)` term multiplied by `λ` cancels
 through `∑ c_λ λ = 0` (a difference along a segment of length `O(δ)` in the convex `U`), and the
 one multiplied by `w` through `∫ φ w = 0` (Poincaré on the sample balls). The displacement is
-`λ (2/r) δ(x) (x - a)`, towards the center `a` of the inner ball, in place of the plan's
-`λ c δ(x) x/|x|`: its length is `(2/r) |x - a| δ(x)` with `|x - a| ∈ [r, R₀ + r/8]`, and it is
-smooth outside `Ū` like `δ`. Ruling of 10 Dec (plan row X4, audit ra155).
+`λ (2/r) δ(x) (x - a)`, towards the center `a` of the inner ball: its length is
+`(2/r) |x - a| δ(x)` with `|x - a| ∈ [r, R₀ + r/8]`, and it is smooth outside `Ū` like `δ`.
 
 The proof of the bound:
 * `sq_integral_steinBump_mul_le`, `ofReal_sq_steinAvg_le`: Jensen's inequality for the average,

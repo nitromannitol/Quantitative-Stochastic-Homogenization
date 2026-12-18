@@ -33,7 +33,7 @@ theorem integrableOn_Ioc_rpow_sub_one {β : ℝ} (hβ : 0 < β) :
   (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).1
     (intervalIntegral.intervalIntegrable_rpow' (by linarith))
 
-/-- **Lemma A.4 for the time integral of (5.52) and (5.56)** (AKM 13375-13410, 13457-13497).
+/-- **Lemma A.4 for the time integral of (5.52) and (5.56)** (pp. 212–214).
 Let `I(t, ω) ∈ [0, ∞]` be the integrand, `S(t, ω) ≥ 0` a jointly measurable majorant with
 `S(t) ≤ O₂(θ(t))` for every `t ∈ (0, 1]`, and `Z ≤ O₂(θ_Z)`, such that, almost surely,
 `I(t) ≤ S(t) + Z` for every `t ∈ (0, 1]` at which `(t, ω)` lies in a measurable set `B` which, for

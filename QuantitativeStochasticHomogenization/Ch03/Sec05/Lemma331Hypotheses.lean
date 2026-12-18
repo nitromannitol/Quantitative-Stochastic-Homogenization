@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329to332Statements
 /-!
 # Lemma 3.31: the two uniform inputs, as statements
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688). The proof
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112). The proof
 of Lemma 3.31 (`Lemma331.lean`, `lemma_3_31_of_class`) takes two inputs as named hypotheses:
 * `Theorem218ClassStatement`: Theorem 2.18 on the class `G_η` of rotated graph cylinders
   (`InGraphClass`), `0 ≤ η ≤ 1/8`, with `β(δ, d, Λ)` and `X` chosen before the domain;
@@ -21,7 +21,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **Theorem 2.18 on the class `G_η`** (F2f of qa-321 §5): the exponent `β(δ, d, Λ)` and the
+/-- **Theorem 2.18 on the class `G_η`**: the exponent `β(δ, d, Λ)` and the
 random variable `X` are chosen before the domain `W ∈ G_η`, `W ⊆ □_0`; `0 ≤ η ≤ 1/8`. -/
 def Theorem218ClassStatement : Prop :=
   ∀ (d : ℕ) (Λ η a₀ δ : ℝ), 2 ≤ d → 1 < Λ → 0 ≤ η → η ≤ 1 / 8 → 0 < a₀ → 0 < δ →
@@ -48,14 +48,14 @@ def Theorem218ClassStatement : Prop :=
           ENNReal.ofReal (ε ^ (β * ((d : ℝ) - s)) + X a * ε ^ s)
 
 /-- **The boundary Meyers and Caccioppoli estimates, uniform in the scale** (the two displays of
-the printed proof of Lemma 3.31, AKM 7679-7687): an exponent `δ(d, Λ) > 0`, and for a bounded
+the printed proof of Lemma 3.31, p. 112): an exponent `δ(d, Λ) > 0`, and for a
 `C^{1,γ}` domain `U` with `0 ∈ ∂U` constants `C, T`, such that every solution `u ∈ H¹(B_t ∩ U)`,
 `t ≤ T`, of `-∇·(a(·/ε)∇u) = 0` with `u = g` on `B_t ∩ ∂U` is in `W^{1,2+δ}(B_{7t/8} ∩ U)` with
 `‖∇u‖_{L̲^{2+δ}(B_{7t/8} ∩ U)} ≤ C (t⁻¹ ‖u - g(0)‖_{L̲²(B_t ∩ U)} + ‖∇g‖_{L^∞(B_t ∩ ∂U)})`. -/
 def BoundaryMeyersStatement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ δ : ℝ, 0 < δ ∧
   ∀ (γ : ℝ≥0) (U : Set (Vec d)), 0 < γ → γ ≤ 1 →
-    IsCkAlphaDomain 1 γ U → Bornology.IsBounded U → (0 : Vec d) ∈ frontier U →
+    IsCkAlphaDomain 1 γ U → (0 : Vec d) ∈ frontier U →
   ∃ C T : ℝ, 0 < C ∧ 0 < T ∧ ∀ (a : CoefficientField d Λ) (ε t : ℝ), 0 < ε → 0 < t → t ≤ T →
     ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
     ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),

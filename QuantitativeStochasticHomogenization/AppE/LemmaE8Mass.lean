@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
 /-!
 # Appendix E: Lemma E.8, Step 4 — the mass (E.29)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, AKM.txt 30716-30729: "We test the equation for u with
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 509: "We test the equation for u with
 ζ_R and use (E.28) and (E.31) to get that, for every t > 0,
 ∫ u(t, x) dx − 1 = lim_{δ→0} ∫ (u_δ(t, x) − u_δ(0, x)) ζ_{1/δ}(x − y) dx
 ⩽ C lim sup_{δ→0} ∫_0^t ∫_{B_{1/δ}(y)} |∇u_δ(x, z)| |∇ζ_{1/δ}(x − y)| dx dt = 0".
@@ -34,7 +34,7 @@ namespace E8
 variable {d : ℕ}
 
 open MaximumPrinciple in
-/-- **The test with `ζ²`** (AKM.txt 30716-30729): for the solution `u_δ` of (E.34) with initial
+/-- **The test with `ζ²`** (p. 509): for the solution `u_δ` of (E.34) with initial
 value `γ_δ`, and `ζ = layerCutoff R h` with `ζ = 1` on `B_δ`,
 `1 − ∫ ζ² u_δ(t) = ∫_0^t ∫ a∇u_δ · ∇(ζ²)`. -/
 theorem uDelta_mass_identity {Λ : ℝ} (hΛ : 1 ≤ Λ) {δ : ℝ} (hδ : 0 < δ)
@@ -227,7 +227,7 @@ theorem massBound_nonneg {Λ α C t : ℝ} (hα : 0 < α) (ht : 0 ≤ t) : 0 ≤
   positivity
 
 open MaximumPrinciple in
-/-- **The flux term is `O(1/R)`** (AKM.txt 30716-30729, the `lim sup` of the book): with
+/-- **The flux term is `O(1/R)`** (p. 509, the `lim sup` of the book): with
 `ζ = layerCutoff R (R/4)`, `|1 − ∫ ζ² u_δ(t)| ⩽ massBound(t)/R`, uniformly in `δ ⩽ 1/2`
 (`R ⩽ 1/δ`), from (E.35). -/
 theorem uDelta_mass_le {Λ : ℝ} (hΛ : 1 ≤ Λ) {α C δ : ℝ} (hα : 0 < α) (hC : 0 ≤ C)

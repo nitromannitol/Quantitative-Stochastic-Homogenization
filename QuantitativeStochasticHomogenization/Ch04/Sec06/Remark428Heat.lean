@@ -7,11 +7,11 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 # Remark 4.28, (4.169): the heat-flow identity on a time window
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Remark 4.28, AKM.txt 12104–12116: the proof of (4.169) starts from the identity
+Remark 4.28, pp. 188–189: the proof of (4.169) starts from the identity
 
   `(φ ∗ Φ_r)(0) − (φ ∗ f_r)(0) = −∫_0^∞ ∫∫ (∇f_r − ∇Φ_r)(y) Φ(t, x − y) ∇φ(x) dx dy dt`,
 
-"as in the proof of Proposition 4.27" (the heat-flow identity of (4.148), AKM.txt 11662–11690).
+"as in the proof of Proposition 4.27" (the heat-flow identity of (4.148), pp. 181–182).
 This file proves its piece on a window `t ∈ [t₁, t₂]`, `0 < t₁`, for a potential `φ` with the
 heat calculus of a corrector (`HeatCalculusData φ G`, `G = ∇φ`) and a function `g` in `L¹` with
 weak gradient `Dg` in `L¹` (in Remark 4.28, `g = f_r(x − ·) − Φ_{x,r}`):
@@ -417,7 +417,7 @@ theorem integral_mul_heatGradConv_eq (H : HeatCalculusData φ G) {g : Vec d → 
 /-! ## The identity on a time window -/
 
 /-- **The heat-flow identity of Remark 4.28 on a time window** (Filled gap (E-4.28-f): the
-print, AKM.txt 12104–12116, takes the identity for granted). For a potential `φ` with the heat
+print, pp. 188–189, takes the identity for granted). For a potential `φ` with the heat
 calculus of a corrector (`G = ∇φ`), `g ∈ L¹` with weak gradient `Dg ∈ L¹`, and `0 < t₁ ≤ t₂`,
 if `|g| (Φ(2t₂) ∗ |∂_jφ|)` and `|∂_jg| (Φ(2t₂) ∗ |∂_jφ|)` are integrable for every `j`, then
 `g (φ ∗ Φ(t₁) − φ ∗ Φ(t₂))` is integrable and

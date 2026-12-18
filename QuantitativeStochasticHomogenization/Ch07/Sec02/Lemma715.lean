@@ -15,9 +15,8 @@ Step 3 of the proof of Lemma 7.15 bounds the maximal function of `|∇u₂|²`, 
 
 That `φ² u₂ ∈ H¹₀(B_r(z) ∩ U)` is the characterization of `H¹₀` on Lipschitz domains by the zero
 extension (the localized form of `H01_of_isLipschitzDomain`, Appendix B), which is the hypothesis
-`H01InterBallMulHypothesis` here. This hypothesis is a pending input: it is to be supplied by
-`H01_inter_ball_mul_of_vanishesOnFrontierWithin` (Appendix B, not yet in the library), after which
-the definition is deleted. Until then Step 3 and `lemma_7_15_of_h01InterBallMulHypothesis` are
+`H01InterBallMulHypothesis` here. This hypothesis is not proved here; `H01_inter_ball_mul_of_vanishesOnFrontierWithin`
+(Appendix B) would supply it. Step 3 and `lemma_7_15_of_h01InterBallMulHypothesis` are
 conditional on it, and `lemma_7_15_statement` itself is not proved here.
 
 ## Main results
@@ -46,8 +45,8 @@ Lipschitz domain `U`, a ball `B_R(x)`, a function `u ∈ H¹(B_R(x) ∩ U)` (gra
 `B_R(x) ∩ ∂U` (its zero extension has the weak gradient `1_U g` in `B_R(x)`) and a smooth `ψ` with
 support in `B_R(x)`, the product `ψ u` is in `H¹₀(B_R(x) ∩ U)`, with gradient `ψ g + u ∇ψ`. It is
 the localized form of `H01_of_isLipschitzDomain`; the proof of Lemma 7.15 takes it as a
-hypothesis. Pending input: it is to be supplied by `H01_inter_ball_mul_of_vanishesOnFrontierWithin`
-(Appendix B, not yet in the library), and this definition then deleted. -/
+hypothesis. It is not proved here; `H01_inter_ball_mul_of_vanishesOnFrontierWithin`
+(Appendix B) would supply it. -/
 def H01InterBallMulHypothesis (d : ℕ) : Prop :=
   ∀ {U : Set (Vec d)}, IsLipschitzDomain U → Bornology.IsBounded U →
     ∀ {x : Vec d} {R : ℝ} {u : Vec d → ℝ} {g : Vec d → Vec d},
@@ -65,7 +64,7 @@ for a bounded Lipschitz domain `U`, a ball `B_r(z)` and `v ∈ H¹(B_r(z) ∩ U)
 vanishing on `B_r(z) ∩ ∂U` and solving `-∇·(a∇v) = 0` in `B_r(z) ∩ U`,
 `‖∇v‖_{L̲²(B_{r/2}(z) ∩ U)} ≤ C r⁻¹ ‖v‖_{L̲²(B_r(z) ∩ U)}` with
 `C² = (|B_r(z) ∩ U| / |B_{r/2}(z) ∩ U|) · 2 (256 D + 2 D² + 16384 Λ)`, as in
-`boundaryCaccioppoli`. Conditional on the pending input `H01InterBallMulHypothesis`. -/
+`boundaryCaccioppoli`. Conditional on the hypothesis `H01InterBallMulHypothesis`. -/
 theorem caccioppoli_of_vanishesOnFrontierWithin_lemma715 (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hH : H01InterBallMulHypothesis d) (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) {z : Vec d} {r : ℝ} (hr : 0 < r)
@@ -510,9 +509,9 @@ private theorem boundary_l715 (hd : 1 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hH : H
         mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu (by positivity)) (by positivity)
     _ = _ := by ring
 
-/-- **Step 3 of the proof of Lemma 7.15** ((3.19) and (3.115) for `u₂`, AKM 18215-18230): for
+/-- **Step 3 of the proof of Lemma 7.15** ((3.19) and (3.115) for `u₂`, p. 293): for
 `d ≥ 1`, `Λ ≥ 1`, `CL > 0` and a bounded Lipschitz domain `U` there is `C(d, Λ, CL, U)` such that,
-under `H01InterBallMulHypothesis` (a pending input, see the module docstring), for every
+under `H01InterBallMulHypothesis` (see the module docstring), for every
 coefficient field `a`, every positive 2-Lipschitz `ρ`
 above which the interior and boundary Lipschitz estimates on `U` hold with constant `CL`, every
 open `Ũ` with `B_{3/4} ∩ U ⊆ Ũ ⊆ U`, every `u₂ ∈ H¹(Ũ)` (gradient `g₂`) solving
@@ -523,7 +522,7 @@ For a radius `r > ρ(x)`: if `r ≥ 1/32`, directly; otherwise the average on `B
 `(2r)⁻¹ ‖1_U u₂ - (1_U u₂)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))}` (interior Caccioppoli,
 `B_{2r}(x) ⊆ U`) or by the same quantity at the radius `8r` (boundary Caccioppoli at a point of
 `∂U ∩ B_{2r}(x)` with the reabsorption, `B_{2r}(x) ⊄ U`; the reabsorption is the display of the
-proof of (7.38), AKM 18170-18183); the Lipschitz estimate at the centre `x`
+proof of (7.38), p. 292); the Lipschitz estimate at the centre `x`
 (`exists_scaledOscillation_indicator_le`, Theorems 3.3 and 3.26 combined at a centre of `U` near
 `∂U` as in Remark 3.28) carries it to the radius `1/4`,
 and Poincaré on `B_{1/4}(x)` for `1_U u₂` gives `C ‖∇u₂‖_{L²(Ũ)}`. -/
@@ -717,7 +716,7 @@ theorem normalizedLqNorm_le_rpow_mul_of_subset {V W : Set (Vec d)} (hVW : V ⊆ 
           ENNReal.mul_inv_cancel hW0 hWt, mul_one]
 
 /-- **Lemma 7.15, the form on `Ũ`** (the printed proof before its last step), under the localized
-characterization of `H¹₀` (`H01InterBallMulHypothesis`, a pending input):
+characterization of `H¹₀` (`H01InterBallMulHypothesis`):
 `‖M_ρ(1_{B_1 ∩ U}|∇u|²)‖_{L̲^{p/2}(B_{1/2} ∩ U)}
   ≤ C ‖∇u‖²_{L̲²(B_1 ∩ U)} + C ‖M_ρ(1_Ũ|F|²)‖_{L̲^{p/2}(Ũ)}`.
 Proof as printed: Step 1 splits `u = u₁ + u₂` on `Ũ`
@@ -1010,7 +1009,7 @@ theorem lemma_7_15_tilde_of_h01InterBallMulHypothesis (hH : ∀ d, H01InterBallM
 
 
 /-- **Lemma 7.15** (7.37), deterministic form, under the localized characterization of `H¹₀`
-(`H01InterBallMulHypothesis`, a pending input: the theorem `lemma_7_15` follows once it is
+(`H01InterBallMulHypothesis`; the theorem `lemma_7_15` follows once it is
 supplied). It is the form on `Ũ` (`lemma_7_15_tilde_of_h01InterBallMulHypothesis`) with the last
 step of the printed Step 2: `M_ρ(1_Ũ|F|²) ≤ M_ρ(1_{B_1 ∩ U}|F|²)` and `Ũ ⊆ B_1 ∩ U`. -/
 theorem lemma_7_15_of_h01InterBallMulHypothesis (hH : ∀ d, H01InterBallMulHypothesis d) :

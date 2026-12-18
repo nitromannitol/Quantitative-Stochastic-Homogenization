@@ -5,7 +5,7 @@ import EllipticRegularity.Parabolic.Cauchy.Lions.WeakEquation
 /-!
 # The Cauchy–Dirichlet problem on `(s, T) × U`: Lions' projection theorem on the tests of `U`
 
-Library lemmas (no book statement), the existence input of Lemma E.8, Step 1 (AKM.txt 30656–30667:
+Library lemmas (no book statement), the existence input of Lemma E.8, Step 1 (p. 508:
 "let `u_δ` solve (E.34)"). We restrict the whole-space Lions construction of the
 `elliptic_regularity` library (`PDE.Parabolic.Lions`, the maps `cauchyJ`, `cauchyT`, `cauchyGamma`
 on `CauchyTestSpace`) to the tests whose spatial support lies in a compact subset of an open set

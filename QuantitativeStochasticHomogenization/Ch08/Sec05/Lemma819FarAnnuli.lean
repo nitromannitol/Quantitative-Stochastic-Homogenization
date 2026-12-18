@@ -4,13 +4,12 @@ import QuantitativeStochasticHomogenization.Ch07.Sec01.CoarsenedMaximal
 /-!
 # Lemma 8.19, Step 4, the term with `∇_y P` for `t > 4s` (erratum 8.19-g)
 
-Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, Step 4 (AKM.txt 20538-20603).
+Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19, Step 4 (pp. 331–332).
 
-ROUTE DEVIATION (erratum 8.19-g): the second line of (8.67) (AKM 20584-20600) bounds
+Departure from the printed proof (erratum 8.19-g): the second line of (8.67) (p. 332) bounds
 `sup_{w ∈ B_{√t/4}(z)} Φ(s/β', y - w)` by `C Φ(s/α', y - z)` for every `z ∈ B_R(x)`; this needs
 `|w - z| = O(√s)` and fails for `t ≫ s` (`|z - y| = √t/8`, `w = y`: the ratio is
-`C e^{α't/(256 s)}`). Replacement (lc-chk2's fill, `tasks/coord-check-8.19-g.md`, ruled 10 Dec
-01:42Z): for `t ≤ 4s` the printed line (`Lemma819FarGrad.lean`); for `t > 4s`, with
+`C e^{α't/(256 s)}`). Replacement: for `t ≤ 4s` the printed line (`Lemma819FarGrad.lean`); for `t > 4s`, with
 `N = B_{√t/4}(y)`:
 * (ii) away from `y` (`h 1_{N^c}`): balls of radius `ε√t/4` instead of `√t/4`; then
   `|y - z| ≤ (1 + ε)|y - w|` and `Φ(s/α', y - w) ≤ C Φ(s/α, y - z)` with `α(1 + ε)² ≤ α'`
@@ -19,7 +18,7 @@ ROUTE DEVIATION (erratum 8.19-g): the second line of (8.67) (AKM 20584-20600) bo
 * (iii) near `y` (`h 1_N`): the mass `∫_N h^q` by (8.52) at the centre `y`
   (`theorem_8_15_first_second`, radii in `[X(y), √t]`) on the balls `B_{r√s}(y)`, `r ≥ 1`, summed
   by the layer cake (8.61) at the centre `y`, scale `s` (the continuous form of the dyadic annuli
-  `2^{k-1}√s ≤ |w - y| < 2^k√s` of the fill) (`lintegral_near_mass_fa`);
+  `2^{k-1}√s ≤ |w - y| < 2^k√s`) (`lintegral_near_mass_fa`);
 * (iv) the near mass meets `B_{r√t}(x)` only if `|x - y|² ≤ (1 + θ)r²t + c_θ t`, which gives the
   decay `e^{-qα(1-2θ)|x-y|²/(4t)}`; with the extra decay `e^{-q(α₃-β₂)|x-y|²/(4t)}` of the mass
   (`2θα ≤ α₃ - β₂`) and `t ≤ t + s ≤ 5t/4` this is the form of the last line of (8.67)
@@ -76,7 +75,7 @@ theorem lintegral_radialWeight_le_fa (hd : 1 ≤ d) {γ : ℝ} (hγ : 0 < γ) :
         rw [← mul_assoc, ENNReal.inv_mul_cancel hc0 ENNReal.ofReal_ne_top, one_mul]
     _ = ENNReal.ofReal C⁻¹ := by rw [← h, mul_one, ENNReal.ofReal_inv_of_pos hC]
 
-/-- ROUTE DEVIATION (erratum 8.19-g): **(ii) of the fill**: if `|y - w| ≥ r₀` and
+/-- Departure from the printed proof (erratum 8.19-g): **(ii) of the fill**: if `|y - w| ≥ r₀` and
 `|w - z| ≤ εr₀`, then `|y - z| ≤ (1 + ε)|y - w|`, and
 `Φ(s/α', y - w) ≤ (α'/α)^{d/2} Φ(s/α, y - z)` when `α(1 + ε)² ≤ α'`. -/
 theorem heatKernel_le_of_far_fa {α α' s ε r₀ : ℝ} (hα : 0 < α) (hα' : 0 < α') (hs : 0 < s)
@@ -277,7 +276,7 @@ theorem radialWeight_le_of_near_fa {q α θ c t r S : ℝ} (hqα : 0 < q * α) (
     mul_nonpos_of_nonneg_of_nonpos (by positivity) (by linarith)
   linarith
 
-/-- ROUTE DEVIATION (erratum 8.19-g): **(iv) of the fill**: for `F` vanishing outside
+/-- Departure from the printed proof (erratum 8.19-g): **(iv) of the fill**: for `F` vanishing outside
 `N = B_{√t/4}(y)` with `∫ F ≤ M`,
 `∫_1^∞ r^{d+1} e^{-qαr²/4} ⨍_{B_{r√t}(x)} F dr ≤ C t^{-d/2} e^{-qα(1-2θ)|x-y|²/(4t)} M`:
 `B_{r√t}(x)` meets `N` only if `|x - y|² ≤ (1 + θ)r²t + (1 + θ)t/(16θ)`. -/
@@ -383,7 +382,7 @@ end NearRadial
 
 section NearMass
 
-/-- ROUTE DEVIATION (erratum 8.19-g): **(iii) of the fill**: for `s ≥ X(y)²`, `s ≤ t`,
+/-- Departure from the printed proof (erratum 8.19-g): **(iii) of the fill**: for `s ≥ X(y)²`, `s ≤ t`,
 `q ∈ (0, 2]`, with `N = B_{√t/4}(y)` and
 `h(w) = c Φ(s/α', y - w) t^{1/2} |∇_y P(t, x, w)| / Φ(t/β, x - w)`,
 `∫_N h^q ≤ C s^{-(q-1)d/2} e^{-q(α₃-β₂)|x-y|²/(4t)}`.

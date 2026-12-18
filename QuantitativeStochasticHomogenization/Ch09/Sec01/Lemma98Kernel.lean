@@ -9,14 +9,14 @@ import QuantitativeStochasticHomogenization.Ch02.Sec03.HomogenizedInverse
 /-!
 # Lemma 9.8: the kernel test function
 
-Armstrong–Kuusi–Mourrat, Lemma 9.8, AKM.txt 22367-22405.
+Armstrong–Kuusi–Mourrat, Lemma 9.8, pp. 361–362.
 
 For Lemma 9.8 the equation (9.1) is tested with `χ_R(y) P̄(s + t₂ - t, x - y)`. This file has the
 calculus of that test: the identity `∫ u χ ∑ᵢⱼ Aᵢⱼ∂ᵢ∂ⱼf = -∫ u ∇χ · A∇f - ∫ χ ∇u · A∇f` for a
 weak gradient `∇u` (`integral_mul_hessian_eq`), the derivatives of `y ↦ P̄(τ, x - y)` and the
 heat equation for it.
 
-Filled gap: the printed proof (AKM.txt 22376-22405) tests (9.1) with `P̄(s + t₂ - t, x - ·)` itself;
+Filled gap: the printed proof (pp. 361–362) tests (9.1) with `P̄(s + t₂ - t, x - ·)` itself;
 here the test is the cut-off `χ_R P̄` on the cylinder `B_{R+2} × [t₁, t₂]`, the weak form is
 integrated in `t`, and `R → ∞` by dominated convergence (`kernel_identity_core`, `lemma_9_8_of`).
 -/
@@ -1350,7 +1350,7 @@ theorem kernel_identity_core (hd : 0 < d) (hΛ : 1 ≤ Λ) {A : Mat d} (hsymm : 
   rw [show s + t₂ - t₂ = s by ring] at key
   exact key
 
-/-- **Lemma 9.8** (AKM.txt 22367-22375, (9.38); proof 22376-22405): for `1 ≤ t₁ ≤ t₂`, `s ≥ 1`
+/-- **Lemma 9.8** (p. 361, (9.38); proof pp. 361–362): for `1 ≤ t₁ ≤ t₂`, `s ≥ 1`
 and every `x`,
 `∫ u(t₂, y) P̄(s, x - y) dy = ∫ u(t₁, y) P̄(s + t₂ - t₁, x - y) dy +
   ∫_{t₁}^{t₂} ∫ (Ā - a)∇u(t, y) · ∇_y P̄(s + t₂ - t, x - y) dy dt`.
@@ -1361,7 +1361,7 @@ proof tests (9.1) against `P̄(s + t₂ - t, x - ·)`; here the test is cut off 
 identity is proved on the cylinder `B_{R+2} × [t₁, t₂]` and `R → ∞` by dominated convergence,
 with the Gaussian decay of `P̄, ∇P̄` and the bounds of Lemma 9.2.
 
-Filled gap: the cut-off test `χ_R P̄` on `B_{R+2} × [t₁, t₂]` (the equation of b16 is local),
+Filled gap: the cut-off test `χ_R P̄` on `B_{R+2} × [t₁, t₂]` (the equation (9.2) is local),
 the weak form integrated in `t` in place of the printed derivative of `f`, and `R → ∞` by
 dominated convergence. -/
 theorem lemma_9_8_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)

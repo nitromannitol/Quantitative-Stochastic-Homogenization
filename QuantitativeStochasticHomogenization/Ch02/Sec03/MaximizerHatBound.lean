@@ -216,14 +216,14 @@ theorem vectorHat_defectMaximizer_le [NeZero d] :
   subst hAq
   obtain ⟨u₁, gD₁, hD₁⟩ := exists_isDirichletMinimizer a hUb hU0 p
   obtain ⟨u₃, gD₃, hD₃⟩ := exists_isDirichletMinimizer a hUb hU0 q'
-  have h₁ := (lemma_2_1 a hUo hUb hUc hne p 0).2.2 _ _ u₁ gD₁
+  have h₁ := (lemma_2_1_convex a hUo hUb hUc hne p 0).2.2 _ _ u₁ gD₁
     (isDualMaximizer_zero a hUo hUb hne) hD₁
-  have h₃ := (lemma_2_1 a hUo hUb hUc hne q' 0).2.2 _ _ u₃ gD₃
+  have h₃ := (lemma_2_1_convex a hUo hUb hUc hne q' 0).2.2 _ _ u₃ gD₃
     (isDualMaximizer_zero a hUo hUb hne) hD₃
-  obtain ⟨v₂, g₂, h₂⟩ := exists_isDefectMaximizer a hUo hUb hUc hne q'
+  obtain ⟨v₂, g₂, h₂⟩ := exists_isDefectMaximizer_convex a hUo hUb hUc hne q'
     ((homogenizedMatrix P).mulVec q')
-  have h₁₂₃ := (h₁.linearCombination hUo hUb hUc hne h₂ 1 1).linearCombination hUo hUb hUc hne
-    h₃ 1 (-1)
+  have h₁₂₃ := (h₁.linearCombination_convex hUo hUb hUc hne h₂ 1 1).linearCombination_convex
+    hUo hUb hUc hne h₃ 1 (-1)
   have ep : (1 : ℝ) • ((1 : ℝ) • p + (1 : ℝ) • q') + (-1 : ℝ) • q' = p := by simp
   have eq : (1 : ℝ) • ((1 : ℝ) • (0 : Vec d) + (1 : ℝ) • (homogenizedMatrix P).mulVec q') +
       (-1 : ℝ) • (0 : Vec d) = (homogenizedMatrix P).mulVec q' := by simp

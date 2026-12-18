@@ -9,7 +9,7 @@ Armstrong–Kuusi–Mourrat, Section 8.3, proof of Lemma 8.11: the passage from 
 estimate (8.33) to `Q_r` uses two standard facts, which the book does not prove.
 
 * **The interior bound (8.30) with `k = l = 0`** (`caloricInteriorBound`). It is the pointwise
-  interior estimate before (8.16) (AKM 19136-19148, [53, Thm 9 §2.3]; here
+  interior estimate before (8.16) (p. 309, [53, Thm 9 §2.3]; here
   `exists_caloric_cylinder_representative` of Section 8.2), applied on the cylinders
   `Q_ρ(x₀, t₀) ⊆ Q_r`, `(x₀, t₀) ∈ Q_{r/2}`, `ρ = r / (2 √Λ)`, with Jensen's inequality for
   `∫_{Q_r} |w|`.
@@ -107,7 +107,7 @@ private theorem setIntegral_abs_le_volume_mul_scalarRms'' {r : ℝ} (hr : 0 < r)
   rw [hav]
   exact mul_le_mul_of_nonneg_left hj hp.le
 
-/-- **The interior estimate on a small cylinder inside `Q_r`** (AKM 19136-19145, the pointwise
+/-- **The interior estimate on a small cylinder inside `Q_r`** (p. 309, the pointwise
 estimate of [53, Thm 9 §2.3] with `k = l = 0`; here `exists_caloric_cylinder_representative`).
 For `1 ≤ Λ`, `(x₀, t₀) ∈ Q_{r/2}` and `ρ = r / (2 √Λ)`, a weak solution `w` in `Q_r` satisfies
 `|w| ≤ C ‖w‖_{L̲²(Q_r)}` almost everywhere on `Q_{ρ/2}(x₀, t₀)`: there `w` is equal to the
@@ -189,8 +189,8 @@ private theorem exists_caloric_small_cylinder_bound {Λ : ℝ} (hΛ : 1 ≤ Λ) 
         rw [hvol, ← hkey]; ring
 
 /-- **(8.30) with `k = l = 0` for a constant symmetric matrix**
-(`caloricInteriorBound_statement`; AKM 19136-19148, the pointwise estimate before (8.16), used
-in Exercise 8.10, AKM 19735): a weak solution of `∂ₜ w - ∇·(A∇w) = 0` in `Q_r` is bounded on
+(`caloricInteriorBound_statement`; p. 309, the pointwise estimate before (8.16), used
+in Exercise 8.10, p. 318): a weak solution of `∂ₜ w - ∇·(A∇w) = 0` in `Q_r` is bounded on
 `Q_{r/2}` by `C ‖w‖_{L̲²(Q_r)}`, `C = C(d, Λ)`.
 
 The estimate at each point is `exists_caloric_small_cylinder_bound`, the interior estimate
@@ -198,7 +198,7 @@ The estimate at each point is `exists_caloric_small_cylinder_bound`, the interio
 The interior estimate asks for `1 ≤ Λ`; it is applied with `Λ' = max Λ 1`, for which the bounds
 `1 ≤ A ≤ Λ'` hold as well, so the constant depends on `(d, Λ)` only.
 
-Filled gap: (AKM 19138-19140) the book states the estimate at each point; the solution is a
+Filled gap: (p. 309) the book states the estimate at each point; the solution is a
 class of functions, so the estimate is needed almost everywhere on `Q_{r/2}`. The open
 cylinders `B_{ρ/2}(x) × (τ - ρ²/4, τ)`, `τ = min (t/2) (t + ρ²/8)`, over the points
 `(x, t) ∈ Q_{r/2}` with `t < 0`, cover `Q_{r/2}` up to the null set `{t = 0}`; countably many
@@ -737,7 +737,7 @@ end NormEquiv
 
 section Approximation
 
-/-- **(8.33) for every `k`, as printed** (`caloricPolyApproximation_statement`, AKM 19725-19735),
+/-- **(8.33) for every `k`, as printed** (`caloricPolyApproximation_statement`, p. 318),
 from the unit-cylinder estimate alone: the interior bound (8.30) at order zero is
 `caloricInteriorBound` and the equivalence of norms on the polynomials of parabolic degree at
 most `k` is `parabolicPolyNormEquiv`. -/

@@ -1,18 +1,18 @@
 import QuantitativeStochasticHomogenization.AppE.PropositionE3Holder
 
 /-!
-# Proposition E.3, card E3-5: oscillation decay at interior and boundary points
+# Proposition E.3: oscillation decay at interior and boundary points
 
-FILL (library; the proof of Proposition E.3, AKM.txt 30286-30300, is "based on the parabolic
-De Giorgi–Nash–Moser theory", without details). Plan ref e3plan, steps 3-4: the oscillation decay
+Filled gap (the proof of Proposition E.3, pp. 501–502, is "based on the parabolic
+De Giorgi–Nash–Moser theory", without details). The oscillation decay
 `essOsc (Q_{ρ/8}(z) ∩ Ω) u ≤ (1 - θ) essOsc (Q_ρ(z) ∩ Ω) u + osc_{Q_ρ(z) ∩ Ω} ψ`
 (`parEssOsc_decay_of_truncationWeakHarnack`), with `θ = 1/(2C)`, from the weak Harnack
 inequality applied to the truncations `M - max(u, k)` and `min(u, k') - m` (extended by constants
-off `Ω`), at interior and at boundary points. With card E3-6 this gives the Hölder bound
+off `Ω`), at interior and at boundary points. With the Hölder iteration of `AppE/PropositionE3Holder.lean` this gives the Hölder bound
 (`essParabolicHolderSeminorm_le_of_truncationWeakHarnack`).
 
-The inputs of the other cards are hypotheses here (named `Prop`s):
-* `TruncationWeakHarnack Ω u ψ T ρ₀ η C` (cards E3-1, E3-2, E3-3, and the library weak Harnack
+The remaining inputs are hypotheses here (named `Prop`s):
+* `TruncationWeakHarnack Ω u ψ T ρ₀ η C` (the library weak Harnack
   inequality `PDE.Ch5NashWeakHarnackProof.result` rescaled to `Q_ρ(z)`, with the windows
   `Q⁻ = B_{ρ/2}(x) × (t - 3ρ²/4, t - ρ²/2)` (`lowerWindow`) and `Q⁺ = Q_{ρ/2}(z)`): for a level
   `k ≤ M`, `M` an essential upper bound of `u` on `Q_ρ(z) ∩ Ω`, which is either arbitrary (if
@@ -39,7 +39,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## Definitions: the windows and the inputs of the other cards -/
+/-! ## Definitions: the windows and the inputs -/
 
 /-- The lower window of the weak Harnack inequality on `Q_ρ(x, t)`, the image of
 `B_{1/2} × (-3/4, -1/2)` (library, `PDE.Ch5NashWeakHarnackProof.result`):
@@ -47,8 +47,7 @@ variable {d : ℕ}
 def lowerWindow (z : Vec d × ℝ) (ρ : ℝ) : Set (Vec d × ℝ) :=
   {w | euclideanNorm (w.1 - z.1) < ρ / 2 ∧ z.2 - 3 * ρ ^ 2 / 4 < w.2 ∧ w.2 < z.2 - ρ ^ 2 / 2}
 
-/-- **The weak Harnack inequality for the truncations** (input of cards E3-1, E3-2, E3-3 and of
-the library weak Harnack inequality): for centers `z` with `z_t ≤ T`, radii `ρ ≤ ρ₀`, and levels
+/-- **The weak Harnack inequality for the truncations** (input of the library weak Harnack inequality): for centers `z` with `z_t ≤ T`, radii `ρ ≤ ρ₀`, and levels
 `k ≤ M` with `u ≤ M` a.e. on `Q_ρ(z) ∩ Ω` and either `Q_ρ(z) ⊆ Ω` or `ψ ≤ k` on `Q_ρ(z) ∩ Ω`:
 if the set of `w ∈ Q⁻` with `w ∉ Ω` or `u(w) ≤ k` has measure at least `η |Q⁻|`, then
 `u ≤ M - (M - k)/C` a.e. on `Q_{ρ/2}(z) ∩ Ω`. -/
@@ -208,7 +207,7 @@ theorem abs_sub_le_of_parOsc_ne_top {V : Set (Vec d × ℝ)} {ψ : Vec d × ℝ 
 
 /-! ## The decay of the essential bounds -/
 
-/-- **One step of the oscillation decay, for essential bounds** (plan steps 3-4): from
+/-- **One step of the oscillation decay, for essential bounds**: from
 `m ≤ u ≤ M` a.e. on `Q_ρ(z) ∩ Ω` and `a ≤ ψ ≤ b` on `Q_ρ(z) ∩ Ω`, there are essential bounds
 `m' ≤ u ≤ M'` on `Q_{ρ/8}(z) ∩ Ω` with `M' - m' ≤ (1 - 1/(2C)) (M - m) + (b - a)/C`.
 * Interior point, `Q_{ρ/4}(z) ⊆ Ω`: with `μ = (M + m)/2`, one of `{u ≤ μ}`, `{u ≥ μ}` fills half
@@ -324,8 +323,8 @@ theorem exists_bounds_decay {Ω : Set (Vec d × ℝ)} {u ψ : Vec d × ℝ → �
 
 /-! ## The oscillation decay -/
 
-/-- **Oscillation decay at interior and boundary points** (Proposition E.3, card E3-5; library
-FILL for the De Giorgi–Nash–Moser step of AKM.txt 30298-30300): under the weak Harnack
+/-- **Oscillation decay at interior and boundary points** (Proposition E.3; filled gap
+for the De Giorgi–Nash–Moser step of p. 502): under the weak Harnack
 inequality for the truncations of `u` and of `-u` and the exterior density, for centers `z`
 with `z_t ≤ T` and `ρ ≤ ρ₀`,
 `essOsc (Q_{ρ/8}(z) ∩ Ω) u ≤ (1 - 1/(2C)) essOsc (Q_ρ(z) ∩ Ω) u + osc_{Q_ρ(z) ∩ Ω} ψ`. -/
@@ -394,8 +393,8 @@ theorem parEssOsc_decay_of_truncationWeakHarnack {Ω : Set (Vec d × ℝ)} {u ψ
         calc ENNReal.ofReal (1 - 1 / (2 * C)) * (ε : ℝ≥0∞) ≤ 1 * ε := mul_le_mul' hθ1 le_rfl
           _ = ε := one_mul _
 
-/-- **The Hölder bound from the weak Harnack inequality for the truncations** (cards E3-5 and
-E3-6 together; library FILL for Proposition E.3, AKM.txt 30286-30300): with
+/-- **The Hölder bound from the weak Harnack inequality for the truncations** (filled gap for
+Proposition E.3, pp. 501–502): with
 `θ = 1/(2C)`, `γ = decayExponent θ` and `α = γ ∧ β`, if the inputs hold up to the time `T ≥ t₀`
 and the radius `ρ₀ ≥ r/4`, then
 `r^α [u]_{C^{0,α}_par(Q_r(x₀, t₀) ∩ Ω)}`

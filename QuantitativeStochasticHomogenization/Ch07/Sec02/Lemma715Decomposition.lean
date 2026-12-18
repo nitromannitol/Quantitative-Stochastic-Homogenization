@@ -15,7 +15,7 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.DivergencePairing
 # Lemma 7.15, Step 1: the decomposition `u = u₁ + u₂`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 7.2, proof of Lemma 7.15, Step 1 (18125-18139): "It is convenient to decompose
+Section 7.2, proof of Lemma 7.15, Step 1 (p. 292): "It is convenient to decompose
 `u^ε = u^ε_1 + u^ε_2`, where `u^ε_1 ∈ H¹₀(Ũ)` has zero boundary values and solves
 `-∇·(a^ε∇u^ε_1) = ∇·F` in `Ũ`, whereas `u^ε_2 ∈ u^ε + H¹₀(Ũ)` solves the homogeneous problem
 `-∇·(a^ε∇u^ε_2) = 0` with boundary values given by `u^ε`. [...] Due to subadditivity of the maximal
@@ -26,7 +26,7 @@ Here `Ũ` is an open bounded set `V ⊆ W`, where `u` solves `-∇·(a∇u) = �
 
 * `exists_lemma715Decomposition`: `u₂ ∈ u + H¹₀(V)` solving `-∇·(a∇u₂) = 0` in `V` (the Dirichlet
   problem on the bounded open set `V`, `exists_boundaryLayerSolution`), and `u₁ = u - u₂ ∈ H¹₀(V)`
-  solving `-∇·(a∇u₁) = ∇·F` in `V`. Also the first display of Step 3 (18216-18220): since `u₂`
+  solving `-∇·(a∇u₁) = ∇·F` in `V`. Also the first display of Step 3 (p. 293): since `u₂`
   agrees with `u` on `∂Ũ`, `‖∇u₂‖²_{L²(V)} ≤ Λ ‖∇u‖²_{L²(V)}` (test the equation of `u₂` with
   `u₂ - u ∈ H¹₀(V)`; `a` is symmetric).
 * `vanishesOnFrontierWithin_lemma715Harmonic`: with `B_{3/4} ∩ U ⊆ V ⊆ U` and `u = 0` on

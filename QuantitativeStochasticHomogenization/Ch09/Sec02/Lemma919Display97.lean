@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Heat
 /-!
 # Lemma 9.19, Step 1: the estimate (9.97) of the third integral of (9.87)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23907-23939:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, pp. 385–386:
 
 "Collecting estimates for the terms appearing in (9.92), that is (9.93), (9.95) and (9.96), we
 obtain, by the semigroup property and the Nash–Aronson bound for P,
@@ -16,7 +16,7 @@ obtain, by the semigroup property and the Nash–Aronson bound for P,
   (given the differentiability of `m(·, y)`, Lemma 9.14, as in `abs_integral_le_9_87_time`)
   `|∫(∂ₜK − ∂ₜP̄)(t′, z, y)P(T − t′, x, z) dz| ≤ X` with
   `X ≤ O_σ(C dimLog(1 + t′)(t′)^{−3/2}T^{−d/2}exp(−α|x − y|²/(4T)))`.
-  ROUTE DEVIATION (erratum E-9.92-m, approved, RULING c95h): the expansion (9.92) misses the term
+  Departure from the printed proof (erratum E-9.92-m): the expansion (9.92) misses the term
   `−m(t′, y) · ∂ₜ∇P̄(t′, z − y)` (`deriv_twoScaleFirstMoment_sub_heatT`); its convolution with
   `P(T − t′, x, ·)` equals minus the integrand of the second term of (9.87), `∇·ā∇²P̄ m`
   (`dot_dtGrad_eq_heatW`), and is bounded by (9.91) (`display_9_91`).
@@ -24,9 +24,9 @@ obtain, by the semigroup property and the Nash–Aronson bound for P,
   (`abs_green_le_greenGauss`) with the semigroup property (`integral_phiShort_mul_gauss_le`); (9.95)
   by (9.90) (`display_9_90_Q`, third conjunct) and `integral_9_95` (Lemma A.4); (9.96) by (9.90)
   (second conjunct), `abs_heatAverageTimeDeriv_le` and `integral_9_96` (Lemma A.4).
-  For `d > 2` the printed exponent `2 + δ` is replaced by `σ` (RULING c95h, Q2: "d > 2 proved at
-  O_σ (σ < 2); the printed O_{2+δ} is not supported by (9.91)/(9.93), which are O_σ; (9.82) needs
-  only O_σ"). For `d = 2` the factor is `dimLog 2 (1 + t′) = log^{1/2}(1 + t′)`, as printed.
+  For `d > 2` the printed exponent `2 + δ` is replaced by `σ`: the bound is proved at
+  O_σ (σ < 2); the printed O_{2+δ} is not supported by (9.91)/(9.93), which are O_σ, and (9.82) needs
+  only O_σ. For `d = 2` the factor is `dimLog 2 (1 + t′) = log^{1/2}(1 + t′)`, as printed.
   The corrector potentials are assumed almost surely continuous, as in Lemma 9.15 (the transfer to
   the potentials of `lemma_9_19_statement` is part of the assembly of Step 1).
 -/
@@ -59,21 +59,19 @@ theorem rpow_neg_three_halves_facts {t : ℝ} (ht : 0 < t) :
   have e : Real.sqrt t ^ 3 = t * Real.sqrt t := by linear_combination (Real.sqrt t) * hsq
   rw [hp, e, mul_inv]
 
-/-- ROUTE DEVIATION (erratum E-9.92-m): **(9.97)** (AKM.txt 23907-23939), in the book's sense
-`|Y| ⩽ O_σ(θ)`, with `T = t + s`. Book location AKM.txt 23836-23845 (display (9.92)) and
-23907-23939 ((9.97)). The printed (9.92) expands `∂ₜ(K − P̄)` as `−∂ₜm · ∇P̄ +
+/-- Departure from the printed proof (erratum E-9.92-m): **(9.97)** (pp. 385–386), in the book's sense
+`|Y| ⩽ O_σ(θ)`, with `T = t + s`. Book location p. 384 (display (9.92)) and (9.97). The printed (9.92) expands `∂ₜ(K − P̄)` as `−∂ₜm · ∇P̄ +
 ∂ₜ(∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t′, ·))(y))∂_{z_k}Q)`; since `K − P̄ = −m(t′, y) · ∇P̄(t′, z − y) +
 ∑_k (…)∂_{z_k}Q`, the product rule gives also the term `−m(t′, y) · ∂ₜ∇P̄(t′, z − y)`, which is
 missing. Replacement: the term is added (`deriv_twoScaleFirstMoment_sub_heatT`); it equals
 `−∇·ā∇²P̄(t′, z − y)m(t′, y)` (`dot_dtGrad_eq_heatW`), so its convolution with `P(T − t′, x, ·)` is
-bounded by (9.91) (`display_9_91`); (9.87) and the statement of Lemma 9.19 are unchanged. Approved
-by lc-coord2, 11 Dec 2026 (RULING c95h, `teams/C/errata/E-9.92-m.md`).
+bounded by (9.91) (`display_9_91`); (9.87) and the statement of Lemma 9.19 are unchanged.
 
 The other terms of (9.92): (9.93) (`display_9_93`), (9.95) (`display_9_90_Q`, `integral_9_95`) and
 (9.96) (`display_9_90_Q`, `abs_heatAverageTimeDeriv_le`, `integral_9_96`), each against the
 Nash–Aronson bound for `P` and by the semigroup property. Filled gap: Lemma A.4 integrates the
 pointwise bounds (9.95), (9.96) in `z` (inside `integral_9_95`, `integral_9_96`). For `d > 2` the
-exponent is `σ` (RULING c95h, Q2). Inputs: Lemma 9.14 (`h914`), Lemma 8.19 (b25, b26),
+exponent is `σ`. Inputs: Lemma 9.14 (`h914`), Lemma 8.19,
 Proposition E.1 (`hE1`), and (4.147) of Proposition 4.27 (`h427`, used for `d = 2`); the
 potentials are almost surely continuous (as in Lemma 9.15). -/
 theorem display_9_97 (h914 : lemma_9_14_statement) (hb25 : greenConvolution_8_19)

@@ -482,7 +482,7 @@ theorem changeGain_pos {η₁ η₂ β : ℝ} (hδ : 0 < δ) (hη₁₂ : η₁ 
   have hb1 : max ((1 + β) / 2) ((1 + η₁ * (1 + δ)) / 2) < 1 := max_lt (by linarith) (by linarith)
   exact lt_min (by linarith) (by linarith)
 
-/-- ROUTE DEVIATION (erratum E-5.29-iii): AKM 14134-14141: the layer of width `R^{(1+β)/2}` is
+/-- Departure from the printed proof (erratum E-5.29-iii): p. 225: the layer of width `R^{(1+β)/2}` is
 handled by part (ii) at the scale `R^{η₁}`, which needs `η₁(1+δ) ≤ (1+β)/2`, not implied by
 (5.82)-(5.83); the width is `R^b`, `b = max((1+β)/2, (1+η₁(1+δ))/2)`, equal to the printed width
 where that works.

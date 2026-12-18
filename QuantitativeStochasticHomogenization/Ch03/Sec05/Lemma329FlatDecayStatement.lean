@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329to332Statements
 /-!
 # Lemma 3.29, Step 4 in the flat coordinates: the statement
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 4 (AKM 7637-7642): "Since `w̃ = 0` on `∂E⁰_r`,
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 4 (p. 111): "Since `w̃ = 0` on `∂E⁰_r`,
 we may use Lemma 3.30 to obtain
   `inf_{p∈L_g} ‖w̃ − p‖_{L̲²(E_{θr})} ⩽ Cθ² inf_{p∈L_g} ‖w̃ − p‖_{L̲²(E_r)}`."
 
@@ -26,7 +26,7 @@ namespace QSH
 
 namespace Lemma329
 
-/-- **Step 4 of Lemma 3.29 in the flat coordinates** (AKM 7637-7642): for a constant symmetric
+/-- **Step 4 of Lemma 3.29 in the flat coordinates** (p. 111): for a constant symmetric
 `ā` with `HomogenizedMatrixBounds ā Λ`, every `ā`-harmonic `w ∈ H¹(E_r)` with `w = 0` on the flat
 part of `∂E_r`, and every `t ∈ (0, 1]`,
 `inf_q ‖w − q·y‖_{L̲²(E_{tr})} ⩽ C t² inf_q ‖w − q·y‖_{L̲²(E_r)}`, `E_s = B_s ∩ {y_i > 0}`. -/

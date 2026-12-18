@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.GreenUniquenessSteps
 # Uniqueness of the parabolic Green function
 
 `parabolicGreenFunction_unique : parabolicGreenFunction_unique_statement d Λ`, the library
-statement of AppE/Statements.lean behind the definite article of AKM.txt 30134: two parabolic
+statement of AppE/Statements.lean behind the definite article of p. 499: two parabolic
 Green functions agree at every `t > 0`. The steps are in AppE/GreenUniquenessSteps.lean:
 * A: `exists_green_le` (bounded at positive times);
 * B: `isCauchySolution_greenColumn` (on `[ε, T]`, `P(·, ·, y)` solves the Cauchy problem in

@@ -7,12 +7,12 @@ import QuantitativeStochasticHomogenization.AppD.MarcinkiewiczInterpolation
 # Appendix D: Proposition D.2 for `α ∈ ℕ`, Step 4 and the assembly
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, proof of Proposition D.2 for `α ∈ ℕ` (AKM.txt 29316-29680). After the reduction to
+Appendix D, proof of Proposition D.2 for `α ∈ ℕ` (pp. 485–491). After the reduction to
 `α = 0`, the proof shows (D.8),
 `‖(∫_0^∞ t^k |∇^k(Φ(t, ·) ∗ f)|² dt/t)^{1/2}‖_{L^q(ℝ^d)} ≤ C ‖f‖_{L^q(ℝ^d)}`, in four steps: Steps 1-2
 give `q ∈ (1, 2]` (`heatSquareFunction_lq_le_of_le_two`), Step 3 gives `q ∈ [4, ∞)`
 (`heatSquareFunction_lq_le_of_four_le`), and Step 4
-(AKM.txt 29666-29680) gives `q ∈ [2, 4]` by the Marcinkiewicz interpolation theorem between the
+(pp. 490–491) gives `q ∈ [2, 4]` by the Marcinkiewicz interpolation theorem between the
 exponents `3/2` and `5`.
 
 This file proves Step 4 (`heatSquareFunction_lq_le_of_interpolation`), as printed: the operator
@@ -22,7 +22,7 @@ This file proves Step 4 (`heatSquareFunction_lq_le_of_interpolation`), as printe
 
 Then the assembly (`propositionD2_integer`): `q ∈ (1, 2]`, `[2, 4]`, `[4, ∞)`; the extension
 from smooth compactly supported `f` to `f ∈ L^q` (`heatSquare_lq_le_of_smooth`) and the reduction to
-`α = 0` (`heatSquare_lq_le_of_sobolev`) give the approved statement `propositionD2_integer_statement`.
+`α = 0` (`heatSquare_lq_le_of_sobolev`) give the statement `propositionD2_integer_statement`.
 -/
 
 open MeasureTheory Set Filter
@@ -34,8 +34,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Proposition D.2, (D.3)** (AKM.txt 29121-29130), for `q ∈ (1, ∞)` and `α ∈ ℕ` (approved
-statement, draft c09, batch b2). -/
+/-- **Proposition D.2, (D.3)** (p. 482), for `q ∈ (1, ∞)` and `α ∈ ℕ`. -/
 def propositionD2_integer_statement (d : ℕ) : Prop :=
   ∀ (α k : ℕ), α < k → ∀ (q : ℝ), 1 < q →
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (u : Vec d → ℝ) (g : List (Fin d) → Vec d → ℝ),
@@ -114,7 +113,7 @@ theorem rpow_half_heatGradSq_add_le (k : ℕ) {t : ℝ} (ht : 0 < t) {p r : ℝ}
   rw [hsum]
   exact sqrt_sum_sq_add_le _ _
 
-/-- **`T` is sublinear** (AKM.txt 29671-29672), `T (f + g) ≤ T f + T g`, for `f ∈ L^p`, `g ∈ L^r`:
+/-- **`T` is sublinear** (p. 490), `T (f + g) ≤ T f + T g`, for `f ∈ L^p`, `g ∈ L^r`:
 the pointwise triangle inequality and Minkowski's inequality in `L²(dt/t)`. -/
 theorem heatSquareOp_add_le (k : ℕ) {p r : ℝ} (hp : 1 ≤ p) (hr : 1 ≤ r) {f g : Vec d → ℝ}
     (hf : MemLp f (ENNReal.ofReal p) volume) (hg : MemLp g (ENNReal.ofReal r) volume)
@@ -158,7 +157,7 @@ theorem eLpNorm_heatSquareOp_eq (k : ℕ) {q : ℝ} (hq0 : 0 < q) {f : Vec d →
   congr 1
   ring
 
-/-- **FILL** (the book's "`T` can be extended", AKM.txt 29680, used here at the endpoints): a bound
+/-- **Filled gap** (the book's "`T` can be extended", p. 491, used here at the endpoints): a bound
 of Steps 2-3 for smooth compactly supported `f` holds for every `f ∈ L^q` (density and Fatou,
 `heatSquare_lq_le_of_smooth`), in the form `‖T f‖_{L^q} ≤ C ‖f‖_{L^q}`. -/
 theorem eLpNorm_heatSquareOp_le {k : ℕ} {q : ℝ} (hq : 1 < q) {C : ℝ}
@@ -176,10 +175,10 @@ theorem eLpNorm_heatSquareOp_le {k : ℕ} {q : ℝ} (hq : 1 < q) {C : ℝ}
 
 /-! ## Step 4 -/
 
-/-- **Proposition D.2 for `α ∈ ℕ`, Step 4: (D.8) for `q ∈ [2, 4]`** (AKM.txt 29666-29680). The
+/-- **Proposition D.2 for `α ∈ ℕ`, Step 4: (D.8) for `q ∈ [2, 4]`** (pp. 490–491). The
 operator `T` (`heatSquareOp`) is sublinear (`heatSquareOp_add_le`); by the previous steps it is
 bounded on `L^{3/2}` (Step 2, `heatSquareFunction_lq_le_of_le_two`) and on `L^5` (Step 3,
-`heatSquareFunction_lq_le_of_four_le`), with the bounds on all of `L^{3/2}` and `L^5` by the FILL
+`heatSquareFunction_lq_le_of_four_le`), with the bounds on all of `L^{3/2}` and `L^5` by
 `eLpNorm_heatSquareOp_le`; the Marcinkiewicz interpolation theorem
 (`marcinkiewicz_interpolation_strong`) gives `‖T f‖_{L^q} ≤ C ‖f‖_{L^q}` for `q ∈ [2, 4]`, for
 every `f ∈ L^q` ("`T` can be extended to a bounded operator on `L^q`"). -/
@@ -216,7 +215,7 @@ theorem heatSquareFunction_lq_le_of_interpolation (k : ℕ) (hk : 1 ≤ k) {q : 
 
 /-- (D.8) for every `f ∈ L^q(ℝ^d)`, `q ∈ (1, ∞)`, `k ≥ 1`: Step 2 for `q ∈ (1, 2]`, Step 4 for
 `q ∈ [2, 4]`, Step 3 for `q ∈ [4, ∞)`; for Steps 2 and 3 the extension from smooth compactly
-supported `f` (`heatSquare_lq_le_of_smooth`, the book's "`T` can be extended", a FILL). -/
+supported `f` (`heatSquare_lq_le_of_smooth`, the book's "`T` can be extended"). -/
 theorem heatSquareFunction_lq_le (k : ℕ) (hk : 1 ≤ k) {q : ℝ} (hq : 1 < q) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ f : Vec d → ℝ, MemLp f (ENNReal.ofReal q) volume →
       (∫⁻ x, (∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ k / t) *
@@ -231,11 +230,11 @@ theorem heatSquareFunction_lq_le (k : ℕ) (hk : 1 ≤ k) {q : ℝ} (hq : 1 < q)
       (le_of_lt (not_le.mp hq4))
     exact ⟨C, hC0, heatSquare_lq_le_of_smooth k hq hC⟩
 
-/-- **Proposition D.2, (D.3), for `α ∈ ℕ`** (AKM.txt 29121-29130): for `q ∈ (1, ∞)`, `α ∈ ℕ` and
+/-- **Proposition D.2, (D.3), for `α ∈ ℕ`** (p. 482): for `q ∈ (1, ∞)`, `α ∈ ℕ` and
 `k ∈ ℕ ∩ (α, ∞)` there is `C(k, α, q, d)` with
 `(∫ (∫_0^∞ (t^{(k-α)/2} |∇^k Φ(t, ·) ∗ u|)² dt/t)^{q/2})^{1/q} ≤ C [u]_{W^{α,q}(ℝ^d)}` for every
 `u ∈ W^{α,q}(ℝ^d)`. The proof is the book's: the reduction to `α = 0`
-(`heatSquare_lq_le_of_sobolev`, AKM.txt 29321: "We may assume without loss of generality that
+(`heatSquare_lq_le_of_sobolev`, p. 485: "We may assume without loss of generality that
 `α = 0`"), with `C = d^α C(k - α, q, d)`, and (D.8) for `k - α ≥ 1` (`heatSquareFunction_lq_le`). -/
 theorem propositionD2_integer : propositionD2_integer_statement d := by
   intro α k hαk q hq
@@ -243,7 +242,7 @@ theorem propositionD2_integer : propositionD2_integer_statement d := by
   exact ⟨(Fintype.card (Fin α → Fin d) : ℝ) * C, by positivity,
     fun u g hS => heatSquare_lq_le_of_sobolev hαk.le hq hC u g hS⟩
 
-/-- The approved statement holds (check). -/
+/-- The statement holds. -/
 example : propositionD2_integer_statement d := propositionD2_integer
 
 end QSH

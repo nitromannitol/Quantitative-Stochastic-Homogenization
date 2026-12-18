@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8MassLimit
 /-!
 # Appendix E: Lemma E.8 — the clauses proved so far for the limit (pole `0`)
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660) and its proof (AKM.txt 30661-30752).
+Armstrong–Kuusi–Mourrat, Lemma E.8 (pp. 507–508) and its proof (pp. 508–509).
 
 * `exists_limit_partial`: for `d ⩾ 1`, with constants independent of the coefficient field, the
   limit `u` of Step 1 (`uDelta_limit`) is nonnegative (E.27), solves the equation in
@@ -25,7 +25,7 @@ namespace E8
 variable {d : ℕ}
 
 /-- **The limit of Step 1 with (E.27), (E.29), (E.30) and (E.33)** at the pole `0`, `d ⩾ 1`
-(AKM.txt 30661-30752, Steps 1, 2, 4, 5). The constants `Cf α` of (E.30) and `C'f α'` of (E.35)
+(pp. 508–509, Steps 1, 2, 4, 5). The constants `Cf α` of (E.30) and `C'f α'` of (E.35)
 do not depend on `a`. -/
 theorem exists_limit_partial (hd : 1 ≤ d) {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ)
     (hCD : cauchyDirichletBall_existence_statement d Λ) (hγ₃ : 0 < γ₃)

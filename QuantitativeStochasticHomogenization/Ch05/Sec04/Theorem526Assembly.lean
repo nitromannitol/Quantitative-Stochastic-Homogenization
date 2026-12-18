@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.QuadraticFormWhiteNoise
 # Theorem 5.26, step 9 (c): the assembly of (5.119) for vector weights
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.26 (AKM 14584-14771), with the vector weights of erratum E-5.26-S2.
+proof of Theorem 5.26 (pp. 231–234), with the vector weights of erratum E-5.26-S2.
 
 This file collects the steps of the proof on one weight at a time, in the form used by the
 assembly:

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.HomogenizedHeatKernel
 # Section 8.6: the derivative bounds of `P̄` with a constant uniform in the matrix
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 8.24 (AKM.txt 20942–20953):
+proof of Lemma 8.24 (p. 338):
 
 "there exists `C(α, d, Λ) < ∞` such that
 `max_{k ∈ {1,2,3}} t^k |∇^kP̄(t, x − y)|² exp(α|x − y|²/(2t)) ⩽ C t^{-d} exp(−(Λ⁻¹ − α)|x − y|²/(4t))`."
@@ -288,7 +288,7 @@ private theorem sq_mul_exp_le_of_le_gaussianDecay_unif {Λ α M C t : ℝ} (ht :
         rw [e1, e2]
 
 /-- **The bound on the derivatives of `P̄` in the proof of Lemma 8.24, with `C(α, d, Λ)` uniform
-in the matrix**, AKM.txt 20942–20953, coordinatewise: for `α ∈ [0, Λ⁻¹)` and `k = 1, 2, 3`,
+in the matrix**, p. 338, coordinatewise: for `α ∈ [0, Λ⁻¹)` and `k = 1, 2, 3`,
 `t^k |∂^kP̄(t, x)|² exp(α|x|²/(2t)) ⩽ C t^{-d} exp(-(Λ⁻¹ − α)|x|²/(4t))`. -/
 theorem exists_derivatives_homogenizedHeatKernel_weighted_sq_le_uniform {Λ α : ℝ}
     (hα : α ∈ Ico (0 : ℝ) Λ⁻¹) :

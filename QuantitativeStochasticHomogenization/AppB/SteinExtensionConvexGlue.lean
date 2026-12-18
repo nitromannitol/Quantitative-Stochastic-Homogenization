@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.AppB.SteinExtensionConvexHessian
 /-!
 # Proposition B.14 on convex domains: Stein's extension across `∂U`
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28487-28505: citation of Stein;
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470: citation of Stein;
 statement), the extension theorem. Filled gap: the book gives no proof and cites Stein, Chapter VI.
 The construction versus Stein's weight `ψ`: see the Filled gap note of
-`AppB/SteinExtensionConvex.lean`. Plan row X4, the step after
+`AppB/SteinExtensionConvex.lean`. The step after
 `AppB/SteinExtensionConvexHessian.lean`: the extension of a smooth `u` across `∂U`. Here
 `u ∈ C²(ℝ^d)` with `‖Du‖ ≤ M₁` and `‖D²u‖ ≤ M`, and `κ = steinLipConst`.
 
@@ -25,7 +25,7 @@ The construction versus Stein's weight `ψ`: see the Filled gap note of
   derivative `steinGlueDeriv u` (`hasFDerivAt_steinGlue`).
 * `abs_steinGlueDeriv_sub_le_of_mem`: that derivative is Lipschitz at the points of `Ū`.
 
-Audit ra180, item 3 (the identification of the second derivatives almost everywhere): closed in
+The identification of the second derivatives almost everywhere is in
 `AppB/SteinExtensionConvexH2.lean` (`ae_abs_lineDeriv_steinExtDeriv_le`).
 -/
 

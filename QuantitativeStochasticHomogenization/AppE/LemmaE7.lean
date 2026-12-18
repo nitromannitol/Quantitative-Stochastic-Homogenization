@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppE.Statements
 # Lemma E.7
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix E, Lemma E.7 (AKM.txt 30457-30599): the weighted estimate (E.20) for solutions in
+Appendix E, Lemma E.7 (pp. 504–507): the weighted estimate (E.20) for solutions in
 `(0, ∞) × B_{1/δ}` with zero lateral data and initial data `0 ≤ u(0, ·) ≤ M|B_δ|⁻¹` supported
 in `B_δ`.
 
@@ -24,7 +24,7 @@ namespace E7
 open MaximumPrinciple
 
 open E5 in
-/-- **Lemma E.7 for `d = 0`.** FORM (forced): d = 0 is outside the printed proof. Here `B_{1/δ}` is
+/-- **Lemma E.7 for `d = 0`.** Difference of form: d = 0 is outside the printed proof. Here `B_{1/δ}` is
 a point, `∇ = 0`, `ψ_{α,δ} = 1` and `|B_δ| = 1`; Lemma E.4 with `ψ ≡ 1` (`E4_one`) gives
 `u(t')² ≤ u(s)²` for almost every `s ≤ t'`, and the weak continuity of `u` at `t` and at `0`
 gives `|u(t)| ≤ u(0) ≤ M`, so (E.20) holds with `C = 1`. -/
@@ -128,31 +128,31 @@ theorem lemma_E_7_zero (Λ : ℝ) : lemmaE7_statement 0 Λ := by
 
 end E7
 
-/-- ROUTE DEVIATION (erratum E7-1): for `t ≥ t₁ = (16C)⁻¹δ⁻²` the printed bound
-`∫ u(t)² ≤ Ce^{-c'δ²t}δ^{-d}` (AKM.txt 30573-30579) is replaced by (E.22) at a good time
+/-- Departure from the printed proof (erratum E7-1): for `t ≥ t₁ = (16C)⁻¹δ⁻²` the printed bound
+`∫ u(t)² ≤ Ce^{-c'δ²t}δ^{-d}` (p. 506) is replaced by (E.22) at a good time
 `s ∈ (t₁/2, t₁)`, which gives `∫ u(s)² (s + δ²)^{d/2} ≤ 2K₁M²`, and the decay
 `∫ u(τ)² ≤ e^{-δ²(τ-s)/64} ∫ u(s)²` from Poincaré's inequality and Lemma E.4 with `ψ ≡ 1`
-(AKM.txt 30565-30572; `E7.energy_decay`, `E7.late_decay`); (E.23) is then integrated on
+(p. 506; `E7.energy_decay`, `E7.late_decay`); (E.23) is then integrated on
 `(0, t] = (0, s] ∪ (s, t]` (`E7.late_int`, `E7.late_step`, `E7.E22_ae`).
 
-**Lemma E.7** (AKM.txt 30457-30599), (E.20): there is `δ₀(d, Λ) > 0` and, for each
+**Lemma E.7** (pp. 504–507), (E.20): there is `δ₀(d, Λ) > 0` and, for each
 `α ∈ (0, Λ⁻¹)`, `C(α, d, Λ)` such that for `δ ∈ (0, δ₀]`, every solution `u` in
 `(0, ∞) × B_{1/δ}` with zero lateral data, `supp u(0, ·) ⊆ B_δ` and `0 ≤ u(0, ·) ≤ M|B_δ|⁻¹`
 satisfies `‖ψ ∇u‖_{L²((0,t) × B_{1/δ})} + ‖u(t, ·) ψ(t, ·)‖_{L²(B_{1/δ})} ≤ CM(t + δ²)^{d/4}`.
 
-Proof (`d ≥ 1`, `E7.lemma_E_7_pos`), with `δ₀ = 1/2`: (E.25) (AKM.txt 30543-30548;
-`E7.E25_ball`, a Filled gap with FORM forced by the library) and (E.26) (AKM.txt 30580-30599;
+Proof (`d ≥ 1`, `E7.lemma_E_7_pos`), with `δ₀ = 1/2`: (E.25) (p. 506;
+`E7.E25_ball`, a filled gap, with a difference of form) and (E.26) (pp. 506–507;
 `E7.E26_full`, `E7.Hyp.slice_L1`, which gives `m_t ≤ M`) on the whole ball; (E.23) from the
-initial time (AKM.txt 30510-30518, 30559-30564; `E7.E23_zero`); (E.24) for `τ < t₁` by (E.25)
-when `τ ≤ δ²` and by Lemma E.5 with `q = 1` otherwise (AKM.txt 30521-30551; `E7.E5_cyl`,
-`E7.Phi_early`); (E.22) for `t < t₁` by integrating (E.23) and (E.24) (AKM.txt 30559-30565;
+initial time (pp. 505–506; `E7.E23_zero`); (E.24) for `τ < t₁` by (E.25)
+when `τ ≤ δ²` and by Lemma E.5 with `q = 1` otherwise (pp. 505–506; `E7.E5_cyl`,
+`E7.Phi_early`); (E.22) for `t < t₁` by integrating (E.23) and (E.24) (p. 506;
 `E7.spaceTime_early`, `E7.E22_early`); for `t ≥ t₁`, the route of erratum E7-1 above.
 
-Filled gap (AKM.txt 30484-30491): (E.22) holds for almost every `t`; it is passed to every
+Filled gap (p. 505): (E.22) holds for almost every `t`; it is passed to every
 `t > 0` by monotonicity of the gradient term and, for the slice term, by the weak continuity of
 `u` and the weak lower semicontinuity of the `L²` norm (`E7.grad_every`, `E7.slice_every`).
 
-FORM (forced): d = 0 is outside the printed proof; it is the separate case
+Difference of form: d = 0 is outside the printed proof; it is the separate case
 `E7.lemma_E_7_zero` (`C = 1`). -/
 theorem lemma_E_7 (d : ℕ) (Λ : ℝ) : lemmaE7_statement d Λ := by
   rcases Nat.eq_zero_or_pos d with rfl | hd

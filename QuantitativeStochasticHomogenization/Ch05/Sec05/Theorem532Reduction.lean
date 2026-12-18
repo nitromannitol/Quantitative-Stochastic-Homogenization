@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.Proposition43
 # Theorem 5.32: the approximation (5.144)-(5.145)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, last step (AKM 15125-15175). For `F ∈ C_c(ℝ^d; ℝ^d)` the field
+proof of Theorem 5.32, last step (pp. 240–241). For `F ∈ C_c(ℝ^d; ℝ^d)` the field
 `F_m := F - Φ_m ∫ F` of (5.144) has zero mean, and
 
 `r^{d/2} ∫ (F - F_m)(x)·∇φ_e(rx) dx = r^{d/2} (∫ F)·∫ Φ_{mr} ∇φ_e`
@@ -18,8 +18,8 @@ proof of Theorem 5.32, last step (AKM 15125-15175). For `F ∈ C_c(ℝ^d; ℝ^d)
 (Lemma A.1) this gives (5.145) in the form used by [26, Thm 3.2]
 (`tendsto_limsup_measure_correctorFluctuation_meanPart`, for `tendstoInDistribution_of_approx`).
 
-`correctorFluctuation` is the left side of (5.137), as in the approved statement
-`theorem_5_32_testFunctions` (`drafts/ch5-516-525-526-532-statements.lean`).
+`correctorFluctuation` is the left side of (5.137), as in the statement
+`theorem_5_32_testFunctions`.
 -/
 
 open MeasureTheory Filter Module

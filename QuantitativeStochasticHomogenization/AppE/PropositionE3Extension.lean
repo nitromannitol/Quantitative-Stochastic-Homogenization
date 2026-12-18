@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec03.LayerCutoff
 /-!
 # Proposition E.3: the energy inequality for `(u - k)₊` up to the lateral boundary
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: proved in
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: proved in
 the book by "the parabolic De Giorgi–Nash–Moser theory, see Nash [110] and Moser [100, 101]". Near
 the lateral boundary the De Giorgi argument works with `(u - k)₊` for levels `k` above the boundary
 values `ψ`, extended by zero outside `U`. This file proves the energy (Caccioppoli) inequality for
@@ -30,7 +30,7 @@ inequality (`exists_layerPoincare`) makes this term vanish as `h → 0` (next st
   `∫ ζ² P_n(u(τ) - k) + ∫∫ g_n(u - k) ζ² ∇u·a∇u ≤ ∫ η² (u(σ) - k)₊² + ∫∫ cutoffRHS`.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the energy (Caccioppoli) inequality of
-the De Giorgi–Nash–Moser theory behind AKM.txt 30288–30289.
+the De Giorgi–Nash–Moser theory behind p. 501.
 -/
 
 open MeasureTheory Set Filter

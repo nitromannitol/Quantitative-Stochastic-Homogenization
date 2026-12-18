@@ -10,12 +10,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestCorrectorTrans
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorPotentialTranslate
 
 /-!
-# The representation (9.3) of the corrector: stationarity of `∇P(T)φ_e` (library, piece E6 of P4)
+# The representation (9.3) of the corrector: stationarity of `∇P(T)φ_e` (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), item 2
-(`ℤ^d`-stationarity): the gradient of `v_T = P(T)φ_e` is a stationary field,
+`correctorRepresentation_9_3_statement` (p. 348). By the route, the
+`ℤ^d`-stationarity: the gradient of `v_T = P(T)φ_e` is a stationary field,
 `∇v_T(τ_z a)(y) = ∇v_T(a)(z + y)` for almost every `y`, almost surely, for every lattice
 vector `z`.
 
@@ -146,7 +145,7 @@ theorem gradSemigroup_translate_ae (hE1 : propositionE1_statement d Λ) (hΛ : 1
 
 end Green
 
-/-- **Stationarity of `∇v_T`** (b23r-chk2 (c), item 2): almost surely,
+/-- **Stationarity of `∇v_T`** almost surely,
 `∇v_T(τ_z a)(y) = ∇v_T(a)(z + y)` for almost every `y`, with `∇_yP` taken in its measurable
 version `gradYVersion` for every coefficient field. -/
 theorem ae_gradSemigroup_translate (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) (hd : 0 < d)

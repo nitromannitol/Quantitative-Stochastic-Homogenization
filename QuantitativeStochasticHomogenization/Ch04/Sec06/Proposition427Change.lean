@@ -11,11 +11,10 @@ import QuantitativeStochasticHomogenization.Front.MultiIndexIterated
 # Proposition 4.27, Step 0 of the gap erratum: the change of Gaussian at one scale
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27 (AKM 11642-12068), `d = 2`, gap erratum E-4.27-S6, item 1 as amended
-on 2026-12-10T02:41Z: Step 0 passes from the isotropic Gaussian `Φ_r` to the Gaussian `Φ^ā_r` of
+proof of Proposition 4.27 (pp. 181–188), `d = 2`, gap erratum E-4.27-S6, item 1: Step 0 passes from the isotropic Gaussian `Φ_r` to the Gaussian `Φ^ā_r` of
 the metric of `ā` at one scale `r`,
 `|(φ_e ∗ Φ_r)(0) − (φ_e ∗ Φ^ā_r)(0)| ≤ O_s(C)`. The printed proof has no Step 0; the device it
-imitates is (4.150) (AKM 11709-11716).
+imitates is (4.150) (p. 182).
 
 The covariance field. In an orthonormal frame `U` of `ā` (`U ā v = λ ⊙ U v`, `1 ≤ λ_k ≤ Λ`), let
 `G_u` be the centred Gaussian of covariance `2r²Σ(u)`, `Σ(u) = (1 − u)I + uā`, `u ∈ [0, 1]`:
@@ -118,7 +117,7 @@ theorem p427_abs_det_frameRoot {U : Mat d} (hU : U.transpose * U = 1) (lam : Fin
     p427_abs_det_of_orthogonal hU, one_mul, Finset.abs_prod]
   exact Finset.prod_congr rfl fun k _ => abs_of_nonneg (Real.sqrt_nonneg _)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The bridge** (Filled gap: the bridge): the adapted heat kernel
 `Φ^ā(t, x) = D⁻¹Φ(t, Q⁻¹x)` of
 `Proposition427Kernels.lean` with `Q = Uᵀ diag(√λ)` (`QQᵀ = ā`) is the frame Gaussian of the
@@ -137,22 +136,22 @@ theorem p427AdaptedHeatKernel_frameRoot {U : Mat d} (hU : U.transpose * U = 1)
 
 /-! ## The covariance Gaussians `G_u` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The initial times `α_k = r²` of the covariance path. -/
 def p427CovAlpha (r : ℝ) : Fin d → ℝ := fun _ => r ^ 2
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The rates `β_k = r²(λ_k − 1)` of the covariance path `2r²Σ(u)`,
 `Σ(u) = (1 − u)I + uā`, in the frame of `ā`. -/
 def p427CovBeta (lam : Fin d → ℝ) (r : ℝ) : Fin d → ℝ := fun k => r ^ 2 * (lam k - 1)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The times `t_k(u) = r² + r²(λ_k − 1)u` of `G_u` along the frame: `G_u` has
 covariance `2r²Σ(u)`. -/
 def p427CovTimes (lam : Fin d → ℝ) (r u : ℝ) : Fin d → ℝ :=
   fun k => p427CovAlpha r k + p427CovBeta lam r k * u
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The times of the covariance path: `t_k(u) = (1 + (λ_k − 1)u) r²`,
 i.e. `2r²Σ(u)` in the frame. -/
 theorem p427CovTimes_eq (lam : Fin d → ℝ) (r u : ℝ) :
@@ -161,8 +160,8 @@ theorem p427CovTimes_eq (lam : Fin d → ℝ) (r u : ℝ) :
   simp only [p427CovTimes, p427CovAlpha, p427CovBeta]
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
-W in place of V₁. The times of `G_u` lie in `[r², Λr²]` for `u ∈ [0, 1]` (checker note W1 in the
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
+W in place of V₁. The times of `G_u` lie in `[r², Λr²]` for `u ∈ [0, 1]` (in the
 library normalization `I ≤ ā ≤ ΛI`). -/
 theorem p427CovTimes_mem {lam : Fin d → ℝ} {Λ : ℝ} (hlam : ∀ k, 1 ≤ lam k ∧ lam k ≤ Λ) (r : ℝ)
     {u : ℝ} (hu : u ∈ Icc (0 : ℝ) 1) (k : Fin d) :
@@ -173,7 +172,7 @@ theorem p427CovTimes_mem {lam : Fin d → ℝ} {Λ : ℝ} (hlam : ∀ k, 1 ≤ l
   constructor <;> nlinarith [hu.1, hu.2, mul_nonneg (sub_nonneg.mpr h1.1) hu.1,
     mul_nonneg (sub_nonneg.mpr h1.1) (sub_nonneg.mpr hu.2)]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. `G_0 = Φ_r`: `rotKernel U (t(0)) 0 0 y = Φ_{0,r}(y)`. -/
 theorem p427_covGaussian_zero {U : Mat d} (hU : U.transpose * U = 1) (lam : Fin d → ℝ) {r : ℝ}
     (hr : 0 < r) (y : Vec d) :
@@ -185,7 +184,7 @@ theorem p427_covGaussian_zero {U : Mat d} (hU : U.transpose * U = 1) (lam : Fin 
     euclideanHeatKernel_mulVec_of_orthogonal hU, heatKernel, zero_sub, sub_zero,
     euclideanHeatKernel_neg]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. `G_1 = Φ^ā_r`: `rotKernel U (t(1)) 0 0 y = Φ^ā(r², 0 − y)` with
 `Q = Uᵀ diag(√λ)` (through the bridge `p427AdaptedHeatKernel_frameRoot`). -/
 theorem p427_covGaussian_one {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
@@ -198,18 +197,18 @@ theorem p427_covGaussian_one {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d
   funext k
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The frame derivative `∂_{q_m}`-kernel of `G_u`,
 `y ↦ ∏_k Φ₁^{(δ_{km})}(t_k(u), (U(0 − y))_k)`, `q_m = Uᵀe_m`. -/
 def p427CovGrad (U : Mat d) (lam : Fin d → ℝ) (r u : ℝ) (m : Fin d) (y : Vec d) : ℝ :=
   rotKernel U (p427CovTimes lam r u) (Pi.single m 1) 0 y
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The covariance field** `W = r² ∫₀¹ (ā − I)∇G_u du`, written in the frame:
 `W_j(y) = ∑_m β_m U_{mj} ∫₀¹ ∂^{(m)}G_u(y) du`, `β_m = r²(λ_m − 1)`. Sign: the frame kernel is
 `∂^{(m)}G_u(y) = D G_u(y)(−q_m)` (`p427_covGrad_eq_fderiv`), so this field is
 `−r² ∫₀¹ (ā − I)∇G_u(y) du = W(−y)`, and the identity proved reads
-`∫ Φ^ā_r φ − ∫ Φ_r φ = +∫ p427CovField · ∇φ`, i.e. the check's `∫ Φ_r φ − ∫ Φ^ā_r φ = ∫ W · ∇φ`. -/
+`∫ Φ^ā_r φ − ∫ Φ_r φ = +∫ p427CovField · ∇φ`, i.e. `∫ Φ_r φ − ∫ Φ^ā_r φ = ∫ W · ∇φ`. -/
 def p427CovField (U : Mat d) (lam : Fin d → ℝ) (r : ℝ) (y : Vec d) : Vec d :=
   fun j => ∑ m, p427CovBeta lam r m * U m j * ∫ u in Ioc (0 : ℝ) 1, p427CovGrad U lam r u m y
 
@@ -277,14 +276,14 @@ theorem p427_integral_rotKernel_two_eq {U : Mat d} (hU : U.transpose * U = 1)
           integral_finsetSum _ fun j _ => (hint2 j).const_mul _]
         exact Finset.sum_congr rfl fun j _ => integral_const_mul _ _
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The times of the covariance path are measurable in `u`. -/
 theorem p427_measurable_covTimes (lam : Fin d → ℝ) (r : ℝ) :
     Measurable fun p : Vec d × ℝ => p427CovTimes lam r p.2 := by
   show Measurable fun p : Vec d × ℝ => fun k => p427CovAlpha r k + p427CovBeta lam r k * p.2
   fun_prop
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. `(y, u) ↦ ∂^{(m)}G_u(y)` is measurable. -/
 theorem p427_measurable_covGrad (U : Mat d) (lam : Fin d → ℝ) (r : ℝ) (m : Fin d) :
     Measurable fun p : Vec d × ℝ => p427CovGrad U lam r p.2 m p.1 := by
@@ -292,7 +291,7 @@ theorem p427_measurable_covGrad (U : Mat d) (lam : Fin d → ℝ) (r : ℝ) (m :
     ((continuous_mulVec U).comp (continuous_const.sub continuous_fst)).measurable
   exact (measurable_anisoKernel_uncurry _).comp ((p427_measurable_covTimes lam r).prodMk hw)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. A Gaussian majorant of `∂^{(m)}G_u`, uniform in `u ∈ [0, 1]`. -/
 theorem p427_exists_abs_covGrad_le {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
     {Λ : ℝ} (hΛ : 1 ≤ Λ) (hlam : ∀ k, 1 ≤ lam k ∧ lam k ≤ Λ) {r : ℝ} (hr : 0 < r) (m : Fin d) :
@@ -305,10 +304,10 @@ theorem p427_exists_abs_covGrad_le {U : Mat d} (hU : U.transpose * U = 1) {lam :
   have h := hB _ (p427CovTimes_mem hlam r hu) (U *ᵥ (0 - y))
   rwa [euclideanHeatKernel_mulVec_of_orthogonal hU] at h
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The fundamental theorem of calculus in the covariance and one integration
 by parts per frame direction**: `∂_u G_u = ∑_m β_m ∂²_m G_u` (`hasDerivAt_anisoKernel_time`,
-the check's `∂_uG_u = r²(ā − I):∇²G_u`), so
+`∂_uG_u = r²(ā − I):∇²G_u`), so
 `∫ G_1 φ − ∫ G_0 φ = ∫₀¹ ∑_m β_m ∫ ∂^{(m)}G_u (q_m · g) du`. -/
 theorem p427_integral_covGaussian_sub_eq_iterated {U : Mat d} (hU : U.transpose * U = 1)
     {lam : Fin d → ℝ} {Λ : ℝ} (hΛ : 1 ≤ Λ) (hlam : ∀ k, 1 ≤ lam k ∧ lam k ≤ Λ) {r : ℝ}
@@ -348,7 +347,7 @@ theorem p427_integral_covGaussian_sub_eq_iterated {U : Mat d} (hU : U.transpose 
         rw [p427_integral_rotKernel_two_eq hU hgrad hφ hg hr2 hτ hb 0 m]
         rfl
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **Fubini** for one frame direction: for `h` Gaussian integrable,
 `∫ (∫₀¹ ∂^{(m)}G_u(y) du) h(y) dy = ∫₀¹ ∫ ∂^{(m)}G_u(y) h(y) dy du`, both sides integrable. -/
 theorem p427_integral_covGrad_swap {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
@@ -387,7 +386,7 @@ theorem p427_integral_covGrad_swap {U : Mat d} (hU : U.transpose * U = 1) {lam :
   · rw [hL]
     exact integral_integral_swap hF
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **Fubini**: `∫ W · g = ∫₀¹ ∑_m β_m ∫ ∂^{(m)}G_u (q_m · g) du`. -/
 theorem p427_integral_dot_covField_eq {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
     {Λ : ℝ} (hΛ : 1 ≤ Λ) (hlam : ∀ k, 1 ≤ lam k ∧ lam k ≤ Λ) {r : ℝ} (hr : 0 < r)
@@ -410,7 +409,7 @@ theorem p427_integral_dot_covField_eq {U : Mat d} (hU : U.transpose * U = 1) {la
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [integral_const_mul, integral_const_mul, (hsw m).2.2]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The identity of Step 0** (deterministic): for `φ` with weak gradient `g`,
 both Gaussian integrable, `∫ Φ^ā_r(0 − y) φ(y) dy − ∫ Φ_{0,r} φ = ∫ W · g`, with
 `Φ^ā = p427AdaptedHeatKernel (Uᵀ diag(√λ))` and `W = p427CovField U lam r`. -/
@@ -461,21 +460,20 @@ private theorem p427_norm_mulVecCLM_le (A : Mat d) : ‖p427MulVecCLM A‖ ≤ �
           (fun i _ => Finset.sum_nonneg fun j _ => abs_nonneg _) (Finset.mem_univ i))
           (norm_nonneg _)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The linear map `y ↦ −diag(σ(u)^{-1/2}) U y`, `σ_k(u) = 1 + (λ_k − 1)u`. -/
 def p427CovMat (U : Mat d) (lam : Fin d → ℝ) (u : ℝ) : Mat d :=
   -(Matrix.diagonal (fun k => (Real.sqrt (1 + (lam k - 1) * u))⁻¹) * U)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. The coordinates of `p427CovMat U lam u y`. -/
 theorem p427CovMat_mulVec_apply (U : Mat d) (lam : Fin d → ℝ) (u : ℝ) (y : Vec d) (k : Fin d) :
     (p427CovMat U lam u *ᵥ y) k = -((Real.sqrt (1 + (lam k - 1) * u))⁻¹ * (U *ᵥ y) k) := by
   rw [p427CovMat, Matrix.neg_mulVec, ← Matrix.mulVec_mulVec, Pi.neg_apply,
     Matrix.mulVec_diagonal]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
-W in place of V₁. `G_u(y) = (∏_k σ_k^{-1/2}) Φ(r², M_u y)` with `M_u = −diag(σ^{-1/2})U` (fill:
-the scaling of `G_u` to the isotropic heat kernel at time `r²`). -/
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
+W in place of V₁. `G_u(y) = (∏_k σ_k^{-1/2}) Φ(r², M_u y)` with `M_u = −diag(σ^{-1/2})U` (the scaling of `G_u` to the isotropic heat kernel at time `r²`). -/
 theorem p427_covGaussian_eq (U : Mat d) {lam : Fin d → ℝ} {u : ℝ}
     (hσ : ∀ k, 0 < 1 + (lam k - 1) * u) {r : ℝ} (hr : 0 < r) :
     rotKernel U (p427CovTimes lam r u) 0 0 = fun y =>
@@ -494,7 +492,7 @@ private theorem p427_rpow_sq_eq_inv_pow {r : ℝ} (hr : 0 < r) (n : ℕ) :
     show (2 : ℝ) * (-((d : ℝ) + n) / 2) = -((d + n : ℕ) : ℝ) by push_cast; ring,
     Real.rpow_neg hr.le, Real.rpow_natCast, inv_pow]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The derivative bounds of `G_u`**
 (Filled gap: the scaling `G_u(ry) = r^{-d}g_u(y)`
 with `g_u` a Gaussian of covariance between `2I` and `2ΛI`): `‖∇^n G_u(y)‖ ≤
@@ -585,7 +583,7 @@ theorem p427_exists_norm_iteratedFDeriv_covGaussian_le (n : ℕ) : ∃ C : ℝ, 
     _ = C₀ * ((d : ℝ) ^ 2) ^ n * r⁻¹ ^ (d + n) *
           Real.exp (-euclideanSq y / (8 * (Λ * r ^ 2))) := by ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. `∂^{(m)}G_u = D G_u(−q_m)`, `q_m = Uᵀe_m`. -/
 theorem p427_covGrad_eq_fderiv {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
     {r u : ℝ} (ht : ∀ k, 0 < p427CovTimes lam r u k) (m : Fin d) (y : Vec d) :
@@ -598,7 +596,7 @@ theorem p427_covGrad_eq_fderiv {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin
   rw [sum_single_mul m (fun j => rotKernel U (p427CovTimes lam r u) (Pi.single j 1) 0 y)]
   rfl
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The scaling of the covariance field**
 (Filled gap: the scaling): `W(ry) = r^{1−d}w(y)` in the
 form of the derivative bounds of its kernels, `‖∇^n ∂^{(m)}G_u(y)‖ ≤
@@ -737,9 +735,9 @@ private theorem p427_norm_mulVecCLM_smul_one_le (c : ℝ) : ‖p427MulVecCLM (c 
   ContinuousLinearMap.opNorm_le_bound _ (abs_nonneg c) fun v => by
     rw [p427MulVecCLM_apply, p427_smul_one_mulVec, norm_smul, Real.norm_eq_abs]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The dyadic pieces** of Step 0
-(Filled gap: the dyadic sum; checker note W3): the partition
+(Filled gap: the dyadic sum): the partition
 `ringPiece χ r k` of `Ch06/Sec01/GaussianTestPairing.lean` (rescaled reference cutoffs) at the
 scale `r`. The `k`-th piece is a test function in `B_{4(k+1)r}`, bounded by one, zero on
 `B_{2kr}`, with `‖∇^n‖ ≤ B r^{-n}` for `n ≤ m`; the partial sums are the cutoffs, bounded by one
@@ -882,7 +880,7 @@ theorem p427_norm_iteratedFDeriv_mul_le {p K : Vec d → ℝ} (hp : ContDiff ℝ
     rw [h0, norm_zero]
     positivity
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **The pieces of the covariance kernels**
 (Filled gap: the dyadic sum): `η_k ∂^{(m)}G_u` is a test
 function in `B_{4(k+1)r}` with `‖η_k ∂^{(m)}G_u‖_{H^M(B_{4(k+1)r})} ≤ A r^{-(d+1+M)} e^{-k/(2Λ)}`,
@@ -969,9 +967,9 @@ theorem p427_exists_covGrad_piece_bounds (d M : ℕ) [NeZero d] :
           mul_le_mul_of_nonneg_right (by linarith) h4
       _ = (A₀ + 1) * r⁻¹ ^ (d + 1 + M) * E := by ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **One kernel of W against one component, through (4.149) on dyadic pieces**
-(Filled gap: the dyadic sum; checker note W3; model `exists_gaussianPairing_const`): if
+(Filled gap: the dyadic sum; model `exists_gaussianPairing_const`): if
 `|∫ f g_j| ≤ Z_k ‖f‖_{H^M(B_{L_k})}`
 for every test function `f` in `B_{L_k}`, `L_k = 4(k+1)r`, then
 `|∫ ∂^{(m)}G_u g_j| ≤ ∑_k Z_k⁺ A r^{-(d+1+M)} e^{-k/(2Λ)}`. -/
@@ -1059,8 +1057,8 @@ theorem p427_abs_integral_covGrad_le [NeZero d] {M : ℕ} {χ : Vec d → ℝ} {
     _ ≤ ∑' k, max (Z k) 0 * T k :=
         Summable.sum_le_tsum _ (fun k _ => mul_nonneg (le_max_right _ _) (by positivity)) hsum
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
-W in place of V₁. `Q Qᵀ = ā` for `Q = Uᵀ diag(√λ)` in a frame `U ā v = λ ⊙ U v` (W2: the adapted
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
+W in place of V₁. `Q Qᵀ = ā` for `Q = Uᵀ diag(√λ)` in a frame `U ā v = λ ⊙ U v` (the adapted
 heat kernel of Step 0 is the Gaussian of covariance `2tā`). -/
 theorem p427FrameRoot_mul_transpose {U : Mat d} (hU : U.transpose * U = 1) {A : Mat d}
     {lam : Fin d → ℝ} (hA : ∀ v, U *ᵥ (A *ᵥ v) = fun k => lam k * (U *ᵥ v) k)
@@ -1098,7 +1096,7 @@ private theorem p427_summable_succ_pow_mul_exp (n : ℕ) {c : ℝ} (hc : 0 < c) 
   field_simp
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6, amended 2026-12-10T02:41Z): Step 0, the covariance field
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 0, the covariance field
 W in place of V₁. **Step 0 of the gap erratum E-4.27-S6** (`d = 2`): for `s ∈ (0, 2)` there is
 `C(s, Λ)` such that for every law there is a homogenization datum (the one of (4.149)) with, for
 `|e| ≤ 1`, every orthonormal frame `U ā v = λ ⊙ Uv` of `ā` (`1 ≤ λ_k ≤ Λ`; `Q = Uᵀ diag(√λ)`

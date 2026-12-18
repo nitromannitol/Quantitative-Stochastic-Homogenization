@@ -2,19 +2,18 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationLi
 import QuantitativeStochasticHomogenization.Ch09.Sec02.DuhamelWeights
 
 /-!
-# The Duhamel identity b20: the pairing with a fixed test function (piece D2 of card c80p)
+# The Duhamel identity: the pairing with a fixed test function
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693), which the book states without proof ("by an integration by parts — passing the
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84), which the book states without proof ("by an integration by parts — passing the
 parabolic operator from K̃ to P and using that P is a solution").
 
-Step R1 of the plan (tasks/c80.report.md, 'c80p plan'): the equation of `P(·, x, ·)` tested against
+The equation of `P(·, x, ·)` tested against
 a time-independent `ψ ∈ H¹_loc` with Gaussian-weighted `L²` bounds, for `0 < t₁ < t₂`,
 
 `∫ P(t₂, x, ·)ψ - ∫ P(t₁, x, ·)ψ = -∫_{(t₁, t₂]} ∫ a∇_zP(t, x, z) · ∇ψ(z) dz dt`
 
-(`green_pairing_sub_eq_general`). As in the b23 proof (`CorrectorRepresentation.
+(`green_pairing_sub_eq_general`). As in the proof of (9.3) (`CorrectorRepresentation.
 cutoff_identity_corrector`, `green_pairing_sub_eq`), first with the cutoff `χ_R`
 (`cutoff_identity_general`, from `slice_sub_eq_of_H01`), then `R → ∞` by dominated convergence;
 here the test function is general, the corrector equation is not used, and the weights are
@@ -365,7 +364,7 @@ theorem lintegral_le_of_integrable {f : Vec d → ℝ} (hf : Integrable f) (h0 :
     ∫⁻ z, ENNReal.ofReal (f z) ≤ ENNReal.ofReal (∫ z, f z) :=
   le_of_eq (ofReal_integral_eq_lintegral_ofReal hf (Eventually.of_forall h0)).symm
 
-/-- **The pairing of `P(t, x, ·)` with a fixed test function across a time interval** (R1): for
+/-- **The pairing of `P(t, x, ·)` with a fixed test function across a time interval**: for
 `ψ ∈ H¹_loc` with gradient `g`, `∫ e^{-γ|z|²}(ψ² + |g|²) < ∞` for every `γ > 0`, and
 `0 < t₁ < t₂`,
 `∫ P(t₂, x, ·)ψ - ∫ P(t₁, x, ·)ψ = -∫_{(t₁, t₂]} ∫ a∇_zP(t, x, z) · g(z) dz dt`,

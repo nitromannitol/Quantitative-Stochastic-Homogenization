@@ -4,11 +4,17 @@ import QuantitativeStochasticHomogenization.AppE.EnergyEstimate
 # Lemma E.4: the energy estimate
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix E, Lemma E.4, (E.13)–(E.14) (AKM.txt 30295-30347). For a weak solution `u` of
+Appendix E, Lemma E.4, (E.13)–(E.14) (p. 502). For a weak solution `u` of
 `(∂ₜ - ∇·a∇)u = 0` in `(t₁, t₂) × B_r` and `ψ` smooth with `uψ = 0` on `(t₁, t₂) × ∂B_r`,
-for every `ε ∈ (0, ½)`,
+for every `ε ∈ (0, ½]`,
 `½ ∂ₜ ∫_{B_r} |uψ|² + ε ∫_{B_r} |∇u|² ψ² ≤ ∫_{B_r} |u|² (Λ/(1-ε) |∇ψ|² + ψ ∂ₜψ)`,
 in the integrated form between almost every two times `s ≤ t`.
+
+* `lemma_E_4`: `ψ` is `C^∞` on an open set containing the open cylinder `B_r × (t₁, t₂)`, with
+  the integrability of `|ψ∇u + u∇ψ|²`, `u² |∇ψ|²` and `u² ψ ∂ₜψ` as hypotheses
+  (`lemma_E_4_statement`);
+* `lemma_E_4_closedBall`: `ψ` is `C^∞` on an open set containing `B̄_r × (t₁, t₂)`, the
+  closed-ball form used in the library, where those integrability hypotheses follow.
 -/
 
 open MeasureTheory Set Filter
@@ -487,19 +493,19 @@ private theorem energy_main {Λ : ℝ} (a : CoefficientField d Λ) {r t₁ t₂ 
     exact le_of_tendsto_of_tendsto' hA hB (hstep κ hκ)
   exact le_of_forall_kappa hlimit
 
-/-- The statement of **Lemma E.4** (AKM.txt 30295-30347, (E.13)) for `ψ ∈ C^∞((t₁, t₂) × B_r)`,
+/-- The statement of **Lemma E.4** (p. 502, (E.13)) for `ψ ∈ C^∞((t₁, t₂) × B_r)`,
 smooth in the open cylinder only. Let `u ∈ H¹_par((t₁, t₂) × B_r)` solve `(∂ₜ - ∇·a∇)u = 0` in
 `(t₁, t₂) × B_r`, and let `uψ = 0` on `(t₁, t₂) × ∂B_r`. For every `ε ∈ (0, ½]` and almost
 every `t`, `½ ∂ₜ ∫_{B_r} |uψ|² + ε ∫_{B_r} |∇u|² ψ² ≤ ∫_{B_r} |u|² (Λ/(1-ε) |∇ψ|² + ψ ∂ₜψ)`,
 stated in integrated form between almost every two times `s ≤ t`.
 
-Reading: `B_r = ball 0 r` (Euclidean). `ψ ∈ C^∞((t₁, t₂) × B_r)` (AKM 30300): `ψ` is `C^∞` on
+Reading: `B_r = ball 0 r` (Euclidean). `ψ ∈ C^∞((t₁, t₂) × B_r)` (p. 502): `ψ` is `C^∞` on
 an open set `O ⊇ B_r × (t₁, t₂)` (the open cylinder); nothing is assumed on `∂B_r` or at `t₁`,
 `t₂`. `u` is the representative of `H¹_par` weakly continuous in time.
 
-Reading (lc-chk ruling, 14 Dec, option O2): the print defines a zero lateral trace inside
-`H¹_par(I × U) ⊆ L²(I; H¹(U))` (AKM 18754-18763, (8.2)). So `uψ = 0` on `(t₁, t₂) × ∂B_r`
-(AKM 30300) is read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))`: for a.e. `t` the slice `uψ(·, t)` is
+Reading: the print defines a zero lateral trace inside
+`H¹_par(I × U) ⊆ L²(I; H¹(U))` (pp. 302–303, (8.2)). So `uψ = 0` on `(t₁, t₂) × ∂B_r`
+(p. 502) is read as `uψ ∈ L²_loc((t₁, t₂); H¹₀(B_r))`: for a.e. `t` the slice `uψ(·, t)` is
 in `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`, and `|ψ∇u + u∇ψ|²` is integrable on `B_r × [s, t]`
 for every `[s, t] ⊂ (t₁, t₂)`.
 
@@ -508,8 +514,7 @@ on `B_r × [s, t]` for every `[s, t] ⊂ (t₁, t₂)`. Both integrability condi
 time, since `ψ` need not be smooth or integrable near `t₁` or `t₂`. The integrability of
 `|∇u|² ψ²` on the left follows, by `|∇u|² ψ² ≤ 2 |ψ∇u + u∇ψ|² + 2 u² |∇ψ|²`.
 
-Reading: the extraction of AKM ~30305 lost the interval delimiters; the wider reading `(0, ½]` is
-taken (lc-coord2 ruling, 13 Dec). -/
+Reading: the range of `ε` is `(0, ½]`. -/
 def lemma_E_4_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ (a : CoefficientField d Λ) (r t₁ t₂ : ℝ)
     (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioo t₁ t₂)) (ψ : Vec d × ℝ → ℝ)
@@ -535,14 +540,13 @@ def lemma_E_4_statement (d : ℕ) (Λ : ℝ) : Prop :=
           ∫ z in ball 0 r ×ˢ Ioc s t, u.toFun z ^ 2 *
             (Λ / (1 - ε) * euclideanSq (PDE.parSpaceGrad ψ z) + ψ z * PDE.parTimeDeriv ψ z)
 
-/-- **Lemma E.4** (AKM.txt 30295-30347, (E.13)). Let `u ∈ H¹_par((t₁, t₂) × B_r)` solve
+/-- **Lemma E.4** (p. 502, (E.13)). Let `u ∈ H¹_par((t₁, t₂) × B_r)` solve
 `(∂ₜ - ∇·a∇)u = 0` in `(t₁, t₂) × B_r`, and let `ψ` be smooth with `uψ = 0` on
 `(t₁, t₂) × ∂B_r`. For every `ε ∈ (0, ½]` and almost every `t`,
 `½ ∂ₜ ∫_{B_r} |uψ|² + ε ∫_{B_r} |∇u|² ψ² ≤ ∫_{B_r} |u|² (Λ/(1-ε) |∇ψ|² + ψ ∂ₜψ)`,
 stated in integrated form between almost every two times `s ≤ t`.
 
-Reading: the extraction of AKM ~30305 lost the interval delimiters; the wider reading `(0, ½]` is
-taken (lc-coord2 ruling, 13 Dec).
+Reading: the range of `ε` is `(0, ½]`.
 
 Reading: those of `lemma_E_4_statement`: `B_r = ball 0 r` (Euclidean); `ψ` is `C^∞` on an open
 set `O ⊇ B_r × (t₁, t₂)` (the open cylinder); `uψ = 0` on the lateral boundary is read as
@@ -552,7 +556,7 @@ set `O ⊇ B_r × (t₁, t₂)` (the open cylinder); `uψ = 0` on the lateral bo
 Proof (the book's): test the equation with `uψ²` (E.14), apply Young's inequality
 `ψ²∇u·a∇u + 2uψ∇ψ·a∇u ≥ εψ²∇u·a∇u - u²∇ψ·a∇ψ/(1-ε)` (`EnergyE4.young_flux_lower`) and (0.6),
 and integrate over `B_r`, the divergence term vanishing since `uψ = 0` on `∂B_r`.
-FILL (lc-coord ruling, 8 Dec): the book computes "formally". Here the testing is the energy
+Filled gap: the book computes "formally". Here the testing is the energy
 identity `fluxEnergyIdentity` for the cutoff `θ ζ_δ ψ`, with `θ` a time cutoff equal to `1` near
 `[s, t]` and `ζ_δ` the cutoff of `B_{r-2δ}` in `B_{r-δ}`. The extra cross term
 `-2ζ_δψ²u ∇ζ_δ·a∇u` is bounded by a second Young split with a parameter `κ > 0`
@@ -685,15 +689,14 @@ private theorem integrableOn_of_closedBall {r t₁ t₂ : ℝ}
         ((abs_nonneg _).trans (hM0 z (hSK hz)))
     exact hT.congr_fun (fun z _ => mul_comm _ _) hSm
 
-/-- **Lemma E.4** in the closed-ball case (AKM.txt 30295-30347, (E.13)): `ψ` is `C^∞` on an open
+/-- **Lemma E.4** in the closed-ball case (p. 502, (E.13)): `ψ` is `C^∞` on an open
 set `O ⊇ B̄_r × (t₁, t₂)`, the case of every use in the book. A corollary of `lemma_E_4`: the
 integrability hypotheses of `lemma_E_4_statement` follow from the bounds of `ψ`, `|∇ψ|²` and `∂ₜψ`
 on the compact sets `B̄_r × [s, t] ⊆ O` (`integrableOn_of_closedBall`).
 
 Reading: `B_r = ball 0 r` (Euclidean); `uψ = 0` on the lateral boundary means that for a.e. `t`
 the slice `uψ(·, t)` is in `H¹₀(B_r)` with gradient `ψ∇u + u∇ψ`; `u` is the representative of
-`H¹_par` weakly continuous in time. The extraction of AKM ~30305 lost the interval delimiters;
-the wider reading `ε ∈ (0, ½]` is taken (lc-coord2 ruling, 13 Dec). -/
+`H¹_par` weakly continuous in time. The range of `ε` is `(0, ½]`. -/
 theorem lemma_E_4_closedBall (d : ℕ) (Λ : ℝ) :
     ∀ (a : CoefficientField d Λ) (r t₁ t₂ : ℝ)
       (u : PDE.ParH1Function (ball (0 : Vec d) r) (Ioo t₁ t₂)) (ψ : Vec d × ℝ → ℝ)

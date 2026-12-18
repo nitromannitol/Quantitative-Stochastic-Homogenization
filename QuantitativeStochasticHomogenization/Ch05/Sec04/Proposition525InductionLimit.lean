@@ -121,7 +121,7 @@ theorem exists_blockDecomposition_comboBlock_double {s η : ℝ} (hd : 2 ≤ d) 
 `R ∈ [r₀^γ/2, r₀^γ]`, the block of the scale `R` is `m^{-1/2}` times the sum of `m = ⌊R/r₀⌋^d`
 independent blocks, each close to a block of the scale `r₀`, up to errors
 `O_s((n + 1) C r₀^{-ε})`. Here `γ = 1 + (1 - η₁(1+δ))/16` depends on `η₁` and `δ` only and
-`γ η₁ (1 + δ) < 1`, as in (5.110); the frame sum is by Lemmas A.9 and A.12 (AKM 14410-14420,
+`γ η₁ (1 + δ) < 1`, as in (5.110); the frame sum is by Lemmas A.9 and A.12 (p. 229,
 `exists_blockDecomposition_comboBlock_frameSum`). -/
 theorem exists_blockDecomposition_comboBlock_window {s η : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
     (hw : BlockWindow d s δ γ η) {C' : ℝ} (hc : LocalizationConstants d δ γ α σ θ C₀ C') :

@@ -10,9 +10,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Lemma89
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.4. The printed proof of Theorem 8.12 is that of Theorem 3.8 with balls replaced by
-parabolic cylinders (AKM.txt 19812–19814: "The proof of Theorem 8.12 is almost the same as that of
+parabolic cylinders (p. 320: "The proof of Theorem 8.12 is almost the same as that of
 Theorem 3.8. With Lemma 8.11 in hand, we just needs to replace balls by parabolic cylinders in the
-argument."). Its base case is AKM.txt 6015–6027, with Theorem 3.3 replaced by Theorem 8.7:
+argument."). Its base case is p. 84, with Theorem 3.3 replaced by Theorem 8.7:
 
 "Proof of (i)_0, (ii)_0 and (iii)_0. Observe that (ii)_0 is trivial, since A_0 contains only
 constants, and hence Ā_0 ⊆ A_0. Property (iii)_0, on the other hand, is a restatement of
@@ -38,7 +38,7 @@ the base case needs only the origin. The random statements for `k = 0` follow fr
   that the induction over `k` starts from, as `level_zero` for Theorem 3.8.
 
 The constant of (iii)_0 is `(u)_{Q_{r₀}}`. The averages on `Q_{r₀}` and `Q_r` are compared from
-(8.24) as in Step 3 of the proof of Theorem 3.3 (AKM.txt 5849–5878, the averages on `B_{2^{-j}R}`
+(8.24) as in Step 3 of the proof of Theorem 3.3 (p. 81, the averages on `B_{2^{-j}R}`
 and `B_{2^{-j-1}R}` compared by Jensen's inequality), with the volume exponent `d + 2` of the
 cylinders in place of `d` (`abs_setAverage_parabolicCylinder_sub_le_of_decay`,
 `scalarRms_sub_setAverage_parabolicCylinder_scale_le`). That an element of `A(Q_R)`, a weak
@@ -382,7 +382,7 @@ section Base
 
 variable {Λ : ℝ}
 
-/-- **Theorem 8.12 for `k = 0`** (AKM.txt 6015–6027 transposed, AKM.txt 19812–19814), for one
+/-- **Theorem 8.12 for `k = 0`** (p. 84 transposed, p. 320), for one
 coefficient field with (8.24) above `r₀` (`ParabolicLipschitzEstimateFrom`), and every matrix `A`:
 
 * (i)_0: every `u ∈ A_0(Q_∞)` agrees almost everywhere on `Q_∞` with a constant in `Ā_0(Q_∞)`

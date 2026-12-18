@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Kernels
 # Proposition 4.27: pointwise bounds on the derivatives of the heat kernel
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, Steps 2 and 3 (AKM 11777-11787 and 11832-11847). The proof uses
-`|∇^m Φ(t, x)| ≤ C t^{-m/2-1} exp(-|x|²/(Ct))` (`d = 2`) without proof. Here (fill), for every `d`:
+proof of Proposition 4.27, Steps 2 and 3 (pp. 183–184). The proof uses
+`|∇^m Φ(t, x)| ≤ C t^{-m/2-1} exp(-|x|²/(Ct))` (`d = 2`) without proof. Here, for every `d` (a filled gap):
 
 * `∇Φ(t, ·)(y) = Φ(t, y) ℓ_t(y)` with the linear form `ℓ_t(y) = -(2t)⁻¹ ⟨y, ·⟩`
   (`p427_hasFDerivAt_heat`);
@@ -80,7 +80,7 @@ theorem norm_p427GradForm_le {t : ℝ} (ht : 0 < t) : ‖p427GradForm d t‖ ≤
     (mul_nonneg (inv_nonneg.mpr (by linarith)) (Nat.cast_nonneg d))
     fun y => norm_p427GradForm_apply_le ht y
 
-/-- `∇Φ(t, ·)(y) = Φ(t, y) ℓ_t(y)` (fill). -/
+/-- `∇Φ(t, ·)(y) = Φ(t, y) ℓ_t(y)` (filled gap). -/
 theorem p427_hasFDerivAt_heat (t : ℝ) (y : Vec d) :
     HasFDerivAt (euclideanHeatKernel t) (euclideanHeatKernel t y • p427GradForm d t y) y := by
   set c := (4 * Real.pi * t) ^ (-(d : ℝ) / 2)
@@ -156,7 +156,7 @@ theorem p427_norm_iteratedFDeriv_gradForm_le {t : ℝ} (ht : 0 < t) (y : Vec d) 
 
 /-! ## The derivatives of every order -/
 
-/-- (fill) `‖∇^i Φ(t, ·)(y)‖ ≤ C w^i Φ(t, y)` for `i ≤ n`, `w = t^{-1/2} + |y| t^{-1}`, by
+/-- (filled gap) `‖∇^i Φ(t, ·)(y)‖ ≤ C w^i Φ(t, y)` for `i ≤ n`, `w = t^{-1/2} + |y| t^{-1}`, by
 induction on `n`: `∇^{n+1} Φ = ∇^n (Φ ℓ_t)` and Leibniz' rule. -/
 theorem p427_exists_norm_iteratedFDeriv_heat_le (n : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ i ≤ n, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
@@ -231,9 +231,9 @@ theorem p427_one_add_pow_le_exp (m : ℕ) {σ : ℝ} (hσ : 0 ≤ σ) :
     _ ≤ Real.exp (2 * (m : ℝ) ^ 2 + σ ^ 2 / 8) :=
         Real.exp_le_exp.mpr (by nlinarith [sq_nonneg (σ - 4 * m)])
 
-/-- (fill) **The pointwise bound on the derivatives of the heat kernel**:
+/-- **The pointwise bound on the derivatives of the heat kernel**:
 `‖∇^m Φ(t, ·)(y)‖ ≤ C t^{-(d+m)/2} exp(-|y|²/(8t))`, the bound
-`|∇^m Φ(t, x)| ≤ C t^{-m/2-1} exp(-|x|²/(Ct))` used at AKM 11777-11787 and 11832-11847 (`d = 2`). -/
+`|∇^m Φ(t, x)| ≤ C t^{-m/2-1} exp(-|x|²/(Ct))` used on pp. 183–184 (`d = 2`). -/
 theorem p427_exists_norm_iteratedFDeriv_heat_le_exp (m : ℕ) : ∃ C : ℝ, 0 ≤ C ∧
     ∀ t : ℝ, 0 < t → ∀ y : Vec d,
       ‖iteratedFDeriv ℝ m (euclideanHeatKernel t) y‖ ≤

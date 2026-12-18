@@ -3,11 +3,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevTimeIntegr
 /-!
 # Section 4.6: Lemma A.4 for the (D.26) square function at `p ≥ 2`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 4.24, (4.125), the case `α ∈ ℕ` (AKM 11461-11521);
-piece P6a of the plan qa-t424w. The large times of (D.26) are
+Armstrong–Kuusi–Mourrat, proof of Theorem 4.24, (4.125), the case `α ∈ ℕ` (pp. 178–179).
+The large times of (D.26) are
 `∫ Ψ(x) (∫_{ε²}^1 t^α |(f_ε ∗ Φ(t))(x)|² dt/t)^{p/2} dx`, `Ψ(x) = exp(-|x|)`, and the book bounds
-them by Lemma A.4 in `t`, the power `p/2`, and Lemma A.4 in `x` (AKM 11486-11521). Main has the
-case `p = 2` only (`exists_osBound_lintegral_weighted_sq`).
+them by Lemma A.4 in `t`, the power `p/2`, and Lemma A.4 in `x` (p. 179). The
+case `p = 2` alone is `exists_osBound_lintegral_weighted_sq`.
 
 * `osBound_setIntegral_weighted_sq` (Lemma A.4 in `t`): if `|X(t)| ≤ O_σ(K(t))` for `t ∈ T` and
   `w > 0` on `T`, then `w |X|²` is a.s. integrable on `T` and
@@ -90,7 +90,7 @@ theorem osBound_setIntegral_weighted_sq [IsProbabilityMeasure P] {T : Set ℝ}
   · rw [hvT] at hZ
     simpa only [hYT] using hZ
 
-/-- **Lemma A.4 for the (D.26) square function** (AKM 11486-11521): if `|X(x, t)| ≤ O_σ(K(t))`
+/-- **Lemma A.4 for the (D.26) square function** (p. 179): if `|X(x, t)| ≤ O_σ(K(t))`
 for every `x` and every `t ∈ T`, `w > 0` on `T` and `w K²` is integrable on `T`, then a.s.
 `∫ exp(-|x|) (∫_T w(t) |X(x, t)|² dt)^{p/2} dx ≤ Z` with
 `Z ≤ O_{σ/p}(C_{σ/p} ∫ exp(-|x|) dx · (C_{σ/2} ∫_T w K²)^{p/2})`. -/

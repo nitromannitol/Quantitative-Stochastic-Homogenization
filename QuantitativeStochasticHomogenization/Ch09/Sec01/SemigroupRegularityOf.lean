@@ -4,16 +4,15 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.SemigroupRegularityEquati
 /-!
 # The solution (9.2) is regular, from Proposition E.1
 
-Proof of `semigroupSolution_regular_statement` (batch b16, library FILL behind AKM.txt
-21516–21526) from Proposition E.1 (`propositionE1_statement`, open input). The gradient is
+Proof of `semigroupSolution_regular_statement` (library filled gap behind p. 347) from Proposition E.1 (`propositionE1_statement`, open input). The gradient is
 `Du(t, x) = ∫ u(t/2, z) ∇_yP(t/2, z, x) dz` (`semigroupGradient`):
 
-* `IsSolutionGradient`: `isSolutionGradient_semigroupGradient` (piece P4), with the semigroup
-  identity `semigroupSolution_semigroup` (piece P2);
+* `IsSolutionGradient`: `isSolutionGradient_semigroupGradient`, with the semigroup
+  identity `semigroupSolution_semigroup`;
 * the equation in `(0, ∞) × ℝ^d`: on every cylinder `B_R × [t₀, t₁]`, `0 < t₀ < t₁`, the function
-  `semigroupParH1` of `H¹_par` (piece P5a) has the values of `u` and `Du` and solves the equation
-  (`isParabolicSolution_semigroupParH1`, piece P5b);
-* continuity of `u(t, ·)`: `continuous_semigroupSolution` (piece P3).
+  `semigroupParH1` of `H¹_par` has the values of `u` and `Du` and solves the equation
+  (`isParabolicSolution_semigroupParH1`);
+* continuity of `u(t, ·)`: `continuous_semigroupSolution`.
 -/
 
 open MeasureTheory Set
@@ -24,8 +23,8 @@ namespace QSH
 
 open SemigroupRegularity
 
-/-- **The solution (9.2) of (9.1) is regular, from Proposition E.1** (batch b16). Library
-FILL behind AKM.txt 21516–21526 (no printed proof), proved from Proposition E.1 (open input). -/
+/-- **The solution (9.2) of (9.1) is regular, from Proposition E.1** Library
+filled gap behind p. 347 (no printed proof), proved from Proposition E.1 (open input). -/
 theorem semigroupSolution_regular_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (d : ℕ) (Λ : ℝ) : semigroupSolution_regular_statement d Λ := by
   intro P g G DxG DyG hD

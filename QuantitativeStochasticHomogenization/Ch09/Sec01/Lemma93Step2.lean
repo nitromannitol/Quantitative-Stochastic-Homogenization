@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Bump
 /-!
 # Lemma 9.3, Step 2: the estimate (9.17) on small balls
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 2 (AKM.txt 21794-21835). For the Green functions
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 2 (p. 352). For the Green functions
 `P` of `a` and `Q` of `b`, `a = b` on `B_{3r}(x)`, and (9.15) for `P − Q` at the point `x` and the
 times `s ∈ (0, r²]`, the gradient `∇_y(P − Q)(t, x, ·)` satisfies, on the balls `B_{√t/8}(y)`, the
 bound of (9.17): `∫_{B_{√t/8}(y)} |∇(P − Q)(t, x, ·)|² ⩽ |B_{√t/8}| (K t^{-1/2-d/2} e^{-(r²+|x−y|²)/(Kt)})²`.
@@ -64,7 +64,7 @@ theorem lintegral_euclideanSq_sub_le {B : Set (Vec d)} {f : Vec d → Vec d} (hf
         rw [lintegral_add_left (hfm.const_mul 2), lintegral_const_mul 2 hfm,
           lintegral_const_mul' 2 _ ENNReal.ofNat_ne_top]
 
-/-- **(9.17), the case `y ∈ B_{2r}(x)`** (AKM.txt 21815-21835): `H = P − Q` solves the equation of
+/-- **(9.17), the case `y ∈ B_{2r}(x)`** (p. 352): `H = P − Q` solves the equation of
 `a` on `B_{√t/2}(y) ⊆ B_{3r}(x)`, where `a = b`; Lemmas 8.1 and 8.2
 (`exists_lintegral_ball_slice_sub_le`, on `B_{√t/8}(y)`) and (9.15) at the times `s ∈ [3t/4, t]`
 give the bound, with `|x − z|² ⩾ |x − y|²/2 − t/4` on `B_{√t/2}(y)`. -/
@@ -172,7 +172,7 @@ theorem exists_lintegral_ball_greenGradient_sub_le_near (hΛ : 1 ≤ Λ) (hd : 0
   rw [hpow, hM, hRdef]
   field_simp
 
-/-- **(9.17), the case `y ∉ B_{2r}(x)`** (AKM.txt 21803-21813, "we use (9.9)"): by (9.9) for both
+/-- **(9.17), the case `y ∉ B_{2r}(x)`** (p. 352, "we use (9.9)"): by (9.9) for both
 Green functions on `B_{√t/4}(y) ⊇ B_{√t/8}(y)` and `|x − y| ⩾ 2r`. -/
 theorem exists_lintegral_ball_greenGradient_sub_le_far (hE1 : propositionE1_statement d Λ)
     (hΛ : 1 ≤ Λ) :
@@ -289,7 +289,7 @@ theorem lintegral_ball_le_of_local_near (f : Vec d → ℝ≥0∞) (hf : Measura
         linarith)) _
     exact (setLIntegral_congr_fun (isOpen_ball y ρ).measurableSet hz).trans_le (by simp)
 
-/-- **From the balls `B_{√t/8}(z)` to `B_√t(y)`** (the covering of AKM.txt 21712-21716 and 21795):
+/-- **From the balls `B_{√t/8}(z)` to `B_√t(y)`** (the covering of pp. 350–352):
 a Gaussian bound on every ball `B_{√t/8}(z)`, `z ∈ B_{9√t/8}(y)`, with the factor
 `exp(−(r² + |x − z|²)/(Kt))`, gives the bound on `B_√t(y)`, since
 `|x − z|² ⩾ |x − y|²/2 − 2t` there. -/
@@ -377,7 +377,7 @@ theorem gaussian_factor_mono {K₁ K c T A t : ℝ} (hK₁ : K₁ ≤ K) (hc : 0
         mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hK₁ hT) (Real.exp_pos _).le
     _ ≤ K * T * Real.exp (-A / (K * t)) := mul_le_mul_of_nonneg_left he hK
 
-/-- **(9.17)** (AKM.txt 21794-21835), for the Green functions `P` of `a` and `Q` of `b` with
+/-- **(9.17)** (p. 352), for the Green functions `P` of `a` and `Q` of `b` with
 `a = b` on `B_{3r}(x)` and (9.15) at the point `x`: for `t ∈ (0, r²]` and every `y`,
 `∫_{B_√t(y)} |∇_y P(t, x, ·) − ∇_y Q(t, x, ·)|² ⩽ |B_√t| (K t^{-1/2-d/2} e^{-(r²+|x−y|²)/(Kt)})²`.
 The two cases of the book on the balls `B_{√t/8}(z)`

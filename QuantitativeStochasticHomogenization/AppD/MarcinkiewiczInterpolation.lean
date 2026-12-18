@@ -6,7 +6,7 @@ import PDEFoundation.Measure.ENNRealMomentExhaustion
 # The Marcinkiewicz interpolation theorem (strong-type endpoints)
 
 Library form of the Marcinkiewicz interpolation theorem used in Step 4 of the proof of
-Proposition D.2 of Armstrong–Kuusi–Mourrat (AKM.txt 29666-29684, "By the Marcinkiewicz
+Proposition D.2 of Armstrong–Kuusi–Mourrat (pp. 490–491, "By the Marcinkiewicz
 interpolation theorem (see e.g. [126, Appendix D])"): a sublinear operator which is bounded on
 `L^{p₀}` and on `L^{p₁}` is bounded on `L^q` for every `q ∈ (p₀, p₁)`.
 The book prints no proof; [126] is Taylor, *Measure Theory and Integration*, whose Appendix D

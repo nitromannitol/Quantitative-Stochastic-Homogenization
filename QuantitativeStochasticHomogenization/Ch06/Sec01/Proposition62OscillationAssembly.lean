@@ -8,17 +8,15 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatHessianL2
 /-!
 # Proposition 6.2, (6.13): the assembly
 
-Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (AKM 15582-15587; proof AKM 15618-15620:
+Armstrong, Kuusi and Mourrat, Proposition 6.2, (6.13) (p. 249; proof p. 250:
 "the same argument as Lemma 6.1, except that instead of appealing to Theorem 4.24 we instead use
 the corrector bounds in Proposition 3.21").
 
-Filled gap (fill (3) of rw09d, approved lc-coord2 9 Dec 19:56Z; route (A), approved lc-coord2
-2026-12-12): the oscillation through Lemma 4.19 as for (6.14) and (6.15) (AKM 15612-15613), in the
+Filled gap: the oscillation through Lemma 4.19 as for (6.14) and (6.15) (p. 250), in the
 form (4.131)-(4.135) (`exists_ballOscillation_le_general`), with `Y₂` from part (i)
 (`exists_fluxCorrector_smallScale_bound`), `Y₃` from part (ii)
 (`integrable_and_integral_largeIntegrand_le`) and `Y₁` here (the far points `|τy| ≥ R⁴` by the
-change of variables `x = τy`). Parameters: C1 as amended (rw613c; lc-chk2 slip in C1, literal form
-not reachable through fill (2)): `σ = (s + d)/2`, `s' = (5s + 3d)/8`, `ε = 16s/(5s + 3d)`,
+change of variables `x = τy`). Parameters: `σ = (s + d)/2`, `s' = (5s + 3d)/8`, `ε = 16s/(5s + 3d)`,
 `β_in = min(c/2, 1/(4d))`; see `exists_entry_oscillation_rate` and CORRESPONDENCE.md.
 -/
 
@@ -39,7 +37,7 @@ def expMaskBridgeConst (d : ℕ) : ℝ := (expHeatMass d)⁻¹ * smallScaleWeigh
 theorem expMaskBridgeConst_nonneg (d : ℕ) : 0 ≤ expMaskBridgeConst d :=
   mul_nonneg (inv_nonneg.mpr expHeatMass_pos.le) (smallScaleWeightConst_nonneg d)
 
-/-- **The `hY2` bridge** (C1 of ra-rw613b2, at every radius `ρ ≥ R`): if
+/-- **The `hY2` bridge** (at every radius `ρ ≥ R`): if
 `∫ Φ(r, ·)|G|² ≤ B (1 + log r)²` for every `r ≥ R²`, then `∫ Ψ_ρ|G|² ≤ C B (1 + log ρ)²`:
 `Ψ_ρ ≤ κ⁻¹ Ψ_ρ ∗ Φ(1)`, `Ψ_ρ ≤ W_ρ`, and the weighted small-scale bound of part (i) at the radius
 `ρ` and the time `1`. -/
@@ -240,7 +238,7 @@ theorem expMask_mul_sq_le_far (hd : 1 ≤ d) {R τ : ℝ} (hR : 1 ≤ R) (hτ0 :
 /-- **The first term `Y₁` of (4.131)**, deterministic: if `|g_l ∗ Φ(R²)(y)| ≤ C_b R^{-b}` for
 `1 + |y| ≤ 2R⁴` and `∫ Ψ_{2R}|g|² ≤ K`, then `Y₁ ≤ C(d)(C_b² R^{2-2b} + K)`. The far points
 `1 + |τy| > 2R⁴` by `expMask_mul_sq_le_far`, the change of variables `x = τy` and Jensen at the time
-`R²`. Filled gap (fill (3) of rw09d): the far points of `Y₁` (C4 of fc-rw613b2). -/
+`R²`. Filled gap: the far points of `Y₁`. -/
 theorem integrable_and_integral_firstIntegrand_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (R b Cb K : ℝ) (g : Vec d → Vec d), 1 ≤ R → 0 ≤ Cb → 0 ≤ K →
       Measurable g →
@@ -385,7 +383,7 @@ theorem integrable_and_integral_firstIntegrand_le (hd : 1 ≤ d) :
 
 /-! ## (6.13) for one entry, deterministic -/
 
-/-- **(6.13) for one scalar potential, deterministic** (fill (3)): if `φ` has measurable weak
+/-- **(6.13) for one scalar potential, deterministic**: if `φ` has measurable weak
 gradient `g` with the heat calculus, the heat averages of `g` decay like `C_b r^{-b}` at the
 points `1 + |y| ≤ 2r⁴` for `r ≥ X'`, `X' ≤ R`, and `∫ Φ(r, ·)|g|² ≤ B (1 + log r)²` for every
 `r ≥ R²`, then `⨍_{B_R} |φ - (φ)_R|² ≤ C (C_b² R^{2-2b}/(1 - b) + B (1 + log R)² (X'² + R) + 1)`:
@@ -750,7 +748,7 @@ Proposition 3.21**: `β, C` independent of `s`; for each `s ∈ (0, d)` one scal
 `X ≥ 1`, for all unit slopes and all flux correctors, above which
 `‖S - (S)_r‖_{L̲²(B_r)} ≤ C r^{1-β(d-s)}`. Here `β = β_in/2`, `β_in = min(c/2, 1/(4d))`
 (`exists_entry_oscillation_rate`), `C = d` from the `d²` entries; `H` has the rate of
-`proposition_3_21_printed_rate`. Filled gap (fill (3) of rw09d), see the module docstring. -/
+`proposition_3_21_printed_rate`. Filled gap, see the module docstring. -/
 theorem exists_fluxCorrector_oscillation_rate (d : ℕ) (hd : 2 ≤ d) (K : ℝ) (hK : 1 < K)
     {c : ℝ} (hc : 0 < c) {Cr : ℝ → ℝ} (hCr : ∀ τ : ℝ, 0 < τ → τ < d → 0 < Cr τ) :
     ∃ β C : ℝ, 0 < β ∧ 0 < C ∧ ∃ Cs : ℝ → ℝ, (∀ s : ℝ, 0 < s → s < d → 0 < Cs s) ∧

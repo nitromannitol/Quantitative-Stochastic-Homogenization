@@ -2,6 +2,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.WeakGradientH10
 import QuantitativeStochasticHomogenization.Ch03.Sec03.LaplacianPairing
 import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakProduct
 import QuantitativeStochasticHomogenization.Ch03.Sec03.WeakRestriction
+import QuantitativeStochasticHomogenization.Ch02.Sec01.DualEnergy
+import QuantitativeStochasticHomogenization.Ch02.Sec01.Lemma22
 
 /-!
 # The tensor identity of the harmonic approximation
@@ -79,17 +81,9 @@ theorem dot_smul_add_smul (F g h : Vec d) (s t : ℝ) :
   simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun l _ => by ring
 
-theorem dot_unitVector_left (i : Fin d) (q : Vec d) : dot (unitVector i) q = q i := by
-  unfold dot unitVector
-  simp [Pi.single_apply]
-
 theorem dot_add_left (ξ η ζ : Vec d) : dot (ξ + η) ζ = dot ξ ζ + dot η ζ := by
   unfold dot
   simp only [Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-theorem dot_comm' (ξ η : Vec d) : dot ξ η = dot η ξ := by
-  unfold dot
-  exact Finset.sum_congr rfl fun l _ => mul_comm _ _
 
 theorem memLp_coefficient_mulVec {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : CoefficientField d Λ)
     {U : Set (Vec d)} (hU : MeasurableSet U) {g : Vec d → Vec d}

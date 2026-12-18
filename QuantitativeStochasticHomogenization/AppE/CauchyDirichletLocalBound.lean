@@ -9,9 +9,8 @@ import PDEFoundation.Euler.L2Limit
 /-!
 # The Cauchy–Dirichlet problem on `U`: local slice bounds at every time
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), second piece of the representative (card 2 of the route of
-`AppE/CauchyDirichletMollified.lean`). For the Lions pair `u` over the tests of an open set `U`
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (pp. 507–509),
+second piece of the representative (the route of `AppE/CauchyDirichletMollified.lean`). For the Lions pair `u` over the tests of an open set `U`
 (`DomainRepresents`, `CauchyClosure`) and a compact `K ⊆ U`:
 
 * `exists_domain_mollified_compact_bound`: the interior mollifications `w_ε` of `u` satisfy

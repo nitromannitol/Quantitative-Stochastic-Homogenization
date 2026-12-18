@@ -6,10 +6,10 @@ import PDEFoundation.Sobolev.H1.ZeroExtension
 # Section 8.2, (8.17): the energy inequality of `H¹_par,⊔` with a cutoff
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19162).
+Section 8.2, the global Meyers estimate (8.17) (p. 309).
 
 Filled gap: (8.17) is cited; the energy inequality up to the parabolic boundary by Steklov
-averaging (RULING-8-2 item 7). The target is `parabolicDirichletZeroCutoffEnergy_statement`
+averaging. The target is `parabolicDirichletZeroCutoffEnergy_statement`
 (`GlobalMeyersCaccioppoli.lean`): for `v ∈ H¹_par,⊔(I × U)`, `I = (t₀, t₁)`, with `∂ₜv = ∇·G`,
 `G ∈ L²`, and a `C¹` function `ψ` with `ψ`, `∂ₜψ`, `∇ψ` bounded,
 `∫∫_{U × (I ∩ (-∞, s])} G · ∇(ψ² v) ≤ ∫∫_{U × (I ∩ (-∞, s])} v² ψ ∂ₜψ`.

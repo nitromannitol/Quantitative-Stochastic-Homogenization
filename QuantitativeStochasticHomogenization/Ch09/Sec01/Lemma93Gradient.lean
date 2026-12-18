@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.AppB.SobolevQuotient
 /-!
 # Lemma 9.3: the `y`-gradient of `P̃_r`
 
-The weak gradient in `y` of the pre-localized Green function (AKM.txt 21848-21858)
+The weak gradient in `y` of the pre-localized Green function (p. 353)
 `P̃_r(t, x, y) = Σ_k ψ(x − rk) ζ(y − rk) P_{a_k}(t, x, y)`:
 `∇_y P̃_r(t, x, y) = Σ_k ψ(x − rk) (ζ(y − rk) ∇_y P_{a_k}(t, x, y) + P_{a_k}(t, x, y) ∇ζ(y − rk))`
 (the product rule with the smooth factor `ζ(· − rk)`, `HasWeakGradient.mul_smooth`).
@@ -187,7 +187,7 @@ def localizedGreenGrad (hΛ : 1 ≤ Λ) (G : CoefficientField d Λ → ℝ → V
     (preLocalizedGreen hΛ G r a t x y / (∫ x', preLocalizedGreen hΛ G r a t x' y) ^ 2) •
       normalizerGrad hΛ G DyG r a t y
 
-/-- **The weak gradient of `P_r(t, x, ·)`** (the printed division, AKM.txt 21852-21858), from the
+/-- **The weak gradient of `P_r(t, x, ·)`** (the printed division, p. 353), from the
 Sobolev quotient rule (`HasWeakGradient.div_of_ge`, `AppB/SobolevQuotient.lean`: `N` is not known
 to be Lipschitz in `y`, so the Lipschitz product rule does not apply), the weak gradient of `N`, and
 the bounds `|P̃_r| ⩽ M`, `N ⩾ 1/2` (for `t ⩽ c r²`, from the normalizer estimate). -/
@@ -218,7 +218,7 @@ theorem hasWeakGradient_localizedGreen (hΛ : 1 ≤ Λ)
   exact h
 
 /-- **`∫ ∇_y P(t, x', y) dx' = 0`** for a.e. `y` (the `y`-gradient of the unit mass `∫ P dx' = 1`,
-used in AKM.txt 21962-21966), under the integrability of `P` and `∇_y P` on `ℝ^d × K`. -/
+used on p. 354), under the integrability of `P` and `∇_y P` on `ℝ^d × K`. -/
 theorem integral_greenGrad_ae_eq_zero {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
     {DxP DyP : ℝ → Vec d → Vec d → Vec d} (hP : IsParabolicGreenFunction a P DxP DyP) {t : ℝ}
     (ht : 0 < t) (hw : ∀ x', HasWeakGradient univ (P t x') (DyP t x'))
@@ -336,7 +336,7 @@ theorem lintegral_euclideanSq_integral_le_weight {F : Vec d → Vec d → Vec d}
   rw [lintegral_const_mul _ hβm, ENNReal.rpow_two]; ring
 
 /-- **Minkowski's inequality for the `L²(B)` norm of `∫ F(x', ·) dx'`** (the step
-`‖∇_y ∫ P̃_r dx'‖ ⩽ ∫ ‖∇_y(P̃_r − P)‖ dx'` of AKM.txt 21962-21970, FILLED GAP: the book bounds the
+`‖∇_y ∫ P̃_r dx'‖ ⩽ ∫ ‖∇_y(P̃_r − P)‖ dx'` of pp. 354–355, FILLED GAP: the book bounds the
 integrand pointwise, (9.19) only in `L²` on balls): if `∫_B |F(x', ·)|² ⩽ |B| b(x')²` for every
 `x'`, then `∫_B |∫ F(x', ·) dx'|² ⩽ |B| (∫ b)²`. -/
 theorem lintegral_euclideanSq_integral_le {F : Vec d → Vec d → Vec d}
@@ -357,7 +357,7 @@ theorem euclideanSq_smul_l93 (c : ℝ) (u : Vec d) : euclideanSq (c • u) = c ^
   exact Finset.sum_congr rfl fun i _ => by ring
 
 
-/-- **The step (9.21)** (AKM.txt 21930-21938) in `L²(B)`: on `B`, if `|N − 1| ⩽ η ⩽ 1/2` and
+/-- **The step (9.21)** (p. 354) in `L²(B)`: on `B`, if `|N − 1| ⩽ η ⩽ 1/2` and
 `|f| ⩽ p`, then `∇(f/N) − ∇f = (N⁻¹ − 1)∇f − (f/N²)∇N` has
 `∫_B |∇(f/N) − ∇f|² ⩽ |B| (2(2ηA + 4pD))²` when `∫_B |∇f|² ⩽ |B| A²`, `∫_B |∇N|² ⩽ |B| D²`. -/
 theorem lintegral_quotientGrad_sub_le {B : Set (Vec d)} (hB : MeasurableSet B)

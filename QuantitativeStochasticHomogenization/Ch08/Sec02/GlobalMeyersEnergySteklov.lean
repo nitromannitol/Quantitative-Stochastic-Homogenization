@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoli
 /-!
 # Section 8.2, (8.17): the Steklov difference inequality at a fixed time
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19162).
+Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (p. 309).
 Filled gap: (8.17) is cited; the energy inequality up to the parabolic boundary is proved by
-Steklov averaging (RULING-8-2 item 7). This file is step 2 of the route in
+Steklov averaging. This file is step 2 of the route in
 `GlobalMeyersEnergy.lean`.
 
 At a time `t ∈ (t₀, t₁)` where the slice `v(t)` is in `H¹₀(U)`, and for `h > 0`, test the weak
@@ -39,7 +39,7 @@ theorem half_mul_sq_sub_le_pdz {a b c : ℝ} (hc : 0 ≤ c) :
 `|χ|, |∂ᵢχ| ≤ M`, and let `t ∈ (t₀, t₁)` be a time where the slice `v(t)` is in `H¹₀(U)`. For
 `h > 0`, with `ṽ` the extension of `v` by zero before `t₀` and `ṽ(t - h) ∈ L²(U)`:
 `½ ∫_U χ (v(t)² - ṽ(t - h)²) ≤ -∫_{U × (max(t - h, t₀), t]} G · (χ ∇v(t) + v(t) ∇χ)`.
-Filled gap (AKM 19150-19162; RULING-8-2 item 7). -/
+Filled gap (p. 309). -/
 theorem steklov_slice_le_pdz {U : Set (Vec d)} {t₀ t₁ : ℝ} (hU : IsOpen U)
     (v : PDE.ParH1Function U (Ioo t₀ t₁)) {G : Vec d × ℝ → Vec d}
     (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))

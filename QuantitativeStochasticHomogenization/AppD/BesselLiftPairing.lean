@@ -3,10 +3,9 @@ import QuantitativeStochasticHomogenization.AppD.LiftingCutoff
 /-!
 # Appendix D, the corrected (D.25): the pairing of `u ∈ W^{-α,p}` with tests
 
-Part of the filled gap bsl (ERRATUM E-D.25, the corrected (D.25), `besselLift_statement`), piece B1.
+Part of the filled gap for the corrected (D.25) (ERRATUM E-D.25, `besselLift_statement`).
 For `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p`, the pairing `⟨u, Ψ⟩ = distribPairing S f Ψ` with
-tests without compact support is bounded in `LiftingCutoff.lean` (`exists_abs_distribPairing_le`;
-conditions S1 and S2 of the route check). Here:
+tests without compact support is bounded in `LiftingCutoff.lean` (`exists_abs_distribPairing_le`). Here:
 
 * `distribHeatFlowDeriv S f ν t = ∑_{l ∈ S} ∂^{l ν} Φ(t, ·) ∗ f_l`, the derivative `∂^ν` of
   `u ∗ Φ(t, ·)` in the weak form `∫ (∂^ν (u ∗ Φ(t, ·))) h = (-1)^{|ν|} ⟨u, Φ(t, ·) ∗ ∂^ν h⟩` for

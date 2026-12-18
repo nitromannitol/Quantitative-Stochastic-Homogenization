@@ -5,7 +5,7 @@ import EllipticRegularity.Parabolic.Cauchy.Weights.NashRestriction
 /-!
 # Lemma 8.25, (8.86): `Q` and `v` are energy solutions with data in `L²`
 
-Armstrong–Kuusi–Mourrat, Section 8.6, (8.77)–(8.80) and (8.86) (AKM.txt 20958–20971). The
+Armstrong–Kuusi–Mourrat, Section 8.6, (8.77)–(8.80) and (8.86) (p. 338). The
 functions `Q` (8.77) and `v` (8.79) are Duhamel integrals against `P(t - s, x, ·)` with the data
 * `P̄(s, · - y)` for `Q`,
 * `∑_k (φ_{e_k} - (φ_{e_k} ∗ Φ(s, ·))(y)) ∂_kP̄(s, · - y)` for `v`.

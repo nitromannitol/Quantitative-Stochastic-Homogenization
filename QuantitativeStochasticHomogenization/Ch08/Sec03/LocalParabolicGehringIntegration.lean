@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.LocalParabolicGehring
 # The local parabolic Gehring lemma: integration and iteration
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma C.4 (AKM.txt, Appendix C), on the parabolic cylinders `Q_r = B_r × (-r², 0]` of
+proof of Lemma C.4 (Appendix C), on the parabolic cylinders `Q_r = B_r × (-r², 0]` of
 Section 8.1, with the reverse Hölder inequality assumed on the truncated cylinders
 `D_ρ(z) = C_ρ(z) ∩ {t ≤ 0}` (see `LocalParabolicGehring.lean` for why the truncated cylinders are
 used).

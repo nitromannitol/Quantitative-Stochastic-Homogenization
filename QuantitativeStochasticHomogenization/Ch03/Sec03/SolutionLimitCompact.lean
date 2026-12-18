@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanSqNonneg
 /-!
 # The limit of Step 2 of the proof of (3.46) with the right-hand side of Lemma 3.9, by compactness
 
-Armstrong–Kuusi–Mourrat, Section 3.3, proof of (3.46), Step 2 (AKM.txt 6120-6140), as used in the
-proof of Lemma 3.9 (AKM.txt 6736-6744): the functions `v_n ∈ A[p](B_{r_n})`, `r_n = 2^n r₀`, are
+Armstrong–Kuusi–Mourrat, Section 3.3, proof of (3.46), Step 2 (p. 86), as used in the
+proof of Lemma 3.9 (p. 95): the functions `v_n ∈ A[p](B_{r_n})`, `r_n = 2^n r₀`, are
 bounded in `L²(B_{r_j})` for `n ≥ j`; by the Caccioppoli inequality (applied to differences, which
 solve the equation without right-hand side) their gradients are bounded in `L²(B_{r_j})`; by
 Rellich's theorem (`totallyBounded_range_toLp_ball`) and the weak compactness of `H¹`

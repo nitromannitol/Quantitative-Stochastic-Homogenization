@@ -9,7 +9,7 @@ import EllipticRegularity.Parabolic.Chain.Integral
 /-!
 # Lemma 9.3, Step 1: the local tools
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 1 (AKM.txt 21749-21791). The printed estimate
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 1 (pp. 351–352). The printed estimate
 of the Duhamel integral (9.16) bounds, for each time `s`, the integral of
 `|∇_z P(t − s, y, z)| |∇_z P_{x',r}(s, x, z)|` over `ℝ^d \ (x' + 2r□₀)` by Hölder's inequality on
 balls `B_√s/2(z')` and the covering of `ℝ^d \ (x' + 2r□₀)` by such balls. Here:
@@ -109,7 +109,7 @@ theorem exists_lintegral_ball_slice_le_of_osc {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 
 
 /-! ## The covering by balls -/
 
-/-- **The covering of AKM.txt 21767-21780, with Hölder's inequality on each ball**: if for every
+/-- **The covering of pp. 351–352, with Hölder's inequality on each ball**: if for every
 `z'` whose ball `B_ρ(z')` meets `A` the product of the `L²(B_ρ(z'))` norms of `f` and `g` is at
 most `H(z')`, then `|B_ρ| ∫_A f g ⩽ ∫ H`. The covering is written as the average over the centres
 (`lintegral_lintegral_ball`). -/

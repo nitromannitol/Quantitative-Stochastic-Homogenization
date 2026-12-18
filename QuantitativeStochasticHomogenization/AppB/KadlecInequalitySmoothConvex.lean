@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppB.PropositionB18Convex
 /-!
 # Kadlec's inequality on smooth convex domains from the density statement (rows K3 → K4)
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (AKM 28572-28586, which
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
 cite Grisvard 3.1.2.1). The pieces of rows K2 and K3 are put together:
 
 * `kadlecIdentitySign_of_isSmoothConvexDomain`: the sign of Kadlec's identity (row K2,
@@ -18,7 +18,7 @@ cite Grisvard 3.1.2.1). The pieces of rows K2 and K3 are put together:
 * `proposition_B_18_of_hasKadlecApproximation`: Proposition B.18 once the density statement holds
   on bounded smooth convex domains.
 
-Filled gap (AKM 28572-28586 cite the result without proof).
+Filled gap (p. 471 cite the result without proof).
 -/
 
 open MeasureTheory Filter

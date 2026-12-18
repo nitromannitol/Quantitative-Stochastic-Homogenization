@@ -6,10 +6,10 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma824HeatAverage
 # Section 8.6, Lemma 8.24: the oscillation of the correctors against a Gaussian
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 8.24, the bound (8.84) (AKM.txt 20925-20957). Step 1 of the printed proof
-(AKM.txt 20925-20933) reads: "By Lemma 3.17 and Proposition 6.2, we have, for every
+proof of Lemma 8.24, the bound (8.84) (pp. 337–338). Step 1 of the printed proof
+(pp. 337–338) reads: "By Lemma 3.17 and Proposition 6.2, we have, for every
 `r ⩾ √t ⩾ X_σ(y)`, `∑ ‖S̃_{e_k,ij}(t, ·, y)‖_{L̲²(B_r(y))} + ∑ ‖φ̃_{e_k}(t, ·, y)‖_{L̲²(B_r(y))} ⩽ C r^{1-δ(d-σ)}`",
-and the last step (AKM.txt 20956-20957) combines it with (8.61) of Lemma 8.19.
+and the last step (p. 338) combines it with (8.61) of Lemma 8.19.
 
 For a function `g` whose oscillation on the balls `B_R(y)`, `R ≥ X`, is at most `K R^{1-θ}` (the
 form of the hypotheses `CorrectorL2Above` and `FluxCorrectorL2Above`), this file proves:
@@ -38,7 +38,7 @@ step 1 (`φ̃_{e_k}` is centred at the heat average `(φ_{e_k} ∗ Φ(t, ·))(y)
   the bound above with `β = 1` give it);
 * `exists_heatAverageTimeDeriv_sq_le`: the time derivative `D = ∫ g ∂ₜΦ(t, · - y)` of the heat
   average satisfies `t² D² ≤ C (K √t^{1-θ})²` for `t ≥ X²` (the printed bound on `∂ₜφ̃_{e_k}`,
-  AKM.txt 20934-20936, at the time `t`; Filled gap: `∫ ∂ₜΦ = 0`, the domination
+  p. 338, at the time `t`; Filled gap: `∫ ∂ₜΦ = 0`, the domination
   `|∂ₜΦ(t, z)| ≤ 2^d (24 + d) t⁻¹ Φ(2t, z)` (`abs_heatKernelTimeDeriv_le`), Jensen, and the bound
   above with `β = 1/2`).
 -/
@@ -118,7 +118,7 @@ private theorem measureReal_mul_sq_le_cha {s : Set (Vec d)} (hs : volume s ≠ �
 
 /-- **Oscillation around the average on a smaller ball.** For `0 < ρ ≤ R`, `g ∈ L²(B_R(y))` and
 `⨍_{B_R} (g - (g)_{B_R})² ≤ A`: `⨍_{B_R} (g - (g)_{B_ρ})² ≤ 2 (1 + (R/ρ)^d) A`. Filled gap (step 1
-of the proof of (8.84), AKM.txt 20925-20933): `|B_ρ| ((g)_{B_ρ} - (g)_{B_R})² ≤
+of the proof of (8.84), pp. 337–338): `|B_ρ| ((g)_{B_ρ} - (g)_{B_R})² ≤
 ∫_{B_ρ} (g - (g)_{B_R})² ≤ |B_R| A`, and `(a + b)² ≤ 2a² + 2b²`. -/
 theorem setAverage_sq_sub_ballAverage_le {g : Vec d → ℝ} {y : Vec d} {ρ R : ℝ} (hρ : 0 < ρ)
     (hρR : ρ ≤ R) (hg : MemLp g 2 (volume.restrict (ball y R))) {A : ℝ}
@@ -198,8 +198,7 @@ theorem setAverage_sq_sub_ballAverage_le {g : Vec d → ℝ} {y : Vec d} {ρ R :
 
 /-! ## Against the Gaussian, by (8.61) -/
 
-/-- **The oscillation against a Gaussian** (the last step of the proof of (8.84), AKM.txt
-20956-20957, for one function). For `d ≥ 1` and `β > 0` there is `C(β, d)` such that, if `g` is in
+/-- **The oscillation against a Gaussian** (the last step of the proof of (8.84), for one function). For `d ≥ 1` and `β > 0` there is `C(β, d)` such that, if `g` is in
 `L²(B_R(y))` with `‖g - (g)_{B_R(y)}‖_{L̲²(B_R(y))} ≤ K R^{1-θ}` for every `R ≥ X` (`θ ∈ (0, 1]`,
 `K ≥ 0`, `X > 0`), then for `ρ ≥ X`,
 `∫ Φ(ρ²/β, y - x) |g(x) - (g)_{B_ρ(y)}|² dx ≤ C (K ρ^{1-θ})²`.
@@ -498,7 +497,7 @@ private theorem le_sqrt_of_sq_le_cha {X t : ℝ} (h : X ^ 2 ≤ t) : X ≤ Real.
   (le_abs_self X).trans (Real.abs_le_sqrt h)
 
 /-- **The heat average and the ball mean** (step 1 of the proof of (8.84) for `φ̃_{e_k}`,
-AKM.txt 20925-20933; Filled gap): for `t ≥ X²`,
+pp. 337–338; Filled gap): for `t ≥ X²`,
 `((g ∗ Φ(t, ·))(y) - (g)_{B_√t(y)})² ≤ C (K √t^{1-θ})²`, with `C(d)`. -/
 theorem exists_heatAverage_sub_ballAverage_sq_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →
@@ -550,8 +549,7 @@ theorem integral_heatKernelTimeDeriv_eq_zero {t : ℝ} (ht : 0 < t) (y : Vec d) 
     exact integral_euclideanHeatKernel_sub_right hs y
   exact hD.unique ((hasDerivAt_const t (1 : ℝ)).congr_of_eventuallyEq hev)
 
-/-- **The time derivative of the heat average** (the printed bound on `∂ₜφ̃_{e_k}`, AKM.txt
-20934-20936, at the time `t`; Filled gap): for `t ≥ X²`,
+/-- **The time derivative of the heat average** (the printed bound on `∂ₜφ̃_{e_k}`, at the time `t`; filled gap): for `t ≥ X²`,
 `t² (∫ g ∂ₜΦ(t, · - y))² ≤ C (K √t^{1-θ})²`, with `C(d)`. -/
 theorem exists_heatAverageTimeDeriv_sq_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (g : Vec d → ℝ) (y : Vec d) (X θ K t : ℝ), 0 < θ → θ ≤ 1 → 0 ≤ K →

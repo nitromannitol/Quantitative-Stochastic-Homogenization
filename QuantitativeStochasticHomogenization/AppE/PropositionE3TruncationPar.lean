@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Truncation
 /-!
 # Proposition E.3: the extension by zero of `(u - k)₊` is in `H¹_par` of the cylinder
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory. Near the lateral
 boundary that theory applies the weak Harnack inequality to `M - k - w` on
 `B_r(c) × (T - r², T]`, where `w = 1_U (u - k)₊` and `ψ ≤ k` there. This file puts `w` and
@@ -13,7 +13,7 @@ boundary that theory applies the weak Harnack inequality to `M - k - w` on
 * `constSubPar`: `m - v` for an element `v` of `H¹_par` of a set of finite measure.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are inputs of the weak Harnack
-inequality behind AKM.txt 30288–30289.
+inequality behind p. 501.
 -/
 
 open MeasureTheory Set Filter

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma825Global
 /-!
 # Lemma 8.25 from Lemma 8.24
 
-Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.25 (AKM.txt 20958–21117). The remaining inputs of
+Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.25 (pp. 338–340). The remaining inputs of
 `lemma_8_25_of_energy`:
 * `t ↦ ‖w(t, ·, s, y)‖²_{L²}` is continuous on `(s, ∞)` and interval integrable on `[s, t]`
   (`continuousOn_integral_greenExpansionRemainder_sq`, filled gap: Grönwall's inequality in
@@ -304,7 +304,7 @@ theorem continuousOn_integral_greenExpansionRemainder_sq (hd : 2 ≤ d) {θ : �
 
 end Continuity
 
-/-- **Lemma 8.25 from Lemma 8.24** (AKM 20958–21117): `lemma_8_24_statement` implies
+/-- **Lemma 8.25 from Lemma 8.24** (pp. 338–340): `lemma_8_24_statement` implies
 `lemma_8_25_statement`. With `C₈₄` of (8.84) (the second part of `lemma_8_24_statement`, chosen
 from `d, Λ, θ, α, K`), `C` is the constant of `lemma_8_25_of_energy`; its hypotheses are the
 continuity and interval integrability of `‖w(t)‖²_{L²}`

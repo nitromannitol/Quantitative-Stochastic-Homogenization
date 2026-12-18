@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRate
 /-!
 # The stationary flux corrector (Proposition 6.2, `d ≥ 3`, existence in (6.14))
 
-AKM 15612-15615: the second and third statements of Proposition 6.2 "follow from (6.9), (6.8) and
+p. 250: the second and third statements of Proposition 6.2 "follow from (6.9), (6.8) and
 Lemma 4.19 in exactly the same way as (4.5) and (4.6) are proved from (4.2), (3.87) and
 Lemma 4.19". This file runs the proof of (4.5) (Theorem 4.1, Step 2) for every entry of the flux
 corrector `S_e`:

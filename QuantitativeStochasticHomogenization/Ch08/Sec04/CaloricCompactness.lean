@@ -11,10 +11,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CylinderOscillation
 /-!
 # Compactness of caloric functions
 
-Filled gap: Step 2 of the proof of (3.46) (AKM 6127-6135, "Weak compactness in H¹ and Rellich's
-theorem"), transposed to parabolic cylinders for Theorem 8.12 (AKM 19806-19814), uses a
-compactness theorem of Rellich type for caloric functions which the library does not have
-(ruling of 10 Dec 08:37Z). Its proof is a discrete Fréchet–Kolmogorov argument (cell averages in
+Filled gap: Step 2 of the proof of (3.46) (p. 86, "Weak compactness in H¹ and Rellich's
+theorem"), transposed to parabolic cylinders for Theorem 8.12 (p. 320), uses a
+compactness theorem of Rellich type for caloric functions which the library does not have. Its proof is a discrete Fréchet–Kolmogorov argument (cell averages in
 space, slice values in time) with the tools of `CompactnessTools.lean`. The file holds:
 
 * the inputs from the equation:
@@ -32,7 +31,7 @@ space, slice values in time) with the tools of `CompactnessTools.lean`. The file
 
 The compactness theorem lives on `Q_{R/(4d)} ⊆ □ × (-R²/4, 0]`, not on `Q_{R/2}` as in the print;
 this is a change of constant only, immaterial after the diagonal argument over `r_j → ∞` of
-Step 2 (lead decision Q-b).
+Step 2.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -904,7 +903,7 @@ theorem caloricCompact_approx {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) (a : Coef
 
 /-! ## The compactness theorem -/
 
-/-- **Compactness of caloric functions** (Filled gap; Step 2 of (3.46), AKM 6127-6135, on
+/-- **Compactness of caloric functions** (Filled gap; Step 2 of (3.46), p. 86, on
 cylinders): a sequence of solutions of `∂ₜv = ∇·a∇v` in `Q_R` bounded in `L̲²(Q_R)` has a
 subsequence which is Cauchy in `L̲²(Q_{R/(4d)})`. -/
 theorem caloricCompact_exists_subseq_cauchy {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d)

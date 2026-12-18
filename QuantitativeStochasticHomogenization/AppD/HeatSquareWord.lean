@@ -4,12 +4,12 @@ import QuantitativeStochasticHomogenization.AppD.HeatFlowRepresentation
 # Appendix D: the square function of one term `∂^β Φ(t, ·) ∗ f_β`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1, (c) (AKM.txt 29785-29791): for
+Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1, (c) (p. 492): for
 `f ∈ L^p(ℝ^d)` and a word `v` of length `k ⩽ α`,
 `‖(∫_0^1 t^α |∂^v Φ(t, ·) ∗ f|² dt/t)^{1/2}‖_{L^p} ⩽ C ‖f‖_{L^p}`.
 * `k ⩾ 1` (`rpow_heatSquareWord_le_of_pos`): `t^α ⩽ t^k` on `(0, 1]` and (D.3) with `α = 0`
   (`heatSquareFunction_lq_le`, which is (D.8)), as printed;
-* `k = 0` (`rpow_heatSquareWord_nil_le`): the fill F3, by (D.9) with `k = 0` and Lemma D.4.
+* `k = 0` (`rpow_heatSquareWord_nil_le`): the filled gap, by (D.9) with `k = 0` and Lemma D.4.
 -/
 
 open MeasureTheory Filter Set
@@ -42,7 +42,7 @@ theorem heatSquareWord_le_heatGradSq {α : ℕ} (v : ShortWord d α) (F : Vec d 
       kconv (heatKernelDeriv t (List.ofFn w)) F x ^ 2) (fun w _ => sq_nonneg _)
       (Finset.mem_univ v.2)
 
-/-- **The terms `1 ⩽ |β| ⩽ α`** (AKM.txt 29785-29791, as printed): `t^α ⩽ t^{|β|}` on `(0, 1]` and
+/-- **The terms `1 ⩽ |β| ⩽ α`** (p. 492, as printed): `t^α ⩽ t^{|β|}` on `(0, 1]` and
 (D.3) with `α = 0` (`heatSquareFunction_lq_le`). -/
 theorem rpow_heatSquareWord_le_of_pos (α : ℕ) {p : ℝ} (hp : 1 < p) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (v : ShortWord d α), 1 ≤ (v.1 : ℕ) → ∀ F : Vec d → ℝ,
@@ -90,7 +90,7 @@ theorem maximalFunction_neg_appD (F : Vec d → ℝ) :
   simp [maximalFunction]
 
 /-- **The term `β = 0`**.
-Filled gap (d1u F3; FILL ROUTE check lc-chk2 d1u: SOUND): AKM.txt 29785-29791 cites Proposition
+Filled gap: p. 492 cites Proposition
 D.2, but (D.3) requires k > α ⩾ 0 and does not cover the term β = 0. That term is bounded by the
 book's tools from the proof of D.2: |Φ(t,·) ∗ F| ⩽ C·MF ((D.9) with k = 0), ∫_0^1 t^{α−1} dt = 1/α
 (α ⩾ 1), and Lemma D.4. The terms 1 ⩽ |β| ⩽ α follow the print: t^α ⩽ t^{|β|} on (0, 1] and (D.3)

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Lemma819FarLarge
 /-!
 # Lemma 8.19
 
-Armstrong–Kuusi–Mourrat, Section 8.5, Lemma 8.19, (8.60) (AKM.txt 20338-20603), deterministic
+Armstrong–Kuusi–Mourrat, Section 8.5, Lemma 8.19, (8.60) (pp. 328–332), deterministic
 form `lemma_8_19_statement`.
 
 The proof splits (8.60) at the two terms of the minimum `Γ_p[g]`, as printed:
@@ -262,7 +262,7 @@ theorem lemma819_far_all (d : ℕ) (Λ α β α₁ K CL : ℝ) (p : ℝ≥0∞) 
   obtain ⟨C, hC, h⟩ := lemma819_far_all_of_grad d Λ α β α₁ K CL p hd hΛ hp hα hαβ hβα₁ hK hCL
   exact ⟨C, hC, fun a P DxP DyP _ X hP hR => h a P DxP DyP X hP hR.1 hR.2.1⟩
 
-/-- **Lemma 8.19** (8.60) (AKM 20338-20603): the minimum of the two branches,
+/-- **Lemma 8.19** (8.60) (pp. 328–332): the minimum of the two branches,
 `lemma819_near_all` (the term with `B_{r√s}(y)`) and `lemma819_far_all` (the term with
 `B_{r√t}(x)`), with `C` the larger constant. The statement is the body of `lemma_8_19_statement`
 with the first two clauses of `IsParabolicGreenRegular` (the weak gradients of every slice
@@ -308,7 +308,7 @@ theorem lemma_8_19_of_grad :
     exact (h2 a P DxP DyP X hP hDx hDy hNA hE8 hX1 hXL x y t s ht hs g hg).trans
       (mul_le_mul_left (hmono C2 (le_max_right _ _)) _)
 
-/-- **Lemma 8.19** (8.60) (AKM 20338-20603): `lemma_8_19_of_grad` with the first two clauses of
+/-- **Lemma 8.19** (8.60) (pp. 328–332): `lemma_8_19_of_grad` with the first two clauses of
 `IsParabolicGreenRegular`. -/
 theorem lemma_8_19 : lemma_8_19_statement := by
   intro d Λ α β α₁ K CL p hd hΛ hp hα hαβ hβα₁ hK hCL

@@ -12,7 +12,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Liouville
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Proposition 5.25 and its proof. The definitions of the statement (`pairVec`, `quadFormValue`,
-`IsGaussianQuadraticForm`, `j1CubeFluctuation`, `IsJ1QuadraticLimit`) are those of the approved
+`IsGaussianQuadraticForm`, `j1CubeFluctuation`, `IsJ1QuadraticLimit`) are those of the
 statement. The steps:
 
 * polarization: `(p, q) ↦ J₁(Φ_{x,t}, p, q)` is almost surely a quadratic form, so it is
@@ -302,7 +302,7 @@ theorem quadFormValue_eq_nine_mul (M : Fin (d + d) → Fin (d + d) → ℝ) (p q
   rw [h]
   norm_num
 
-/-! ## The quadratic scaling of `J₁^{(δ)}` (a fill of the proof of Proposition 5.25) -/
+/-! ## The quadratic scaling of `J₁^{(δ)}` (a filled gap of the proof of Proposition 5.25) -/
 
 section Scaling
 
@@ -360,7 +360,7 @@ private theorem familyJ1_eq_nine_mul (W : LocalizedFamily d Λ δ γ α σ θ C�
     norm_num
   · simp
 
-/-- **The fill `J₁^{(δ)}(·, v, v') = 9 J₁^{(δ)}(·, v/3, v'/3)`** for the centered energy. -/
+/-- **The identity `J₁^{(δ)}(·, v, v') = 9 J₁^{(δ)}(·, v/3, v'/3)`** for the centered energy. -/
 theorem centeredJ1_eq_nine_mul (P : Measure (CoefficientField d Λ))
     (W : LocalizedFamily d Λ δ γ α σ θ C₀) (t : ℝ) (p q : Vec d) (a : CoefficientField d Λ)
     (x : Vec d) :
@@ -600,7 +600,7 @@ theorem versionFluctuation_eq_quadFormValue [IsProbabilityMeasure P]
   rw [setAverage_eq, setAverage_eq, Φ.integral_comp_comm hu, ← polarFormCLM_apply, map_smul,
     map_smul, smul_eq_mul, smul_eq_mul]
 
-/-- The fill for the version: if `V(·, p, q) = 9 V(·, p/3, q/3)`, then so is the left side
+/-- The identity for the version: if `V(·, p, q) = 9 V(·, p/3, q/3)`, then so is the left side
 of (5.72). -/
 theorem versionFluctuation_eq_nine_mul {η r : ℝ} {z p q : Vec d}
     (hV9 : ∀ a x, V a (x, r ^ η, p, q) = 9 * V a (x, r ^ η, (3 : ℝ)⁻¹ • p, (3 : ℝ)⁻¹ • q))
@@ -945,7 +945,7 @@ def polarBlocks (P : Measure (CoefficientField d Λ)) (W : LocalizedFamily d Λ 
   r ^ (-(d : ℝ) / 2) *
     ∫ x in cube z r, centeredJ1 P W (r ^ η) (pairFst (polarPoint k)) (pairSnd (polarPoint k)) a x
 
-/-- The fill `J₁^{(δ)}(·, v, v') = 9 J₁^{(δ)}(·, v/3, v'/3)` for the blocks. -/
+/-- The identity `J₁^{(δ)}(·, v, v') = 9 J₁^{(δ)}(·, v/3, v'/3)` for the blocks. -/
 theorem polarBlocks_eq_nine_mul (W : LocalizedFamily d Λ δ γ α σ θ C₀) (η r : ℝ) (z : Vec d)
     (a : CoefficientField d Λ) (k : Fin (2 * ((d + d) * (d + d)))) :
     polarBlocks P W η r z a k = 9 * (r ^ (-(d : ℝ) / 2) * ∫ x in cube z r,

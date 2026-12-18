@@ -5,14 +5,14 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GreenInputs
 # Theorem 8.20: the named Green inputs from Theorem 8.7 at every centre and Proposition E.1
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 8.20 (AKM 21050-21110): "(8.52) ... and (E.8)" above the random scale. The
+proof of Theorem 8.20 (pp. 339–340): "(8.52) ... and (E.8)" above the random scale. The
 named input `Theorem820GreenScaleInputs` of `theorem_8_20_of_lemmas_and_green_inputs` is assembled
 from:
 
 * `Theorem820LipschitzScaleInput`: Theorem 8.7 at every centre and every final time above a
   lattice family, `ParabolicLipschitzEstimateAbove a (latticeSupScale (Yl a)) CL` almost surely,
   `Yl(z) = O_s(C₀)` at every lattice point `z`. This is the conclusion of the translation of
-  `theorem_8_7_statement` by the stationarity of the law (plan row V2), taken here as a named
+  `theorem_8_7_statement` by the stationarity of the law, taken here as a named
   hypothesis in that exact form;
 * (8.52) from (8.51) at the centre `z` and the pole `x` above that scale
   (`greenGradientDecayAbove_of_lipschitz`);
@@ -33,8 +33,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **Theorem 8.7 at every centre and every final time above a lattice family** (the conclusion of
-plan row V2): for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)` there are `C₀, CL > 0` such that for every law
+/-- **Theorem 8.7 at every centre and every final time above a lattice family** for `d ≥ 2`, `Λ > 1` and `s ∈ (0, d)` there are `C₀, CL > 0` such that for every law
 there is a family `Yl(z) ≥ 1`, `z ∈ ℤ^d`, with `Yl(z) = O_s(C₀)`, above whose lattice scale (8.24)
 holds at every centre and final time with constant `CL`, almost surely. -/
 def Theorem820LipschitzScaleInput : Prop :=

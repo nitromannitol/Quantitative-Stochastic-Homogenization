@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.CubeDecomposition
 # Section 8.5: the oscillation of the elliptic Green function, (8.58) and (8.59)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.5, AKM.txt 20183-20257: the Nash–Aronson bound (8.47) for the parabolic Green function `P`
+Section 8.5, pp. 326–327: the Nash–Aronson bound (8.47) for the parabolic Green function `P`
 gives, through the formulas (8.49)-(8.50) (`ellipticGreenOf`), bounds on the elliptic Green
 function:
 
@@ -16,7 +16,7 @@ function:
 * `d = 2`: the limit (8.50) exists for `x ≠ y` (the integrand is integrable on `(0, ∞)`), and for
   `x, x'` in a ball `B_ρ(x₀)` at distance `≥ δ` from `y`,
   `|G(x, y) - G(x', y)| ≤ 8Kρ²/(αδ²) + K_H/γ`, from (8.47) for `t ≤ ρ²` and Nash's Hölder estimate
-  for `t ≥ ρ²` (the display of AKM.txt 20229-20243);
+  for `t ≥ ρ²` (the display of p. 327);
 * (8.59): `osc_{B_{2r}(y) \ B_r(y)} G(·, y) ≤ C r^{2-d}` for every `d ≥ 2`, stated on the annuli
   `r ≤ |x - y| ≤ M r` for any `M ≥ 1`.
 
@@ -27,7 +27,7 @@ Filled gap (convergence of (8.50), erratum E11 of the plan): for `t ≥ 1`,
 `|P(t, x, y) - (P(t, ·, y) ∗ Φ(1, ·))(0)| ≤ K_H t^{-1-γ/2} + 2K t^{-5/4} (|x| + 2e²)`, from
 Nash's Hölder estimate at radius `t^{1/4}` and (8.47) outside that ball.
 
-The covering step of (8.59) in `d = 2` (AKM.txt 20248-20249, "Covering `B_{2r} \ B_r` with `C`
+The covering step of (8.59) in `d = 2` (p. 327, "Covering `B_{2r} \ B_r` with `C`
 many such balls") as printed: two points of the annulus `r ≤ |x - y| ≤ M r` are joined by a chain
 of at most `3(⌊16M⌋ + 1)` balls `B_{r/2}(y_i)` with centres in the annulus, consecutive ones
 intersecting (a radial segment and at most two arcs of a circle), and the display bounds the
@@ -94,7 +94,7 @@ private theorem abs_green_le_rpow {P : ℝ → Vec d → Vec d → ℝ} {α K : 
 
 /-- **(8.58), upper bound** (`d > 2`): for `x ≠ y`, `t ↦ P(t, x, y)` is integrable on `(0, ∞)`, and
 `0 ≤ G(x, y) ≤ K Γ(d/2 - 1) (α/4)^{1-d/2} |x - y|^{2-d}` for `G = ellipticGreenOf P` (8.49).
-AKM.txt 20195-20212. -/
+p. 326. -/
 theorem ellipticGreenOf_le_of_two_lt (hd : 2 < d) {P : ℝ → Vec d → Vec d → ℝ} {α K : ℝ}
     (hα : 0 < α)
     (hcont : ContinuousOn (fun p : ℝ × Vec d × Vec d => P p.1 p.2.1 p.2.2) (Ioi 0 ×ˢ univ))
@@ -477,7 +477,7 @@ theorem tendsto_ellipticGreenOf_two {P : ℝ → Vec 2 → Vec 2 → ℝ} {α K 
 
 /-! ## `d = 2`: the oscillation on balls away from the pole -/
 
-/-- **The oscillation display of AKM.txt 20229-20243** (`d = 2`), on any ball: for
+/-- **The oscillation display of p. 327** (`d = 2`), on any ball: for
 `x, x' ∈ B_ρ(x₀)` at
 distance `≥ δ` from `y`, `|G(x, y) - G(x', y)| ≤ 8Kρ²/(αδ²) + K_H/γ`. The time integral is split at
 `t = ρ²`: (8.47) below, Nash's Hölder estimate above. -/
@@ -596,7 +596,7 @@ theorem ellipticGreenOf_two_sub_le_of_ball {P : ℝ → Vec 2 → Vec 2 → ℝ}
       ≤ |∫ t in Ioc 0 (ρ ^ 2), h t| + |∫ t in Ioi (ρ ^ 2), h t| := abs_add_le _ _
     _ ≤ _ := add_le_add hI1 hI2
 
-/-- **The printed display, AKM.txt 20229-20243** (`d = 2`): for `y₀` with `r ≤ |y₀ - y|` (in
+/-- **The printed display, p. 327** (`d = 2`): for `y₀` with `r ≤ |y₀ - y|` (in
 particular `y₀ ∈ B_{2r}(y) \ B_r(y)`), `osc_{B_{r/2}(y₀)} G(·, y) ≤ 8K/α + K_H/γ`. -/
 theorem ellipticGreenOf_two_osc_ball_le {P : ℝ → Vec 2 → Vec 2 → ℝ} {α K γ KH : ℝ}
     (hα : 0 < α) (hK : 0 ≤ K) (hγ : 0 < γ) (hKH : 0 ≤ KH)
@@ -863,7 +863,7 @@ private theorem abs_sub_le_of_annulus_two {h : EuclideanSpace ℝ (Fin 2) → �
     _ ≤ |h A - h A'| + |h A' - h B| := abs_add_le _ _
     _ ≤ 3 * N * C₀ := by linarith
 
-/-- **The covering step of (8.59), `d = 2`** (AKM.txt 20248-20252): for `x, x'` in the annulus
+/-- **The covering step of (8.59), `d = 2`** (p. 327): for `x, x'` in the annulus
 `r ≤ |· - y| ≤ M r`, `|G(x, y) - G(x', y)| ≤ 3(⌊16M⌋ + 1)(8K/α + K_H/γ)`. The two points are
 joined by a chain of at most `3(⌊16M⌋ + 1)` balls `B_{r/2}(y_i)` with centres in the annulus,
 consecutive ones intersecting, and the display (`ellipticGreenOf_two_osc_ball_le`) bounds the
@@ -915,7 +915,7 @@ function `P` with the Nash–Aronson bound (8.47) (`α`, `K`) and Nash's Hölder
 every `y`, every
 `r > 0` and all `x, x'` with `r ≤ |x - y|, |x' - y| ≤ M r`,
 `|G(x, y) - G(x', y)| ≤ C r^{2-d}` for `G = ellipticGreenOf P`. With `M = 2` this is
-`osc_{B_{2r}(y) \ B_r(y)} G(·, y) ≤ C r^{2-d}` (AKM.txt 20248-20252). For `d > 2` it is
+`osc_{B_{2r}(y) \ B_r(y)} G(·, y) ≤ C r^{2-d}` (p. 327). For `d > 2` it is
 `osc ≤ sup` and
 (8.58); for `d = 2` it is the display on balls `B_{r/2}(y_i)` chained across the annulus
 (`ellipticGreenOf_two_sub_le_of_annulus`). -/

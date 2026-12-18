@@ -6,11 +6,11 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532Duality
 # Appendix D: the heat flow of `u` does not depend on the representation of `u`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1, (b) (AKM.txt 29778-29782):
+Appendix D, Proof of Proposition D.1 for `α ∈ ℕ`, Step 1, (b) (p. 492):
 `|Φ(t, ·) ∗ u| ⩽ Σ_{0⩽|β|⩽α} |∂^β Φ(t, ·) ∗ f_β|`. The heat flow `distribHeatFlow S f` of
 `u = Σ_{l ∈ S} ∂^l f_l` is defined from the representation `(S, f)`; this file proves that it is
 the pairing of `u` with `Φ(t, x - ·)`, so that two representations with the same pairing on the
-tests `C_c^∞(ℝ^d)` have the same heat flow (`distribHeatFlow_eq_of_representation`, the fill F2).
+tests `C_c^∞(ℝ^d)` have the same heat flow (`distribHeatFlow_eq_of_representation`, a filled gap).
 
 The test `Φ(t, x - ·)` is not compactly supported: it is approximated by `χ_n Φ(t, x - ·)`,
 `χ_n = χ(·/(n+1))`, `χ` a smooth bump equal to `1` on `B_1`. The derivatives of `χ_n Φ(t, x - ·)`
@@ -216,8 +216,8 @@ theorem tendsto_distribPairing_heatCutoff {p : ℝ} (hp : 1 < p) {S : Finset (Li
   simpa using h
 
 /-- **The heat flow does not depend on the representation.**
-Filled gap (d1u F2; FILL ROUTE check lc-chk2 d1u: SOUND): the print treats Φ(t,·) ∗ u as independent
-of the representation of u (AKM.txt 29778-29782); here the heat flow is defined from a
+Filled gap: the print treats Φ(t,·) ∗ u as independent
+of the representation of u (p. 492); here the heat flow is defined from a
 representation (S, f), and we prove that it equals the pairing of u with Φ(t, x − ·) (cutoffs χ_R, a
 Leibniz bound uniform in R ⩾ 1, dominated convergence). The two representations therefore have the
 same heat flow, and the printed bound (b) is the triangle inequality.

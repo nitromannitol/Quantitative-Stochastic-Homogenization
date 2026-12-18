@@ -197,17 +197,17 @@ theorem lemma76_ball_estimate (hd : 1 ≤ d) {Λ CL p : ℝ} (hΛ : 1 ≤ Λ) (h
           exact zero_le)).2
   rwa [show (1 : ℝ) / 4 / 2 = 1 / 8 by norm_num] at key
 
-/-- ROUTE DEVIATION (erratum E-d): Steps 1 and 6 (AKM 17664-17670, 17822-17827) define `f(x)` for
+/-- Departure from the printed proof (erratum E-d): Steps 1 and 6 (pp. 284, 286) define `f(x)` for
 `x ∈ B_{1/2}` with the radii up to `1/2` and apply Lemma 7.2 to `f`. For `x ≠ 0` and `r = 1/2`,
 `B_r(x) ⊄ B_1`, where `u` is not defined; and Lemma 7.2 (on `B_1`) needs `f` on `B_1`, while `f` lives
 on `B_{1/2}` only. Here the radii are at most `1/8` and `x ∈ B_{7/8}` (`lemma76F`), the radii above
 `1/8` are covered by the additive term `‖∇u‖_{L̲²(B_1)}`, and Lemma 7.2 is applied on the balls
 `B_{1/4}(z)`, `|z| ≤ 1/2` (`lemma_7_2_ball_center`), with a finite cover of `B_{1/2}`.
 
-ROUTE DEVIATION (erratum E-f): AKM 17648 prints `p ∈ [2, ∞)`; Step 6 applies Lemma 7.2, which needs
+Departure from the printed proof (erratum E-f): p. 284 prints `p ∈ [2, ∞)`; Step 6 applies Lemma 7.2, which needs
 `p > 2`. Here `p ∈ (2, ∞)`.
 
-Difference of form (forced): the deterministic form of the approved statement, with a positive
+Difference of form (forced): the deterministic form of the statement, with a positive
 2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`) in place of
 the random scale `εX(·/ε)` and Theorem 3.3; the case `d = 1`, outside the book, is included.
 

@@ -7,7 +7,7 @@ import EllipticRegularity.Parabolic.Cauchy.Energy.Cutoff
 /-!
 # Lemma 9.14, the deterministic estimate (9.63)
 
-Piece c64a of Lemma 9.14 (AKM.txt 23166–23180): for the first moment
+Part of the proof of Lemma 9.14 (pp. 373–374): for the first moment
 `m(t, y) = ∫ (x − y) P(t, x, y) dx` (9.58),
 
 * the Nash–Aronson bound: `|m(t, y)| ≤ C t^{1/2}` (the bound (E.7) of Proposition E.1 integrated

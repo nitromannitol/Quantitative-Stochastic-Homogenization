@@ -6,24 +6,22 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 
 Armstrong–Kuusi–Mourrat, Section 8.4: "The proof of Theorem 8.12 is almost the same as that of
 Theorem 3.8. With Lemma 8.11 in hand, we just needs to replace balls by parabolic cylinders in the
-argument" (AKM.txt 19812-19815). This file is the proof of (3.48) (AKM.txt 6518-6618: "(i)_k and
+argument" (p. 320). This file is the proof of (3.48) (pp. 92–93: "(i)_k and
 (ii)_k imply (iii')_k") with balls replaced by the cylinders `Q_r`, for one coefficient field `a`,
 following the print. The printed theorem is
 `caloric_implication_348`.
 
-* The corrections (AKM 6528-6566): the near-minimizer in `Ā_k` of the parabolic (3.50) at the
+* The corrections (p. 92): the near-minimizer in `Ā_k` of the parabolic (3.50) at the
   radius `θ r`, corrected into `A_k(Q_∞)` by `(ii)_k` (`exists_caloric_correction_step`), and the
   iteration along the radii `θ^j R` (`exists_caloric_correction_iteration`).
-* (3.73) (AKM 6567-6582): `caloricGrowthFlatness_le_373`, through the main term
+* (3.73) (p. 92): `caloricGrowthFlatness_le_373`, through the main term
   `scalarRms_caloric_main_term_le`.
-* The choice of `φ` independent of `r` (AKM 6584-6618), in `caloric_implication_348`: the
+* The choice of `φ` independent of `r` (pp. 92–93), in `caloric_implication_348`: the
   near-minimizers `φ_r`, the growth of `A_k(Q_∞)` from `(i)_k` and the parabolic (3.27)
   (`caloricGrowthSpace_growth`), the dyadic sum, and `φ := φ_{r₀}`.
 
 Difference of form: the radii are `θ^j R`, counted from `R` downward, in place
-of `r_j = θ^{-j} r₀` counted from `r₀` upward; the steps are the same. The earlier version of this
-file (commit `36f10a9d`) took `φ` as the sum of all the corrections, with their growth from `(ii)_k`
-and a dilation argument; it is replaced by the printed one and no longer exists.
+of `r_j = θ^{-j} r₀` counted from `r₀` upward; the steps are the same.
 -/
 
 open MeasureTheory Filter Set Topology
@@ -89,7 +87,7 @@ theorem exists_caloric_correction_iteration {a : CoefficientField d Λ} {k : ℕ
 
 /-- **One correction step of (3.48)**, on cylinders: from the parabolic (3.50) and `(ii)_k`, with
 `r₀` large, an element `v` of `A(Q_r)`, `θ r ≥ r₀`, has `φ ∈ A_k(Q_∞)` with
-`‖v - φ‖_{L̲²(Q_{θr})} ≤ θ^{k+1-δ/2} ‖v‖_{L̲²(Q_r)}` (AKM 6528-6556: the near-minimizer
+`‖v - φ‖_{L̲²(Q_{θr})} ≤ θ^{k+1-δ/2} ‖v‖_{L̲²(Q_r)}` (p. 92: the near-minimizer
 `p_{j-1} ∈ Ā_k` of (3.50), its bound `‖p_{j-1}‖ ≤ C ‖u_j‖`, and `φ_{j-1}` from `(ii)_k`). -/
 theorem exists_caloric_correction_step (k : ℕ) :
     ∀ (a : CoefficientField d Λ) (A : Mat d) (r₀ θ δ C₅₀ C₂ : ℝ),
@@ -240,7 +238,7 @@ theorem sub_mem_caloricGrowthSpace {a : CoefficientField d Λ} {k : ℕ} {φ ψ 
   rw [e]
   exact add_mem_caloricGrowthSpace hφ hneg
 
-/-- **(3.73)** (AKM 6567-6582), on cylinders: for `r ∈ [r₀, R]`,
+/-- **(3.73)** (p. 92), on cylinders: for `r ∈ [r₀, R]`,
 `inf_{φ ∈ A_k(Q_∞)} ‖u - φ‖_{L̲²(Q_r)} ≤ θ^{-(d+2)/2} θ^{-(k+γ)} (r/R)^{k+γ} ‖u‖_{L̲²(Q_R)}`. The
 infimum is `caloricGrowthFlatness`. With the corrections `Φ_m` of the iteration, the witness at `r`
 is `u - u_j = ∑_{m<j} Φ_m` for the index `j` with `θ^{j+1} R < r ≤ θ^j R`: the print's
@@ -302,7 +300,7 @@ def caloric348Constant (d : ℕ) (θ β γ Cg : ℝ) : ℝ :=
     Cg * (2 * caloric373Constant d θ β * (1 + Real.sqrt (2 ^ (d + 2)) * 2 ^ β)) /
       (1 - (1 / 2) ^ γ)
 
-/-- **The implication (3.48) for Theorem 8.12, by the print** (AKM 6518-6618, with cylinders):
+/-- **The implication (3.48) for Theorem 8.12, by the print** (pp. 92–93, with cylinders):
 for one coefficient field `a`, the parabolic (3.50) above the scale `r₀` (`H50`), `(i)_k` and
 `(ii)_k` above `r₀`, and `r₀` large (the conditions (3.72) on `H`) give `(iii')_k`: every
 `u ∈ A(Q_R)`, `R ≥ r₀`, has some `φ ∈ A_k(Q_∞)` with

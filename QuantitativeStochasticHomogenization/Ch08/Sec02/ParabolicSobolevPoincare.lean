@@ -8,10 +8,10 @@ import QuantitativeStochasticHomogenization.AppC.VanishingSobolevPoincare
 # The Sobolev–Poincaré inequality on the time slices of a parabolic cylinder
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2: the parabolic Meyers estimate (8.17) (AKM 19150-19163), which the book does not prove
+Section 8.2: the parabolic Meyers estimate (8.17) (p. 309), which the book does not prove
 ("it is quite close to that of the elliptic version presented in Appendix C (cf. Theorem C.7). A
 complete proof of the parabolic Meyers estimate can be found in [7, Proposition B.2]").
-It is used in the proof of Lemma 8.4 (AKM 19269, 19303) and Lemma 8.6 (AKM 19446).
+It is used in the proof of Lemma 8.4 (p. 311) and Lemma 8.6 (p. 314).
 
 The parabolic Gehring argument behind (8.17) needs a Sobolev–Poincaré inequality on the time
 slices of a cylinder `Q = B_r(x₀) × (t₀ - r², t₀]` in which the time oscillation of the slice means
@@ -387,7 +387,7 @@ with, for almost every `τ ∈ (t₀ - r², t₀]`,
 `‖u(·, τ) - c‖_{L̲²(B_r(x₀))} ≤ C r ‖∇u(·, τ)‖_{L̲^{2_*}(B_r(x₀))} + C r ⨍_Q |G|`.
 
 This is a step of the standard proof of the parabolic Meyers estimate (8.17), which the book does
-not give (AKM 19158-19163). -/
+not give (p. 309). -/
 theorem exists_parabolicSobolevPoincare_slice (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ {U : Set (Vec d)} {I : Set ℝ}, IsOpen U → I.OrdConnected →
       ∀ (u : PDE.ParH1Function U I) {G : Vec d × ℝ → Vec d},

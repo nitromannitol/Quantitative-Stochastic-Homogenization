@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Base
 # Proposition 4.10 by the printed route, with constants chosen before the law
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, Proposition 4.10 and its proof (AKM 9579-9696).
+Section 4.3, Proposition 4.10 and its proof (pp. 147–149).
 
 From the Gaussian inputs with constants chosen before the law, `Fluc(s, α)` gives `Add(s/2, 2α)`
 by Lemma 4.17, (4.66) and (4.67) (`addEstimateAt_half_of_lemma_4_17`), and `Add(s, α + η)` with
@@ -44,7 +44,7 @@ theorem uniformImprovementOfAdditivity_of_gaussianInputs_printed (hd : 2 ≤ d) 
   have := hP.1
   obtain ⟨S, -, -, hr⟩ := hG P hP
   have hA := S.homogenizedMatrixBounds (by linarith : (0 : ℝ) ≤ Λ)
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   exact ⟨(h1 P hP S hA hspan (hr t ht0 htd) J hJ hF).mono_const (le_max_left _ _),
     (h2 P hP S hspan J hJ hF).mono_const (le_max_right _ _)⟩
 

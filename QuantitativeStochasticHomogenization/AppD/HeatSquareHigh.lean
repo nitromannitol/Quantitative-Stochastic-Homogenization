@@ -30,7 +30,7 @@ variable {d : ℕ}
 supported `g` with `‖g‖_{L^p} ≤ 1`; we use the inequality `‖S‖_{L^r} ≤ B` from
 `∫ S g ≤ B ‖g‖_{L^p}` for all nonnegative smooth compactly supported `g`.
 
-FILL: the book says "by duality and density". The extremal `h = S^{r−1}` (with
+Filled gap: the book says "by duality and density". The extremal `h = S^{r−1}` (with
 `∫ S h = ‖S‖_r^r`, `‖h‖_p = ‖S‖_r^{r−1}`) is approximated in `L^p` by `g = ψ²`, `ψ` smooth
 compactly supported with `‖ψ − h^{1/2}‖_{L^{2p}} ≤ ε` (density of `C_c^∞` in `L^{2p}`); then
 `‖g − h‖_p ≤ ‖ψ − h^{1/2}‖_{2p} ‖ψ + h^{1/2}‖_{2p}` (Hölder), and `ε → 0`. -/
@@ -475,12 +475,12 @@ theorem lintegral_heatSmooth_mul_heatGradSq_le_maximal :
         rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top,
           lintegral_const_mul'' _ hm1.aemeasurable, heatSquareFn, mul_comm (maximalFunction g y)]
 
-/-- ROUTE DEVIATION (erratum D2-reverse): the book (AKM.txt 29586–29597) closes (D.13) by the
+/-- Departure from the printed proof (erratum D2-reverse): the book (p. 489) closes (D.13) by the
 "reverse inequality" `sup_g ∫∫ t^{k−1}|∇^k v|² (Φ(t) ∗ g) ≤ sup_g ∫∫ t^{k−1}|∇^k v|² g`, citing
 Young's inequality `‖Φ(t) ∗ g‖_p ≤ ‖g‖_p`; since `Φ(t) ∗ g` depends on `t` it is not a competitor
-in the right-hand supremum, and the printed reason does not give the inequality. Replacement
-(approved by lc-coord): `Φ(t) ∗ g ≤ C(d) Mg` by (D.9), then Hölder and Lemma D.4, as the book
-itself does at AKM.txt 29640–29646:
+in the right-hand supremum, and the printed reason does not give the inequality. Replacement:
+`Φ(t) ∗ g ≤ C(d) Mg` by (D.9), then Hölder and Lemma D.4, as the book
+itself does on p. 490:
 `∫∫ t^{m−1} |∇^m v|² (Φ(t) ∗ g) ≤ C(d, q) ‖∫ t^{m−1}|∇^m v|²‖_{L^{q/2}} ‖g‖_{L^p}`;
 the second constant of (D.13) becomes `C(d, q) 2^m`. -/
 theorem lintegral_heatSmooth_mul_heatGradSq_le {r : ℝ} (hr : 1 < r) :
@@ -866,7 +866,7 @@ theorem heatSquareFn_le_of_smooth (k : ℕ) {f : Vec d → ℝ} (hf : IsSmoothCo
     rw [hw t ht0]
     exact ENNReal.ofReal_le_ofReal (hlarge t ht0 x)
 
-/-- FILL: the left side of (D.12) is finite for `f ∈ C_c^∞` (so it can be absorbed):
+/-- Filled gap: the left side of (D.12) is finite for `f ∈ C_c^∞` (so it can be absorbed):
 `∫ (∫_0^∞ t^k |∇^{k+1} v|²)^{q/2} < ∞`, from the bound of `heatSquareFn_le_of_smooth` and
 `∫∫ t^k |∇^{k+1} v|² ≤ C ‖f‖²_{L²}`. -/
 theorem lintegral_heatSquareFn_rpow_ne_top (k : ℕ) {f : Vec d → ℝ} (hf : IsSmoothCompact f)

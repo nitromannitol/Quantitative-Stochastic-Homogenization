@@ -4,21 +4,21 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Random
 # Section 8.5: (8.53) of Theorem 8.15, the mixed derivative
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5: (8.53) (AKM.txt 20034-20046) and its proof (AKM.txt 20134-20181).
+Chapter 8, Section 8.5: (8.53) (p. 324) and its proof (pp. 325–326).
 
 The printed route, at the exact time `t` (statement `theorem_8_15_statement`, third conjunct):
-1. (20134-20136) for almost every `x'` and every `i`, `(y, τ) ↦ ∂_{x_i}P(τ, x', y)` solves the
+1. For almost every `x'` and every `i`, `(y, τ) ↦ ∂_{x_i}P(τ, x', y)` solves the
    equation, with gradient `DDP τ x' · i` (the third field of `IsParabolicGreenRegular`);
-2. (20136-20148) Theorem 8.7 with Remark 8.8 in the variable `y` gives
+2. Theorem 8.7 with Remark 8.8 in the variable `y` gives
    `‖∇_y ∂_{x_i}P(t, x', ·)‖_{L̲²(B_{r'}(y))} ≤ C t^{-1/2} ‖∂_{x_i}P(·, x', ·)‖_{L̲²(Q)}` on a
    cylinder `Q` of size `√t` about `(t, y)`: the hypothesis `SolutionSliceBound`, the form for a
-   general solution of p30m5's slice bounds (small radii by Remark 8.8 and M3, the exact time by
-   M4, the radii near `√t` by the covering of erratum 8.5-c (ii));
-3. (20150-20179) average over `x' ∈ B_r(x)`, exchange the integrals (Fubini) and apply (8.51) at
+   general solution of the slice bounds (small radii by Remark 8.8, the exact time by
+   `ExactTimeSlice.lean`, the radii near `√t` by the covering of erratum 8.5-c (ii));
+3. Average over `x' ∈ B_r(x)`, exchange the integrals (Fubini) and apply (8.51) at
    each time `τ` of `Q` (`bracket_le`);
-4. (20181) sum over `i` (`fiber_bound`: the Frobenius norm is the sum of the rows).
+4. Sum over `i` (`fiber_bound`: the Frobenius norm is the sum of the rows).
 
-ROUTE DEVIATION (erratum 8.5-c (ii)) (AKM 20136-20150 vs 20034-20046): the printed display covers
+Departure from the printed proof (erratum 8.5-c (ii)) (pp. 325–326): the printed display covers
 only `r ≤ ½√(t−s)`, while (8.53) claims `r ∈ [X(x), √t]`; (8.51) at time `τ` needs `r ≤ √τ`, and
 the times of `Q` go below `t`. For `√τ < r ≤ √t` the ball `B_r(x)` is covered by `(16(d+1))^d`
 balls of radius `√t/8` (`ball_subset_iUnion_cover`), on each of which the deterministic
@@ -28,7 +28,7 @@ centre, of `y'` and of time are absorbed by an exponent `β ∈ (α, α₁)` (`g
 
 The exchange of integrals needs `∇ₓP` jointly measurable in `(x', y', τ)` and `DDP t` jointly
 measurable in `(x', y')` (`GreenDerivMeasurable`, the two measurability hypotheses of
-`theorem_8_15_statement`, ruled 10 Dec). The result here is `mixed_bound`, at one coefficient
+`theorem_8_15_statement`). The result here is `mixed_bound`, at one coefficient
 field; the statements with the constant chosen first (`theorem_8_15_mixed_of_parts`,
 `theorem_8_15_of_parts`) are in `Theorem815.lean`.
 -/
@@ -53,13 +53,13 @@ step 2 is stated. -/
 def sliceCylinder (y : Vec d) (t ε : ℝ) : Set (Vec d × ℝ) :=
   ball y (2 * Real.sqrt t) ×ˢ Ioo (t / 2) ((1 + ε) * t)
 
-/-- **Step 2 of the proof of (8.53)** (AKM 20136-20148, Theorem 8.7 with Remark 8.8): for a solution
+/-- **Step 2 of the proof of (8.53)** (pp. 325–326, Theorem 8.7 with Remark 8.8): for a solution
 `v` of the equation in `(0, ∞) × ℝ^d` with weak gradient `Dv` at every time, at a centre `y` above
 the scale `X` and at the exact time `t`, for every `r' ∈ [X(y), √t]`,
 `‖Dv(·, t)‖_{L̲²(B_{r'}(y))} ≤ C₂ t^{-1/2} ‖v‖_{L̲²(B_{2√t}(y) × (t/2, (1+ε)t))}`. This is the
-form for a general solution of p30m5's `green_slice_small` and `green_slice_large` (with an
-`L²` right side instead of (8.47)); the exact time uses M4 with the weak continuity of `H¹_par`
-in time. -/
+form for a general solution of `green_slice_small` and `green_slice_large` (with an
+`L²` right side instead of (8.47)); the exact time uses `ExactTimeSlice.lean` with the weak
+continuity of `H¹_par` in time. -/
 def SolutionSliceBound : Prop :=
   ∀ (d : ℕ) (Λ CL ε : ℝ), 2 ≤ d → 1 ≤ Λ → 0 < CL → 0 < ε → ε ≤ 1 →
   ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ (a : CoefficientField d Λ) (X : Vec d → ℝ) (v : Vec d × ℝ → ℝ)
@@ -74,7 +74,7 @@ def SolutionSliceBound : Prop :=
 
 /-- **Joint measurability of the derivatives of the Green function**:
 `(x', (y', τ)) ↦ ∇ₓP(τ, x', y')` and `(x', y') ↦ ∇ₓ∇_yP(t, x', y')` are measurable. Used for
-the exchange of integrals in step 3 (AKM 20158-20168) and for the `MemLp` part of (8.53); not
+the exchange of integrals in step 3 (p. 326) and for the `MemLp` part of (8.53); not
 part of `IsParabolicGreenRegular`. -/
 def GreenDerivMeasurable (DxP : ℝ → Vec d → Vec d → Vec d) (DDP : ℝ → Vec d → Vec d → Mat d) :
     Prop :=
@@ -321,7 +321,7 @@ theorem lintegral_le_of_avg {α : Type*} [MeasureSpace α] {U : Set α} {f : α 
         rw [← mul_assoc, ENNReal.mul_inv_cancel h0 hU, one_mul]
     _ ≤ volume U * b := mul_le_mul_of_nonneg_left h zero_le
 
-/-- **Fubini on `B × B'`** (AKM 20158-20168): the mean on a product is the iterated mean. -/
+/-- **Fubini on `B × B'`** (p. 326): the mean on a product is the iterated mean. -/
 theorem avg_prod {A B : Set (Vec d)} (hA0 : volume A ≠ 0) (hAt : volume A ≠ ⊤)
     {F : Vec d × Vec d → ℝ≥0∞} (hF : Measurable F) :
     avg (A ×ˢ B) F = avg A (fun x' => avg B (fun y' => F (x', y'))) := by
@@ -337,7 +337,7 @@ theorem avg_prod {A B : Set (Vec d)} (hA0 : volume A ≠ 0) (hAt : volume A ≠ 
   rw [hvol, hres, lintegral_prod _ hF.aemeasurable, ENNReal.mul_inv (Or.inl hA0) (Or.inl hAt), hR]
   ring
 
-/-- **The exchange of the integrals in `x'` and `(y', τ)`** (AKM 20164-20168). -/
+/-- **The exchange of the integrals in `x'` and `(y', τ)`** (p. 326). -/
 theorem avg_swap {A : Set (Vec d)} {Q : Set (Vec d × ℝ)} {g : Vec d → Vec d × ℝ → ℝ≥0∞}
     (hg : Measurable (Function.uncurry g)) (c : ℝ≥0∞) :
     avg A (fun x' => c * avg Q (g x')) = c * avg Q (fun q => avg A (fun x' => g x' q)) := by
@@ -397,7 +397,7 @@ theorem eLpNorm_two_lt_top {X : Type*} [MeasurableSpace X] {μ : Measure X} {g :
   simp only [ENNReal.toReal_ofNat, enorm_rpow_two]
   exact ENNReal.rpow_lt_top_of_nonneg (by norm_num) h.ne
 
-/-- `|M|² = Σ_i |M_{i·}|²`: the Frobenius norm is the sum over the rows (step 4, AKM 20181). -/
+/-- `|M|² = Σ_i |M_{i·}|²`: the Frobenius norm is the sum over the rows (step 4, p. 326). -/
 theorem frob_sq (M : Mat d) : matFrobeniusNorm M ^ 2 = ∑ i, euclideanSq (fun j => M i j) := by
   rw [matFrobeniusNorm, Real.sq_sqrt (by positivity)]
   simp only [euclideanSq, dot, sq]
@@ -439,11 +439,11 @@ theorem one_le_coverCount (d : ℕ) : 1 ≤ coverCount d := by
 
 /-! ## Step 3: (8.51) at the times of the cylinder -/
 
-/-- ROUTE DEVIATION (erratum 8.5-c (ii)): the printed step covers only `r ≤ ½√(t−s)`
-(AKM 20136-20150), while (8.53) claims `r ∈ [X(x), √t]` (AKM 20034-20046); here, for `√τ < r`,
+/-- Departure from the printed proof (erratum 8.5-c (ii)): the printed step covers only `r ≤ ½√(t−s)`
+(pp. 325–326), while (8.53) claims `r ∈ [X(x), √t]` (p. 324); here, for `√τ < r`,
 the cover and the large-radius bound of 8.5-c (ii) replace (8.51).
 
-**Step 3 of the proof of (8.53)** (AKM 20168-20179): for `(y', τ)` in the cylinder,
+**Step 3 of the proof of (8.53)** (p. 326): for `(y', τ)` in the cylinder,
 `|B_r(x)|⁻¹ ∫_{B_r(x)} |∇ₓP(τ, ·, y')|² ≤ (16(d+1))^d (C' t^{-d/2-1/2} exp(-α|x-y|²/(4t)))²`. If
 `r ≤ √τ` this is (8.51) at time `τ`. If `√τ < r` (then `τ < t`), `B_r(x)` is covered by
 `(16(d+1))^d` balls of radius `√t/8 ∈ [√τ/8, √τ]`, on which the large-radius bound holds. -/
@@ -575,7 +575,7 @@ theorem measurable_DxP_slice {DxP : ℝ → Vec d → Vec d → Vec d}
   (show Measurable (Function.uncurry fun (x' : Vec d) (q : Vec d × ℝ) => DxP q.2 x' q.1 i) from
     hmeas.1 i).of_uncurry_left
 
-/-- **Steps 2 and 4 at a fixed `x'`** (AKM 20136-20148 and 20181): the slice bound for each row
+/-- **Steps 2 and 4 at a fixed `x'`** (pp. 325–326): the slice bound for each row
 `∂_{x_i}P(·, x', ·)`, squared and summed over `i`. -/
 theorem fiber_bound {Λ ε C₂ t r' : ℝ} {a : CoefficientField d Λ} {X : Vec d → ℝ}
     {DxP : ℝ → Vec d → Vec d → Vec d} {DDP : ℝ → Vec d → Vec d → Mat d} (hC₂ : 0 ≤ C₂)

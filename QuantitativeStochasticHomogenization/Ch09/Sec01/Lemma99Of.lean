@@ -6,10 +6,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.ContinuousCorrectors
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 
 /-!
-# Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2 (pieces)
+# Lemma 9.9 from Theorem 8.20, Lemma 3.17 and Proposition 6.2
 
-Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), AKM.txt 22415-22427; printed proof AKM.txt
-22430-22566. Pieces of the proof; the assembly `lemma_9_9_of` is in
+Armstrong–Kuusi–Mourrat, Lemma 9.9, (9.39)-(9.40), p. 362, and its printed proof. Pieces of the proof; the assembly `lemma_9_9_of` is in
 `Ch09/Sec01/Lemma99Assembly.lean`.
 
 This file holds pieces of `lemma_9_9_of`:
@@ -17,17 +16,17 @@ This file holds pieces of `lemma_9_9_of`:
 * `Lemma99Of.statement_one`: the case `Λ = 1`. Every coefficient field is the identity
   (`coefficientField_one_eq`) and `ā = Id` (`homogenizedMatrix_eq_one`), so the integrand of
   (9.40) vanishes and the scale `Y ≡ 1` works, with no Green input;
-* `Lemma99Of.reachSup` and `Lemma99Of.le_reachSup_of_lipschitz`: the reach envelope (F1) of the
+* `Lemma99Of.reachSup` and `Lemma99Of.le_reachSup_of_lipschitz`: the reach envelope of the
   scale of Theorem 8.20 and its deterministic property: the scale at every point `z′` is at most a
   constant times `max(reachSup(x), (|z′ − x| + √d)^{1/2})`;
 * `Lemma99Of.osBound_reachSup`: the stochastic bound (9.39) of the reach envelope, by the union
   bound over the lattice points of the reach and a lattice sum uniform in the centre;
 * the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre is
   `Lemma99Scale.exists_scale_X_sigma` (`Ch09/Sec01/Lemma99Scale.lean`), in the lattice-supremum
-  form of Remark 8.14 (ruling L99-Q, Q2, difference of form).
+  form of Remark 8.14 (difference of form).
 
-The case `Λ > 1` follows the printed proof with the gap erratum L99-step2 (the reach envelope (F1)
-in the scale of Lemma 9.9 and the cover (F2) in Step 2); see the report of card c68b.
+The case `Λ > 1` follows the printed proof with the gap erratum L99-step2 (the reach envelope
+in the scale of Lemma 9.9 and the cover in Step 2).
 -/
 
 open MeasureTheory Filter Set
@@ -63,8 +62,7 @@ theorem lemma_9_9_statement_of_forall (h : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ
   h
 
 /-- **Lemma 9.9 for `Λ = 1`**: `a = Id = ā`, so the left side of (9.40) is `0`; `Y ≡ 1`. No book
-step: the book does not treat `Λ = 1` (Theorem 8.20 assumes `1 < Λ`); as Bridge B5 (ruling
-lc-team-c, 9 Dec). -/
+step: the book does not treat `Λ = 1` (Theorem 8.20 assumes `1 < Λ`). -/
 theorem statement_one : Statement d 1 := by
   refine ⟨1, one_pos, fun σ hσ α _ => ⟨1 / Real.log 2 ^ σ⁻¹, fun P g G DxG DyG hD => ?_⟩⟩
   have : IsProbabilityMeasure P := hD.law.1
@@ -86,9 +84,9 @@ theorem statement_one : Statement d 1 := by
   exact mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg hC (Real.rpow_nonneg ht1.le _))
     (Real.rpow_nonneg hs1.le _)) (Real.rpow_nonneg (by linarith) _)) (Real.exp_pos _).le
 
-/-! ## The reach envelope (F1) of erratum L99-step2 -/
+/-! ## The reach envelope of erratum L99-step2 -/
 
-/-- **The reach envelope** of a scale `Z` at `x` (fill (F1) of erratum L99-step2):
+/-- **The reach envelope** of a scale `Z` at `x` (filled gap of erratum L99-step2):
 `sup {Z(k) : k ∈ ℤᵈ, |k − x| ≤ Z(k)²}`, the lattice points outside the reach contributing `1`. -/
 def reachSup (Z : Vec d → ℝ) (x : Vec d) : ℝ :=
   ⨆ k : LatticeIndex d,
@@ -116,7 +114,7 @@ theorem le_latticeRound_of_lipschitz {Z : Vec d → ℝ} {θ : ℝ} (hθ : 0 < �
     (Real.rpow_nonneg (by linarith [hZ1 k]) q), hpow _ (by linarith [hZ1 k])] at h2
   exact h2
 
-/-- **The property of the reach envelope** used by Step 2 (fill (F2) of erratum L99-step2): if
+/-- **The property of the reach envelope** used by Step 2 (filled gap of erratum L99-step2): if
 `Z ≥ 1`, `Z^{1/(1+θ)}` is 1-Lipschitz and the reach envelope at `x` is finite, then for every `z′`,
 `Z(z′) ≤ (1 + √d)^{1+θ} max(reachSup Z x, (|z′ − x| + √d)^{1/2})`. -/
 theorem le_reachSup_of_lipschitz {Z : Vec d → ℝ} {θ : ℝ} (hθ : 0 < θ) (hZ1 : ∀ x, 1 ≤ Z x)
@@ -149,7 +147,7 @@ theorem le_reachSup_of_lipschitz {Z : Vec d → ℝ} {θ : ℝ} (hθ : 0 < θ) (
 
 /-! ## The stochastic bound (9.39) of the reach envelope
 
-The union bound of fill (F1): `{reachSup Z x ≥ λ} ⊆ ⋃_k {Z(k) ≥ max(λ/2, |x − k|^{1/2})}`, the tail
+The union bound for the reach envelope: `{reachSup Z x ≥ λ} ⊆ ⋃_k {Z(k) ≥ max(λ/2, |x − k|^{1/2})}`, the tail
 of each `Z(k)`, and a lattice sum bounded uniformly in the centre `x`. -/
 
 /-- The one-dimensional weight `(1 + |m|)⁻²` is summable over `ℤ`. -/
@@ -284,7 +282,7 @@ theorem exp_neg_mul_rpow_mul_le {c β : ℝ} (hc : 0 < c) (hβ : 0 < β) (d : �
       _ ≤ 4 ^ d * max 1 (N.factorial / c ^ N) :=
           mul_le_mul_of_nonneg_left (le_max_right _ _) (by positivity)
 
-/-- **The union bound of the reach envelope** (fill (F1) of erratum L99-step2): if every
+/-- **The union bound of the reach envelope** (filled gap of erratum L99-step2): if every
 `Z(z) ≤ O_{σ₈}(C₀)`, there is `A ≥ 2` (depending on `σ₈, C₀, d`) with
 `P[⋃_k {Z(k) > tA/2, |x − k| ≤ Z(k)²}] ≤ exp(−t^{σ₈})` for `t ≥ 1`, by the tails of the `Z(k)`
 and a lattice sum bounded uniformly in the centre `x`. -/
@@ -410,7 +408,7 @@ theorem reach_tail {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ : ℝ} (hσ₈ 
     _ ≤ ENNReal.ofReal (Real.exp (-(t ^ σ₈))) :=
         ENNReal.ofReal_le_ofReal (htsum.trans hfinal)
 
-/-- **The stochastic bound of the reach envelope** ((9.39) for the envelope of fill (F1) of
+/-- **The stochastic bound of the reach envelope** ((9.39) for the envelope of the filled gap of
 erratum L99-step2): if every `Z(z) ≤ O_{σ₈}(C₀)` and `σ ≤ σ₈`, then
 `reachSup Z x ≤ O_σ(C')` for every `x`, with `C'` depending only on `(σ, σ₈, C₀, d)`. The proof is
 the union bound over the lattice points of the reach,
@@ -513,17 +511,17 @@ theorem ae_forall_bddAbove_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ :
     exact hk
   · exact le_max_left _ _
 
-/-! ## The scale of Lemma 9.9 (fill (F1) of erratum L99-step2)
+/-! ## The scale of Lemma 9.9 (filled gap of erratum L99-step2)
 
 `Y(x) = max(1, X(x), c · reachSup Y₈ x)`, with `X` the stationary extension of the scales of
-Lemma 3.17 and Proposition 6.2 (AKM.txt 22430-22434; in the lattice-supremum form of Remark 8.14,
+Lemma 3.17 and Proposition 6.2 (p. 362; in the lattice-supremum form of Remark 8.14,
 `Lemma99Scale.exists_scale_X_sigma`) and `Y₈` the scale of Theorem 8.20 at
-`σ₈ = (σ + d)/2`. The book's `Y_σ = max(X_σ, Y₈)`; the reach envelope replaces `Y₈` (fill (F1)). -/
+`σ₈ = (σ + d)/2`. The book's `Y_σ = max(X_σ, Y₈)`; the reach envelope replaces `Y₈` (filled gap). -/
 
 /-- **The scale of Lemma 9.9**: `max(1, X(x), c · reachSup Z x)`.
 
-ROUTE DEVIATION (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
-Y(z′) ⩽ r ⩽ √t/2 at all centres; fill by the reach envelope (F1) in 9.9's own Y and the cover (F2).
+Departure from the printed proof (erratum L99-step2): printed justification of (9.43) incomplete: (8.71) needs
+Y(z′) ⩽ r ⩽ √t/2 at all centres; filled by the reach envelope in 9.9's own Y and the cover.
 -/
 def scale (X Z : Vec d → ℝ) (c : ℝ) (x : Vec d) : ℝ :=
   max 1 (max (X x) (c * reachSup Z x))
@@ -600,7 +598,7 @@ theorem theorem_8_20_semigroupData {Λ : ℝ} (h820 : theorem_8_20_statement)
   intro a α hα hα' t ht x y
   exact hCA a (G a) (DxG a) (DyG a) (hD.green a) α hα hα' t ht x y
 
-/-! ## The property of the scale used by Step 2 (fill (F2)) -/
+/-! ## The property of the scale used by Step 2 (filled gap) -/
 
 /-- **The reach property of the scale**, almost surely at every pair of points: if `Z ≥ 1`,
 `Z^{1/(1+θ)}` is 1-Lipschitz and `Z(z) ≤ O_{σ₈}(C₀)`, then with `c₁ = (1 + √d)^{1+θ}`,
@@ -628,9 +626,9 @@ theorem ae_le_scale_reach {Ω : Type*} [MeasurableSpace Ω] {σ₈ C₀ θ : ℝ
 
 After integration by parts, the middle term `ā∇(φ̃_k ∂_kP̄(t))·∇P̄(s)` of Step 1 is
 `∫ φ̃_k ∂_kP̄(t, · − y) ∂_sP̄(s, x − ·)`, weighted by `t^{-1/2} s^{-1}`. The print bounds every term
-by `t^{-1} s^{-1/2}` (AKM.txt 22516-22520), and this is the first place where it uses `t ≤ s`. The
+by `t^{-1} s^{-1/2}` (p. 364), and this is the first place where it uses `t ≤ s`. The
 second is the passage from (9.42) to (9.40), which bounds the factor `((t+s)/s)^{d/4}` of (9.42)
-(AKM.txt 22545-22562) by `2^{d/4}`, again for `t ≤ s`. -/
+(p. 364) by `2^{d/4}`, again for `t ≤ s`. -/
 
 /-- `t^{-1/2} s^{-1} ≤ t^{-1} s^{-1/2}` for `0 < t ≤ s`. -/
 theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :
@@ -648,7 +646,7 @@ theorem middleTerm_weight_le {t s : ℝ} (ht : 0 < t) (hts : t ≤ s) :
   rw [Real.rpow_neg hs.le, ← div_eq_mul_inv, div_le_one (by positivity)]
   exact Real.rpow_le_rpow ht.le hts (by norm_num)
 
-/-! ## Step 1: the decomposition of `(a − ā)∇ₓH` (AKM.txt 22486-22510) -/
+/-! ## Step 1: the decomposition of `(a − ā)∇ₓH` (pp. 363–364) -/
 
 /-- **The algebra of Step 1**: for matrices `A`, `Ā`, coefficients `p_k`, `q_k` and vectors `D_k`,
 `H_k`, `(A − Ā)(p + Σ_k (p_k D_k + q_k H_k))`
@@ -670,7 +668,7 @@ theorem step1_algebra (A Ab : Mat d) (p q : Fin d → ℝ) (D Hk : Fin d → Vec
   rw [← hp]
   abel
 
-/-- **The decomposition of `(a − ā)∇ₓH`** (AKM.txt 22486-22510), for the gradient
+/-- **The decomposition of `(a − ā)∇ₓH`** (pp. 363–364), for the gradient
 `greenTwoScaleExpansionGrad` of the two-scale expansion (8.68). -/
 theorem step1_decomposition (A : Mat d) (Ab : Mat d) (φ : Vec d → Vec d → ℝ)
     (Dφ : Vec d → Vec d → Vec d) (t : ℝ) (z y : Vec d) :

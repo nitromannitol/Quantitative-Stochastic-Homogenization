@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppB.HalfSpaceReflectionH2
 /-!
 # Lemma B.19, step P2: the even reflection to `(-1, 1)^d`
 
-Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (AKM 28603-28609): `□ = (0, 1)^d`,
+Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (pp. 471–472): `□ = (0, 1)^d`,
 `□̃ = (-1, 1)^d` and `f̃(x₁, …, x_d) = f(|x₁|, …, |x_d|)`.
 
 The cube `□̃` is, up to the null set of the coordinate planes, the disjoint union of the `2^d`

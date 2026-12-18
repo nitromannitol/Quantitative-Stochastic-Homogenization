@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41OscillationSteps
 # The large-scale limit of heat averages of a random potential (proof of (4.5), Step 2)
 
 Armstrong–Kuusi–Mourrat, proof of Theorem 4.1, Step 2, (4.133) and (4.136) and the dyadic
-argument after it (book lines 11254-11290), for a jointly measurable random potential `F` with
+argument after it (pp. 175–176), for a jointly measurable random potential `F` with
 jointly measurable gradient `G` satisfying the heat calculus almost surely. This is the argument
 that Proposition 6.2 applies "in exactly the same way" to the flux correctors for (6.14).
 

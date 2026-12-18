@@ -11,7 +11,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.SolutionLimit
 /-!
 # Lemma 9.9, Step 1: the integrations by parts
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 1 (AKM.txt 22486-22520). After the decomposition
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.9, Step 1 (pp. 363–364). After the decomposition
 of `(a − ā)∇ₓH` (`Lemma99Of.step1_decomposition`), the print writes
 
 * "By the definition of the flux correctors, see (6.6), we have that
@@ -33,7 +33,7 @@ bounds (in Step 1, `ψ(z) = P̄(s, x − z)`):
   `∫ ∇(u g)·W = −∫ u g ∇·W` (`integral_mul_grad_eq_neg`, coordinate by coordinate).
 
 After the integrations by parts, the print bounds the two Gaussian integrals in this order
-(AKM.txt 22521-22562; ruling L99-Q, Q1: the printed order):
+(p. 364, in the printed order):
 
 * `exists_ballAverage_sq_sub_le_l99`: "By Lemma 3.17, Proposition 6.2 and the fact that
   `Y_σ(y) ⩽ t^{1/2}`, ... `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(rt^{1/2})^{1-δ(d-σ)}`", for one entry of
@@ -61,7 +61,7 @@ theorem abs_coordinateDerivative_le_gradNorm (ψ : Vec d → ℝ) (z : Vec d) (i
     |coordinateDerivative i ψ z| ≤ euclideanNorm (gradient ψ z) :=
   abs_component_le_euclideanNorm (gradient ψ z) i
 
-/-- **The flux term of Step 1, integrated by parts** (AKM.txt 22494-22520, with (6.6)): for a skew
+/-- **The flux term of Step 1, integrated by parts** (pp. 363–364, with (6.6)): for a skew
 matrix field `M` whose rows have weak divergences `f_i`, a smooth `g` and a smooth test `ψ` with
 Gaussian bounds, `∫ g f·∇ψ = −∫ Σ_{i,j} M_ij ∂_jg ∂_iψ`. -/
 theorem flux_ibp {M : Vec d → Mat d} {f : Vec d → Vec d} {g ψ : Vec d → ℝ}
@@ -158,7 +158,7 @@ theorem flux_ibp {M : Vec d → Mat d} {f : Vec d → Vec d} {g ψ : Vec d → �
   rw [integral_congr_ae (Eventually.of_forall hpt), integral_add hI1 hI2] at h0
   linarith
 
-/-- **The middle term of Step 1, integrated by parts** (AKM.txt 22504-22520): for `u` with weak
+/-- **The middle term of Step 1, integrated by parts** (p. 364): for `u` with weak
 gradient `Du` on `ℝ^d`, a smooth `g` and a smooth field `W`,
 `∫ (g Du + u ∇g)·W = −∫ u g ∇·W`. -/
 theorem corrector_ibp {u : Vec d → ℝ} {Du : Vec d → Vec d} (hw : HasWeakGradient univ u Du)
@@ -215,7 +215,7 @@ theorem corrector_ibp {u : Vec d → ℝ} {Du : Vec d → Vec d} (hw : HasWeakGr
   rw [integral_add (h1 i) (h2 i), hi i]
   ring
 
-/-! ## Hölder's inequality against the two Gaussians (AKM.txt 22521-22545) -/
+/-! ## Hölder's inequality against the two Gaussians (p. 364) -/
 
 theorem euclideanSq_sub_comm_l99 (u v : Vec d) : euclideanSq (u - v) = euclideanSq (v - u) := by
   unfold euclideanSq dot
@@ -307,7 +307,7 @@ theorem measurable_ballAverage_l99 (y : Vec d) (t : ℝ) (g : Vec d → ℝ≥0�
     lintegral_mono_set (hmono h)
   exact h1.measurable.mul h2.measurable
 
-/-- **Step 1 of Lemma 9.9 in the printed order** (AKM.txt 22521-22562). Let `0 < α < β` and `m ∈ ℕ`.
+/-- **Step 1 of Lemma 9.9 in the printed order** (p. 364). Let `0 < α < β` and `m ∈ ℕ`.
 If `F ≥ 0` has `‖F‖²_{L̲²(B_{r√t}(y))} ≤ (A r^m)²` for every `r ≥ 1`, then
 `∫ F(z) G_β(t, z − y) G_β(s, x − z) dz ≤ C A (s^{-d/2} G_{2α}(t + s, y − x))^{1/2}`, with
 `G_β(τ, w) = τ^{-d/2} e^{-β|w|²/(4τ)}` and `C(d, α, β, m)`. The steps, as printed:
@@ -584,12 +584,12 @@ theorem exists_printed_holder (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ
   have : 0 ≤ A * Real.sqrt (S * Gf) := by positivity
   nlinarith
 
-/-! ## The `L̲²` bound of `f` on the balls `B_{r√t}(y)` (AKM.txt 22528-22531: "By Lemma 3.17,
+/-! ## The `L̲²` bound of `f` on the balls `B_{r√t}(y)` (p. 364: "By Lemma 3.17,
 Proposition 6.2 and the fact that `Y_σ(y) ⩽ t^{1/2}`, we have that
 `‖f‖_{L̲²(B_{rt^{1/2}}(y))} ⩽ C(r t^{1/2})^{1-δ(d-σ)}`") -/
 
 /-- **The `L̲²` bound of one entry of `f` on `B_{r√t}(y)`**, `r ≥ 1`, with the centring of the
-print: the mean on `B_{√t}(y)` (the `S̃_{e_k}`, print slip Q3) or the heat average
+print: the mean on `B_{√t}(y)` (the `S̃_{e_k}`, print slip) or the heat average
 `(g ∗ Φ(t, ·))(y)` (the `φ̃_{e_k}`). For `t ≥ X²` and the bound (3.85) / (6.8) of `g` at `y` above
 `X`: `⨍_{B_{r√t}(y)} (g − c)² ≤ C r^{d+2} (K √t^{1-θ})²`, `C(d)`. The oscillation on `B_{r√t}(y)` is
 the print's `C(r√t)^{1-θ}`; moving the centring constant from the ball `B_{r√t}(y)` to `B_{√t}(y)`
@@ -698,7 +698,7 @@ theorem exists_ballAverage_sq_sub_le_l99 (hd : 1 ≤ d) :
             nlinarith
           nlinarith
 
-/-- **The Gaussian integral of `f` in Step 1** (AKM.txt 22521-22562, the printed order): for a
+/-- **The Gaussian integral of `f` in Step 1** (p. 364, the printed order): for a
 finite family `g_ι` of entries of the correctors and flux correctors, each with the bound (3.85) /
 (6.8) at `y` above `X` (Lemma 3.17, Proposition 6.2), `t ≥ X²`, and the centring constants of the
 print (`c_ι` the mean on `B_{√t}(y)` or the heat average at `y`), `f = Σ_ι |g_ι − c_ι|` satisfies
@@ -780,7 +780,7 @@ theorem exists_step1_f_bound (hd : 1 ≤ d) {α β : ℝ} (hα : 0 < α) (hαβ 
   rw [hA]
   ring
 
-/-- **From (9.42) to (9.40)** (AKM.txt 22545-22562 and the L99-ts repair, its second use of
+/-- **From (9.42) to (9.40)** (p. 364 and the L99-ts repair, its second use of
 `t ≤ s`): `(s^{-d/2} G_{2α}(t + s, u))^{1/2} ≤ 2^{d/4} (t + s)^{-d/2} e^{-α|u|²/(4(t+s))}` for
 `0 < t ≤ s`. -/
 theorem sqrt_gaussian_le_l99 {α t s : ℝ} (ht : 0 < t) (hts : t ≤ s) (u : Vec d) :
@@ -828,7 +828,7 @@ theorem sqrt_gaussian_le_l99 {α t s : ℝ} (ht : 0 < t) (hts : t ≤ s) (u : Ve
 
 /-- **`∇φ_e` against a Gaussian centred at `y`**: for a corrector `φ` with the oscillation bound of
 Lemma 3.17 at `y` above `X ≥ 1`, `z ↦ Φ(τ, z − y) (∂_iφ(z))²` is integrable for every `τ > 0`. The
-Caccioppoli inequality (`corrector_grad_bound_of_correctorL2`, AKM 21428-21432) bounds
+Caccioppoli inequality (`corrector_grad_bound_of_correctorL2`, p. 345) bounds
 `‖∇φ‖_{L̲²(B_R(y))}` for `R ≥ X`, and the layer cake (8.61) integrates it against the Gaussian.
 Filled gap (integrability; not printed): this justifies the splitting of the integral in Step 1 (the
 print integrates by parts without comment). -/

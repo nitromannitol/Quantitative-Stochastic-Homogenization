@@ -7,16 +7,16 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Statements
 # Theorem 8.12: the case `k = 0` and the parabolic (3.50) above a random scale
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815: "With Lemma 8.11 in hand, we just needs to
+replaced by parabolic cylinders (p. 320: "With Lemma 8.11 in hand, we just needs to
 replace balls by parabolic cylinders in the argument"). Two of the named inputs of
 `theorem_8_12_per_k` (`Theorem812.lean`) are discharged here.
 
-* `parabolicBase_of_theorem_8_7`: `ParabolicBase`, the case `k = 0` (AKM.txt 6015-6027, Theorem 3.3
+* `parabolicBase_of_theorem_8_7`: `ParabolicBase`, the case `k = 0` (p. 84, Theorem 3.3
   replaced by Theorem 8.7). Theorem 8.7 (`theorem_8_7_statement`) gives, almost surely, (8.24)
   above `X_s`, which is `ParabolicLipschitzEstimateFrom a (X_s a) C`; the deterministic base case
   `caloric_base_zero_above` (`Base.lean`) at `r₀ := X_s a` gives `(i)_0`, `(ii)_0` and `(iii')_0`.
 * `parabolicEquation350_of_caloric_approximation`: `ParabolicEquation350`, the parabolic (3.50)
-  (AKM.txt 6033-6041: "Proposition 3.2 and Lemma 3.6 yield the existence of `θ(s, k, d, Λ) ∈ (0, 1)`
+  (pp. 84–85: "Proposition 3.2 and Lemma 3.6 yield the existence of `θ(s, k, d, Λ) ∈ (0, 1)`
   such that, for every `r ⩾ r₀`, `u ∈ A(B_r)`, `k ∈ ℕ`, (3.50)"). With cylinders, Proposition 3.2 is
   the caloric approximation (`section_8_3_caloric_approximation_statement`) and Lemma 3.6 is
   Lemma 8.11 (`lemma_8_11_unconditional`, with `α := δ`). For `v ∈ A(Q_r)` and every `r' ∈ [X_s, r]`
@@ -40,7 +40,7 @@ variable {d : ℕ}
 
 /-! ## The case `k = 0` -/
 
-/-- **The case `k = 0` of Theorem 8.12 above a random scale** (AKM.txt 6015-6027, with Theorem 8.7
+/-- **The case `k = 0` of Theorem 8.12 above a random scale** (p. 84, with Theorem 8.7
 in place of Theorem 3.3): `(i)_0`, `(ii)_0` and `(iii')_0`, from Theorem 8.7 and the deterministic
 base case `caloric_base_zero_above` at the radius `X_s(a)`. -/
 theorem parabolicBase_of_theorem_8_7 (h87 : theorem_8_7_statement) {Λ s : ℝ} (hd : 2 ≤ d)
@@ -139,7 +139,7 @@ theorem caloricApproximationHyp_of_approximation {Λ : ℝ} {a : CoefficientFiel
         gcongr
         exact cylinderOscillation_nonneg v r
 
-/-- **The parabolic (3.50) above a random scale** (AKM.txt 6033-6041 with cylinders), from the
+/-- **The parabolic (3.50) above a random scale** (pp. 84–85 with cylinders), from the
 caloric approximation (the parabolic Proposition 3.2) and Lemma 8.11 (in place of Lemma 3.6), for
 every `δ ≤ δ₀ := ½ ∧ α₀(d - s)`, `α₀` the exponent of the caloric approximation. -/
 theorem parabolicEquation350_of_caloric_approximation

@@ -3,20 +3,20 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma330
 import QuantitativeStochasticHomogenization.AppB.KadlecIdentitySign
 
 /-!
-# Half spaces: elementary facts for Lemma 3.35 and Lemma 3.37 (plan row H1)
+# Half spaces: elementary facts for Lemma 3.35 and Lemma 3.37
 
-Armstrong–Kuusi–Mourrat, Section 3.5 (AKM 7815-7916). Elementary facts used by the proofs of
+Armstrong–Kuusi–Mourrat, Section 3.5 (pp. 114–116). Elementary facts used by the proofs of
 Lemma 3.35 and Lemma 3.37 (statements in `Theorem338Statements.lean`):
 
 * `H_e = halfSpace e` is open and convex; for `e ≠ 0` its frontier is the hyperplane
   `{x · e = 0}` (`frontier_halfSpace_eq`).
 * **The divergence theorem on `H_e`** (`integral_halfSpace_div`): for a `C¹` field `W` with compact
   support, `∫_{H_e} ∇·W = -∫_{ℝ^{d-1}} (W · e)(M(y, 0)) dy`, `M` an orthonormal chart with
-  `M(y, t) · e = t`. Filled gap (AKM 7856-7880 use integration by parts on `E_r` without comment):
+  `M(y, t) · e = t`. Filled gap (pp. 115–116 use integration by parts on `E_r` without comment):
   it is `kadlec_flat_divergence` (the flat case `γ = 0`) after the chart `kadlecChartCLM`.
 * A `C¹` function vanishing on `∂H_e` has zero trace there in the sense of
   `VanishesOnFrontierWithin` (`vanishesOnFrontierWithin_of_eq_zero_on_hyperplane`).
-* **The bridge `g ∘ π_e`** (plan gap G2): `π_e x = x - (x · e) e`; `g` and `g ∘ π_e` agree on
+* **The bridge `g ∘ π_e`**: `π_e x = x - (x · e) e`; `g` and `g ∘ π_e` agree on
   `∂H_e`, and the gradient of `g ∘ π_e` is the tangential gradient of `g` at `π_e x`.
 * For a polynomial `P` of degree at most `k`, `∇^k P` is constant, so
   `[∇^k (g - P)]_{C^{0,γ}} = [∇^k g]_{C^{0,γ}}` (`iteratedHolderSeminorm_sub_poly`).
@@ -156,7 +156,7 @@ theorem HalfSpace335.hasCompactSupport_finset_sum' {ι X : Type*} [TopologicalSp
 
 /-- **The divergence theorem on `H_e`.** For a field `W` with `C¹` components of compact support,
 `∫_{H_e} ∇·W = -∫_{ℝⁿ} (W · e)(M(y, 0)) dy`, `M = halfSpaceChart`.
-Filled gap (AKM 7856-7880): `kadlec_flat_divergence` with `γ = 0` after the chart. -/
+Filled gap (pp. 115–116): `kadlec_flat_divergence` with `γ = 0` after the chart. -/
 theorem integral_halfSpace_div {e : Vec (n + 1)} (he : euclideanNorm e = 1)
     {W : Vec (n + 1) → Vec (n + 1)} (hW : ∀ k, ContDiff ℝ 1 fun x => W x k)
     (hWc : ∀ k, HasCompactSupport fun x => W x k) :
@@ -292,7 +292,7 @@ theorem vanishesOnFrontierWithin_of_eq_zero_on_hyperplane (hd : 0 < d) {e : Vec 
     exact integral_halfSpace_mul_coordinateDerivative_succ he hh (hφ.1.of_le (by simp)) hφ.2.1
       h0 j
 
-/-! ## The bridge `g ∘ π_e` (plan gap G2) -/
+/-! ## The bridge `g ∘ π_e` -/
 
 /-- `e · e = 1` for a Euclidean unit vector. -/
 theorem HalfSpace335.dot_self_eq_one {e : Vec d} (he : euclideanNorm e = 1) : dot e e = 1 := by

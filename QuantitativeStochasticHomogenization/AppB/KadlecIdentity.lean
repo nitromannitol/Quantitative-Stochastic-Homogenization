@@ -4,10 +4,9 @@ import Mathlib
 # Appendix B, Proposition B.18 on convex domains: the identity of Kadlec on a convex chart
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix B, Proposition B.18 (AKM 28572-28586), cited from Grisvard 3.1.2.1 for convex domains.
-Plan row K2 (`qsh-appB-18-14-plan.md`, "B.18 on convex domains"); route approved in the ruling on
-B.18/B.14: approximation by smooth convex domains and Kadlec's inequality, with flat-chart integrals
-in place of surface measure.
+Appendix B, Proposition B.18 (p. 471), cited from Grisvard 3.1.2.1 for convex domains.
+The route is approximation by smooth convex domains and Kadlec's inequality, with flat-chart
+integrals in place of surface measure.
 
 Filled gap: the book cites Grisvard and gives no proof. On one chart
 `Ω_γ = {(y, t) ∈ ℝⁿ × ℝ : t > γ(y)}` with `γ ∈ C²` and `u` smooth up to the boundary, `u = 0` on the
@@ -536,7 +535,7 @@ theorem kadlec_boundary_sign {n : ℕ} {γ : (Fin n → ℝ) → ℝ} (hγ : Con
 
 /-! ## The divergence theorem on the supergraph `{t > γ(y)}` in flat coordinates
 
-Filled gap (AKM 28572-28586; the book cites Grisvard). For `W ∈ C¹_c` and `γ ∈ C¹`,
+Filled gap (p. 471; the book cites Grisvard). For `W ∈ C¹_c` and `γ ∈ C¹`,
 `∫_{t > γ(y)} ∇·W = ∫_{ℝⁿ} (∇γ · W' - Wₜ)(y, γ(y)) dy`. After the shear
 `(y, s) ↦ (y, s + γ(y))`, the region is the half space `{s > 0}`. The `t`-derivatives integrate in
 `s` by the fundamental theorem of calculus. The `yᵢ`-derivatives of the sheared field integrate to
@@ -777,7 +776,7 @@ theorem kadlec_integral_half_some {n : ℕ} {γ : (Fin n → ℝ) → ℝ} (hγ 
 /-- **The divergence theorem on the supergraph in flat coordinates.** For `γ ∈ C¹` and a field
 `W = (W_a)` with `W_a ∈ C¹_c`:
 `∫_{t > γ(y)} ∑_a ∂_a W_a = ∫ (∑ᵢ ∂ᵢγ(y) Wᵢ(y, γ(y)) - Wₜ(y, γ(y))) dy`.
-Filled gap (AKM 28572-28586): flat-chart integrals in place of the surface measure. -/
+Filled gap (p. 471): flat-chart integrals in place of the surface measure. -/
 theorem kadlec_flat_divergence {n : ℕ} {γ : (Fin n → ℝ) → ℝ} (hγ : ContDiff ℝ 1 γ)
     {W : Option (Fin n) → (Fin n → ℝ) × ℝ → ℝ} (hW : ∀ a, ContDiff ℝ 1 (W a))
     (hWc : ∀ a, HasCompactSupport (W a)) :

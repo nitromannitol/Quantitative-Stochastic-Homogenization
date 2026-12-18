@@ -11,7 +11,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianPolynomialGrowth
 /-!
 # Polynomial growth of the flux corrector and its heat calculus data
 
-Armstrong–Kuusi–Mourrat, proof of Proposition 6.2 (AKM 15612-15615): "the second and third
+Armstrong–Kuusi–Mourrat, proof of Proposition 6.2 (p. 250): "the second and third
 statements follow from (6.9), (6.8) and Lemma 4.19 in exactly the same way as (4.5) and (4.6) are
 proved". Lemma 4.19 is applied to the entries `S_{e,jk}` of the flux corrector, which needs
 `∫ Ψ_R S_{e,jk}² < ∞` and `Φ_{x,s} |∇S_{e,jk}| ∈ L¹`. The print uses this integrability without
@@ -383,7 +383,7 @@ theorem FluxCorrector.ae_ball_gradient_growth (hd : 2 ≤ d) (hK : 1 ≤ K) (hP 
     _ = cd * 2 ^ (d + 2) * M0 * R ^ (d + 2) := by rw [mul_pow]; ring
 
 /-- **The heat calculus data of the flux corrector entries.**
-Filled gap: the print uses this integrability without comment (AKM 15612-15615, as for the
+Filled gap: the print uses this integrability without comment (p. 250, as for the
 corrector in (4.6)). Almost surely, every entry `S_{e,jk}` has `∫ Ψ_R S_{e,jk}² < ∞` for `R > 0`
 and `Φ_{x,s} |∇S_{e,jk}| ∈ L¹` for `s > 0`, for every `d ≥ 2`. -/
 theorem FluxCorrector.ae_heatCalculusData (hd : 2 ≤ d) (hK : 1 ≤ K) (hP : LawHypotheses P)

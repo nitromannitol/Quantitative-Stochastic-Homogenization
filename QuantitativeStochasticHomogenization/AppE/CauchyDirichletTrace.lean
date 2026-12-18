@@ -4,8 +4,7 @@ import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 /-!
 # The Cauchy–Dirichlet problem on `U`: the initial trace
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), first piece of card 4 of the route of `AppE/CauchyDirichletMollified.lean`: the
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1, first piece of the route of `AppE/CauchyDirichletMollified.lean`: the
 value at `t = s` of the every-time representative of `exists_domain_parH1_solution` is the datum
 `f`, almost everywhere in `U`.
 

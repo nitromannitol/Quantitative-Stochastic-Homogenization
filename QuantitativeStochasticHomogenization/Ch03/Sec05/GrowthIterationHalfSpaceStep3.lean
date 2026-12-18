@@ -1,10 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.GrowthIterationHalfBall
 
 /-!
-# Step 3 of the proof of (3.47) on a family of sets, for the half balls (plan row H11a2)
+# Step 3 of the proof of (3.47) on a family of sets, for the half balls
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), Step 3 of the proof of (3.47) (AKM 6263-6459, (3.61)–(3.71)) on a `Family347`,
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), Step 3 of the proof of (3.47) (pp. 88–91, (3.61)–(3.71)) on a `Family347`,
 for the half balls `E_r = B_r ∩ H_e` (`family347_halfBall`). The library model is the second
 half of Ch03/Sec03/GrowthIterationHigher.lean (`exists_limit_homogeneousHarmonic`,
 `increment_362`, `step_371`, `exists_homogeneous_growth`), step by step, with the three facts of

@@ -1,6 +1,6 @@
 /-
-Moved from einstein-relation-lean (https://github.com/nitromannitol/einstein-relation-lean),
-commit 9ff210bd4ddf435139a6c8db07a1547e2bcb7eb6: the semigroup identity from the file
+Taken from einstein-relation-lean (https://github.com/nitromannitol/einstein-relation-lean):
+the semigroup identity from the file
 `EinsteinFull/Homogenization/HeatKernelSemigroup.lean`, and the product form of the heat kernel
 (`euclideanHeatKernel_eq_prod`) from the file
 `vendor/EinsteinRelation/EinsteinRelation/Correctors/HeatKernelConvolution.lean`.

@@ -6,15 +6,15 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 # Lemma 8.19, Steps 2 and 3: the tools (8.63) and (8.65)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.5, proof of Lemma 8.19 (AKM.txt 20424-20537).
+Section 8.5, proof of Lemma 8.19 (pp. 330–331).
 
-* **Step 2, (8.63)** (AKM.txt 20424-20453): for `0 < α < β`, `s, t > 0` and `x, y, z`, on
+* **Step 2, (8.63)** (p. 330): for `0 < α < β`, `s, t > 0` and `x, y, z`, on
   `B_{√s}(z)` and `B_{√t}(z)`,
   `Φ(s/β, y - ·)/Φ(s/α, y - z) + Φ(t/β, x - z)/Φ(t/α, x - ·) ≤ C = 2(β/α)^{d/2} exp(βα/(β - α))`,
   from the two printed chains `|x - z̃|² ≤ (β/α)|x - z|² + (β/(β-α))|z̃ - z|²` and its reverse (the
-  second printed chain has `x` for `y`, plan E7). `heatKernel_ratio_le` is (8.63) as printed;
+  second printed chain has `x` for `y`). `heatKernel_ratio_le` is (8.63) as printed;
   `heatKernel_div_le_of_mem_ball_left` and `heatKernel_div_le_of_mem_ball_right` are its two terms.
-* **Step 3, (8.65)** (AKM.txt 20488-20520), for `q ∈ (0, 2]` (the book's `q = p/(p-1) ∈ [1, 2]`) and
+* **Step 3, (8.65)** (p. 331), for `q ∈ (0, 2]` (the book's `q = p/(p-1) ∈ [1, 2]`) and
   `R ≥ √s ≥ X(y)`:
   `‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤ C ⨍_{B_R(y)} ‖∇_y P(t, x, ·)‖^q_{L̲^q(B_{R∧√t}(z))} dz
     ≤ C ⨍_{B_R(y)} ‖∇_y P(t, x, ·)‖^q_{L̲²(B_{R∧√t}(z))} dz
@@ -137,7 +137,7 @@ theorem lemma819StepTwoConst_pos {α β : ℝ} (hα : 0 < α) (hαβ : α < β) 
   exact mul_pos (Real.rpow_pos_of_pos (div_pos (hα.trans hαβ) hα) _) (Real.exp_pos _)
 
 /-- **(8.63), first term**: for `z̃ ∈ B_{√s}(z)`, `Φ(s/β, y - z̃) ≤ C Φ(s/α, y - z)`, from
-`|y - z̃|² ≥ (α/β)|y - z|² - (α/(β - α))|z̃ - z|²` (AKM.txt 20441-20446). -/
+`|y - z̃|² ≥ (α/β)|y - z|² - (α/(β - α))|z̃ - z|²` (p. 330). -/
 theorem heatKernel_div_le_of_mem_ball_left {α β s : ℝ} (hα : 0 < α) (hαβ : α < β) (hs : 0 < s)
     (y z w : Vec d) (hw : w ∈ ball z (Real.sqrt s)) :
     euclideanHeatKernel (s / β) (y - w) ≤
@@ -167,7 +167,7 @@ theorem heatKernel_div_le_of_mem_ball_left {α β s : ℝ} (hα : 0 < α) (hαβ
   linarith
 
 /-- **(8.63), second term**: for `z̃ ∈ B_{√t}(z)`, `Φ(t/β, x - z) ≤ C Φ(t/α, x - z̃)`, from
-`|x - z̃|² ≤ (β/α)|x - z|² + (β/(β - α))|z̃ - z|²` (AKM.txt 20436-20440). -/
+`|x - z̃|² ≤ (β/α)|x - z|² + (β/(β - α))|z̃ - z|²` (p. 330). -/
 theorem heatKernel_div_le_of_mem_ball_right {α β t : ℝ} (hα : 0 < α) (hαβ : α < β) (ht : 0 < t)
     (x z w : Vec d) (hw : w ∈ ball z (Real.sqrt t)) :
     euclideanHeatKernel (t / β) (x - z) ≤
@@ -195,7 +195,7 @@ theorem heatKernel_div_le_of_mem_ball_right {α β t : ℝ} (hα : 0 < α) (hα�
           linarith
   linarith
 
-/-- **(8.63)** (AKM.txt 20424-20453): for `0 < α < β`, `s, t > 0`, `x, y, z`, `z̃ ∈ B_{√s}(z)` and
+/-- **(8.63)** (p. 330): for `0 < α < β`, `s, t > 0`, `x, y, z`, `z̃ ∈ B_{√s}(z)` and
 `z̃' ∈ B_{√t}(z)`,
 `Φ(s/β, y - z̃)/Φ(s/α, y - z) + Φ(t/β, x - z)/Φ(t/α, x - z̃') ≤ 2(β/α)^{d/2} exp(βα/(β - α))`,
 the constant of the print. -/
@@ -275,7 +275,7 @@ private theorem ball_half_subset_inter {R ρ : ℝ} (hρ : 0 < ρ) (hρR : ρ �
     have h3 : ρ / (2 * R) * R = ρ / 2 := by field_simp
     linarith
 
-/-- **The first inequality of (8.65)** ("a triviality", AKM.txt 20510): for `0 < ρ ≤ R` and a
+/-- **The first inequality of (8.65)** ("a triviality", p. 331): for `0 < ρ ≤ R` and a
 measurable `h ≥ 0`, `⨍_{B_R(y)} h ≤ 2^d ⨍_{z ∈ B_R(y)} ⨍_{B_ρ(z)} h`. -/
 theorem lintegral_ball_le_average_balls {R ρ : ℝ} (hρ : 0 < ρ) (hρR : ρ ≤ R) (y : Vec d)
     {h : Vec d → ℝ≥0∞} (hh : AEMeasurable h volume) :
@@ -463,16 +463,15 @@ theorem normalizedLqNorm_two_ball_le_of_le_two_mul (z : Vec d) {r r' : ℝ} (hr 
   rw [e, ← ENNReal.mul_rpow_of_nonneg _ _ (by norm_num)]
   exact ENNReal.rpow_le_rpow hsq (by norm_num)
 
-/-- ROUTE DEVIATION (erratum 8.5-e): the third inequality of (8.65) (AKM.txt 20511-20520) at a
+/-- Departure from the printed proof (erratum 8.5-e): the third inequality of (8.65) (p. 331) at a
 centre `z ∈ B_R(y)` with `R ≥ √s ≥ X(y)`:
 `‖∇_y P(t, x, ·)‖_{L̲²(B_{R∧√t}(z))} ≤ 2^{d/2} max(1, C₅₂, C_b) t^{-d/2-1/2} exp(-α|x - z|²/(4t))`.
 The print uses, for `R ≤ √t`, (8.52) at `z` on `B_R(z)`, which needs `X(z) ≤ R`; only
-`X(z) ≤ X(y) + R ≤ 2R` holds. As approved: if `2R ≤ √t`, (8.52) on `B_{2R}(z)` and the factor
+`X(z) ≤ X(y) + R ≤ 2R` holds. Replacement: if `2R ≤ √t`, (8.52) on `B_{2R}(z)` and the factor
 `2^{d/2}`; if `R ≤ √t < 2R`, the bound on `B_{√t}(z)` that serves the case `√t ≤ R`, with the same
 factor.
 
-The case `√t ≤ R` is the hypothesis `Hbig` (the bound on `B_{√t}(z)` at time `t`, no scale), line
-20513; for the Green function it is `green_slice_dy_sqrt` (file `Lemma819Near`, from (E.8), with
+The case `√t ≤ R` is the hypothesis `Hbig` (the bound on `B_{√t}(z)` at time `t`, no scale); for the Green function it is `green_slice_dy_sqrt` (file `Lemma819Near`, from (E.8), with
 the filled gap there). -/
 theorem normalizedLqNorm_two_ball_min_le {α C52 Cb t s R : ℝ} (ht : 0 < t)
     {DyP : ℝ → Vec d → Vec d → Vec d} {X : Vec d → ℝ} (hX1 : ∀ x, 1 ≤ X x)
@@ -564,13 +563,13 @@ private theorem euclideanSq_sub_comm_l819 (x z : Vec d) :
 def lemma819Eq865Const (d : ℕ) (C52 Cb : ℝ) : ℝ :=
   2 ^ d * (2 ^ ((d : ℝ) / 2) * max 1 (max C52 Cb)) ^ 2
 
-/-- **(8.65)** (AKM.txt 20488-20520), for `0 < q ≤ 2` (the print's `q ∈ [1, 2]`), `t > 0`,
+/-- **(8.65)** (p. 331), for `0 < q ≤ 2` (the print's `q ∈ [1, 2]`), `t > 0`,
 `s ≥ X(y)²` and `R ≥ √s`:
 `‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤
   C t^{-q/2} t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz`
 with `C = lemma819Eq865Const d C₅₂ C_b`. The three inequalities of the print:
 `lintegral_ball_le_average_balls`, `normalizedLqNorm_le_two`, `normalizedLqNorm_two_ball_min_le`
-(ROUTE DEVIATION (erratum 8.5-e) there). (8.52) and the bound on `B_{√t}(z)` are the hypotheses
+(departure from the printed proof (erratum 8.5-e) there). (8.52) and the bound on `B_{√t}(z)` are the hypotheses
 `H52`, `Hbig`; `lemma819_eq865_green` is the form for the Green function. -/
 theorem lemma819_eq865 {α C52 Cb t s R q : ℝ} (ht : 0 < t) (hq : 0 < q) (hq2 : q ≤ 2)
     {DyP : ℝ → Vec d → Vec d → Vec d} {X : Vec d → ℝ} (hX1 : ∀ x, 1 ≤ X x)

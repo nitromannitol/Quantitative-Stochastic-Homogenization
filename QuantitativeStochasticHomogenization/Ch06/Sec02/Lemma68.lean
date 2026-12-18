@@ -51,15 +51,15 @@ private theorem exists_sobolevSeminorm_mollifierConv_le (d : ℕ) (p : ℝ≥0�
         sobolevSeminorm_of_pos_of_lt_one hα hα1]
       exact h U hU hUb ε hε g hg
 
-/-- ROUTE DEVIATION (erratum E-h): Step 1 (AKM 15898-15910) cuts `U` with the mesh `ε/2` into the cubes
+/-- Departure from the printed proof (erratum E-h): Step 1 (pp. 254–255) cuts `U` with the mesh `ε/2` into the cubes
 `z + (5/2)ε □₀`, since the printed cubes `z + 2ε □₀` do not contain the balls `B_ε(x)`, `x ∈ z + ε □₀`; the
 printed bound with Young's inequality and the constant `2` then holds on them.
 
-ROUTE DEVIATION (erratum E-i): Step 2 (AKM 15935-15946) takes the near pairs `|x - y| < ε/2` and the centred
+Departure from the printed proof (erratum E-i): Step 2 (p. 255) takes the near pairs `|x - y| < ε/2` and the centred
 cube `x + 3ε □₀ ⊆ U + 3ε □₀`, since the printed cube `x + 2ε □₀` does not contain the balls `B_ε(z)`,
 `z ∈ B_ε(x)`; the far pairs are `|x - y| ≥ ε/2`.
 
-ROUTE DEVIATION (erratum (6.32)): the left side of (6.32) (AKM 15896) is the seminorm
+Departure from the printed proof (erratum (6.32)): the left side of (6.32) (p. 254) is the seminorm
 `[ζ_ε ∗ g]_{W^{β,p}(U)}`; for a nonzero constant `g` the printed norm is positive and the right side is zero.
 
 **Lemma 6.8** (6.31)-(6.32). -/

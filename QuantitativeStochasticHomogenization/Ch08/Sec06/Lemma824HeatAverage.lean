@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 /-!
 # Lemma 8.24: time regularity of the heat averages and of the ball means
 
-Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.24 (AKM.txt 20885-20954). The function `H` of
+Armstrong–Kuusi–Mourrat, Section 8.6, Lemma 8.24 (pp. 337–338). The function `H` of
 (8.68) contains the heat averages `(φ_{e_k} ∗ Φ(t, ·))(y)` of the correctors, and the field `F`
 of Lemma 8.24 the means `(S_{e_k,ij})_{B_{√t}(y)}` of the flux correctors. The identity (8.83)
 differentiates `H` in time; this file proves the regularity in `t` that this uses, for a function

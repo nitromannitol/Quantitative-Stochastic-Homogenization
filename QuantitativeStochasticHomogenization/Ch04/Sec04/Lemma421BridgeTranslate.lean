@@ -10,8 +10,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CoefficientSigma
 # Lemma 4.22: the passage from the origin to every centre
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 4.22 (AKM 10496-10500). The book proves Lemma 4.21 and Lemma 4.22 at the origin; the
-statement used afterwards is at every centre `z` (the frozen form of qa-270).
+Lemma 4.22 (p. 162). The book proves Lemma 4.21 and Lemma 4.22 at the origin; the
+statement used afterwards is at every centre `z`.
 
 Filled gap: the passage from the origin to the centre `z` is by the translation `T_z a = a(z + ·)`
 of the coefficient field, with a real (not lattice) vector `z`:

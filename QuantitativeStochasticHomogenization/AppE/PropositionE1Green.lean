@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.MeasurableRepresentative
 /-!
 # Proposition E.1 from Lemma E.8: `P` is the parabolic Green function
 
-Third piece of the proof of Proposition E.1 from Lemma E.8 (AKM.txt 30754-30799): with
+Third piece of the proof of Proposition E.1 from Lemma E.8 (pp. 509–510): with
 `P(t, x, y) := u_y(x, t)` (`PropositionE1.green`), "(E.2) is valid, and (E.3), (E.4) follow by
 Lemma E.8".
 
@@ -274,7 +274,7 @@ theorem hasWeakGradient_gradY (hE : ∀ y, E8Column β C a y (u y) (Du y)) {t : 
   rw [hy]
 
 /-- **(E.1)-(E.4)**: `P` (`green u`), with `∇ₓP = gradX u` and `∇_yP = gradY u`, is a parabolic
-Green function (AKM.txt 30754-30799: "(E.2) is valid, and (E.3), (E.4) follow by Lemma E.8"). -/
+Green function (pp. 509–510: "(E.2) is valid, and (E.3), (E.4) follow by Lemma E.8"). -/
 theorem isParabolicGreenFunction_green (hE : ∀ y, E8Column β C a y (u y) (Du y)) :
     IsParabolicGreenFunction a (green u) (gradX u) (gradY u) := by
   have hcol : ∀ y, IsGreenColumn a (u y) (Du y) y := fun y => (hE y).isGreenColumn
@@ -307,7 +307,7 @@ theorem isParabolicGreenFunction_green (hE : ∀ y, E8Column β C a y (u y) (Du 
     refine lintegral_congr fun y => ?_
     rw [green_symm hcol ht, green_of_pos ht]
 
-/-- **(E.7)** = (E.30) (AKM.txt 30800-30801: "(E.7), (E.8), (E.11) are all consequences of
+/-- **(E.7)** = (E.30) (p. 510: "(E.7), (E.8), (E.11) are all consequences of
 Lemma E.8"). -/
 theorem abs_green_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α : ℝ} (hα : α ∈ Ioo 0 Λ⁻¹)
     {t : ℝ} (ht : 0 < t) (x y : Vec d) :
@@ -338,7 +338,7 @@ theorem tendsto_rpow_mul_exp_neg_div {c : ℝ} (hc : 0 < c) :
   rw [Real.inv_rpow ht.le, ← Real.rpow_neg ht.le, neg_div, div_eq_mul_inv (-c) t, neg_mul]
 
 /-- Filled gap: (E.33) is for `f ∈ L¹`, (E.11) for `f ∈ L¹_loc`. **(E.11)** from (E.33) and (E.30)
-(AKM.txt 30800-30801): for `f ∈ L¹_loc` with
+(p. 510): for `f ∈ L¹_loc` with
 `∫ |f| e^{-k|x - y|²} < ∞` and a Lebesgue point `y`, `∫ P(t, x, y) f(x) dx → f(y)`. (E.33) is
 for `f ∈ L¹`: it is applied to `f 1_{B_1(y)}`; on `ℝ^d \ B_1(y)` the bound (E.30) gives
 `P(t, x, y) ≤ C t^{-d/2} e^{-α/(8t)} e^{-k|x - y|²}` for small `t`. -/

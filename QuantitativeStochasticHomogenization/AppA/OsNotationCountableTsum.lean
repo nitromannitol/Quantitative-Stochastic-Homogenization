@@ -1,14 +1,14 @@
 /-
 Lemma A.12 of Appendix A for a countable set of indices, with the sum taken pointwise.
 
-The printed statement (AKM, Appendix A, lines 28201-28207):
+The printed statement (AKM, Appendix A, p. 463):
 
 > Lemma A.12 For every s ∈ (1, 2], there exists a constant C(s) < ∞ such that the following
 > holds. Let θ > 0, R ⩾ 1, Z ⊆ RZ^d, and for each x ∈ Z, let X(x) be an
 > F(□_{2R}(x))-measurable random variable such that X(x) = 𝒪_s(θ(x)). We have
 >     ∑_{x∈Z} X(x) = 𝒪_s( C ( ∑_{x∈Z} θ(x)² )^{1/2} ).
 
-It is used for the sum over the cubes `z + r□₀`, `z ∈ rℤ^d`, in (9.47) (AKM 22786-22806, Step 2
+It is used for the sum over the cubes `z + r□₀`, `z ∈ rℤ^d`, in (9.47) (pp. 367–368, Step 2
 of the proof of Lemma 9.10). There, every summand is an integral over one cube of a partition of
 `ℝ^d`, so the series converges absolutely for almost every realization.
 
@@ -55,7 +55,7 @@ theorem exists_tendsto_finset_atTop (ι : Type*) [Countable ι] :
   exact ⟨G, tendsto_atTop_finset_of_monotone hGmono fun i =>
     ⟨e i + 1, (hGdef _ _).2 (Nat.lt_succ_self _)⟩⟩
 
-/-- **The `L²` sum is the pointwise sum** (fill): if the partial sums `∑_{i ∈ G} X i` converge
+/-- **The `L²` sum is the pointwise sum** (filled gap): if the partial sums `∑_{i ∈ G} X i` converge
 in `L²(P)` to `S` along the finite sets `G` increasing to `ι`, and the series `∑ X i ω` converges
 for almost every `ω`, then `S = ∑' i, X i` almost surely. Along a sequence of finite sets
 increasing to `ι`, the convergence in `L²` gives a subsequence converging almost surely. -/
@@ -81,7 +81,7 @@ theorem tendsto_eLpNorm_one_of_two [IsProbabilityMeasure P] {β : Type*} {l : Fi
   tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ => zero_le)
     fun _ => eLpNorm_le_eLpNorm_of_exponent_le (by norm_num)
 
-/-- **Countable sums of centered bounds, for the pointwise sum** (fill): let `X i = 𝒪_s(θ i)` for
+/-- **Countable sums of centered bounds, for the pointwise sum** (filled gap): let `X i = 𝒪_s(θ i)` for
 `i` in a countable nonempty type, with `∑ θ_i² < ∞`, and assume that every finite nonempty partial
 sum is `𝒪_s(C (∑_{i ∈ G} θ_i²)^{1/2})`. If the series `∑ X i ω` converges for almost every `ω`,
 then its sum is `𝒪_s(C (∑ θ_i²)^{1/2})`, and the partial sums over finite sets converge to it

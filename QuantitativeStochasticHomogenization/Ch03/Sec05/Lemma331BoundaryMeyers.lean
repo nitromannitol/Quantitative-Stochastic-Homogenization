@@ -1,13 +1,14 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331BoundaryMeyersCore
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331MeyersDomainDensity
+import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem326UniformCharts
 import QuantitativeStochasticHomogenization.Ch03.Sec03.FirstOrderLiouvilleReduction
 import QuantitativeStochasticHomogenization.AppB.W2pBasic
 
 /-!
 # Lemma 3.31: the boundary Meyers estimate, uniform in the scale
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688): the
-two displays of the printed proof (AKM 7679-7687), `boundaryMeyers_holds : BoundaryMeyersStatement`.
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112): the
+two displays of the printed proof (p. 112), `boundaryMeyers_holds : BoundaryMeyersStatement`.
 For `t ≤ T(U)`, with `D₁ = B_{15t/16} ∩ U`:
 * `g̃ = g ∘ π` (piece `g1`, `exists_chartExtension`) has `u = g̃` on `B_t ∩ ∂U` and
   `|∇g̃| ≤ C₁ sup_{B_t ∩ ∂U} |∇g|` on `B_{15t/16}`;
@@ -19,6 +20,10 @@ For `t ≤ T(U)`, with `D₁ = B_{15t/16} ∩ U`:
   inequality give `local_estimate`;
 * `G = ∇(φ e) + ∇g̃` on `B_{7t/8} ∩ U` and the volume ratios of the density bound
   `|B_t ∩ U| ≥ |B_{t/8}|` (`exists_hasBoundaryDensity_ball_inter`) give the estimate.
+
+`boundaryMeyers_uniform`: `δ` before `γ` and the chart numbers `(L, H, r)` at `0`, and `C`, `T`
+from these numbers before `U` (the uniform forms of the density, chart extension and star-shape
+lemmas, `Theorem326UniformCharts`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -44,15 +49,33 @@ private theorem le_mul_ofReal {a P : ℝ≥0∞} {α γ : ℝ} (hγ : 0 ≤ γ)
   exact mul_le_mul' le_rfl ha
 
 /-- Filled gap (L331-unif): **the boundary Meyers estimate of Lemma 3.31, uniform in the
-scale** (the two displays of the printed proof, AKM 7679-7687), from pieces `g1`-`g4`. -/
-theorem boundaryMeyers_holds : BoundaryMeyersStatement := by
-  intro d Λ hd hΛ
+scale** (the two displays of the printed proof, p. 112), from pieces `g1`-`g4`. Uniform
+form: `C` and `T` are chosen from the numbers `(L, H, r)` of a `C^{1,γ}` chart at `0`, before `U`:
+`T = min T_D (min T₁ ρ₀)` with the radii of `exists_hasBoundaryDensity_ball_inter_uniform`,
+`exists_chartExtension_uniform` and `exists_starShaped_ball_inter_uniform`. -/
+theorem boundaryMeyers_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ {γ : ℝ≥0}, 0 < γ → ∀ {L H r : ℝ}, 0 ≤ L → 0 ≤ H → 0 < r →
+    ∃ C T : ℝ, 0 < C ∧ 0 < T ∧ ∀ U : Set (Vec d), IsCkAlphaDomain 1 γ U →
+      (0 : Vec d) ∈ frontier U → C1HolderChartAt U γ L H r →
+    ∀ (a : CoefficientField d Λ) (ε t : ℝ), 0 < ε → 0 < t → t ≤ T →
+    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+    ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+      H1 (ball 0 t ∩ U) u G →
+      HasWeakDivergence (ball 0 t ∩ U) (fun x => (a.field (ε⁻¹ • x)).mulVec (G x)) (fun _ => 0) →
+      VanishesOnFrontierWithin (ball 0 t) U (fun x => u x - g x) (fun x => G x - gradient g x) →
+      IsW1p (ball 0 (7 / 8 * t) ∩ U) (ENNReal.ofReal (2 + δ)) u G ∧
+      PDE.eLpMeanNormOn (ball 0 (7 / 8 * t) ∩ U) (ENNReal.ofReal (2 + δ))
+          (fun x => euclideanNorm (G x)) ≤
+        ENNReal.ofReal C *
+          (ENNReal.ofReal (t⁻¹ * scalarRms volume (ball 0 t ∩ U) (fun x => u x - g 0)) +
+            ⨆ x ∈ ball (0 : Vec d) t ∩ frontier U,
+              ENNReal.ofReal (euclideanNorm (gradient g x))) := by
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := by exact_mod_cast hd0
   have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
   have hΛ1 : 1 ≤ Λ := hΛ.le
   have hΛ0 : 0 ≤ Λ := by linarith
-  obtain ⟨δ₇, hδ₇, C₇, hC₇, h7⟩ := theorem_C_7_ball_inter_uniform hd hΛ1
+  obtain ⟨δ₇, hδ₇, C₇, hC₇, h7⟩ := theorem_C_7_ball_inter_of_density hd hΛ1
   obtain ⟨δ, hδ0, hδ₇le, hδd⟩ : ∃ δ : ℝ, 0 < δ ∧ δ ≤ δ₇ ∧ ((d : ℝ) - 2) * (2 + δ) ≤ 2 * d := by
     refine ⟨min δ₇ (2 / d), lt_min hδ₇ (by positivity), min_le_left _ _, ?_⟩
     have h2 : ((d : ℝ) - 2) * min δ₇ (2 / d) ≤ ((d : ℝ) - 2) * (2 / d) :=
@@ -67,13 +90,10 @@ theorem boundaryMeyers_holds : BoundaryMeyersStatement := by
   obtain ⟨Cs, hCs, hS⟩ := Lemma331MeyersSource.negativeSobolevOneNorm_le_of_subset_ball hd hp hδd
   obtain ⟨Cg, hCg, hG3⟩ := Lemma331MeyersSource.eLpMeanNormOn_cutoff_source_le hd hp.le hδd
   obtain ⟨Cq, -, hSob⟩ := Lemma331MeyersSource.sobolev_h01_mean hd hp.le hδd
-  refine ⟨δ, hδ0, fun γ U _ _ hU hUb h0 => ?_⟩
-  have hUo : IsOpen U := hU.1
-  obtain ⟨T₇, hT₇, h7U⟩ := h7 hU h0
-  obtain ⟨TD, hTD, hdens⟩ := exists_hasBoundaryDensity_ball_inter hU h0
-  obtain ⟨T₁, C₁, π, hT₁, hC₁, hπ0, hπC, hext⟩ :=
-    Lemma331DataExtension.exists_chartExtension (by omega) hU hUb h0
-  obtain ⟨ρ₀, hρ₀, hstar⟩ := exists_starShaped_ball_inter hU h0
+  refine ⟨δ, hδ0, fun {γ} hγ {L H r} hL hH hr => ?_⟩
+  obtain ⟨TD, hTD, hdens⟩ := exists_hasBoundaryDensity_ball_inter_uniform d hγ (L := L) hH hr
+  obtain ⟨T₁, C₁, hT₁, hC₁, hext⟩ := exists_chartExtension_uniform d (by omega) hγ hL hH hr
+  obtain ⟨ρ₀, hρ₀, hstar⟩ := exists_starShaped_ball_inter_uniform d hγ (L := L) hH hr
   -- the constants
   have hk₁1 : (1 : ℝ) ≤ (128 / 15) ^ d := one_le_pow₀ (by norm_num)
   have hk₃1 : (1 : ℝ) ≤ (64 / 7) ^ d := one_le_pow₀ (by norm_num)
@@ -92,11 +112,15 @@ theorem boundaryMeyers_holds : BoundaryMeyersStatement := by
   have hc₈0 : 0 ≤ c₈ := mul_nonneg hC₇ (add_nonneg (mul_nonneg hn1 (add_nonneg hz0 hC₁.le))
     (add_nonneg hn2 (mul_nonneg hΛ0 (mul_nonneg hn3 hn4))))
   have hk₃c : 0 ≤ (64 / 7 : ℝ) ^ d * c₈ := mul_nonneg (by linarith) hc₈0
-  refine ⟨(64 / 7) ^ d * c₈ + C₁ + 1, min (min T₇ TD) (min T₁ ρ₀), by linarith,
-    lt_min (lt_min hT₇ hTD) (lt_min hT₁ hρ₀), ?_⟩
+  refine ⟨(64 / 7) ^ d * c₈ + C₁ + 1, min TD (min T₁ ρ₀), by linarith,
+    lt_min hTD (lt_min hT₁ hρ₀), fun U hU h0 hC1 => ?_⟩
+  have hUo : IsOpen U := hU.1
+  have hdens := hdens U hUo h0 hC1
+  have h7U := h7 hUo hdens
+  obtain ⟨π, hπ0, hπC, hext⟩ := hext U hU h0 hC1
+  have hstar := hstar U hUo h0 hC1
   intro a ε t hε ht htT g hg u G hu hdiv hvan
-  have htT₇ : t ≤ T₇ := htT.trans ((min_le_left _ _).trans (min_le_left _ _))
-  have htTD : t ≤ TD := htT.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have htTD : t ≤ TD := htT.trans (min_le_left _ _)
   have htT₁ : t ≤ T₁ := htT.trans ((min_le_right _ _).trans (min_le_left _ _))
   have htρ : t ≤ ρ₀ := htT.trans ((min_le_right _ _).trans (min_le_right _ _))
   set A := rescaledCoefficientField a hε.ne' with hA
@@ -373,5 +397,15 @@ theorem boundaryMeyers_holds : BoundaryMeyersStatement := by
         exact GraphCylinderGeometry.norm_le_euclideanNorm'' _)
   · rw [hSs]
     exact hfinal
+
+/-- Filled gap (L331-unif): **the boundary Meyers estimate of Lemma 3.31, uniform in the
+scale** (`boundaryMeyers_uniform` with the chart numbers of `U` at `0`). -/
+theorem boundaryMeyers_holds : BoundaryMeyersStatement := by
+  intro d Λ hd hΛ
+  obtain ⟨δ, hδ, h⟩ := boundaryMeyers_uniform hd hΛ
+  refine ⟨δ, hδ, fun γ U hγ _ hU h0 => ?_⟩
+  obtain ⟨L, H, r, -, hL, hH, hr, -, hC1, -⟩ := exists_boundaryChartDataAt_zero hU h0
+  obtain ⟨C, T, hC, hT, hall⟩ := h hγ hL hH hr
+  exact ⟨C, T, hC, hT, hall U hU h0 hC1⟩
 
 end QSH

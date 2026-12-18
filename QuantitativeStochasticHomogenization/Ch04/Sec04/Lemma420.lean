@@ -149,7 +149,7 @@ private theorem lintegral_ball_euclideanSq_le {Λ : ℝ} (hΛ : 1 ≤ Λ) {a : C
         rw [ENNReal.ofReal_mul (by positivity), ofReal_integral_eq_lintegral_ofReal
           hv2.integrable_sq (Eventually.of_forall fun y => sq_nonneg _)]
 
-/-- ROUTE DEVIATION (erratum E-4.20-scale): the printed scale `X_s` of Theorem 3.8 is raised to
+/-- Departure from the printed proof (erratum E-4.20-scale): the printed scale `X_s` of Theorem 3.8 is raised to
 `max(X_s, H(s, k, d, Λ))`, needed by (4.74); consumers fix `k` first (Theorem 4.6: `k = m`).
 
 **Lemma 4.20** (Section 4.4), at the origin. Fix `s ∈ (0, d)` and `k ∈ ℕ`. There are

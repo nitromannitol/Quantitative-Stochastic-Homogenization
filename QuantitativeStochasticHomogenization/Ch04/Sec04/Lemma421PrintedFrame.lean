@@ -13,7 +13,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CompactTestFluxBound
 # Lemma 4.21, Step 6: the columns `∇u_j` span `∇A₁` and satisfy the frame bound
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 4.21, Step 6 (AKM 10461-10473): "Since by (4.88), we have that `r ⩾ Y_γs` implies
+Lemma 4.21, Step 6 (pp. 161–162): "Since by (4.88), we have that `r ⩾ Y_γs` implies
 `dim(V_r^δ/ℝ) = dim(A₁/ℝ) = d`, we deduce that `T` is within `O_s(C r^{−γ})` of an isometry."
 
 The hypotheses `hspan`, `hmem` and `hlow` of `localizationDistance491_le_of_matched'` for the
@@ -29,19 +29,19 @@ the `u_j` linearly independent, hence a basis, so every element of `A₁` is a c
 bound is `(√m / d) ∑ |c_j| ≤ ‖∑ c_j G_j‖` (`hlow`, by `mul_sum_abs_le_norm_sum_scaledFieldTuple`).
 With a frame bound in hand, `matchedColumns_of_frame` gives `hspan` and `hmem` alone.
 
-Filled gap (qa-249h3): quantitative (4.88), the frame constant `√m/(2d)` on `{r ⩾ r₀ ∨ Y_γs}`, by
+Filled gap: quantitative (4.88), the frame constant `√m/(2d)` on `{r ⩾ r₀ ∨ Y_γs}`, by
 (4.87), minimality, corrector sublinearity (Theorem 3.8 (i)₁, library
 `exists_ae_sublinearCorrectorFamily` at `γs`), Step 3 and Step 4 at `v = ℓ_{e_j} + φ_{e_j}`.
 The deterministic parts in this file:
-* `SublinearCorrectorFamily.heatGram_column_lower_bound` and `.frame_column`: above the scale of
+* `SublinearCoordinates.heatGram_column_lower_bound` and `.frame_column`: above the scale of
   the family, where the corrector oscillation `C₁ r^{1−μ}` on `B_r` is at most `ε r` with
   `d ε² ≤ 4^{−d}/16`, the columns `G'_j = √Φ_r (e_j + ∇φ_{e_j})` have the frame constant `√m/d`;
 * `frame_of_perturb`: `‖G_j − G'_j‖ ≤ η` lowers the frame constant by `η` (Step 5 of the route:
   `η = ρ + κ''`, with `ρ` the (4.102) quantity and `κ''` the deterministic Step 3-5 bound at
   `v = ℓ_{e_j} + φ_{e_j}`, `norm_heatTuple_sub_fieldColumn_le`);
-* `SublinearCorrectorFamily.harmonicA1`: the function `v_j = ℓ_{e_j} + φ_{e_j}` of the family as an
+* `SublinearCoordinates.harmonicA1`: the function `v_j = ℓ_{e_j} + φ_{e_j}` of the family as an
   element of `A₁` (growth `o(R²)` from the oscillation bound, `growth_coordinate`), and
-  `SublinearCorrectorFamily.vectorRms_column_le`: (4.87) for it,
+  `SublinearCoordinates.vectorRms_column_le`: (4.87) for it,
   `‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)} ≤ C(d, Λ)` above the scale of the family (Caccioppoli on
   `B_T ⊂ B_{2T}`).
 -/
@@ -54,6 +54,19 @@ noncomputable section
 namespace QSH
 
 variable {d : ℕ} {T r : ℝ}
+
+/-- The coordinate data needed for the frame in Step 6. The scalar term of (3.85) controls
+the oscillation. The divergence equation here is for the corrected affine function. -/
+structure SublinearCoordinates {Λ : ℝ} (a : CoefficientField d Λ) (μ C₁ R₀ : ℝ) where
+  φ : Fin d → Vec d → ℝ
+  gφ : Fin d → Vec d → Vec d
+  weak_gradient_φ : ∀ i, HasWeakGradient Set.univ (φ i) (gφ i)
+  memLp : ∀ i (R : ℝ), 0 < R → MemLp (φ i) 2 (volume.restrict (ball 0 R)) ∧
+    MemLp (gφ i) 2 (volume.restrict (ball 0 R))
+  harmonic : ∀ i, HasWeakDivergence Set.univ (fun x => (a x).mulVec (unitVector i + gφ i x))
+    (fun _ => 0)
+  oscillation : ∀ i (R : ℝ), R₀ ≤ R →
+    scalarRms volume (ball 0 R) (fun x => φ i x - ⨍ y in ball 0 R, φ i y) ≤ C₁ * R ^ (1 - μ)
 
 /-- The corrected affine gradient is linear in the slope. -/
 theorem correctedAffineGrad_sum {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
@@ -243,20 +256,20 @@ theorem norm_heatTuple_sub_fieldColumn_le {Λ : ℝ} {a : CoefficientField d Λ}
 
 /-- The corrected coordinate fields `e_i + ∇φ_{e_i}` of a corrector family have components in
 `L²(B_T)`. -/
-theorem SublinearCorrectorFamily.memLp_column {Λ : ℝ} {a : CoefficientField d Λ} {D : Mat d}
-    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hT : 0 < T) (i k : Fin d) :
+theorem SublinearCoordinates.memLp_column {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hT : 0 < T) (i k : Fin d) :
     MemLp (fun x => (unitVector i + F.gφ i x) k) 2 (ballMeasure (0 : Vec d) T) := by
   have : IsFiniteMeasure (volume.restrict (ball (0 : Vec d) T)) :=
     isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 T)
-  exact memLp_component ((memLp_const (unitVector i)).add (F.memLp i T hT).2.1) k
+  exact memLp_component ((memLp_const (unitVector i)).add (F.memLp i T hT).2) k
 
 /-- **The Gaussian Gram bound of the corrected coordinates above the scale of the family**
 (the quantitative (4.88) at `v = ℓ_{e_j} + φ_{e_j}`): if `r ≥ R₀` and the oscillation bound
 `C₁ r^{1−μ}` of the correctors on `B_r` is at most `ε r` with `d ε² ≤ 4^{−d}/16`, then for
 `r ≤ T` the Gaussian energy inside `B_T` of every combination `∑ ξ_i (e_i + ∇φ_{e_i})` is at
 least `heatGramConstant d · |ξ|²` (`heatGram_lower_bound` with `u_i = x_i + φ_{e_i}`). -/
-theorem SublinearCorrectorFamily.heatGram_column_lower_bound {Λ : ℝ} {a : CoefficientField d Λ}
-    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) {ε : ℝ} (hr : 0 < r)
+theorem SublinearCoordinates.heatGram_column_lower_bound {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) {ε : ℝ} (hr : 0 < r)
     (hrT : r ≤ T) (hR : R₀ ≤ r) (hosc : C₁ * r ^ (1 - μ) ≤ ε * r)
     (hε : (d : ℝ) * ε ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16) (ξ : Vec d) :
     heatGramConstant d * euclideanSq ξ ≤
@@ -274,13 +287,8 @@ theorem SublinearCorrectorFamily.heatGram_column_lower_bound {Λ : ℝ} {a : Coe
       rw [dot_unitVector_left]
     rw [e] at h
     exact hasWeakGradient_mono (Set.subset_univ _) h
-  · have hs : 0 ≤ ∑ j, ∑ k, scalarRms volume (ball 0 r)
-        (fun x => F.σ i x j k - ⨍ y in ball 0 r, F.σ i y j k) :=
-      Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ => Real.sqrt_nonneg _
-    have hosc' : scalarRms volume (ball 0 r) (fun x => F.φ i x - ⨍ y in ball 0 r, F.φ i y) ≤
-        ε * r := by
-      have h := F.oscillation i r hR
-      linarith
+  · have hosc' : scalarRms volume (ball 0 r) (fun x => F.φ i x - ⨍ y in ball 0 r, F.φ i y) ≤
+        ε * r := (F.oscillation i r hR).trans hosc
     have h := integral_sq_le_of_scalarRms_le (volume_real_ball_pos 0 hr) hosc'
     calc ∫ x in ball 0 r, (x i + F.φ i x - (x - 0) i - ⨍ y in ball 0 r, F.φ i y) ^ 2
         = ∫ x in ball 0 r, (F.φ i x - ⨍ y in ball 0 r, F.φ i y) ^ 2 := by
@@ -294,8 +302,8 @@ theorem SublinearCorrectorFamily.heatGram_column_lower_bound {Λ : ℝ} {a : Coe
 /-- **The frame bound of the corrected coordinates** above the scale of the family: the columns
 `G'_i = √Φ_r (e_i + ∇φ_{e_i})` satisfy `(√m / d) ∑ |c_i| ≤ ‖∑ c_i G'_i‖`, `m = heatGramConstant d`
 (deterministic on the event of the family, as (4.88) is "by (3.101) and (4.87)"). -/
-theorem SublinearCorrectorFamily.frame_column {Λ : ℝ} {a : CoefficientField d Λ}
-    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hd : 0 < d) {ε : ℝ}
+theorem SublinearCoordinates.frame_column {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hd : 0 < d) {ε : ℝ}
     (hr : 0 < r) (hrT : r ≤ T) (hR : R₀ ≤ r) (hosc : C₁ * r ^ (1 - μ) ≤ ε * r)
     (hε : (d : ℝ) * ε ^ 2 ≤ (1 / 4 : ℝ) ^ d / 16) (c : Vec d) :
     Real.sqrt (heatGramConstant d) / d * ∑ i, |c i| ≤
@@ -308,8 +316,8 @@ theorem SublinearCorrectorFamily.frame_column {Λ : ℝ} {a : CoefficientField d
 
 /-- **Sublinearity of the correctors of a family** (centered form), from the oscillation bound
 `C₁ R^{1−μ}` on `B_R`, `R ≥ R₀`, when `μ > 0`. -/
-theorem SublinearCorrectorFamily.tendsto_centered {Λ : ℝ} {a : CoefficientField d Λ} {D : Mat d}
-    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (i : Fin d) :
+theorem SublinearCoordinates.tendsto_centered {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) (i : Fin d) :
     Tendsto (fun R : ℝ => R⁻¹ * Real.sqrt (⨍ x in ball 0 R,
       (F.φ i x - ⨍ y in ball 0 R, F.φ i y) ^ 2)) atTop (𝓝 0) := by
   have hlim : Tendsto (fun R : ℝ => C₁ * R ^ (-μ)) atTop (𝓝 0) := by
@@ -319,12 +327,8 @@ theorem SublinearCorrectorFamily.tendsto_centered {Λ : ℝ} {a : CoefficientFie
     exact mul_nonneg (inv_nonneg.2 hR.le) (Real.sqrt_nonneg _)
   · filter_upwards [eventually_ge_atTop (max R₀ 1)] with R hR
     have hR0 : 0 < R := lt_of_lt_of_le one_pos ((le_max_right _ _).trans hR)
-    have hs : 0 ≤ ∑ j, ∑ k, scalarRms volume (ball 0 R)
-        (fun x => F.σ i x j k - ⨍ y in ball 0 R, F.σ i y j k) :=
-      Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ => Real.sqrt_nonneg _
-    have h := F.oscillation i R ((le_max_left _ _).trans hR)
     have hφ : scalarRms volume (ball 0 R) (fun x => F.φ i x - ⨍ y in ball 0 R, F.φ i y) ≤
-        C₁ * R ^ (1 - μ) := by linarith
+        C₁ * R ^ (1 - μ) := F.oscillation i R ((le_max_left _ _).trans hR)
     calc R⁻¹ * Real.sqrt (⨍ x in ball 0 R, (F.φ i x - ⨍ y in ball 0 R, F.φ i y) ^ 2)
         ≤ R⁻¹ * (C₁ * R ^ (1 - μ)) := mul_le_mul_of_nonneg_left hφ (inv_nonneg.2 hR0.le)
       _ = C₁ * R ^ (-μ) := by
@@ -332,8 +336,8 @@ theorem SublinearCorrectorFamily.tendsto_centered {Λ : ℝ} {a : CoefficientFie
             ← mul_assoc R⁻¹ R, inv_mul_cancel₀ hR0.ne', one_mul]
 
 /-- **Growth `o(R²)` of the corrected coordinate `ℓ_{e_j} + φ_{e_j}`** of a family, `μ > 0`. -/
-theorem SublinearCorrectorFamily.growth_coordinate {Λ : ℝ} {a : CoefficientField d Λ}
-    {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ)
+theorem SublinearCoordinates.growth_coordinate {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ)
     (j : Fin d) :
     Tendsto (fun R : ℝ => R ^ (-2 : ℤ) *
       Real.sqrt (⨍ x in ball 0 R, |dot (unitVector j) x + F.φ j x| ^ 2)) atTop (𝓝 0) := by
@@ -364,8 +368,8 @@ theorem SublinearCorrectorFamily.growth_coordinate {Λ : ℝ} {a : CoefficientFi
 (notation (4.26); the function `v = ℓ_{e_j} + φ_{e_j}` of Steps 3 and 4 of the route of the
 quantitative (4.88)), for `μ > 0`: the equation and the weak gradient are fields of the family,
 the growth `o(R²)` comes from the oscillation bound (`growth_coordinate`). -/
-def SublinearCorrectorFamily.harmonicA1 {Λ : ℝ} {a : CoefficientField d Λ} {D : Mat d}
-    {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀) (hμ : 0 < μ) (j : Fin d) :
+def SublinearCoordinates.harmonicA1 {Λ : ℝ} {a : CoefficientField d Λ}
+    {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀) (hμ : 0 < μ) (j : Fin d) :
     HarmonicA1 a where
   potential x := dot (unitVector j) x + F.φ j x
   grad x := unitVector j + F.gφ j x
@@ -375,25 +379,25 @@ def SublinearCorrectorFamily.harmonicA1 {Λ : ℝ} {a : CoefficientField d Λ} {
       isFiniteMeasure_restrict.mpr (volume_ball_ne_top' 0 R)
     exact ⟨(memLp_dot_ball (unitVector j) R).add (F.memLp j R hR).1,
       memLp_euclideanNorm_of_coord fun k =>
-        memLp_component ((memLp_const (unitVector j)).add (F.memLp j R hR).2.1) k⟩
+        memLp_component ((memLp_const (unitVector j)).add (F.memLp j R hR).2) k⟩
   harmonic := F.harmonic j
   growth := F.growth_coordinate hμ j
 
-@[simp] theorem SublinearCorrectorFamily.harmonicA1_potential {Λ : ℝ}
-    {a : CoefficientField d Λ} {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀)
+@[simp] theorem SublinearCoordinates.harmonicA1_potential {Λ : ℝ}
+    {a : CoefficientField d Λ} {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀)
     (hμ : 0 < μ) (j : Fin d) :
     (F.harmonicA1 hμ j).potential = fun x => dot (unitVector j) x + F.φ j x := rfl
 
-@[simp] theorem SublinearCorrectorFamily.harmonicA1_grad {Λ : ℝ}
-    {a : CoefficientField d Λ} {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀)
+@[simp] theorem SublinearCoordinates.harmonicA1_grad {Λ : ℝ}
+    {a : CoefficientField d Λ} {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀)
     (hμ : 0 < μ) (j : Fin d) :
     (F.harmonicA1 hμ j).grad = fun x => unitVector j + F.gφ j x := rfl
 
 /-- **(4.87) for the corrected coordinates of a family**: above the scale of the family
 (`R₀ ≤ 2T`, `1 ≤ 2T`), `‖e_j + ∇φ_{e_j}‖_{L̲²(B_T)} ≤ 128 Λ^{1/2} 2^{d/2} (1 + C₁)`, by the
 Caccioppoli inequality on `B_T ⊂ B_{2T}` and the oscillation bound of the corrector on `B_{2T}`. -/
-theorem SublinearCorrectorFamily.vectorRms_column_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
-    {a : CoefficientField d Λ} {D : Mat d} {μ C₁ R₀ : ℝ} (F : SublinearCorrectorFamily a D μ C₁ R₀)
+theorem SublinearCoordinates.vectorRms_column_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
+    {a : CoefficientField d Λ} {μ C₁ R₀ : ℝ} (F : SublinearCoordinates a μ C₁ R₀)
     (hμ : 0 < μ) (hC₁ : 0 ≤ C₁) (hT : 0 < T) (hR : R₀ ≤ 2 * T) (h1 : 1 ≤ 2 * T) (j : Fin d) :
     vectorRms volume (ball 0 T) (fun x => unitVector j + F.gφ j x) ≤
       128 * Real.sqrt Λ * Real.sqrt (2 ^ d) * (1 + C₁) := by
@@ -404,7 +408,7 @@ theorem SublinearCorrectorFamily.vectorRms_column_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
   set k : ℝ := ⨍ y in ball 0 (2 * T), F.φ j y with hk
   have hcac := caccioppoli_ball hΛ a (z := 0) (r := T) (R := 2 * T) hT (by linarith)
     (u.local_energy (2 * T) h2T).1
-    (fun i => memLp_component ((memLp_const (unitVector j)).add (F.memLp j (2 * T) h2T).2.1) i)
+    (fun i => memLp_component ((memLp_const (unitVector j)).add (F.memLp j (2 * T) h2T).2) i)
     (hasWeakGradient_mono (Set.subset_univ _) u.weak_gradient)
     (u.harmonic.mono' (Set.subset_univ _)) k
   -- the oscillation of `ℓ_{e_j} + φ_{e_j}` on `B_{2T}`
@@ -412,7 +416,7 @@ theorem SublinearCorrectorFamily.vectorRms_column_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
   have hrms : scalarRms volume (ball 0 (2 * T)) (fun x => u.potential x - k) ≤ M := by
     have e : (fun x => u.potential x - k) = fun x => dot (unitVector j) x + (F.φ j x - k) := by
       funext x
-      simp only [hu, SublinearCorrectorFamily.harmonicA1_potential]
+      simp only [hu, SublinearCoordinates.harmonicA1_potential]
       ring
     rw [e]
     have ha : scalarRms volume (ball 0 (2 * T)) (fun x => dot (unitVector j) x + (F.φ j x - k)) ≤
@@ -422,14 +426,11 @@ theorem SublinearCorrectorFamily.vectorRms_column_le {Λ : ℝ} (hΛ : 1 ≤ Λ)
         ((F.memLp j (2 * T) h2T).1.sub (memLp_const k))
     have hb := scalarRms_dot_ball_le (unitVector j) h2T.le
     rw [euclideanNorm_unitVector_eq_one_of_coord, one_mul] at hb
-    have hs : 0 ≤ ∑ i, ∑ l, scalarRms volume (ball 0 (2 * T))
-        (fun x => F.σ j x i l - ⨍ y in ball 0 (2 * T), F.σ j y i l) :=
-      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun l _ => Real.sqrt_nonneg _
     have hosc := F.oscillation j (2 * T) hR
     have hc :
         scalarRms volume (ball 0 (2 * T)) (fun x => F.φ j x - k) ≤ C₁ * (2 * T) ^ (1 - μ) := by
       rw [hk]
-      linarith
+      exact hosc
     linarith [hM]
   have hint := integral_sq_le_of_scalarRms_le (volume_real_ball_pos 0 h2T) hrms
   have hvol : volume.real (ball (0 : Vec d) (2 * T)) = 2 ^ d * volume.real (ball (0 : Vec d) T) :=

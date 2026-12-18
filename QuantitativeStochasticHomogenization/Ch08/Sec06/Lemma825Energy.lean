@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.GreenSemigroup
 /-!
 # Lemma 8.25, (8.86): the Duhamel functions `Q` and `v` as energy solutions
 
-Armstrong–Kuusi–Mourrat, Section 8.6, (8.77), (8.80) and (8.86) (AKM.txt 20958–20971):
+Armstrong–Kuusi–Mourrat, Section 8.6, (8.77), (8.80) and (8.86) (p. 338):
 "by (8.77), (8.80) and Lemma 8.24, the function `(t, x) ↦ w(t, x, s, y)` satisfies the
 initial-value problem (8.86)". The functions `Q` and `v` are given by Duhamel's formula
 `∫ g(z) P(t - s, x, z) dz` with the data `g = P̄(s, · - y)` and `g = ∑_k φ̃_{e_k}∂_kP̄(s, · - y)`.
@@ -13,7 +13,7 @@ Filled gap: the print uses that these integrals solve the Cauchy problem with da
 this is `cauchySolution_ae_eq_green`: an energy solution `U` of the Cauchy problem on `[s, t]` with
 datum `g ∈ L²` (Lions, `exists_cauchy_energy_solution`) satisfies
 `U(t, x) = ∫ g(z) P(t - s, x, z) dz` for almost every `x`. The proof is the duality of Cauchy
-solutions used for the semigroup property (AppE/GreenSemigroup.lean), now between `U` and the
+solutions used for the semigroup property (AppE/GreenSemigroup.lean), between `U` and the
 Green column `P(· - s + ε, ·, x)`:
 `∫ P(ε, z, x) U(t, z) dz = ∫ g(z) P(t - s + ε, z, x) dz`. Both sides are tested against a smooth
 compactly supported `φ` and `ε ↓ 0`:

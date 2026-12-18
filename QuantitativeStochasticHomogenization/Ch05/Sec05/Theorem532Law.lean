@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreen
 # Theorem 5.32: the reduction of (5.137) to Lemma 5.35, in probability
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, AKM 15041-15124. For `F ∈ C_c^∞(ℝᵈ; ℝᵈ)` of mean zero, `h = u^ā_F` its
+proof of Theorem 5.32, pp. 239–240. For `F ∈ C_c^∞(ℝᵈ; ℝᵈ)` of mean zero, `h = u^ā_F` its
 Helmholtz potential and `g = F - ā∇h` (5.139), the printed chain is
 
 `r^{d/2} ∫ F·∇φ_e(r·) ≈ r^{d/2} ∫ F·∇(φ_e ∗ Φ_{r^η})(r·)` ((5.137) ⇐ (5.138))
@@ -336,7 +336,7 @@ end InMeasureAlgebra
 /-! ## The difference of (5.137) and (5.128) tends to `0` in probability -/
 
 /-- `r^{d/2} ∫ ∇h(x)·b_{r^η}(rx) e dx` for the Helmholtz potential `h = u^ā_F`: the left side of
-(5.128) of Lemma 5.35 with `F = ∇h` (`coarsenedFluctuation` of `drafts/ch5-521-535-statements`). -/
+(5.128) of Lemma 5.35 with `F = ∇h` (`coarsenedFluctuation`). -/
 def helmholtzCoarsenedFluctuation {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
     (e : Vec d) (η r : ℝ) (F : Vec d → Vec d) (a : CoefficientField d Λ) : ℝ :=
   r ^ ((d : ℝ) / 2) *
@@ -602,8 +602,8 @@ theorem memLp_toLp_gradient_helmholtzPotential {a : Mat d} (hd0 : 0 < d) (hsym :
 
 universe u
 
-/-- **The statement of Lemma 5.35** (the approved draft `lemma_5_35`,
-`drafts/ch5-521-535-statements.qa104.lean:144`), taken as a hypothesis: there is `η'(d) ∈ (1/2, 1)`
+/-- **The statement of Lemma 5.35** (`lemma_5_35`),
+taken as a hypothesis: there is `η'(d) ∈ (1/2, 1)`
 such that, for `η ∈ (η', 1)`, finitely many observations of (5.77)-(5.78) and finitely many
 `(F_j, e_j)` with `F_j ∈ L¹ ∩ L^∞(ℝᵈ; ℝᵈ)`, the vector of the left sides of (5.77), (5.78) and
 (5.128) converges in law to `(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), W(L_{e_j} F_j))`. The fluctuations
@@ -656,7 +656,7 @@ theorem lemma536Kappa_one_pos (hd : 0 < d) : 0 < lemma536Kappa d 1 := by
 
 /-- **Theorem 5.32, (5.137) jointly with (5.77)-(5.78), for test fields of mean zero with Gaussian
 tails, from Lemma 5.35, given the reduction (5.137) ⇐ (5.138)** (`hsub`; used for `F_m`,
-AKM 15134-15137). (Filled gap (AKM 15134-15137, 'elementary to verify'): the arguments for
+p. 240). (Filled gap (p. 240, 'elementary to verify'): the arguments for
 `F_m = F − Φ_m∫F`, verified by linearity: the compactly supported part by the `C_c^∞` chain, the
 heat-kernel part by Theorem 4.1-type bounds.)
 Statement: for `F_j` with Gaussian tails (`HasGaussianTail`) and of mean zero (`∫ F_j = 0`), for
@@ -664,7 +664,7 @@ which `corr(F_j) − sm(F_j) → 0` in probability for every `|e'| < 1` (`hsub`,
 (5.137) ⇐ (5.138)), and `G_j = P_ā F_j`, the vector of the left sides of (5.77), (5.78) and
 (5.137) converges in law to `(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), -W(L_{e_j} G_j))`.
 
-Proof (AKM 15041-15124): `η' = max(η'_{5.35}, d/(d + 2κ))`. With `h_j = u^ā_{F_j}`, `∇h_j = G_j`
+Proof (pp. 239–240): `η' = max(η'_{5.35}, d/(d + 2κ))`. With `h_j = u^ā_{F_j}`, `∇h_j = G_j`
 almost everywhere (`isHelmholtzProjection_gradient_constantCoefficientPotential`,
 `ae_eq_of_isHelmholtzProjection`), and `∇h_j ∈ L¹ ∩ L^∞` (5.140). Lemma 5.35 with `F = ∇h_j` gives
 the limit of the vector with the coordinates `r^{d/2} ∫ ∇h_j·b_{r^η}(r·) e_j`; their negatives
@@ -794,12 +794,12 @@ theorem theorem_5_32_testFunctions_gaussianTail_of_lemma_5_35 (hd : 2 ≤ d)
     · exact (measurable_correctorFluctuation S (e j) r (hF j).continuous).aemeasurable
 
 /-- **Theorem 5.32, (5.137) jointly with (5.77)-(5.78), for test fields of mean zero, from
-Lemma 5.35** (`theorem_5_32_testFunctions` of `drafts/ch5-516-525-526-532-statements.lean:247` with
+Lemma 5.35** (`theorem_5_32_testFunctions` with
 the extra hypothesis `∫ F_j = 0`): for `F_j ∈ C_c^∞(ℝᵈ; ℝᵈ)` of mean zero and `G_j = P_ā F_j`,
 the vector of the left sides of (5.77), (5.78) and (5.137) converges in law to
 `(W(f ⊗ c(p, q)), W(Φ ⊗ c(p, q)), -W(L_{e_j} G_j))`.
 
-Proof (AKM 15041-15124): `η' = max(η'_{5.35}, d/(d + 2κ))`. With `h_j = u^ā_{F_j}`, `∇h_j = G_j`
+Proof (pp. 239–240): `η' = max(η'_{5.35}, d/(d + 2κ))`. With `h_j = u^ā_{F_j}`, `∇h_j = G_j`
 almost everywhere (`isHelmholtzProjection_gradient_constantCoefficientPotential`,
 `ae_eq_of_isHelmholtzProjection`), and `∇h_j ∈ L¹ ∩ L^∞` (5.140). Lemma 5.35 with `F = ∇h_j` gives
 the limit of the vector with the coordinates `r^{d/2} ∫ ∇h_j·b_{r^η}(r·) e_j`; their negatives

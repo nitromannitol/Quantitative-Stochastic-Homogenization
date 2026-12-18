@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.WeakGradientLimit
 /-!
 # Appendix E: Lemma E.8 — the weak gradient of `u(t, ·)` at every time `t > 0`
 
-Filled gap of the proof of Lemma E.8 (AKM.txt 30671-30676 and Step 3, 30691-30715): the limit of
+Filled gap of the proof of Lemma E.8 (pp. 508–509, Step 3): the limit of
 Step 1 has a weak gradient `Du(t, ·)` for almost every `t > 0` (`weakL2Compactness_statement`),
 while (E.31) is a statement at every `t > 0`. At every `t > 0` the slice `u(t, ·)` has a weak
 gradient (`exists_slice_grad`): take good times `τₙ ↓ t`; by the a.e. form of (E.31)

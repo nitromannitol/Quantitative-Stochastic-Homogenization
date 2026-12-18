@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, Section 3.3, proof of (3.48): `(i)_k` and `(ii)_k` 
 statement here is deterministic, for one coefficient field `a`: from `(i)_k`, `(ii)_k` and the
 estimate (3.50) on the balls of radius at least `r₀`, with `r₀` large enough, every solution `u` in
 `B_R`, `R ≥ r₀`, has some `φ ∈ A_k` with `‖u - φ‖_{L̲²(B_r)} ≤ C (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` for
-`r ∈ [r₀, R]`. The proof is the book's (AKM 6545-6618):
+`r ∈ [r₀, R]`. The proof is the book's (pp. 92–93):
 * the corrections given by (3.50) and `(ii)_k` for the near-minimizers in `Ā_k` along the radii
   `θ^j R` give (3.73) at every radius `r ∈ [r₀, R]` (`estimate_3_73`);
 * for each `r`, `φ_r ∈ A_k` attains the bound of (3.73) (the book takes a minimizer; only its
@@ -172,7 +172,7 @@ theorem scalarRms_le_add_of_sub {U : Set (Vec d)} {f g : Vec d → ℝ}
   have e : (fun x => f x - (f x - g x)) = g := by funext x; ring
   rwa [e] at h
 
-/-- **The growth of an element of `A_k` close to `Ā_k`** (AKM 6592-6595): if `p ∈ Ā_k` and
+/-- **The growth of an element of `A_k` close to `Ā_k`** (p. 93): if `p ∈ Ā_k` and
 `‖φ - p‖_{L̲²(B_s)} ≤ C s^{-δ} ‖p‖_{L̲²(B_s)}` for `s ≥ r₀`, with `C r₀^{-δ} ≤ ½`, then
 `‖φ‖_{L̲²(B_s)} ≤ G (s/t)^k ‖φ‖_{L̲²(B_t)}` for `s ≥ t ≥ r₀`, by the growth (3.27) of `p`
 (`scalarRms_poly_growth`). With `(i)_k` this is the growth of every element of `A_k`. -/
@@ -382,7 +382,7 @@ theorem sub_mem_solutionGrowthSpace {a : CoefficientField d Λ} {k : ℕ} {φ ψ
   exact add_mem_solutionGrowthSpace hφ (const_mul_mem_solutionGrowthSpace hψ (-1))
 
 /-- **(3.73)**: under the assumptions of (3.48), for every `r ∈ [r₀, R]` some `φ ∈ A_k` has
-`‖u - φ‖_{L̲²(B_r)} ≤ θ^{-d/2} θ^{-(k+1-δ/2)} (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` (AKM 6545-6583): the
+`‖u - φ‖_{L̲²(B_r)} ≤ θ^{-d/2} θ^{-(k+1-δ/2)} (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` (p. 92): the
 sum of the corrections given by (3.50) and `(ii)_k` (`exists_correction_step`) along the radii
 `θ^j R` down to `r` (the book: `θ^{-j} r₀` upward, a difference of form). -/
 theorem estimate_3_73 (k : ℕ) {a : CoefficientField d Λ} {A : Mat d} {r₀ θ δ C₅₀ C₂ : ℝ}
@@ -477,7 +477,7 @@ section Dyadic
 variable {a : CoefficientField d Λ} {k : ℕ} {r₀ R K G γ U : ℝ} {u : Vec d → ℝ}
   {φ : ℝ → Vec d → ℝ}
 
-/-- One dyadic step of the end of the proof of (3.48) (AKM 6587-6590): if `φ_r` satisfies (3.73)
+/-- One dyadic step of the end of the proof of (3.48) (pp. 92–93): if `φ_r` satisfies (3.73)
 on `B_r` for `r ∈ [r₀, R]`, then `‖φ_{2ρ} - φ_ρ‖_{L̲²(B_ρ)} ≤ K (1 + 2^{d/2} 2^{k+1}) (ρ/R)^{k+γ} U`
 for `ρ ≥ r₀`, `2ρ ≤ R`. -/
 theorem scalarRms_dyadic_step (hR : 0 < R) (hK : 0 ≤ K) (hγ1 : γ ≤ 1) (hU : 0 ≤ U)
@@ -520,7 +520,7 @@ theorem scalarRms_dyadic_step (hR : 0 < R) (hK : 0 ≤ K) (hγ1 : γ ≤ 1) (hU 
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h5 hK) hU
     _ = _ := by ring
 
-/-- The dyadic sum of the end of the proof of (3.48) (AKM 6591-6605): with the growth of the
+/-- The dyadic sum of the end of the proof of (3.48) (p. 93): with the growth of the
 elements of `A_k` from `(i)_k`, `‖φ_{2^n r₀} - φ_{r₀}‖_{L̲²(B_s)} ≤
 3 G K (1 + 2^{d/2} 2^{k+1}) (2^n r₀/s)^γ (s/R)^{k+γ} U` for `2^n r₀ ≤ s ≤ R`. -/
 theorem scalarRms_dyadic_sum (hR : 0 < R) (hK : 0 ≤ K) (hG : 0 ≤ G) (hγ0 : 1 / 2 ≤ γ)
@@ -597,7 +597,7 @@ theorem scalarRms_dyadic_sum (hR : 0 < R) (hK : 0 ≤ K) (hG : 0 ≤ G) (hγ0 : 
             (s / R) ^ ((k : ℝ) + γ) * U) := mul_le_mul_of_nonneg_right (by linarith) hP
       _ = _ := by ring
 
-/-- **The end of the proof of (3.48)** (AKM 6584-6618): if `φ_r ∈ A_k` satisfies (3.73) on `B_r`
+/-- **The end of the proof of (3.48)** (pp. 92–93): if `φ_r ∈ A_k` satisfies (3.73) on `B_r`
 for every `r ∈ [r₀, R]` and every element of `A_k` grows like `(s/t)^k` above `r₀` (from `(i)_k`),
 then `φ := φ_{r₀}` satisfies `‖u - φ‖_{L̲²(B_r)} ≤ K M (r/R)^{k+γ} U` for every `r ∈ [r₀, R]`.
 Filled gap (the book sums over dyadic radii only): a radius `r` between `ρ = 2^n r₀` and `2ρ` is
@@ -724,10 +724,10 @@ end Dyadic
 solution `u` in `B_R`, `R ≥ r₀`, has some `φ ∈ A_k` with
 `‖u - φ‖_{L̲²(B_r)} ≤ C (r/R)^{k+1-δ/2} ‖u‖_{L̲²(B_R)}` for every `r ∈ [r₀, R]`, with
 `C(θ, δ, k, d)`.
-The proof is the book's (AKM 6545-6618): (3.73) at every radius (`estimate_3_73`), the growth of
+The proof is the book's (pp. 92–93): (3.73) at every radius (`estimate_3_73`), the growth of
 every element of `A_k` by `(i)_k` and (3.27) (`scalarRms_growth_of_near_harmonicPoly`), the sum
 over dyadic radii and `φ := φ_{r₀}` (`scalarRms_sub_fixed_le`). Reading: the exponent `k + α` of
-the summed display (AKM 6611) is `k + 1 - δ/2`. -/
+the summed display (p. 93) is `k + 1 - δ/2`. -/
 theorem implication_348 (k : ℕ) :
     ∃ Cg : ℝ, 0 ≤ Cg ∧ ∀ (a : CoefficientField d Λ) (A : Mat d) (r₀ θ δ C₅₀ C₁ C₂ : ℝ),
       0 < r₀ → 0 < θ → θ < 1 → 0 < δ → δ ≤ 1 → 0 ≤ C₁ → 0 ≤ C₂ →

@@ -8,7 +8,7 @@ import PDEFoundation.Monotonicity.Core.Homogeneous
 /-!
 # Lemma 8.11, task T5: the parabolic Taylor polynomial
 
-Armstrong–Kuusi–Mourrat, Section 8.3, (8.33) for every `k` (Exercise 8.10, AKM 19722-19735), the
+Armstrong–Kuusi–Mourrat, Section 8.3, (8.33) for every `k` (Exercise 8.10, p. 318), the
 step at unit scale and for the identity coefficient: a smooth caloric function `v` near `Q_{1/2}`
 is approximated on `Q_s`, `s ≤ 1/2`, by a caloric polynomial of parabolic degree at most `k`, up to
 `(k + 2) M s^{k+1}`, where `M` bounds the parabolic derivatives `D_x^j ∂ₜ^m v`, `2m + j ≤ k + 2`
@@ -29,7 +29,7 @@ Taylor polynomial of degree `j` at `0` (`PDE.taylorPoly`).
   parabolic degree is at most `k` (`parabolicTaylorPoly_degree_le`).
 * **The remainder.** Taylor's formula in time to order `⌊k/2⌋` with the Lagrange remainder, then in
   space to order `k - 2m` for each `g_m` (`abs_sub_parabolicTaylorPoly_le`).
-* **Caloricity, by the blow-up of the hint of Exercise 8.10** (AKM 19733-19735: "Take p to be the
+* **Caloricity, by the blow-up of the hint of Exercise 8.10** (p. 318: "Take p to be the
   kth (parabolic) order Taylor polynomial to w at (0, 0) and use a blow-up argument to show that p
   is a-caloric"). The derivatives of `P = P_k(v)` are the parabolic Taylor polynomials of the
   derivatives, `∂ₜP_k(v) = P_{k-2}(∂ₜv)` and `ΔP_k(v) = P_{k-2}(Δv)` (filled gap), so the remainder
@@ -906,7 +906,7 @@ theorem eval_sub_eval_parabolicTaylorPoly (F G : Vec d × ℝ → ℝ) (K : ℕ)
   ring
 
 /-- **The parabolic Taylor polynomial of a caloric function is caloric**, by the blow-up of the
-hint of Exercise 8.10 (AKM 19733-19735). For `k ≥ 2`, `q = (∂ₜ - Δ)P` is
+hint of Exercise 8.10 (p. 318). For `k ≥ 2`, `q = (∂ₜ - Δ)P` is
 `P_{k-2}(∂ₜv) - P_{k-2}(Δv)`, a polynomial of parabolic degree at most `k - 2`; the remainder
 applied to `∂ₜv` and `Δv` with `∂ₜv = Δv` gives `|q| ≤ C s^{k-1}` on `Q_s`, so the rescaled
 `q(λx, λ²t)` is `O(λ^{k-1})` and `q = 0`. For `k ≤ 1`, `P` is affine in space and constant in

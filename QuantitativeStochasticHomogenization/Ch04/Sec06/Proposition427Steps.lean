@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevRescaled
 # Proposition 4.27, Steps 1-4 in the metric of `ā`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, Steps 1-4 (AKM 11709-11889), in the coordinates `x = Q y` of the gap
+proof of Proposition 4.27, Steps 1-4 (pp. 182–185), in the coordinates `x = Q y` of the gap
 erratum E-4.27-S6 (`Q = ā^{1/2}`; items 2-3 of the erratum).
 
 * Step 1, (4.152^ā): the cutoffs of the metric of `ā` are `η_k^ā = η_k ∘ Q⁻¹`
@@ -29,23 +29,23 @@ variable {d : ℕ}
 
 /-! ## Step 1: the cutoffs `η_k^ā` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the cutoff `η_k^ā := η_k ∘ Q⁻¹` of Step 1 in the metric
-of `ā`, in place of the printed `η_k` (AKM 11725-11758). -/
+/-- Departure from the printed proof (erratum E-4.27-S6): the cutoff `η_k^ā := η_k ∘ Q⁻¹` of Step 1 in the metric
+of `ā`, in place of the printed `η_k` (pp. 182–183). -/
 def p427StepCutoff (Q : Mat d) (η : Vec d → ℝ) (x : Vec d) : ℝ := η (Q⁻¹ *ᵥ x)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the partition of unity (4.151) transfers. If
+/-- Departure from the printed proof (erratum E-4.27-S6): the partition of unity (4.151) transfers. If
 `Σ_k η_k = 1`, then `Σ_k η_k^ā = 1`. -/
 theorem p427StepCutoff_sum_eq_one (Q : Mat d) {ι : Type*} (s : Finset ι) (η : ι → Vec d → ℝ)
     (h : ∀ y, ∑ k ∈ s, η k y = 1) (x : Vec d) : ∑ k ∈ s, p427StepCutoff Q (η k) x = 1 :=
   h (Q⁻¹ *ᵥ x)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the support condition of Step 1 transfers. `η_k^ā`
+/-- Departure from the printed proof (erratum E-4.27-S6): the support condition of Step 1 transfers. `η_k^ā`
 vanishes outside `Q A_k`, i.e. where `Q⁻¹x ∉ A_k`. -/
 theorem p427StepCutoff_eq_zero (Q : Mat d) {η : Vec d → ℝ} {A : Set (Vec d)}
     (h : ∀ y, y ∉ A → η y = 0) {x : Vec d} (hx : Q⁻¹ *ᵥ x ∉ A) : p427StepCutoff Q η x = 0 :=
   h _ hx
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): (4.152^ā), the derivatives of `η_k^ā`:
+/-- Departure from the printed proof (erratum E-4.27-S6): (4.152^ā), the derivatives of `η_k^ā`:
 `‖∇^m η_k^ā(x)‖ ≤ ‖∇^m η_k(Q⁻¹x)‖ ‖Q⁻¹‖^m` (change of variables `x = Q y`). -/
 theorem norm_iteratedFDeriv_p427StepCutoff_le (Q : Mat d) {η : Vec d → ℝ}
     (hη : ContDiff ℝ ∞ η) (m : ℕ) (x : Vec d) :
@@ -53,7 +53,7 @@ theorem norm_iteratedFDeriv_p427StepCutoff_le (Q : Mat d) {η : Vec d → ℝ}
       ‖iteratedFDeriv ℝ m η (Q⁻¹ *ᵥ x)‖ * ‖p427MulVecCLM Q⁻¹‖ ^ m :=
   norm_iteratedFDeriv_comp_mulVec_le Q⁻¹ hη m x
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): (4.152^ā) from the printed (4.152). If
+/-- Departure from the printed proof (erratum E-4.27-S6): (4.152^ā) from the printed (4.152). If
 `‖∇^m η_k‖ ≤ B` on `A_k`, then `‖∇^m η_k^ā‖ ≤ B ‖Q⁻¹‖^m` on `Q A_k`. -/
 theorem norm_iteratedFDeriv_p427StepCutoff_le_of_bound (Q : Mat d) {η : Vec d → ℝ}
     (hη : ContDiff ℝ ∞ η) {A : Set (Vec d)} {m : ℕ} {B : ℝ}
@@ -64,7 +64,7 @@ theorem norm_iteratedFDeriv_p427StepCutoff_le_of_bound (Q : Mat d) {η : Vec d �
 
 /-! ## Step 2: the reduction to (4.149) -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): Step 2 (AKM 11759-11798), "By (4.149) it suffices to
+/-- Departure from the printed proof (erratum E-4.27-S6): Step 2 (p. 183), "By (4.149) it suffices to
 check" the `H^m` bound, for the test fields of the metric of `ā` (`g = η_k^ā ā∇H^ā`, and
 `g = η_k^ā ā(∇G^ā − ∇H^ā)` in Step 3). One random factor `Z_j` of (4.149) per component bounds
 `|Σ_j ∫ g_j ∂_jφ_e| ≤ (Σ_j Z_j⁺) B` for every test field supported in `B_L` with
@@ -93,7 +93,7 @@ theorem p427_abs_sum_integral_le_of_rescaled {Λ : ℝ} {P : Measure (Coefficien
 
 /-! ## Step 4: the triangle inequality -/
 
-/-- **Step 4 of the proof of Proposition 4.27** (AKM 11879-11889), the triangle inequality. Write
+/-- **Step 4 of the proof of Proposition 4.27** (p. 185), the triangle inequality. Write
 the left side of (4.150) as `Σ_{k<N} a_k` (by (4.151)), with `a_k` the `k`-th dyadic term and
 `k* < N`. Then `|Σ_{k<N} a_k − Σ_{k=1}^{k*} Y_k|` is at most the sum of three parts: `|a_0|`
 ((4.154) at `k = 0`), `|Σ_{k* < k < N} a_k|` ((4.154) for `k > k*`), and

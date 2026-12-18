@@ -4,11 +4,11 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Change
 # Proposition 4.27, Steps 1-4 in the metric of `ā`, random part I: the formula (4.150^ā)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, (4.150) (AKM 11709-11716), in the metric of `ā` (gap erratum
+proof of Proposition 4.27, (4.150) (p. 182), in the metric of `ā` (gap erratum
 E-4.27-S6, item 2; kernels of E-4.156):
 `(φ_e ∗ Φ^ā_r)(0) − (φ_e ∗ Φ^ā_R)(0) = ∫ ā∇H^ā · ∇φ_e`, `H^ā = ∫_{r²}^{R²} Φ^ā(t, ·) dt`.
 
-ROUTE DEVIATION (erratum E-4.27-S6), item 2: the printed (4.150) is the heat equation
+Departure from the printed proof (erratum E-4.27-S6), item 2: the printed (4.150) is the heat equation
 `∂_tΦ = ΔΦ` integrated in time and one integration by parts ("As in the proof of the suboptimal
 bound (4.148)"); here `∂_tΦ^ā = ∇·ā∇Φ^ā`. It is proved as the identity of Step 0
 (`p427_integral_covGaussian_sub_eq`), along the time path `t_k(u) = λ_k(r² + (R² − r²)u)` in an
@@ -36,13 +36,13 @@ variable {d : ℕ}
 
 /-! ## The time path in the frame of `ā` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the initial times `λ_k r²` of the time path. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the initial times `λ_k r²` of the time path. -/
 def p427HeatAlpha (lam : Fin d → ℝ) (r : ℝ) : Fin d → ℝ := fun k => lam k * r ^ 2
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the rates `λ_k (R² − r²)` of the time path. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the rates `λ_k (R² − r²)` of the time path. -/
 def p427HeatBeta (lam : Fin d → ℝ) (r R : ℝ) : Fin d → ℝ := fun k => lam k * (R ^ 2 - r ^ 2)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the times `t_k(u) = λ_k(r² + (R² − r²)u)` of
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the times `t_k(u) = λ_k(r² + (R² − r²)u)` of
 `Φ^ā(r² + (R² − r²)u, ·)` along the frame of `ā`. -/
 def p427HeatTimes (lam : Fin d → ℝ) (r R u : ℝ) : Fin d → ℝ :=
   fun k => p427HeatAlpha lam r k + p427HeatBeta lam r R k * u
@@ -66,7 +66,7 @@ theorem p427HeatTimes_mem {lam : Fin d → ℝ} {Λ : ℝ} (hlam : ∀ k, 1 ≤ 
 
 /-! ## The fundamental theorem of calculus in time and Fubini -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: **the fundamental theorem of calculus in time and
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: **the fundamental theorem of calculus in time and
 one integration by parts per frame direction** (the device of Step 0): for `φ` with weak gradient
 `g`, both Gaussian integrable,
 `∫ G_1 φ − ∫ G_0 φ = ∫₀¹ ∑_m β_m ∫ ∂^{(m)}G_u (q_m · g) du`, `G_u = rotKernel U (t(u)) 0 0`. -/
@@ -110,7 +110,7 @@ theorem p427_integral_heatPath_sub_eq_iterated {U : Mat d} (hU : U.transpose * U
     _ = _ := Finset.sum_congr rfl fun m _ => by
         rw [p427_integral_rotKernel_two_eq hU hgrad hφ hg hr2 hτ hb 0 m]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: **Fubini** for one frame direction of the time
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: **Fubini** for one frame direction of the time
 path: for `h` Gaussian integrable,
 `∫ (∫₀¹ ∂^{(m)}G_u(y) du) h(y) dy = ∫₀¹ ∫ ∂^{(m)}G_u(y) h(y) dy du`, both sides integrable. -/
 theorem p427_integral_heatGrad_swap {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
@@ -172,7 +172,7 @@ theorem p427_integral_heatGrad_swap {U : Mat d} (hU : U.transpose * U = 1) {lam 
 
 /-! ## The frame field is `−ā∇H^ā` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the Gaussian of the frame at time `t` is
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the Gaussian of the frame at time `t` is
 `Φ^ā(t, ·)`, `Q = Uᵀ diag(√λ)` (`p427AdaptedHeatKernel_frameRoot`; `Φ^ā(t, ·)` is even). -/
 theorem p427_rotKernel_frame_eq {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
     (hlam : ∀ k, 0 < lam k) {t : ℝ} (ht : 0 < t) :
@@ -182,7 +182,7 @@ theorem p427_rotKernel_frame_eq {U : Mat d} (hU : U.transpose * U = 1) {lam : Fi
   unfold p427AdaptedHeatKernel
   rw [zero_sub, Matrix.mulVec_neg, euclideanHeatKernel_neg]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the frame kernel is a derivative of `Φ^ā(t)`,
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the frame kernel is a derivative of `Φ^ā(t)`,
 `∂^{(m)}G(y) = −Σ_i U_{mi} ∂_iΦ^ā(t, y)` (`fderiv_rotKernel_apply` in the direction `q_m`). -/
 theorem p427_rotKernel_single_eq {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d → ℝ}
     (hlam : ∀ k, 0 < lam k) {t : ℝ} (ht : 0 < t) (m : Fin d) (y : Vec d) :
@@ -228,7 +228,7 @@ private theorem p427_coordinateDerivative_heatPotential_r369 {r R : ℝ} (hr : 0
   · rw [he, p427_iteratedFDeriv_heatPotential hr hrR 1, ContinuousMultilinearMap.integral_apply hI]
     exact integral_congr_ae (Eventually.of_forall fun t => (he _).symm)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: **the frame field is `−ā∇H^ā`**. For a frame
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: **the frame field is `−ā∇H^ā`**. For a frame
 `U ā v = λ ⊙ U v` (`λ > 0`) and `Q = Uᵀ diag(√λ)`,
 `Σ_m β_m U_{mj} ∫₀¹ ∂^{(m)}G_u(y) du = −(ā∇H^ā(y))_j`, by `∂^{(m)}G_u = −(U∇Φ^ā(t(u)))_m`,
 the change of variables `t = r² + (R² − r²)u` and `∇H^ā = ∫_{r²}^{R²} ∇Φ^ā(t, ·) dt`. -/
@@ -320,7 +320,7 @@ theorem p427_heatField_eq {U : Mat d} (hU : U.transpose * U = 1) {lam : Fin d �
 
 /-! ## The formula (4.150^ā) -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: **(4.150^ā), deterministic form**. For a frame
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: **(4.150^ā), deterministic form**. For a frame
 `U ā v = λ ⊙ U v` with `1 ≤ λ_k ≤ Λ`, `Q = Uᵀ diag(√λ)` (`QQᵀ = ā`), `0 < r ≤ R` and `φ` with
 weak gradient `g`, both Gaussian integrable,
 `∫ Φ^ā(r², 0 − y) φ(y) dy − ∫ Φ^ā(R², 0 − y) φ(y) dy = ∫ ā∇H^ā · g`. -/
@@ -369,7 +369,7 @@ theorem p427_integral_adaptedHeat_sub_eq {U : Mat d} (hU : U.transpose * U = 1)
   refine Finset.sum_congr rfl fun m _ => ?_
   rw [integral_const_mul, integral_const_mul, (hsw m).2.2]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: **(4.150^ā)** (AKM 11709-11716 in the metric of
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: **(4.150^ā)** (p. 182 in the metric of
 `ā`). For a first-order corrector `φ_e` and a frame `U ā v = λ ⊙ U v` of a matrix `ā` with
 `1 ≤ λ_k ≤ Λ` (`Q = Uᵀ diag(√λ)`, `QQᵀ = ā`), almost surely, for all `0 < r ≤ R`,
 `(φ_e ∗ Φ^ā_r)(0) − (φ_e ∗ Φ^ā_R)(0) = ∫ ā∇H^ā · ∇φ_e` (heat calculus

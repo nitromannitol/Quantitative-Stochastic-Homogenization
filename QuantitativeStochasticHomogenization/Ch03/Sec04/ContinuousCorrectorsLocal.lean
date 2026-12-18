@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakLocalization
 /-!
 # Continuous corrector potentials: local facts
 
-Library FILL for homogenization data with continuous and jointly measurable corrector potentials
+Filled gap for homogenization data with continuous and jointly measurable corrector potentials
 (used by Lemma 9.18, (9.73) and Theorem 8.20, which ask for continuous potentials and for joint
 measurability of `(a, x) ↦ φ_e(a, x)`). This file has the facts at one realization `a`, and the
 measurable formula.

@@ -3,11 +3,11 @@ import QuantitativeStochasticHomogenization.AppB.W2p
 /-!
 # Kadlec's inequality `‖∇²u‖_{L²(U)} ≤ ‖Δu‖_{L²(U)}` by approximation
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 (AKM 28572-28586), which cites
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 (p. 471), which cites
 Grisvard 3.1.2.1 for convex domains. This is row K3 of the plan for B.18 on convex domains:
 for `u ∈ H² ∩ H¹₀(U)` on a smooth convex domain, `∑_{j,k} ‖∂_j ∂_k u‖²_{L²(U)} ≤ ‖Δu‖²_{L²(U)}`.
 
-Filled gap (AKM 28572-28586 cite the result without proof). The route is Grisvard's:
+Filled gap (p. 471 cite the result without proof). The route is Grisvard's:
 1. for functions smooth up to the boundary and vanishing on it, the identity of row K2
    (`AppB/KadlecIdentity.lean`) gives `∫_U (Δφ)² - abs(∇²φ)² ≥ 0` on a convex domain;
 2. such functions approximate every `u ∈ H² ∩ H¹₀(U)` in the second derivatives;
@@ -118,7 +118,7 @@ theorem tendsto_eLpNorm_sum_sub_kad {α : Type*} [MeasurableSpace α] {μ : Meas
 /-- **Kadlec's inequality passes to `L²` limits of the second derivatives.** If the families
 `Φₙ` satisfy `∑_{k,j} ‖Φₙ k · j‖²_{L²(U)} ≤ ‖∑_k Φₙ k · k‖²_{L²(U)}` and `Φₙ k · j → D2 k · j` in
 `L²(U)` for all `k, j`, with `D2 k · j ∈ L²(U)`, then `D2` satisfies the same inequality.
-Filled gap: step 3 of the route in the module docstring (AKM 28572-28586 cite the result). -/
+Filled gap: step 3 of the route in the module docstring (p. 471 cite the result). -/
 theorem kadlecHessL2Sq_le_of_tendsto {U : Set (Vec d)} {D2 : Fin d → Vec d → Vec d}
     {Φ : ℕ → Fin d → Vec d → Vec d}
     (hD2 : ∀ k j, MemLp (fun x => D2 k x j) 2 (volume.restrict U))
@@ -204,7 +204,7 @@ def HasKadlecApproximation (U : Set (Vec d)) : Prop :=
 /-- **Kadlec's inequality on `H² ∩ H¹₀(U)`, from steps 1 and 2.** If the sign of the identity
 of K2 holds on `U` (`KadlecIdentitySign U`) and `H² ∩ H¹₀(U)` is approximated by the class of K2
 (`HasKadlecApproximation U`), then `∑_{k,j} ‖∂_j ∂_k u‖²_{L²(U)} ≤ ‖Δu‖²_{L²(U)}` for every
-`u ∈ H² ∩ H¹₀(U)`. Filled gap: AKM 28572-28586 cite Grisvard 3.1.2.1; this is its last step. -/
+`u ∈ H² ∩ H¹₀(U)`. Filled gap: p. 471 cite Grisvard 3.1.2.1; this is its last step. -/
 theorem kadlec_inequality_of_identitySign {U : Set (Vec d)} (hK : KadlecIdentitySign U)
     (hA : HasKadlecApproximation U) {u : Vec d → ℝ} {Du : Vec d → Vec d}
     {D2u : Fin d → Vec d → Vec d} (hu0 : IsW01p U 2 u Du) (hu : IsW2p U 2 u Du D2u) :

@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch09.HomogenizedKernel
 /-!
 # Lemma 9.19, setup (fourth part): polynomial growth of the derivatives of `P̄`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23666-23729: the class `IsTwoScaleCoefficients`
-of b20 asks for `|F| + |∇F| + |∂ₜF| ≤ M(1 + |z|)^N` on `[t₀, t₁] × ℝ^d` for the coefficients of `K`
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, pp. 381–382: the class `IsTwoScaleCoefficients`
+of `duhamelTwoScale_statement` asks for `|F| + |∇F| + |∂ₜF| ≤ M(1 + |z|)^N` on `[t₀, t₁] × ℝ^d` for the coefficients of `K`
 (9.59), which contain derivatives of `P̄` of order up to three in space and one in time.
 
 Contents:

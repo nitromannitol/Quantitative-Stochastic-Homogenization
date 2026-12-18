@@ -3,22 +3,21 @@ import QuantitativeStochasticHomogenization.AppD.BesselLiftOperator
 /-!
 # Appendix D, the corrected (D.25): the family `∂^ν (1 - Δ)^{-M} u`
 
-Part of the filled gap bsl (ERRATUM E-D.25, `besselLift_statement`), piece B5 (step R2 of the
-route). For `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, with `N = ‖u‖_{W^{-(m+β),p}} < ∞` and
+Part of the filled gap for the corrected (D.25) (ERRATUM E-D.25, `besselLift_statement`). For `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, with `N = ‖u‖_{W^{-(m+β),p}} < ∞` and
 `m < 2M`, the family
 `G_ν = ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ∂^ν (u ∗ Φ(t, ·)) dt` (`besselFamily`), `|ν| ≤ 2M - m - 1`:
 
 * is in `L^p` with `‖G_ν‖_{L^p} ≤ ((M-1)!)⁻¹ ∫_0^∞ t^{M-1} e^{-t} ‖∂^ν (u ∗ Φ(t))‖_{L^p} dt`
-  (Minkowski, `lintegral_rpow_lintegral_le`), finite by the decay of piece B2, integrable at
+  (Minkowski, `lintegral_rpow_lintegral_le`), finite by the decay of `BesselLiftHeatDecay.lean`, integrable at
   `t = 0` since `|ν| + m + β < 2M` (`exists_lintegral_eLpNorm_distribHeatFlowDeriv_le`, which
   gives `‖G_ν‖_{L^p} ≤ C_ν N`);
 * pairs with tests by Fubini (`integral_besselFamily_mul_eq`), so that `G_{iν}` is the weak
-  derivative `∂_i G_ν` (the pairing transfer of piece B1) and `G = (G_ν)` is a Sobolev family of
+  derivative `∂_i G_ν` (the pairing transfer of `BesselLiftPairing.lean`) and `G = (G_ν)` is a Sobolev family of
   order `2M - m - 1` (`IsSobolevFamilyLp`);
 * `∫ G_{[]} χ = ⟨u, B_M ∗ χ⟩` for tests `χ` (`integral_besselFamily_nil_mul_eq`).
 
 All of it is collected in `exists_besselFamily`, which states the `L^p` bound for `F = G_{[]}`
-only (the bound used in piece B6, through the observation of Proposition D.5).
+only (the bound used through the observation of Proposition D.5).
 -/
 
 open MeasureTheory Filter Set
@@ -71,7 +70,7 @@ private theorem integrableOn_pow_mul_exp_neg_rpow_add_one {M : ℕ} (hM : 1 ≤ 
   rw [Pi.add_apply, e, show (M : ℝ) - a - 1 = ((M : ℝ) - 1) + -a by ring, Real.rpow_add ht0]
   ring
 
-/-- **The time integral of the decay of piece B2**: for `p ∈ (1, ∞)`, `β ∈ (0, 1)` and
+/-- **The time integral of the decay of the heat flow**: for `p ∈ (1, ∞)`, `β ∈ (0, 1)` and
 `|ν| + m + β < 2M` there is `K` with
 `∫_0^∞ t^{M-1} e^{-t} ‖∂^ν (u ∗ Φ(t))‖_{L^p} dt ≤ K ‖u‖_{W^{-(m+β),p}}` for `f_l ∈ L^p`. -/
 theorem exists_lintegral_eLpNorm_distribHeatFlowDeriv_le {p : ℝ} (hp : 1 < p) (m : ℕ) {β : ℝ}

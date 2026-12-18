@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma823
 # Section 8.6, Theorem 8.20, Step 1: the weighted `L²` estimate (8.90)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 8.20, Step 1 (AKM.txt 21138–21227): for `√t ⩾ Y_σ(y)`,
+proof of Theorem 8.20, Step 1 (pp. 341–342): for `√t ⩾ Y_σ(y)`,
 `‖(P(t, ·, y) − P̄(t, · − y)) exp(α|· − y|²/(4t))‖_{L²(ℝ^d)} ⩽ C t^{−d/4 − ν}`.
 
 Deterministic form (`theorem_8_20_L2_of_scale`), in the style of Lemmas 8.22–8.25: the
@@ -17,24 +17,24 @@ is `lemma_8_23`.
 **Naming.** The book's time-split parameter `θ` (`s := t^{1−θ}`) is `κ` here
 (`theorem820SplitExponent d θ = θ/(2(d + 2))`), because `θ` is the corrector exponent of the
 statements. The book's exponent `δ(d − σ)` is `θ/2` here (Lemmas 8.23 and 8.25 give `s^{−θ/2}`,
-(8.82) gives `√t^{1−θ}`), so the book's choice `δ(2 + d)⁻¹(d − σ) ∧ (d − σ)/(2σ) ∧ ½` (AKM 21225)
+(8.82) gives `√t^{1−θ}`), so the book's choice `δ(2 + d)⁻¹(d − σ) ∧ (d − σ)/(2σ) ∧ ½` (p. 342)
 is `θ/(2(d + 2))` up to the last two caps, which belong to the random layer
 (`Theorem820Random.lean`). The exponent of (8.90) is `ν = κ/2`.
 
 The proof follows the print.
 
 1. `s := t^{1−κ}` and the decomposition of `P − P̄` into `v`, `P − Q`, `w` and `H − P̄`
-   (AKM 21146–21149). Since `w = H − Q − v` (8.85), the identity is
+   (p. 341). Since `w = H − Q − v` (8.85), the identity is
    `P − P̄ = (P − Q) − v − w + (H − P̄)` (the print has `+v`, a sign slip that the triangle
    inequality does not see).
 2. Lemma 8.23 for `v`, Lemma 8.22 for `P − Q`, Lemma 8.25 with `ε = ½` for `w`, and (3.94) of
-   Remark 3.19 with the bound on `∂_kP̄` for `H − P̄`, as printed (21158–21212). The pointwise
+   Remark 3.19 with the bound on `∂_kP̄` for `H − P̄`, as printed (pp. 341–342). The pointwise
    bounds by `gaussianDecay α₁ t (x − y)`, `α₁ = (α + Λ⁻¹)/2 > α`, become weighted `L²` bounds
    by the Gaussian integral (`eLpNorm_mul_exp_le_of_ae_abs_le`).
-3. Combining the four bounds (21213–21227).
+3. Combining the four bounds (p. 342).
 
 Filled gaps (marked in the docstrings):
-* the bound on `H − P̄` (21198–21212) is (8.82) of Lemma 8.23 at the time `t`
+* the bound on `H − P̄` (pp. 341–342) is (8.82) of Lemma 8.23 at the time `t`
   (`hasHeatAverage_and_ae_abs_sub_heatKernelConvolution_le`), the bound
   `√t |∂_kP̄| ⩽ C gaussianDecay α₂ t` and the absorption of `1 + |x − y|/√t` by lowering the
   exponent from `α₂` to `α₁` (`one_add_mul_gaussianDecay_le`);
@@ -199,7 +199,7 @@ theorem eLpNorm_mul_exp_le_of_ae_abs_le {α β t M : ℝ} (hαβ : α < β) (ht 
 
 /-! ## Combining the four terms -/
 
-/-- **Step 1, the combination** (AKM 21146–21149, 21213–21227): with `w = H − Q − v` (8.85),
+/-- **Step 1, the combination** (pp. 341–342): with `w = H − Q − v` (8.85),
 `P − P̄ = (P − Q) − v − w + (H − P̄)`; pointwise Gaussian bounds on `Q − P`, `v`, `H − P̄` and the
 weighted `L²` bound on `w` give the weighted `L²` bound on `P − P̄`. -/
 theorem eLpNorm_sub_mul_exp_le_of_pieces {α β t c₁ c₂ c₃ c₄ e : ℝ} (hαβ : α < β) (ht : 0 < t)
@@ -265,15 +265,15 @@ private theorem euclideanNorm_unitVector_g9 (k : Fin d) : euclideanNorm (unitVec
     (fun h => absurd (Finset.mem_univ k) h)]
   simp
 
-/-- **Theorem 8.20, Step 1, (8.90)**, deterministic form (AKM 21138–21227). For `d ≥ 2`,
+/-- **Theorem 8.20, Step 1, (8.90)**, deterministic form (pp. 341–342). For `d ≥ 2`,
 `θ ∈ (0, 1]`, `α ∈ (0, Λ⁻¹)`, the constants `CA` of (8.47), `CG` of (8.52) and `K` of (3.85),
 (3.94), (6.8), there is `C` such that, for `a`, `aBar`, `cd`, `P` as in Lemmas 8.22–8.25, a
 `1`-Lipschitz `X_f` above which (8.52) holds, `y` at which the correctors satisfy (3.94), (3.85)
 and (6.8) above `X ⩾ 1` with `0 ⩽ X_f(y) ⩽ X`, and `t` with `X² ⩽ t^{1−κ}`, `κ = θ/(2(d + 2))`:
 `‖(P(t, ·, y) − P̄(t, · − y)) exp(α|· − y|²/(4t))‖_{L²(ℝ^d)} ⩽ C t^{−d/4 − κ/2}`.
 
-ROUTE DEVIATION (erratum 8.20-s, ruled fix (a)): the print claims that `√t ⩾ Y_σ(y) =
-X_{(σ+d)/2}(y)^{1+θ}` implies `√s ⩾ X_{(σ+d)/2}(y)`, `s = t^{1−θ}` (AKM 21125, 21149–21150); it
+Departure from the printed proof (erratum 8.20-s, ruled fix (a)): the print claims that `√t ⩾ Y_σ(y) =
+X_{(σ+d)/2}(y)^{1+θ}` implies `√s ⩾ X_{(σ+d)/2}(y)`, `s = t^{1−θ}` (p. 341); it
 gives only `√s ⩾ X^{1−θ²}`. With the ruled `Y_σ := X^{1/(1−θ)}` the implication holds and Step 1
 is verbatim; here its conclusion is the hypothesis `X² ⩽ t^{1−κ}`. Lemmas 8.22 and 8.25 are the
 hypotheses `h822`, `h825` (their proofs are cards q31g4 and q31g8).

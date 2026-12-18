@@ -9,8 +9,7 @@ Section 4.3, Lemma 4.13, (4.34), for the corrected coordinates `eⱼ + ∇φ_{e�
 
 Lemma 4.13 is `lemma_4_13` (Lemma413Printed.lean, the printed Steps 1-4), and its form for the
 corrected coordinates is `exists_uniform_commutatorEstimateAt_of_lemma_4_13`. The lemmas of this
-module are steps of the earlier route (DEVIATIONS RW-4.13); its statements of Lemma 4.13, and the
-theorems built on them, were retired.
+module are steps of a route to Lemma 4.13 other than the printed one.
 
 At large scales the bound is `commutator_osBound_large`; below the threshold where the means of
 the polarization vectors are close to `ā⁻¹ eᵢ`, the commutator is bounded by the energy

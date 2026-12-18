@@ -7,25 +7,24 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.GaussianMasses
 /-!
 # Section 8.6: the elementary inputs on `P`, `P̄` and the Gaussians
 
-Armstrong–Kuusi–Mourrat, Section 8.6, plan task G1. The facts on the Green function `P`, the
+Armstrong–Kuusi–Mourrat, Section 8.6. The facts on the Green function `P`, the
 homogenized heat kernel `P̄` of (8.45) and the Gaussian envelope `t^{-d/2} exp(-α|x|²/(4t))`
 (`gaussianDecay`) that the proofs of Lemmas 8.22–8.25 use without comment.
 
 * The Gaussian envelope is a multiple of the heat kernel, `gaussianDecay α t = (4π/α)^{d/2} Φ(t/α)`;
   its mass is `(4π/α)^{d/2}`, and the convolution of two envelopes with the same `α` is
   `(4π/α)^{d/2}` times the envelope at the sum of the times (`integral_gaussianDecay_mul`). This is
-  the Gaussian convolution used with (8.62) at the end of the proof of Lemma 8.22 (AKM 20821).
+  the Gaussian convolution used with (8.62) at the end of the proof of Lemma 8.22 (p. 336).
 * `P̄(t, ·)` is bounded by `(4πt)^{-d/2} (det ā)^{-1/2}`, and by `C gaussianDecay α t` for every
   `α ∈ (0, Λ⁻¹)` (the latter from `Ch08/Sec06/HomogenizedHeatKernel.lean`).
 * `P(t, x, ·)` and `P(t, ·, y)` are integrable with mass one ((E.4)).
-* **Duhamel's formula** for `Q` of (8.77) (AKM 20748-20752): the integrand of `Q` is integrable, and
+* **Duhamel's formula** for `Q` of (8.77) (p. 335): the integrand of `Q` is integrable, and
   `Q(t, x, s, y) - P(t, x, y) = ∫ (P̄(s, z - y) - P(s, z, y)) P(t - s, x, z) dz` by the semigroup
   property; `P̄(s, · - y) - P(s, ·, y)` has zero mass and is bounded by `C gaussianDecay α s (· - y)`
-  (AKM 20753-20760, with the Aronson bound (E.7)). The constants of the Gaussian bounds depend on
+  (p. 335, with the Aronson bound (E.7)). The constants of the Gaussian bounds depend on
   `α, d, Λ` (and the Aronson constant) only and are chosen before the matrix `ā`.
 
-The layer-cake formula (8.61)–(8.62) is `heatKernel_layerCake_statement` of Section 8.5 (plan task M1
-of that section); it is not repeated here.
+The layer-cake formula (8.61)–(8.62) is `heatKernel_layerCake_statement` of Section 8.5; it is not repeated here.
 -/
 
 open MeasureTheory Set Filter
@@ -161,7 +160,7 @@ theorem integrable_homogenizedHeatKernel_mul_green {A : Mat d} (hsymm : A.transp
   rw [Real.norm_of_nonneg (homogenizedHeatKernel_nonneg hdet0 hs _)]
   exact homogenizedHeatKernel_le_prefactor hsymm hA hs _
 
-/-- **`P̄(s, · - y) - P(s, ·, y)` has zero mass** (AKM 20753): `∫ P̄ = 1` and (E.4). -/
+/-- **`P̄(s, · - y) - P(s, ·, y)` has zero mass** (p. 335): `∫ P̄ = 1` and (E.4). -/
 theorem integral_homogenizedHeatKernel_sub_green_eq_zero {A : Mat d} (hsymm : A.transpose = A)
     {Λ' : ℝ} (hA : HomogenizedMatrixBounds A Λ') (hP : IsParabolicGreenFunction a P DxP DyP)
     {s : ℝ} (hs : 0 < s) (y : Vec d) :
@@ -171,7 +170,7 @@ theorem integral_homogenizedHeatKernel_sub_green_eq_zero {A : Mat d} (hsymm : A.
     integral_sub_right_eq_self (homogenizedHeatKernel A s) y, integral_homogenizedHeatKernel hsymm hA hs,
     integral_green_fst_eq_one hP hs y, sub_self]
 
-/-- **Duhamel's formula for `Q - P`** (AKM 20748-20752): for `0 < s < t`,
+/-- **Duhamel's formula for `Q - P`** (p. 335): for `0 < s < t`,
 `Q(t, x, s, y) - P(t, x, y) = ∫ (P̄(s, z - y) - P(s, z, y)) P(t - s, x, z) dz`, from the semigroup
 property `P(t, x, y) = ∫ P(t - s, x, z) P(s, z, y) dz`; both integrands are integrable. -/
 theorem greenInitialValueApprox_sub_green_eq_integral (hd : 0 < d) {A : Mat d}
@@ -203,7 +202,7 @@ theorem greenInitialValueApprox_sub_green_eq_integral (hd : 0 < d) {A : Mat d}
     (homogenizedHeatKernel A s (z - y) - P s z y) * P (t - s) x z
   ring
 
-/-- **The difference `P̄(s, · - y) - P(s, ·, y)` under a Gaussian** (AKM 20754-20760, with the
+/-- **The difference `P̄(s, · - y) - P(s, ·, y)` under a Gaussian** (p. 335, with the
 Aronson bound (E.7)): for `α ∈ (0, Λ⁻¹)`,
 `|P̄(s, z - y) - P(s, z, y)| ≤ C s^{-d/2} exp(-α|z - y|²/(4s))`, with `C` depending on `α, d, Λ`
 and the Aronson constant `CA α` only, chosen before the Green function and the matrix. -/

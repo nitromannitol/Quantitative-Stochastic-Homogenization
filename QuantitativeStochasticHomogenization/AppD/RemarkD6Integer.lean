@@ -17,10 +17,10 @@ Remark D.6, (D.26) and (D.28) for `p = 2` and an integer order `m = n + 1 ≥ 1`
 (`negativeIntegerSobolevNorm_le_heatSquareFunction`), where `Φ(t, x) = (4πt)^{-d/2} exp(-|x|²/4t)`
 is the heat kernel of `heatSmooth`.
 
-The proof is the book's proof of (D.1) for `α ∈ ℕ`, Step 2 (AKM.txt 29794-29915), localized as
-Remark D.6 says (AKM.txt 30094-30117), with `u = F`, `g = ψ` a test of `B_1` and
+The proof is the book's proof of (D.1) for `α ∈ ℕ`, Step 2 (pp. 492–494), localized as
+Remark D.6 says (p. 497), with `u = F`, `g = ψ` a test of `B_1` and
 `ρ(t) = ∫ F (Φ(t) ∗ ψ)`:
-* (D.21): Taylor's formula of the printed order `k` with `k - 1 ≤ α/2 < k` (AKM.txt 29806 prints
+* (D.21): Taylor's formula of the printed order `k` with `k - 1 ≤ α/2 < k` (p. 493 prints
   the fraction `α/2` as `2α`, as it prints `t/2` as `2t` in (D.22)), here `k = ⌊m/2⌋ + 1`
   (`integral_mul_heatTaylor` with `⌊m/2⌋`);
 * (D.22): `ρ^{(j)}(t) = ∫ (Φ(t/2) ∗ F) (Φ(t/2) ∗ Δ^j ψ)` (`integral_mul_heatSmooth_add_eq`);
@@ -34,8 +34,8 @@ Remark D.6 says (AKM.txt 30094-30117), with `u = F`, `g = ψ` a test of `B_1` an
   (`exists_mem_Ioo_le_heatSquareFunction`); and the contraction of the heat kernel from `τ` to `1/2` (`lintegral_heatSmooth_half_le`).
 The localization of Remark D.6: the norms `L²(ℝ^d)` of the book are the norms `L²(Ψ^{∓1})`,
 `Ψ = exp(-|x|)`, the side of `ψ` being bounded away from `B_2` by the Gaussian decay of the kernel,
-because `ψ` is supported in `B_1` (`abs_heatSmooth_iterLaplacian_le_far`, AKM.txt 30098-30110).
-FILL: the contraction in the weighted norm, `∫ Ψ |Φ(s) ∗ G|² ≤ 2^{d/2} e² ∫ Ψ |G|²` for `s ≤ 1`
+because `ψ` is supported in `B_1` (`abs_heatSmooth_iterLaplacian_le_far`, p. 497).
+Filled gap: the contraction in the weighted norm, `∫ Ψ |Φ(s) ∗ G|² ≤ 2^{d/2} e² ∫ Ψ |G|²` for `s ≤ 1`
 (Jensen's inequality and `Φ(s) ∗ Ψ ≤ 2^{d/2} e² Ψ`, `lintegral_expWeight_heatSmooth_sq_le`), is the
 form the book's "the heat kernel contracts `L^p`-norms" takes with the weight of Remark D.6, whose
 details the book leaves to the reader.
@@ -516,7 +516,7 @@ theorem heatKernelDeriv_eq_multiIndexDerivative (τ : ℝ) (l : List (Fin d)) :
   conv_lhs => rw [← List.ofFn_get l]
   exact heatKernelDeriv_ofFn_eq τ _
 
-/-- **Away from `B_2`** (AKM.txt 30098-30110): `|Φ(τ) ∗ Δ^k ψ (x)| ≤ D exp(-|x|²/32)` for `|x| ≥ 2`
+/-- **Away from `B_2`** (p. 497): `|Φ(τ) ∗ Δ^k ψ (x)| ≤ D exp(-|x|²/32)` for `|x| ≥ 2`
 and `τ ≤ 1`, uniformly over the tests in the unit ball of `H^m(B_1)`; all the derivatives are on the
 kernel. -/
 theorem abs_heatSmooth_iterLaplacian_le_far (hd : 1 ≤ d) (m k : ℕ) :
@@ -662,7 +662,7 @@ theorem lintegral_enorm_heatKernelDeriv_le {τ : ℝ} (hτ : 1 / 4 ≤ τ) (l : 
   exact ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_left (rpow_neg_half_le_two_pow hτ _)
     (Finset.prod_nonneg fun i _ => heatDerivConst_nonneg _))
 
-/-- **Young's inequality for the boundary terms** (AKM.txt 29866-29870, "a similar computation for
+/-- **Young's inequality for the boundary terms** (pp. 493–494, "a similar computation for
 `j < k`"): all the derivatives on the kernel,
 `‖Φ(τ) ∗ Δ^k ψ‖_{L²} ≤ ∑_w ‖∂^{L_w} Φ(τ)‖_{L¹} ‖ψ‖_{L²}`, so `‖Φ(τ) ∗ Δ^k ψ‖²_{L²} ≤ C` for
 `τ ≥ 1/4`. -/
@@ -728,7 +728,7 @@ theorem lintegral_boundary_near_le (hd : 1 ≤ d) (m k : ℕ) :
         rw [← ENNReal.ofReal_sum_of_nonneg (fun w _ => sq_nonneg _), ← ENNReal.ofReal_natCast,
           ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
 
-/-- **(D.3) for the test function** (AKM.txt 29903-29913, `q = 2`: Lemma D.3 with `α = m` and the
+/-- **(D.3) for the test function** (p. 494, `q = 2`: Lemma D.3 with `α = m` and the
 order `2K`): `∫_0^∞ s^e ‖Φ(s/2) ∗ Δ^K ψ‖²_{L²} ds ≤ C`, `e = 2K - m - 1`, over the tests in the
 unit ball of `H^m(B_1)`. -/
 theorem lintegral_remainder_near_le (hd : 1 ≤ d) (m K e : ℕ) (he : e + m + 1 = 2 * K) :
@@ -856,7 +856,7 @@ theorem lintegral_far_weight (D : ℝ) :
   simp_rw [ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ D ^ 2 * Real.exp 8)]
   rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top, lintegral_exp_neg_euclideanSq_32]
 
-/-- **The test side of the remainder** (AKM.txt 29903-29913 and 30098-30110):
+/-- **The test side of the remainder** (p. 494):
 `∫₀¹ s^e ‖Φ(s/2) ∗ Δ^K ψ‖²_{L²(exp|x|)} ds ≤ C`, `e = 2K - m - 1`, over the tests in the unit ball
 of `H^m(B_1)`: (D.3) near `B_2`, the Gaussian decay of the kernel away from `B_2`. -/
 theorem lintegral_remainder_test_le (hd : 1 ≤ d) (m K e : ℕ) (he : e + m + 1 = 2 * K) :
@@ -1096,8 +1096,7 @@ theorem rpow_half_mul_ofReal {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (X : ℝ�
 
 /-! ## The boundary terms and the remainder -/
 
-/-- **A time `τ ∈ (1/4, 1/2)` at which `‖Φ(τ) ∗ F‖` is bounded by the square function** (AKM.txt
-29872-29880): `‖Φ(τ) ∗ F‖²_{L²(exp(-|x|))} ≤ 4 ∫_{1/4}^{1/2} ‖Φ(t) ∗ F‖² dt ≤ 4^{n+1}` times the
+/-- **A time `τ ∈ (1/4, 1/2)` at which `‖Φ(τ) ∗ F‖` is bounded by the square function** (p. 494): `‖Φ(τ) ∗ F‖²_{L²(exp(-|x|))} ≤ 4 ∫_{1/4}^{1/2} ‖Φ(t) ∗ F‖² dt ≤ 4^{n+1}` times the
 square function. -/
 theorem exists_mem_Ioo_le_heatSquareFunction {F : Vec d → ℝ} (hFm : Measurable F) (n : ℕ) :
     ∃ τ ∈ Ioo (1 / 4 : ℝ) (1 / 2), ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) *
@@ -1138,9 +1137,9 @@ theorem exists_mem_Ioo_le_heatSquareFunction {F : Vec d → ℝ} (hFm : Measurab
     _ ≤ _ := lintegral_mono_set (show J ⊆ Ioc (0 : ℝ) 1 from
           fun t ht => ⟨by linarith [ht.1], by linarith [ht.2]⟩)
 
-/-- **The heat kernel contracts the norms** (AKM.txt 29882-29890), from `τ` to `1/2`:
+/-- **The heat kernel contracts the norms** (p. 494), from `τ` to `1/2`:
 `‖Φ(1/2) ∗ F‖²_{L²(exp(-|x|))} = ‖Φ(1/2 - τ) ∗ (Φ(τ) ∗ F)‖² ≤ 2^{d/2} e² ‖Φ(τ) ∗ F‖²`.
-FILL: the contraction in the weighted norm of Remark D.6 is Jensen's inequality with
+Filled gap: the contraction in the weighted norm of Remark D.6 is Jensen's inequality with
 `Φ(s) ∗ exp(-|·|) ≤ 2^{d/2} e² exp(-|·|)` (`lintegral_expWeight_heatSmooth_sq_le`). -/
 theorem lintegral_heatSmooth_half_le {F : Vec d → ℝ} (hFm : Measurable F)
     (hF : Integrable (fun x => Real.exp (-euclideanNorm x) * F x ^ 2)) {τ : ℝ}
@@ -1163,7 +1162,7 @@ theorem lintegral_heatSmooth_half_le {F : Vec d → ℝ} (hFm : Measurable F)
   simp_rw [hsplit]
   exact h
 
-/-- **The boundary terms** (AKM.txt 29866-29899, (D.24)): `ρ^{(j)}(1) = ∫ (Φ(1/2) ∗ F) (Φ(1/2) ∗ χ)`
+/-- **The boundary terms** (pp. 493–494, (D.24)): `ρ^{(j)}(1) = ∫ (Φ(1/2) ∗ F) (Φ(1/2) ∗ χ)`
 (`integral_mul_heatSmooth_add_eq`), Hölder's inequality at `t = 1`, and
 `‖Φ(1/2) ∗ F‖ ≤ ‖Φ(τ) ∗ F‖ ≤ C (square function)^{1/2}`: with
 `‖Φ(1/2) ∗ χ‖²_{L²(exp|x|)} ≤ C`,
@@ -1209,7 +1208,7 @@ theorem ofReal_pow_eq_rpow_half_mul {s : ℝ} (hs : 0 ≤ s) {n e p : ℕ} (hp :
     ← Real.sqrt_eq_rpow, ← ENNReal.ofReal_mul (Real.sqrt_nonneg _), ← Real.sqrt_mul (by positivity),
     ← pow_add, hp, pow_mul', Real.sqrt_sq (by positivity)]
 
-/-- **The remainder** (AKM.txt 29820-29864, (D.23)): `ρ^{(k)}(s) = ∫ (Φ(s/2) ∗ F) (Φ(s/2) ∗ χ)` and
+/-- **The remainder** (p. 493, (D.23)): `ρ^{(k)}(s) = ∫ (Φ(s/2) ∗ F) (Φ(s/2) ∗ χ)` and
 Hölder's inequality in `(s, x)` with the weights `s^n` and `s^e`, `n + e = 2p`:
 `∫₀¹ s^p |∫ F Φ(s) ∗ χ| ds ≤ (2^{n+1} C)^{1/2} (square function)^{1/2}` when
 `∫₀¹ s^e ‖Φ(s/2) ∗ χ‖²_{L²(exp|x|)} ds ≤ C`. -/
@@ -1259,7 +1258,7 @@ theorem lintegral_remainder_le {F : Vec d → ℝ} (hFm : Measurable F)
 /-- **The pathwise bound of the pairing** (the proof of (D.1), Step 2, localized as in Remark D.6):
 for a test `ψ` in the unit ball of `H^{n+1}(B_1)`,
 `|∫ F ψ| ≤ C (∫ exp(-|x|) ∫₀¹ t^n (Φ(t) ∗ F)(x)² dt dx)^{1/2}`. The Taylor formula (D.21) is of the
-printed order `k` with `k - 1 ≤ α/2 < k`, `α = n + 1` (AKM.txt 29806 prints the fraction `α/2` as
+printed order `k` with `k - 1 ≤ α/2 < k`, `α = n + 1` (p. 493 prints the fraction `α/2` as
 `2α`, as it prints `t/2` as `2t` in (D.22)), so `k = ⌊(n + 1)/2⌋ + 1`. -/
 theorem ofReal_abs_integral_mul_le_heatSquareFunction (hd : 1 ≤ d) (n : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ F : Vec d → ℝ, Measurable F →

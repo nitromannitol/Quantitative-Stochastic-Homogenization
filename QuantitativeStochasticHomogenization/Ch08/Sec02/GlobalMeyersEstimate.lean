@@ -6,10 +6,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 # Section 8.2: the global Meyers estimate (8.17)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19157), in the form
+Section 8.2, the global Meyers estimate (8.17) (p. 309), in the form
 `meyers_8_17_statement` used by the proofs of Lemmas 8.4-8.6 and Theorem 8.3.
 
-Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (AKM 19159-19162).
+Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (p. 309).
 No printed step is replaced. For `u ∈ f + H¹_par,⊔(I × U)` with `∂ₜu = ∇·ā∇u` and `∂ₜf = ∇·G`, the
 difference `v = u - f ∈ H¹_par,⊔(I × U)` solves `∂ₜv = ∇·(ā∇v + F)` with `F = ā∇f - G`
 (`isParabolicFluxSolution_subParH1`). The global Gehring step (`globalParabolicGehring`, with the
@@ -48,7 +48,7 @@ theorem euclideanNorm_sub_le_add_gme (x y : Vec d) :
 `δ ∈ (0, δ₀]`, `‖∇u‖_{L̲^{2+δ}(I × U)} ≤ C ‖f‖_{W̲^{1,2+δ}_par(I × U)}` for the solution
 `u ∈ f + H¹_par,⊔(I × U)` of `∂ₜu - ∇·ā∇u = 0`.
 
-Filled gap (AKM 19150-19162, cited from [7, Proposition B.2]; the route of Theorem C.7): Gehring's
+Filled gap (p. 309, cited from [7, Proposition B.2]; the route of Theorem C.7): Gehring's
 lemma on the reverse Hölder inequality for the zero extension of `∇(u - f)`
 (`globalParabolicGehring`), then the triangle inequality. -/
 theorem meyers_8_17 : meyers_8_17_statement := by

@@ -343,7 +343,7 @@ def correctorOfMeasurableVersion (hd : 2 ≤ d) (hκ : 0 < κ) (hC : 0 ≤ C) (h
 
 end Package
 
-/-- ROUTE DEVIATION (rework pending, lc-coord 2026-12-08 route-sweep ruling): in the proof of Lemma
+/-- Departure from the printed proof: in the proof of Lemma
 3.16, the printed route (the correctors defined by the bijection A_1 ↔ Ā₁ of Theorem 3.8 (i)_1,
 (ii)_1, with their sublinearity and uniqueness) is replaced by: correctors, sublinearity and
 uniqueness from the high-contrast homogenization theorem of Armstrong–Kuusi–Loher (external);

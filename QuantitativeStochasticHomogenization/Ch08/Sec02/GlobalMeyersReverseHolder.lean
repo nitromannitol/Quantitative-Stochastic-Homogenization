@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.GlobalMeyersLocal
 # Section 8.2, (8.17): the interior reverse Hölder inequality
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19157).
+Section 8.2, the global Meyers estimate (8.17) (p. 309).
 
-Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (AKM 19159-19162:
+Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (p. 309:
 "quite close to that of the elliptic version presented in Appendix C (cf. Theorem C.7)"). No
 printed step is replaced. This file proves the reverse Hölder inequality of the standard proof on
 the cylinders `Q_r(x, t) = B_r(x) × (t - r², t]` with `Q_{4r}(x, t)` inside `U × (t₀, t₁)`
@@ -517,7 +517,7 @@ for every cylinder with `Q_{4r}(x, t) = B_{4r}(x) × (t - 16r², t]` inside `U �
 `⨍_{Q_r} |∇v|² ≤ θ ⨍_{Q_{4r}} |∇v|² + C_θ ((⨍_{Q_{4r}} |∇v|^{2_*})^{2/2_*} + (⨍_{Q_{4r}} |G|)² +
 ⨍_{Q_{4r}} |F|²)`, `G = ā∇v + F`.
 
-Filled gap (AKM 19150-19162, (8.17) is cited from [7, Proposition B.2]): the reverse Hölder
+Filled gap (p. 309, (8.17) is cited from [7, Proposition B.2]): the reverse Hölder
 inequality of the standard proof. With `c` the constant of the slice Sobolev–Poincaré inequality
 on `Q_{4r}` (`exists_parabolicSobolevPoincare_slice`): the Caccioppoli inequality
 (`interiorCaccioppoli_energy`) at `r` bounds `∫_{Q_r} |∇v|²` by `r⁻² ∫_{Q_{2r}} (v - c)²`; the

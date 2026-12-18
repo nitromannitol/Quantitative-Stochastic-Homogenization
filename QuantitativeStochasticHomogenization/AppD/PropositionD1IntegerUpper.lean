@@ -4,16 +4,15 @@ import QuantitativeStochasticHomogenization.AppD.HeatSquareWord
 # Appendix D: Proposition D.1 for `α ∈ ℕ`, the second inequality of (D.1)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proposition D.1, (D.1) (AKM.txt 29086-29100); proof, Step 1 (AKM.txt 29765-29793):
+Appendix D, Proposition D.1, (D.1) (p. 481); proof, Step 1 (p. 492):
 `(∫_{ℝ^d} (∫_0^1 (t^{α/2} |(u ∗ Φ(t, ·))(x)|)² dt/t)^{p/2} dx)^{1/p} ⩽ C ‖u‖_{W^{-α,p}(ℝ^d)}`
-(`propositionD1_integer_upper`). Printed route (Step 1, AKM.txt 29765-29793); Filled gaps F1
-(Remark B.6 at order α on ℝ^d), F2 (heat flow independent of the representation), F3 (term β = 0)
-(FILL ROUTE check lc-chk2 d1u: SOUND).
-* (a) Remark B.6 at order `α` on `ℝ^d` (`remark_B_6_integer_euclidean`, F1):
+(`propositionD1_integer_upper`). Printed route (Step 1, p. 492); Filled gaps: Remark B.6 at order α on ℝ^d,
+heat flow independent of the representation, term β = 0.
+* (a) Remark B.6 at order `α` on `ℝ^d` (`remark_B_6_integer_euclidean`):
   `⟨u, g⟩ = Σ_v ∫ F_v ∂^v g`, `‖F_v‖_{L^p} ⩽ C ‖u‖_{W^{-α,p}}`, `v` over the words of length `⩽ α`;
-* (b) `|u ∗ Φ(t, ·)| ⩽ Σ_v |∂^v Φ(t, ·) ∗ F_v|` (`abs_distribHeatFlow_le_of_representation`, F2);
+* (b) `|u ∗ Φ(t, ·)| ⩽ Σ_v |∂^v Φ(t, ·) ∗ F_v|` (`abs_distribHeatFlow_le_of_representation`);
 * (c) the square function of each term by Proposition D.2 (`rpow_heatSquareWord_le_of_pos`) and,
-  for `v = ∅`, by (D.9) and Lemma D.4 (`rpow_heatSquareWord_nil_le`, F3); the terms are summed with
+  for `v = ∅`, by (D.9) and Lemma D.4 (`rpow_heatSquareWord_nil_le`); the terms are summed with
   `(Σ_{i ⩽ N} a_i)² ⩽ N Σ a_i²` and `(Σ_{i ⩽ N} b_i)^s ⩽ N^s Σ b_i^s`, which only fixes `C`.
 If `‖u‖_{W^{-α,p}} = ∞` the inequality is trivial.
 -/
@@ -49,10 +48,9 @@ theorem finset_sum_rpow_le_card_rpow_mul {N : ℕ} (b : Fin N → ℝ≥0∞) {s
 theorem ShortWord.list_eq_nil {α : ℕ} (v : ShortWord d α) (hv : (v.1 : ℕ) = 0) : v.list = [] :=
   List.eq_nil_of_length_eq_zero (by simp [ShortWord.list, hv])
 
-/-- **Proposition D.1, the second inequality of (D.1)** (AKM.txt 29086-29100; proof, Step 1,
-AKM.txt 29765-29793): printed route (Step 1, AKM.txt 29765-29793); Filled gaps F1 (Remark B.6 at
-order α on ℝ^d), F2 (heat flow independent of the representation), F3 (term β = 0) (FILL ROUTE
-check lc-chk2 d1u: SOUND). -/
+/-- **Proposition D.1, the second inequality of (D.1)** (p. 481; proof, Step 1,
+p. 492): printed route (Step 1, p. 492); Filled gaps: Remark B.6 at
+order α on ℝ^d, heat flow independent of the representation, term β = 0. -/
 theorem propositionD1_integer_upper : propositionD1_integer_upper_statement d := by
   intro α hα p hp
   have hp0 : 0 < p := by linarith
@@ -213,7 +211,7 @@ theorem propositionD1_integer_upper : propositionD1_integer_upper_statement d :=
   gcongr
   linarith
 
-/-- The approved statement holds (check). -/
+/-- The statement holds. -/
 example : propositionD1_integer_upper_statement d := propositionD1_integer_upper
 
 end QSH

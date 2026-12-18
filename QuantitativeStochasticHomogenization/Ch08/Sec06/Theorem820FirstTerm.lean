@@ -1,13 +1,13 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Pointwise
 
 /-!
-# Section 8.6, Theorem 8.20, Step 2: term 1 of the fill (c) of erratum 8.20-x
+# Section 8.6, Theorem 8.20, Step 2: term 1 of erratum 8.20-x
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 2 (AKM.txt 21228–21265).
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 2 (pp. 342–343).
 
-ROUTE DEVIATION (erratum 8.20-x, gap; ruled fill (c), coord-check 8.20-s-x): the print writes
+Departure from the printed proof (erratum 8.20-x, gap): the print writes
 (8.91) at the times `(t/2, t/2)` and bounds the second integral "similarly"; that needs (8.90)
-with the pole `x`, which (8.70) does not assume. The fill uses the same semigroup identity with
+with the pole `x`, which (8.70) does not assume. The replacement uses the same semigroup identity with
 the pairing swapped and the times `T = t − τ`, `τ = t^{1−2η}`:
 `P(t, x, y) − P̄(t, x − y) = ∫ P(τ, x, z)(P − P̄)(T, z, y) dz`
 `  + ∫ (P − P̄)(τ, x, z) P̄(T, z − y) dz`.
@@ -15,7 +15,7 @@ Term 1 is the printed first integral (Hölder with (8.90) at the pole `y`); this
 (`theorem_8_20_first_term_of_scale`). Term 2 (Nash–Aronson moments and mass conservation) is
 the next module.
 
-Filled gap (the print's "Observe that", 21250–21255): the `L²` norm of the second factor
+Filled gap (the print's "Observe that"): the `L²` norm of the second factor
 (`memLp_and_eLpNorm_gaussianDecay_mul_exp_neg_le`), from the Gaussian bound and
 `p|u|² + q|v|² ⩾ pq/(p + q)|u + v|²`.
 -/
@@ -58,7 +58,7 @@ private theorem euclideanSq_nonneg_g9' (x : Vec d) : 0 ≤ euclideanSq x := by
   unfold euclideanSq dot
   exact Finset.sum_nonneg fun i _ => mul_self_nonneg (x i)
 
-/-- **The `L²` norm of the second factor** (filled gap of 8.20-x (c), as in AKM 21250–21255):
+/-- **The `L²` norm of the second factor** (filled gap of 8.20-x (c), as on p. 342):
 for `0 < η < β`, `a > 0`, `τ, T > 0`, with `M = 2(β − η)a/((β − η)T + aτ)`,
 `‖gaussianDecay β τ (x − ·) exp(−a|· − y|²/(4T))‖_{L²} ⩽ c(d, η) τ^{−d/4} exp(−M|x − y|²/8)`.
 The part `2η|x − z|²/(4τ)` of the exponent is kept for the integral in `z`, the rest is
@@ -228,16 +228,16 @@ theorem abs_integral_mul_le_of_weighted {a β η τ T B Cb : ℝ} (ha : 0 < a) (
   refine mul_le_mul (ENNReal.toReal_le_of_le_ofReal hB hDB)
     (ENNReal.toReal_le_of_le_ofReal (by positivity) hGV) ENNReal.toReal_nonneg hB
 
-/-! ## Term 1 of the fill (c) of 8.20-x -/
+/-! ## Term 1 of erratum 8.20-x -/
 
-/-- **Theorem 8.20, Step 2, term 1** (erratum 8.20-x, fill (c); the printed first integral of
-(8.91), AKM 21236–21255, with the pairing swapped and the times `T = t − τ`, `τ ⩽ t/2`),
+/-- **Theorem 8.20, Step 2, term 1** (erratum 8.20-x; the printed first integral of
+(8.91), p. 342, with the pairing swapped and the times `T = t − τ`, `τ ⩽ t/2`),
 deterministic form, with the hypotheses of `theorem_8_20_L2_of_scale` at the time `T`
 (`X² ⩽ T^{1−κ}`, `κ = θ/(2(d + 2))`):
 `|∫ (P(T, z, y) − P̄(T, z − y)) P(τ, x, z) dz| ⩽ C τ^{−d/4} T^{−d/4 − κ/2} exp(−α|x − y|²/(4t))`.
 As printed: Hölder, (8.90) at `(T, y)` with the weight exponent `a = (α + Λ⁻¹)/2`; the second factor
 by (8.47) for `P(τ, x, ·)` and `memLp_and_eLpNorm_gaussianDecay_mul_exp_neg_le`, whose exponent
-`2αa/(αT + aτ) ⩾ 2α/t` (filled gap, the print's "Observe that", 21250–21255). -/
+`2αa/(αT + aτ) ⩾ 2α/t` (filled gap, the print's "Observe that"). -/
 theorem theorem_8_20_first_term_of_scale (h822 : lemma_8_22_statement)
     (h825 : lemma_8_25_statement) (d : ℕ) (Λ : ℝ) (hd : 2 ≤ d) (θ : ℝ) (hθ : 0 < θ)
     (hθ1 : θ ≤ 1) (α : ℝ) (hα : 0 < α) (hαΛ : α < Λ⁻¹) (CA CG CE : ℝ → ℝ) (K : ℝ) :

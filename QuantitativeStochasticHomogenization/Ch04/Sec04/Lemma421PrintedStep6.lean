@@ -5,13 +5,13 @@ import QuantitativeStochasticHomogenization.Ch03.Sec01.BallScaling
 # Lemma 4.21, Step 6: the conclusion (4.91) from matched columns in `L²(Φ_r^δ)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 4.21, Step 6 (AKM 10461-10473): "Let `T : V_r^δ/ℝ → A₁/ℝ` be the linear mapping for which
+Lemma 4.21, Step 6 (pp. 161–162): "Let `T : V_r^δ/ℝ → A₁/ℝ` be the linear mapping for which
 `T(w_j) = u_j` ... By linearity, we deduce from (4.102) ... This gives us an estimate for the
 second term on the left of (4.91). Since by (4.88), ... `dim(V_r^δ/ℝ) = dim(A₁/ℝ) = d`, we deduce
 that `T` is within `O_s(C r^{−γ})` of an isometry. ... its inverse is within `O(h)` of an isometry
 as well ... This observation yields the estimate for the first term on the left of (4.91)."
 
-Defined here, verbatim from the frozen statement batch qa-289b: `truncatedHeatSq`
+Defined here, verbatim from the frozen statement: `truncatedHeatSq`
 (`‖f‖²_{L²(Φ_r^δ)}` with the truncated heat kernel `Φ_r^δ = Φ_r 1_{B_T}` of (4.89)) and
 `localizationDistance491` (the left-hand side of (4.91)).
 
@@ -45,7 +45,7 @@ def truncatedHeatSq {d : ℕ} (r T : ℝ) (f : Vec d → Vec d) : ℝ :=
 /-- The left-hand side of (4.91) for the basis `W` of `V_r^δ`:
 `sup_{u ∈ A₁(Φ_r)} inf_{w ∈ V_r^δ} ‖∇u − ∇w‖_{L²(Φ_r^δ)}
   + sup_{w ∈ V_r^δ(Φ_r^δ)} inf_{u ∈ A₁} ‖∇u − ∇w‖_{L²(Φ_r^δ)}`.
-Reading 6 of the statement batch (qa-289b): `A₁(Φ_r)` is the unit ball for the full heat-kernel
+Reading of the statement: `A₁(Φ_r)` is the unit ball for the full heat-kernel
 norm `∫_{ℝ^d} Φ_r |∇u|²` (a lintegral), as printed; `V_r^δ(Φ_r^δ)` is the unit ball for the
 truncated seminorm `truncatedHeatSq`. -/
 def localizationDistance491 {d : ℕ} {Λ : ℝ} {a : CoefficientField d Λ} {T S σ θ C₀ : ℝ}
@@ -157,7 +157,7 @@ theorem pairCombination_ae {Λ : ℝ} {a : CoefficientField d Λ} {S σ θ C : �
   simp only [localizedGradient, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   exact Finset.sum_congr rfl fun i _ => by rw [hx2 i]
 
-/-- **Step 6 of the proof of Lemma 4.21** (AKM 10461-10473), deterministic: if the rescaled
+/-- **Step 6 of the proof of Lemma 4.21** (pp. 161–162), deterministic: if the rescaled
 gradients of `A₁` are exactly the combinations of columns `G_i` (`G_i` = the rescaled gradient of
 `u_i = T(w_i)`, and `dim(A₁/ℝ) = d` by (4.88)), the columns satisfy the lower bound
 `μ ∑ |c_i| ≤ ‖∑ c_i G_i‖` (`T` within `h` of an isometry), and (4.102) holds for each basis

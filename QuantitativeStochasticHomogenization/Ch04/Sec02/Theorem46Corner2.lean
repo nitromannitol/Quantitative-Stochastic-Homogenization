@@ -7,12 +7,12 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.LocalizedEnergyJointMeasu
 # Theorem 4.6 (iv) without the excluded corner: Step 4 of the printed proof at the exponent `s`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Theorem 4.6 (iv) (AKM 8669-8674), proof of Theorem 4.6, Step 4 (AKM 8776-8779): "Now that we
+Theorem 4.6 (iv) (p. 132), proof of Theorem 4.6, Step 4 (p. 134): "Now that we
 have proved Fluc(s, d/2) for every s < 2, we may apply once more Propositions 4.10 and 4.11 to
 obtain that ... Loc(s, δ, d/2 (1 + δ) + δ − η) hold for every s < 2 and δ, η > 0."
 
-Step 4 applies Proposition 4.11 (AKM 8713-8717, for every `s ∈ (0, ∞)` and `α ∈ (0, d/s)`;
-its proof fixes `s ∈ (0, 2)`, (4.84), AKM 10052-10053) at the exponent `s` of the statement and
+Step 4 applies Proposition 4.11 (pp. 132–133, for every `s ∈ (0, ∞)` and `α ∈ (0, d/s)`;
+its proof fixes `s ∈ (0, 2)`, (4.84), p. 155) at the exponent `s` of the statement and
 `α = d/2`, with `Fluc(s, d/2)`. No intermediate exponent is used, so the corner `s ≤ 1`,
 `γ ≥ d`, excluded in `UniformLocalizationJ1`, is covered.
 
@@ -45,8 +45,8 @@ noncomputable section
 
 namespace QSH
 
-/-- **Proposition 4.11** (AKM 8713-8717) for the localized energies, in the range of its proof
-(4.84) (AKM 10052-10053): `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ, η > 0`. The body is that of
+/-- **Proposition 4.11** (pp. 132–133) for the localized energies, in the range of its proof
+(4.84) (p. 155): `s ∈ (0, 2)`, `α ∈ (0, d/2]`, `δ, η > 0`. The body is that of
 `PilotLocalizationEstimates`, which assumes `1 < s`. -/
 def PilotLocalizationEstimatesAll (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ s α δ η C : ℝ, 0 < s → s < 2 → 0 < α → α ≤ (d : ℝ) / 2 → 0 < δ → 0 < η → 0 < C →
@@ -59,7 +59,7 @@ def PilotLocalizationEstimatesAll (d : ℕ) (Λ : ℝ) : Prop :=
           AEOsBound P (fun a => |J1Heat a z r p q - localizedJ1 (W a z r hr) r p q|) s
             (D * r ^ (-(min (α * (1 + δ) + δ) ((d : ℝ) / s) - η)))
 
-/-- **Theorem 4.6 (iv)** (AKM 8669-8674) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, with
+/-- **Theorem 4.6 (iv)** (p. 132) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, with
 constants chosen before the law: `UniformLocalizationJ1` without the hypothesis
 `¬ (s ≤ 1 ∧ d ≤ γ)`. -/
 def UniformLocalizationJ1Full : Prop :=
@@ -74,7 +74,7 @@ def UniformLocalizationJ1Full : Prop :=
             (C * r ^ (-(min ((d : ℝ) / s) ((d : ℝ) / 2 * (1 + δ) + δ) - ε)))
 
 /-- Filled gap (E-4.27-S6 item 9): joint measurability of the localized J₁, from the construction
-of Theorem 4.6 (iv). **Step 4 of the proof of Theorem 4.6** (AKM 8776-8779), part (iv), with the
+of Theorem 4.6 (iv). **Step 4 of the proof of Theorem 4.6** (p. 134), part (iv), with the
 localized energy of the construction (`familyJ1` of a localized family), which is moreover jointly
 measurable in the coefficients and the centre (`measurable_indicator_familyJ1`). From Proposition
 4.11 in the two forms it is used in: at the exponents of the bootstrap (`hloc`, which gives
@@ -181,7 +181,7 @@ theorem uniformLocalizationJ1Full_of_loc_pilotAll_measurable
             rw [Real.rpow_neg hr0.le]; ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) hpos.le
 
-/-- **Step 4 of the proof of Theorem 4.6** (AKM 8776-8779), part (iv), from Proposition 4.11 in
+/-- **Step 4 of the proof of Theorem 4.6** (p. 134), part (iv), from Proposition 4.11 in
 the two forms it is used in (`uniformLocalizationJ1Full_of_loc_pilotAll_measurable`, its first
 clause). -/
 theorem uniformLocalizationJ1Full_of_loc_pilotAll
@@ -194,7 +194,7 @@ theorem uniformLocalizationJ1Full_of_loc_pilotAll
   exact ⟨C, hC, Jδ, h⟩
 
 /-- **Proposition 4.11 for the localized energies in the range (4.84)**, `s ∈ (0, 2)`, by the
-printed route (AKM 8713-8717, 10050-10079, 10474-10552): the localized families are built at the
+printed route (pp. 132–133, 155, 162–163): the localized families are built at the
 same `α` as `Fluc(s, α)`, from Lemmas 4.21-4.22 on the classes `FlucLaw`
 (`FlucApproximationEstimates`). -/
 theorem pilotLocalizationEstimatesAll_of_flucApproximation {d : ℕ} {Λ : ℝ} (hΛ : 1 < Λ)
@@ -202,10 +202,10 @@ theorem pilotLocalizationEstimatesAll_of_flucApproximation {d : ℕ} {Λ : ℝ} 
   fun _ _ _ _ _ hs0 hs2 hα0 hα hδ hη hC =>
     localizationEstimates_of_flucApproximation hΛ h hs0 hs2 hα0 hα hδ hη hC
 
-/-- **Theorem 4.6 (iv)** (AKM 8669-8674) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, by the
+/-- **Theorem 4.6 (iv)** (p. 132) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, by the
 printed route from Lemmas 4.21-4.22 on the classes `FlucLaw`: Proposition 4.11 at the exponents
 of the bootstrap gives `Fluc(s, d/2)` (Steps 1-3), and once more at the exponent `s` and
-`α = d/2` it gives `Loc` (Step 4, AKM 8776-8779). -/
+`α = d/2` it gives `Loc` (Step 4, p. 134). -/
 theorem uniformLocalizationJ1Full_of_flucApproximation
     (h : ∀ (d : ℕ), 2 ≤ d → ∀ Λ : ℝ, 1 < Λ → FlucApproximationEstimates d Λ) :
     UniformLocalizationJ1Full :=
@@ -213,8 +213,8 @@ theorem uniformLocalizationJ1Full_of_flucApproximation
     (fun d hd Λ hΛ => uniformLocalizationEstimates_of_flucApproximation hΛ (h d hd Λ hΛ))
     (fun d hd Λ hΛ => pilotLocalizationEstimatesAll_of_flucApproximation hΛ (h d hd Λ hΛ))
 
-/-- **Theorem 4.6 (iv)** (AKM 8669-8674) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, with
-constants chosen before the law: Step 4 of the printed proof (AKM 8776-8779), with Lemmas
+/-- **Theorem 4.6 (iv)** (p. 132) in the book's ranges `s ∈ (0, 2)`, `δ, ε > 0`, with
+constants chosen before the law: Step 4 of the printed proof (p. 134), with Lemmas
 4.21-4.22 on the classes `FlucLaw` from (4.91) (`flucApproximationEstimates_holds`). -/
 theorem uniformLocalizationJ1Full_holds : UniformLocalizationJ1Full :=
   uniformLocalizationJ1Full_of_flucApproximation fun _ hd _ hΛ =>
@@ -227,7 +227,7 @@ theorem uniformLocalizationJ1_holds : UniformLocalizationJ1 :=
     uniformLocalizationJ1Full_holds d hd Λ s δ ε hΛ hs0 hs2 hδ hε
 
 /-- Filled gap (E-4.27-S6 item 9): joint measurability of the localized J₁, from the construction
-of Theorem 4.6 (iv). **Theorem 4.6 (iv)** (AKM 8669-8674) as in `uniformLocalizationJ1Full_holds`,
+of Theorem 4.6 (iv). **Theorem 4.6 (iv)** (p. 132) as in `uniformLocalizationJ1Full_holds`,
 with a localized energy `J₁^{(δ)}` such that moreover, for every measurable set `U` of centres and
 every `V ⊇ B_{r^{1+δ}}(x)` (`x ∈ U`), `(a, x) ↦ 1_U(x) J₁^{(δ)}(a, x, r, p, q)` is
 `F(V) ⊗ Borel`-measurable. Same construction (`familyJ1` of a localized family,

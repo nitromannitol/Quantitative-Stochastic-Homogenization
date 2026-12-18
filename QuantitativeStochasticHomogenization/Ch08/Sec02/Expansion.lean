@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppB.SobolevSpaces
 /-!
 # Section 8.2: the two-scale expansion is in `H¹_par`
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the modified two-scale expansion (8.14) (AKM 19091-19095)
+Armstrong–Kuusi–Mourrat, Section 8.2, the modified two-scale expansion (8.14) (p. 308)
 `w^ε = u + ε η ∑_k ∂_{x_k}u φ̃^ε_{e_k}`, with the cutoff `η` of (8.15) and `u` a solution of
 `∂ₜu - ∇·aBar∇u = 0` in `I × U`. Lemmas 8.4-8.6 are stated for an `H¹_par(I × U)` function `w`
 equal almost everywhere to the expansion; the print uses `w^ε` as such a function. This file

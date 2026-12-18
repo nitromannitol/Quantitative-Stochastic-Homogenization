@@ -884,7 +884,7 @@ private theorem ofReal_mul' {a b : ℝ} (ha : 0 ≤ a) :
 
 namespace Lemma322
 
-/-- The decomposition (3.105) and the sum over `m` in the proof of Lemma 3.22 (AKM 7230-7262): if
+/-- The decomposition (3.105) and the sum over `m` in the proof of Lemma 3.22 (pp. 104–105): if
 the dyadic pieces `T η₀(·/r)`, `T (η₁ - η₀)(·/r)` and `T (η_{i+2} - η_{i+1})(·/r)` of an
 integrable `T` are bounded by `K ∫_{[2^m, 2^{m+1})} G`, then `|∫ T| ≤ K ∫_1^∞ G` (dominated
 convergence for `T η_{n+1}(·/r) → T`). -/
@@ -1039,7 +1039,7 @@ private theorem le_two_mul_setLIntegral_of_piece {P : ℝ≥0∞} {a Kr β : ℝ
 
 namespace Lemma322
 
-/-- The assembly of the proof of Lemma 3.22 (AKM 7230-7262): from the bounds (P2)-(P3) on the
+/-- The assembly of the proof of Lemma 3.22 (pp. 104–105): from the bounds (P2)-(P3) on the
 dyadic pieces `m = 0`, `m = 1` and `m = i + 2`, each paired against `f` on the balls `B_{tr}`,
 `t ∈ [2^m, 2^{m+1})`, to `|∫ T| ≤ C A r^{-k} ∫₁^∞ t^{d-β-k} N(t) dt/t` with
 `C = 2 |B₁| 8^{β+k} (K_η + 3 K_χ (1 + L))` (the decomposition (3.105) and the sum over `m`). -/
@@ -1151,7 +1151,7 @@ theorem ofReal_abs_integral_le_of_pieces {k : ℕ} {β : ℝ} (hβ : 0 < β) {K�
 end Lemma322
 
 /-- The pieces `m = i + 2 ≥ 2` of `lemma_3_22`, `ψ (η_m - η_{m-1})`, paired on `B_{tr}`,
-`t ∈ [2^m, 2^{m+1})` (AKM 7236-7250). -/
+`t ∈ [2^m, 2^{m+1})` (p. 104). -/
 private theorem smooth_piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} {β : ℝ} (hβ : 0 < β)
     {ψ f : Vec d → ℝ} (hψ : ContDiff ℝ (⊤ : ℕ∞) ψ) {r A Kχ Mχ Lc : ℝ} (hr : 0 < r) (hA : 0 < A)
     (hKχ : 0 < Kχ) (hLc : 0 ≤ Lc) (hMχ0 : 0 ≤ Mχ)
@@ -1254,7 +1254,7 @@ private theorem smooth_piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} 
   exact piece_le (f := f) hd contDiff_shellCutoff hψ (hasCompactSupport_of_sq hχ0) hχ1
     hc hr hct (by positivity) hN
 
-/-- ROUTE DEVIATION (erratum E-3.22-C): the printed C(d) (AKM 7207-7221) depends also on k and
+/-- Departure from the printed proof (erratum E-3.22-C): the printed C(d) (p. 104) depends also on k and
 beta (Leibniz step and dyadic sum); the constant is C(d,k,beta).
 
 **Lemma 3.22**, partial form of Lemma 3.22: psi smooth (the printed class W^{k,p'}_loc:

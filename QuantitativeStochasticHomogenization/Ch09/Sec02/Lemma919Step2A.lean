@@ -3,22 +3,22 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step2Tools
 /-!
 # Lemma 9.19, Step 2: the first term `A` of the decomposition
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, AKM.txt 24070-24078:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, p. 388:
 
 "It is straightforward to see by (9.90) that, for z ∈ ℝ^d and t′ ∈ (t + s − 2, t + s],
 |Q(t′, z, y) − Q(t + s, x, y) − ∇ₓQ(t + s, x, y) · (z − x)| ⩽ C(1 + |x − z|²)(t + s)⁻¹Φ((t + s)/α, x − y)."
 
-ROUTE DEVIATION (erratum L919-S2, approved by lc-coord2, 11 Dec 2026, `teams/C/errata/L919-S2.md`):
+Departure from the printed proof (erratum L919-S2):
 the display is false for `|z − x| ≫ √(t + s)` (at `z = y` the left side tends to `P̄(t′, 0) > 0` as
 `|x − y| → ∞`, the right side to `0`). It holds on `|z − x| < √(t + s)` (`abs_A_le_near`: (9.90)
 and (8.63)); on the rest the bound (9.70) (`abs_A_le_far`) and the Gaussian tail of the
 Nash–Aronson bound of `P(t + s − t′, x, ·)` give `e^{−cT}` (`integral_A_le`). Written for one function
 `Qf τ w = Q(τ, w, y)` with the bounds (9.70), (9.90) as hypotheses, and `T = t′ + r`, `0 < r ≤ 2`.
 
-* N4 `abs_A_le_near` (R1): `|A(z)| ≤ C(1 + |z − x|²)T⁻¹Φ(T/α, x − y)` for `|z − x| < √T`.
-* N5 `abs_A_le_far` (R2): `|A(z)| ≤ C[Φ(t′/β, z − y) + (1 + |z − x|)Φ(T/β, x − y)]` for every `z`.
-* N7 `integral_A_le` (R3): `∫|A(z)||P(r, x, z)| dz ≤ C T^{−1/2}Φ(T/α, x − y)`.
-* N7′ `integral_A_abs_le` (no split; for the `s < 2` branch of L919-tau, R4 as ruled):
+* `abs_A_le_near`: `|A(z)| ≤ C(1 + |z − x|²)T⁻¹Φ(T/α, x − y)` for `|z − x| < √T`.
+* `abs_A_le_far`: `|A(z)| ≤ C[Φ(t′/β, z − y) + (1 + |z − x|)Φ(T/β, x − y)]` for every `z`.
+* `integral_A_le`: `∫|A(z)||P(r, x, z)| dz ≤ C T^{−1/2}Φ(T/α, x − y)`.
+* `integral_A_abs_le` (no split; for the `s < 2` branch of L919-tau):
   `∫|A(z)||P(r, x, z)| dz ≤ CΦ(T/α, x − y)`.
 -/
 
@@ -55,10 +55,10 @@ theorem continuous_dot_sub_s2 (v x : Vec d) : Continuous (fun z : Vec d => dot v
   unfold dot
   fun_prop
 
-/-! ## N4: the near display -/
+/-! ## The near display -/
 
-/-- **N4, the printed display restricted to `|z − x| < √T`** (AKM.txt 24070-24078; erratum
-L919-S2, R1). By (9.90) (`h90`: `τ|∂ₜQ| + τ|∇²Q| ≤ C₀Φ(τ/β, · − y)`), the time increment
+/-- **The printed display restricted to `|z − x| < √T`** (p. 388; erratum
+L919-S2). By (9.90) (`h90`: `τ|∂ₜQ| + τ|∇²Q| ≤ C₀Φ(τ/β, · − y)`), the time increment
 (`abs_time_sub_le`, on `[t′, T] ⊂ [T/3, T]`) and the space increment (Taylor, `abs_taylor_two_le`),
 then (8.63) on `B_{√T}(x)` (`phiShort_le_of_mem_ball`):
 `|Q(t′, z) − Q(T, x) − ∇ₓQ(T, x) · (z − x)| ≤ C(1 + |z − x|²)T⁻¹Φ(T/α, x − y)`. -/
@@ -129,9 +129,9 @@ theorem abs_A_le_near {Qf : ℝ → Vec d → ℝ} {α β C₀ t' T : ℝ} (hα 
   have h3 : (0 : ℝ) ≤ 3 ^ ((d : ℝ) / 2) := by positivity
   nlinarith [mul_nonneg hq hX0, mul_nonneg (mul_nonneg h3 hq) hX0, mul_nonneg h3 hX0]
 
-/-! ## N5: the far bound -/
+/-! ## The far bound -/
 
-/-- **N5, the bound (9.70) for `A` at every `z`** (erratum L919-S2, R2): with `|Q(τ, w)| ≤ C₀Φ(τ/β, w − y)`
+/-- **The bound (9.70) for `A` at every `z`** (erratum L919-S2): with `|Q(τ, w)| ≤ C₀Φ(τ/β, w − y)`
 and `√T|∇ₓQ(T, x)| ≤ C₀Φ(T/β, x − y)`, `T ≥ 1`,
 `|A(z)| ≤ C₀Φ(t′/β, z − y) + C₀(1 + |z − x|)Φ(T/β, x − y)`. -/
 theorem abs_A_le_far {Qf : ℝ → Vec d → ℝ} {β C₀ t' T : ℝ} (hT : 1 ≤ T) (x y z : Vec d)
@@ -157,7 +157,7 @@ theorem abs_A_le_far {Qf : ℝ → Vec d → ℝ} {β C₀ t' T : ℝ} (hT : 1 �
   have h3 : |Qf T x| ≤ C₀ * phiShort β T (x - y) := by nlinarith
   nlinarith [mul_nonneg hQ0 hn0]
 
-/-! ## N7: the integral of `A` against `P`, with the near/far split -/
+/-! ## The integral of `A` against `P`, with the near/far split -/
 
 /-- The constant of `integral_A_le`. -/
 def constA (d : ℕ) (α β β' C₀ CN : ℝ) : ℝ :=
@@ -167,8 +167,8 @@ def constA (d : ℕ) (α β β' C₀ CN : ℝ) : ℝ :=
     C₀ * CN * (Real.sqrt ((β' - β) / 8))⁻¹ * (2 * (1 + 8 / (β - α))) *
       (4 * Real.pi / α) ^ ((d : ℝ) / 2)
 
-/-- ROUTE DEVIATION (erratum L919-S2): **N7, the `A`-part of Step 2 at one time** (R1-R3).
-Book location AKM.txt 24070-24078, the first pointwise display of
+/-- Departure from the printed proof (erratum L919-S2): **The `A`-part of Step 2 at one time.**
+Book location p. 388, the first pointwise display of
 Step 2, "It is straightforward to see by (9.90) that, for z ∈ ℝ^d and t′ ∈ (t + s − 2, t + s],
 |Q(t′, z, y) − Q(t + s, x, y) − ∇ₓQ(t + s, x, y) · (z − x)| ⩽ C(1 + |x − z|²)(t + s)⁻¹Φ((t + s)/α, x − y)".
 What is wrong: the display fails for `|z − x| ≫ √(t + s)`: at `z = y` the left side tends to
@@ -178,8 +178,7 @@ while the right side tends to `0`; the step "by (9.90)" turns `Φ(T/β, w − y)
 `|z − x| = √T`, `T = t′ + r`, `0 < r ≤ 2`): near, the display holds (`abs_A_le_near`, by (9.90) and
 (8.63)); far, `|A(z)| ≤ C[Φ(t′/β, z − y) + (1 + |z − x|)Φ(T/β, x − y)]` by (9.70) (`abs_A_le_far`) and
 the Nash–Aronson bound at `β′ ∈ (β, Λ⁻¹)` gives the tail `|P(r, x, z)| ≤ Ce^{−(β′−β)T/8}Γ(r/β)`
-(`greenGauss_le_tail`); the semigroup property and `e^{−cT} ≤ CT^{−1/2}` close it. Approved by
-lc-coord2, 11 Dec 2026 (`teams/C/errata/L919-S2.md`, on lc-chk2's `tasks/coord-check-L919-S2.md`).
+(`greenGauss_le_tail`); the semigroup property and `e^{−cT} ≤ CT^{−1/2}` close it.
 
 Statement: for `1 ≤ t′`, `0 < r ≤ 2`, `T = t′ + r`, the bounds (9.90) (`h90`) and (9.70) (`h70`)
 for `Qf τ w = Q(τ, w, y)` and `|P(z)| ≤ C_NA Γ(r/β′)(z)`:
@@ -391,14 +390,14 @@ theorem integral_A_le {α β β' C₀ CN : ℝ} (hα : 0 < α) (hαβ : α < β)
   rw [e]
   exact add_le_add (add_le_add hb1 (hsI.trans hb2)) hb3
 
-/-! ## N7′: without the split -/
+/-! ## Without the split -/
 
 /-- The constant of `integral_A_abs_le`. -/
 def constA' (d : ℕ) (α β C₀ CN : ℝ) : ℝ :=
   C₀ * CN * (4 * Real.pi / β) ^ ((d : ℝ) / 2) +
     C₀ * CN * (2 * (1 + 8 / (β - α))) * (4 * Real.pi / α) ^ ((d : ℝ) / 2)
 
-/-- **N7′, the `A`-part without the split** (the `s < 2` branch of L919-tau, R4 as ruled: "`|Q| ⩽
+/-- **The `A`-part without the split** (the `s < 2` branch of L919-tau: "`|Q| ⩽
 CΦ` by (9.70), then Nash–Aronson and the semigroup property"): with (9.70) for `Qf` and
 `|P(z)| ≤ C_NA Γ(r/β)(z)`, `T = t′ + r ≥ 1`,
 `∫|A(z)||P(z)| dz ≤ C Φ(T/α, x − y)`. -/

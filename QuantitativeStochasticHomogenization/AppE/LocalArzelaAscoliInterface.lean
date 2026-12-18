@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.LocalArzelaAscoli
 /-!
 # Local Arzelà–Ascoli on an open set of `ℝ^d × ℝ`: the interface `localArzelaAscoli_statement`
 
-Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
-30667–30700, the extraction at 30672–30676): the approximations are, on every compact subset of
+Filled gap (no book statement) for the limit `δ → 0` in the proof of Lemma E.8: the approximations are, on every compact subset of
 the open set, bounded and parabolic `β`-Hölder for all large indices, and a subsequence converges
 uniformly on every compact subset.
 
@@ -173,8 +172,7 @@ theorem tendsto_holderModulus (z : Vec d × ℝ) (M β : ℝ) (hβ : 0 < β) :
 
 end Parabolic
 
-/-- **Local Arzelà–Ascoli** (`localArzelaAscoli_statement`, the extraction of AKM.txt
-30672–30676 in the proof of Lemma E.8). Let `Ω ⊆ ℝ^d × ℝ` be open and `β > 0`. If on every
+/-- **Local Arzelà–Ascoli** (`localArzelaAscoli_statement`, the extraction in the proof of Lemma E.8). Let `Ω ⊆ ℝ^d × ℝ` be open and `β > 0`. If on every
 compact `K ⊆ Ω` the functions `f k` are, for `k` large, bounded by `M` and parabolic `β`-Hölder
 with constant `M`, then a subsequence converges uniformly on every compact subset of `Ω` to a
 function continuous on `Ω`. -/

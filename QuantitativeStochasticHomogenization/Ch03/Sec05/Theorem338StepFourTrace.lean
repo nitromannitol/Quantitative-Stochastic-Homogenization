@@ -2,36 +2,36 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.GrowthIterationHalfBall
 import QuantitativeStochasticHomogenization.Ch03.Sec05.GrowthIterationHalfSpaceStep3
 
 /-!
-# Theorem 3.38, Step 4 of (3.47) on `H_e`: the trace of the limit polynomial (plan row H11a3)
+# Theorem 3.38, Step 4 of (3.47) on `H_e`: the trace of the limit polynomial
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), Step 4 of the proof of (3.47) (AKM 6460-6517) on the half balls
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), Step 4 of the proof of (3.47) (pp. 91–92) on the half balls
 `E_r = B_r ∩ H_e`: with `q ∈ Ā_k` homogeneous of degree `k` the limit of Steps 1–3
 (`HalfSpace347.exists_homogeneous_growth`) and `φ_q ∈ A_k(H_e)` with trace `q` from `(ii)_k`,
 `u − φ_q ∈ A_{k−1}(H_e)` needs the trace `Q − q` of `u − φ_q` to have degree at most `k − 1`.
 
-Filled gap (G9, trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (AKM 6157-6517, via
-'follows closely Theorem 3.8', 7962) needs the degree-k part of u's trace to equal q on dH_e,
+Filled gap (trace of the Step 4 polynomial): on H_e, Step 4 of (3.47) (pp. 87–92, via
+'follows closely Theorem 3.8') needs the degree-k part of u's trace to equal q on dH_e,
 which Steps 1-3 (an L2 infimum over A_{k+1}, (3.146)) do not give; it is proved from the
 approximants w_r of (3.145) and Lemma 3.35 with the trace of its polynomial (printed proof,
-7848-7880).
+pp. 115–116).
 
-The proof (ruling 'qa-358l Step 4', checker steps 1-5):
+The proof:
 1. `w_r` (`HalfSpace350.exists_approx`, equation on `E_{r/2}`, trace `Q`) satisfies
    `‖w_r − q‖_{L̲²(E_{r/2})} ⩽ C r^{k−δ'}`, `δ' = min(α(d − s), δ)` (`exists_approx_close`).
 2. Lemma 3.35 on `E_{r/2}` for `w_r − q` (data the polynomial `Q − q`, Hölder seminorm `0`),
-   `lemma335_real_trace`, gives `p_r ∈ Ā_k` with trace `Q − q` (step 3 of the checker).
+   `lemma335_real_trace`, gives `p_r ∈ Ā_k` with trace `Q − q`.
 3. `‖p_r‖_{L̲²(E_{r/4})} ⩽ C r^{k−δ'}`, and the degree-`k` part of `p_r` has
    `‖π_k p_r‖_{L̲²(E_1)} ⩽ C r^{−δ'}`: the coefficient bound is the proved half-ball (3.27)
    (`scalarRms_homogeneousComponents_halfBall`, from the dilates `t_j E_r ⊆ E_r`), followed by
    the homogeneity of `π_k p_r` (`exists_trace_poly`).
-4. Condition 2: restriction to the linear hyperplane `∂H_e` commutes with `π_k`
+4. Restriction to the linear hyperplane `∂H_e` commutes with `π_k`
    (`eval_homogeneousComponent_eq_of_eqOn_hyperplane`), so `π_k p_r = π_k(Q − q)` on `∂H_e` for
    every `r`.
-5. Condition 1 of the ruling, used only here: this fixed polynomial vanishes on `∂H_e` by finite
+5. This fixed polynomial vanishes on `∂H_e` by finite
    dimension (`h = 0`), in the form "the polynomials of degree at most `k` vanishing on `∂H_e`
    form a finite-dimensional, hence closed, subspace of `L²(E_1)` (equivalence of norms), and a
-   polynomial vanishing a.e. on `E_1` is zero (G10)" (`eval_eq_zero_of_tendsto`).
+   polynomial vanishing a.e. on `E_1` is zero" (`eval_eq_zero_of_tendsto`).
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
@@ -52,7 +52,7 @@ private theorem dot_smul_eq_zero {e x : Vec (n + 1)} (hx : dot x e = 0) (σ : �
   simp only [Pi.smul_apply, smul_eq_mul, mul_assoc, ← Finset.mul_sum]
   rw [show ∑ i, x i * e i = 0 from hx, mul_zero]
 
-/-- **Condition 2 of the ruling 'qa-358l Step 4'**: `(π_k P)|_{∂H_e} = π_k(P|_{∂H_e})`, i.e. two
+/-- **Restriction to the hyperplane commutes with `π_k`**: `(π_k P)|_{∂H_e} = π_k(P|_{∂H_e})`, i.e. two
 polynomials agreeing on the linear hyperplane `∂H_e` have homogeneous components agreeing there
 (`∂H_e` passes through `0`, so it contains the dilates `t x`, and `π_k P(x)` is a combination of
 the `P(t_j x)`, `exists_vandermonde_combination`). -/
@@ -135,7 +135,7 @@ private theorem exists_mem_ae_eq_of_tendsto {d : ℕ} {V : Submodule ℝ (Vec d 
 on `∂H_e` and `‖H_j‖_{L̲²(E_1)} → 0`, then `H = 0` on `∂H_e`: the `H_j − H` lie in the
 finite-dimensional space of polynomials of degree at most `k` vanishing on `∂H_e`, which is
 closed in `L²(E_1)` (`exists_mem_ae_eq_of_tendsto`), and their limit `−H` agrees a.e. on `E_1`
-with an element of it, hence everywhere (G10, `mvPolynomial_eq_zero_of_ae_restrict`). -/
+with an element of it, hence everywhere (`mvPolynomial_eq_zero_of_ae_restrict`). -/
 theorem eval_eq_zero_of_tendsto {e : Vec (n + 1)} (he : euclideanNorm e = 1) {k : ℕ}
     {H : MvPolynomial (Fin (n + 1)) ℝ} (hH : H.totalDegree ≤ k)
     {Hs : ℕ → MvPolynomial (Fin (n + 1)) ℝ} (hHs : ∀ j, (Hs j).totalDegree ≤ k)
@@ -423,11 +423,11 @@ theorem exists_approx_close {Λ : ℝ} {P : Measure (CoefficientField (n + 1) Λ
         (C' * (M + Cg * N + KQ) + 2 ^ D * M) * t ^ k * t ^ (-δ) := add_le_add hA hB
     _ = _ := by ring
 
-/-- **The trace of the Step 4 polynomial** (filled gap G9, module docstring; checker steps 1-5):
+/-- **The trace of the Step 4 polynomial** (filled gap, module docstring):
 for `u ∈ A_k(H_e)` with trace `Q` (`deg Q ⩽ k`) and `q ∈ Ā_k` homogeneous of degree `k` with
 `‖u − q‖_{L̲²(E_{r_j})} ⩽ M r_j^{k−δ}` along `r_j = r₁/θ^j` (the output of
 `HalfSpace347.exists_homogeneous_growth`), the degree-`k` part of `Q` equals `q` on `∂H_e`:
-`π_k p_j = π_k(Q − q)` on `∂H_e` (`exists_trace_poly`, Condition 2) and `‖π_k p_j‖_{L̲²(E_1)} → 0`
+`π_k p_j = π_k(Q − q)` on `∂H_e` (`exists_trace_poly`) and `‖π_k p_j‖_{L̲²(E_1)} → 0`
 (`exists_approx_close`), so `π_k(Q − q) = 0` on `∂H_e` (`eval_eq_zero_of_tendsto`). -/
 theorem eval_homogeneousComponent_trace_eq (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     {P : Measure (CoefficientField (n + 1) Λ)}

@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppC.GehringIntegration
 /-!
 # Lemma 9.3, Step 1: the estimate (9.15)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 1 (AKM.txt 21726-21790). From the Duhamel
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 1 (pp. 351–352). From the Duhamel
 identity (9.16) (`greenDuhamel_statement`, with the time argument `t − s`, erratum 9.16-t), the
 integrand vanishes where the two fields agree, so only `z ∉ B_{3r}(x)` contributes; for each time
 `s` the integral over `ℝ^d \ B_{3r}(x)` is bounded by covering it with balls and Hölder's
@@ -129,7 +129,7 @@ theorem lintegral_Ioo_comp_sub_s1 (φ : ℝ → ℝ≥0∞) (t : ℝ) :
 
 /-! ## The covering of `ℝ^d \ B_{3r}(x)` -/
 
-/-- **The covering with Gaussian ball bounds** (AKM.txt 21750-21780): if, for every `z'` with
+/-- **The covering with Gaussian ball bounds** (pp. 351–352): if, for every `z'` with
 `|x − z'| ⩾ 2r`, the product of the `L²(B_R(z'))` norms of `f` and `g` is at most
 `|B_R| c e^{−|y−z'|²/(8Λτ)} e^{−|x−z'|²/(8Λσ)}` (`R ⩽ r`, `σ, τ ⩽ t`), then
 `∫_{ℝ^d \ B_{3r}(x)} f g ⩽ c (16πΛ)^{d/2} τ^{d/2} e^{−r²/(4Λσ)} e^{−|x−y|²/(32Λt)}`. -/
@@ -284,7 +284,7 @@ theorem small_time_factor_le_s1 {Λ K r s t : ℝ} (hΛ : 0 < Λ) (hs : 0 < s) (
           (T ^ d / t ^ (d + 1)) * Real.exp (-β / t) := by ring
     _ = _ := by rw [htd]; ring
 
-/-- **The slice bound for `s ∈ (0, t/2]`** (AKM.txt 21750-21780, as printed): balls of radius
+/-- **The slice bound for `s ∈ (0, t/2]`** (pp. 351–352, as printed): balls of radius
 `√s/4`, the bound (9.9) for `∇_z P(t − s, y, ·)` (on the larger ball of radius `√(t−s)/4`) and
 for `∇_z Q(s, x, ·)`, then the covering. -/
 theorem lintegral_slice_le_small_s1 {Λ K : ℝ} (hΛ : 0 < Λ) (hK : 0 ≤ K)
@@ -574,7 +574,7 @@ theorem lintegral_slice_le_large_s1 {Λ K K₂ Cα γ : ℝ} (hΛ : 0 < Λ) (hK 
 
 /-! ## Integration in time -/
 
-/-- **The integration over `s ∈ (0, t)`** (AKM.txt 21781-21789, with the split at `t/2` of row
+/-- **The integration over `s ∈ (0, t)`** (p. 352, with the split at `t/2` of row
 9.16-t2): a slice bound `A₁/t` on `(0, t/2]` and `A₂ t^{-γ/2} (t − s)^{γ/2 − 1}` on `(t/2, t)`
 integrate to at most `A₁/2 + A₂ (2/γ)`. -/
 theorem lintegral_time_le_s1 {t γ A₁ A₂ : ℝ} (ht : 0 < t) (hγ : 0 < γ) (hA₁ : 0 ≤ A₁)
@@ -692,7 +692,7 @@ theorem lintegral_ball_gradient_le_of_holder_s1 {Λ Cα K₂ γ : ℝ} (hCα0 : 
     · rw [hs'd]; linarith
   exact hhol (5 * R) ⟨by positivity, h5R⟩ z' (z, s₁) hc1 (z', s) hc2
 
-/-- **The integrand of (9.16) on `(0, t) × ℝ^d`** (AKM.txt 21749-21750, Tonelli): it vanishes on
+/-- **The integrand of (9.16) on `(0, t) × ℝ^d`** (p. 351, Tonelli): it vanishes on
 `B_{3r}(x)`, where the two fields agree, and is at most `2dΛ |∇P(t−s, y, z)| |∇Q(s, x, z)|`, so
 its integral is at most the time integral of `2dΛ ∫_{ℝ^d \ B_{3r}(x)} |∇P| |∇Q|`. -/
 theorem lintegral_greenDuhamelIntegrand_le_s1 {Λ : ℝ} (hΛ0 : 0 < Λ) (a b : CoefficientField d Λ)
@@ -785,14 +785,13 @@ theorem final_constant_le_s1 {Λ B C₁ t r X : ℝ} (hΛ0 : 0 < Λ) (ht : 0 < t
 
 /-! ## (9.15) -/
 
-/-- ROUTE DEVIATION (errata 9.16-t, 9.16-t2): **(9.15), Step 1 of the proof of Lemma 9.3** (AKM.txt
-21726-21790). The printed identity (9.16) (AKM.txt 21739-21748) carries `∇_z P(s, y, z)`; the time
-argument is `t − s` (`greenDuhamel_statement`, batch b17). The printed bound of the slice integral
-after it (AKM.txt 21750-21780), `C r^d s^{-d-1} exp(…)` for every `s ∈ (0, t]`, then fails near
+/-- Departure from the printed proof (errata 9.16-t, 9.16-t2): **(9.15), Step 1 of the proof of Lemma 9.3**. The printed identity (9.16) (p. 351) carries `∇_z P(s, y, z)`; the time
+argument is `t − s` (`greenDuhamel_statement`). The printed bound of the slice integral
+after it (pp. 351–352), `C r^d s^{-d-1} exp(…)` for every `s ∈ (0, t]`, then fails near
 `s = t`; row 9.16-t2 replaces it: the printed computation on `s ∈ (0, t/2]` (balls of radius
 `√s/4`, (9.9) for both gradients), and on `s ∈ (t/2, t)` balls of radius `√(t − s)/16`, with the
 gradient of `P_{x',r}(s, x, ·)` bounded through Lemmas 8.1-8.2 by its oscillation, which the
-interior Hölder gain of the Green function (`greenHolderGain_statement`, batch b24) makes
+interior Hölder gain of the Green function (`greenHolderGain_statement`) makes
 `O((t − s)^{γ/2})`. The integrand vanishes on `B_{3r}(x)`, where the two fields agree (the book's
 `ℝ^d \ (x' + 2r□₀)`).
 
@@ -938,10 +937,10 @@ theorem greenLocalization_of {Λ : ℝ} (hE1 : propositionE1_statement d Λ)
   rw [hE]
   ring
 
-/-- **Lemma 9.3 (Localization of `P`)**, AKM.txt 21688-21975, from Proposition E.1, the Duhamel
-identity (9.16) (`greenDuhamel_statement`, batch b17) and the interior Hölder gain of the Green
-function (`greenHolderGain_statement`, batch b24): `lemma_9_3_of` with (9.15) proved by
-`greenLocalization_of` (ROUTE DEVIATION (erratum 9.16-t), row 9.16-t2). -/
+/-- **Lemma 9.3 (Localization of `P`)**, pp. 350–355, from Proposition E.1, the Duhamel
+identity (9.16) (`greenDuhamel_statement`) and the interior Hölder gain of the Green
+function (`greenHolderGain_statement`): `lemma_9_3_of` with (9.15) proved by
+`greenLocalization_of` (Departure from the printed proof (erratum 9.16-t), row 9.16-t2). -/
 theorem lemma_9_3_of_duhamel (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ)
     (hD : ∀ (d : ℕ) (Λ : ℝ), greenDuhamel_statement d Λ)
     (hH : ∀ (d : ℕ) (Λ : ℝ), greenHolderGain_statement d Λ) :

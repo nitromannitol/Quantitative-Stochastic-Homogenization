@@ -9,11 +9,11 @@ import PDEFoundation.Sobolev.OneDimensional.ContinuousWeakIncrement
 # Section 9.1: Lemma 9.8 from Proposition E.1 and the regularity of the solution (9.2)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 9.1, Lemma 9.8, AKM.txt 22367-22405.
+Section 9.1, Lemma 9.8, pp. 361–362.
 
 The printed proof differentiates `f(t) = ∫ u(t, y) P̄(s + t₂ - t, x - y) dy` in `t`, uses the
 equation (9.1) for `u` and the equation of `P̄`, and integrates over `(t₁, t₂)`. For the weak
-solution of (9.1) (the open input `semigroupSolution_regular_statement`, batch b16) this is done
+solution of (9.1) (the open input `semigroupSolution_regular_statement`) this is done
 as follows.
 
 * `slicePairing_sub_eq_of_isParabolicSolution`: for a bounded weak solution on a cylinder
@@ -24,8 +24,8 @@ as follows.
   `∫ u(t')Φ(t') - ∫ u(t)Φ(t) = ∫_t^{t'} ∫ u ∂ₜΦ - a∇u · ∇Φ`. This is the printed "∂ₜf" step
   integrated over `(t₁, t₂)`.
 
-Filled gap: the printed proof (AKM.txt 22376-22405) tests (9.1) with `P̄(s + t₂ - t, x - ·)` itself
-and differentiates `f` in `t`; the equation of b16 is local, so the test is cut off to
+Filled gap: the printed proof (pp. 361–362) tests (9.1) with `P̄(s + t₂ - t, x - ·)` itself
+and differentiates `f` in `t`; the weak equation is local, so the test is cut off to
 `χ_R(y) P̄(s + t₂ - t, x - y)` on the cylinder `B_{R+2} × [t₁, t₂]`, the weak form is integrated in
 `t` (above), and `R → ∞` by dominated convergence (`kernel_identity_core`, `Lemma98Kernel.lean`).
 -/

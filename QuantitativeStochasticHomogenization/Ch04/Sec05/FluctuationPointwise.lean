@@ -93,7 +93,7 @@ theorem sum_indicator_cellAt_add (z : Vec d) {L : ℝ} (hL : 0 < L) (N : ℕ) (h
 /-- **Step 3 of the proof of Proposition 4.12, (4.115)**: under the hypotheses of (4.117), the
 fields themselves are `𝒪_s(C R^{-β})` at every point.
 
-ROUTE DEVIATION (erratum E-4.12-S3): Proposition 4.12, Step 3, AKM.txt 11000-11004. The printed
+Departure from the printed proof (erratum E-4.12-S3): Proposition 4.12, Step 3, p. 171. The printed
 "We fix r := ½R^{η₁} and apply (4.116)" is followed by (4.124), which holds only for
 `r ∈ [R^{η₁}, R^{η₂}]`, and `½R^{η₁} < R^{η₁}`. Replaced by `r := R^{η₁}` (then
 `r^{-α} = R^{-η₁α} ≤ R^{-β}` as printed). -/

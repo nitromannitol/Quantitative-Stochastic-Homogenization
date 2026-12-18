@@ -3,7 +3,7 @@ import Mathlib
 /-!
 # Weak sequential compactness of bounded sequences in `L²`
 
-Library FILL (no book statement) for the limit `δ → 0` in Lemma E.8 (AKM.txt 30667–30700), where a
+Filled gap (no book statement) for the limit `δ → 0` in Lemma E.8 (pp. 508–509), where a
 bounded family of gradients in `L²(K; ℝ^d)` is passed to the limit in a linear weak formulation.
 
 * `exists_subseq_tendsto_inner`: in a real Hilbert space, a sequence with `‖x n‖ ≤ C` has a
@@ -34,8 +34,8 @@ section Hilbert
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- **Weak sequential compactness of balls in a Hilbert space.** Filled gap for AKM.txt
-30667–30700 (the weak limit of the bounded gradients in Lemma E.8): a sequence with
+/-- **Weak sequential compactness of balls in a Hilbert space.** Filled gap (the weak limit of the bounded
+gradients in Lemma E.8, pp. 508–509): a sequence with
 `‖x n‖ ≤ C` has a subsequence `x ∘ φ` and a `g` with `‖g‖ ≤ C` such that
 `⟪x (φ n), y⟫ → ⟪g, y⟫` for every `y`. Proof: sequential Banach–Alaoglu on the separable closed
 span `V` of the sequence, the Riesz representation on `V` for the limit functional, and for
@@ -86,7 +86,7 @@ theorem exists_subseq_tendsto_inner [CompleteSpace H] (x : ℕ → H) {C : ℝ}
   rw [← h2]
   exact hev.congr h1
 
-/-- **Weak lower semicontinuity of the norm.** Filled gap for AKM.txt 30667–30700: if
+/-- **Weak lower semicontinuity of the norm.** Filled gap for pp. 508–509: if
 `‖x n‖ ≤ C` and `⟪x n, g⟫ → ⟪g, g⟫` (in particular if `x n` converges weakly to `g`), then
 `‖g‖ ≤ liminf ‖x n‖`. Proof: `⟪x n, g⟫ / ‖g‖ ≤ ‖x n‖` by Cauchy–Schwarz, and the left side tends
 to `‖g‖`. -/
@@ -135,7 +135,7 @@ theorem norm_toLp_two_sq {f : X → E} (hf : MemLp f 2 μ) :
   rw [← real_inner_self_eq_norm_sq, ← integral_inner_eq_inner_toLp hf hf]
   simp_rw [real_inner_self_eq_norm_sq]
 
-/-- **Weak sequential compactness in `L²(μ; E)`.** Filled gap for AKM.txt 30667–30700 (the weak
+/-- **Weak sequential compactness in `L²(μ; E)`.** Filled gap for pp. 508–509 (the weak
 limit of the bounded gradients in Lemma E.8; `E = EuclideanSpace ℝ (Fin d)`, `μ` the Lebesgue
 measure on a compact):
 a sequence of square integrable `f n` with `∫ ‖f n‖² ≤ M` has a subsequence `f ∘ φ` and a square

@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.AppB.FractionalEmbedding
 /-!
 # Lemma 9.4 (Localization of u): the printed steps
 
-Armstrong–Kuusi–Mourrat, Lemma 9.4, AKM.txt 21977-21996 (the definition (9.22) of
-`u′(r, t, x) = −∫ g(y)·∇_y P_r(t, x, y) dy` and the statement), proof AKM.txt 21997-22001:
+Armstrong–Kuusi–Mourrat, Lemma 9.4, p. 355 (the definition (9.22) of
+`u′(r, t, x) = −∫ g(y)·∇_y P_r(t, x, y) dy` and the statement), proof p. 355:
 
 "Since for every x ∈ Rd, the random variable g(x) is F(B1(x))-measurable, we obtain that u′(r, t, x)
 is F(Br(x))-measurable from (9.10). The bounds (9.23) and (9.24) are immediate consequences of the
@@ -15,14 +15,14 @@ estimates (9.13) and (9.14) and the fact that ‖g‖_{L∞(Rd)} ⩽ 1."
 
 * **(9.23)** (`exists_abs_semigroupSolution_sub_localized_le`): `|u − u′| ≤ ‖∇P(t, x, ·) −
   ∇P_r(t, x, ·)‖_{L¹}` by `‖g‖_{L∞} ⩽ 1` (`abs_semigroupSolution_sub_le`), and the `L¹` norm is
-  bounded by (9.14) on the balls `B_{√t}(y)` (`lintegral_gradY_sub_localized_le`). FILL: the
+  bounded by (9.14) on the balls `B_{√t}(y)` (`lintegral_gradY_sub_localized_le`). Filled gap: the
   integrals (9.2) and (9.22) are Lebesgue integrals; their integrands are integrable by (9.9)
   (`exists_lintegral_greenGradient_le`, from Proposition E.1, as in Lemma 9.2) and (9.36)
   (`lintegral_gradY_localized_le`).
 * **The measurability** (`exists_localSigma_ae_eq_semigroupSolution_localized`): for each `y`, the
   integrand `g(y)·∇_yP_r(t, x, y)` of (9.22) is `F(B_r(x))`-measurable: for `|y − x| ≤ r − 1` because
   `g(y)` is `F(B₁(y))`-measurable and `B₁(y) ⊆ B_r(x)`, and `∇_yP_r(t, x, y)` is
-  `F(B_r(x))`-measurable by (9.10); for `|y − x| > r − 1` the integrand vanishes by (9.11). FILL
+  `F(B_r(x))`-measurable by (9.10); for `|y − x| > r − 1` the integrand vanishes by (9.11). Filled gap
   (form of the step "from (9.10)"): `g` is `F(B₁(y))`-measurable for each `y` but not given jointly
   measurable in `(a, y)` for `F(B_r(x)) ⊗ Borel`, so the integral over `y` is shown to be
   `F(B_r(x))`-measurable up to a null set (the reading of the statement) by conditional
@@ -86,10 +86,10 @@ end Helpers
 
 section Estimate
 
-/-- **(9.23)**, AKM.txt 21991-21992 and 21999-22001: `|u(t, x) − u′(r, t, x)| ⩽ C t^{-1/2}
+/-- **(9.23)**, p. 355: `|u(t, x) − u′(r, t, x)| ⩽ C t^{-1/2}
 exp(−r²/(Ct))`, for every coefficient field, with `C` depending only on `d` and the constant `C₀`
 of Lemma 9.3. Printed step: `‖g‖_{L∞} ⩽ 1` (`abs_semigroupSolution_sub_le`) and (9.14)
-(`lintegral_gradY_sub_localized_le`, which sums (9.14) over the balls `B_{√t}(y)`). FILL: the
+(`lintegral_gradY_sub_localized_le`, which sums (9.14) over the balls `B_{√t}(y)`). Filled gap: the
 integrability of `∇P(t, x, ·)` and `∇P_r(t, x, ·)` ((9.9) from Proposition E.1, and (9.36)). -/
 theorem exists_abs_semigroupSolution_sub_localized_le (hE1 : propositionE1_statement d Λ)
     (hΛ : 1 ≤ Λ) (C₀ : ℝ) :
@@ -239,11 +239,11 @@ theorem ae_eq_condExp_of_forall_integral_mul_eq [IsFiniteMeasure P]
 
 end Measurability
 
-/-- **The measurability in Lemma 9.4**, AKM.txt 21987-21989 and 21997-21999: `u′(r, t, x)` of (9.22)
+/-- **The measurability in Lemma 9.4**, p. 355: `u′(r, t, x)` of (9.22)
 is almost surely equal to an `F(B_r(x))`-measurable random variable. Printed step: `g(y)` is
 `F(B₁(y))`-measurable and `∇_yP_r(t, x, y)` is `F(B_r(x))`-measurable (9.10); for `|y − x| > r − 1`
 the integrand vanishes ((9.11), the weak gradient of `P_r(t, x, ·)` vanishes off `B̄_{r−1}(x)`).
-FILL (the integral over `y` of these integrands, see the module docstring): the conditional
+Filled gap (the integral over `y` of these integrands, see the module docstring): the conditional
 expectation `E[u′ | F(B_r(x))]` (`integral_mul_integral_eq_condExp_mul`,
 `ae_eq_condExp_of_forall_integral_mul_eq`); integrability by (9.36) (from (9.9), Proposition E.1). -/
 theorem exists_localSigma_ae_eq_semigroupSolution_localized (hE1 : propositionE1_statement d Λ)
@@ -379,24 +379,24 @@ theorem exists_localSigma_ae_eq_semigroupSolution_localized (hE1 : propositionE1
   rw [hZ a]
   exact ha
 
-/-- **Lemma 9.4 (Localization of u)**, AKM.txt 21977-21996, proof AKM.txt 21997-22001, from
+/-- **Lemma 9.4 (Localization of u)**, p. 355, proof p. 355, from
 Proposition E.1. Printed step proved; inputs open (Proposition E.1, through (9.9)).
 
-Statement erratum L94-grad (approved lc-coord2 2026-12-10): (9.24) is not part of
+Statement erratum L94-grad: (9.24) is not part of
 `lemma_9_4_statement`.
 
-ROUTE TABLE (book line | Lean | SAME/FILL):
-* 21997-21999 "Since for every x ∈ Rd, the random variable g(x) is F(B1(x))-measurable, we obtain
+ROUTE TABLE (book step | Lean | status):
+* "Since for every x ∈ Rd, the random variable g(x) is F(B1(x))-measurable, we obtain
   that u′(r, t, x) is F(Br(x))-measurable from (9.10)" |
   `exists_localSigma_ae_eq_semigroupSolution_localized`: each integrand `g(y)·∇_yP_r(t, x, y)` is
   `F(B_r(x))`-measurable (`localDependence`, `B₁(y) ⊆ B_r(x)` for `|y − x| ⩽ r − 1`, (9.10)),
-  and vanishes for `|y − x| > r − 1` ((9.11)) | SAME; FILL of form: the integral over `y` is
+  and vanishes for `|y − x| > r − 1` ((9.11)) | same; filled gap of form: the integral over `y` is
   `F(B_r(x))`-measurable up to a null set (the reading of the statement), by conditional
   expectation, since `g` is not given jointly measurable for `F(B_r(x)) ⊗ Borel`.
-* 21999-22001 "The bounds (9.23) ... are immediate consequences of the estimates (9.13) and (9.14)
+* "The bounds (9.23) ... are immediate consequences of the estimates (9.13) and (9.14)
   and the fact that ‖g‖_{L∞(Rd)} ⩽ 1" | `exists_abs_semigroupSolution_sub_localized_le`:
   `‖g‖_{L∞} ⩽ 1` (`abs_semigroupSolution_sub_le`) and (9.14) summed over the balls `B_{√t}(y)`
-  (`lintegral_gradY_sub_localized_le`) | SAME; FILL: the integrability of the integrands of (9.2)
+  (`lintegral_gradY_sub_localized_le`) | same; filled gap: the integrability of the integrands of (9.2)
   and (9.22), by (9.9) (`exists_lintegral_greenGradient_le`, Proposition E.1) and (9.36). -/
 theorem lemma_9_4_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d Λ) :
     lemma_9_4_statement := by

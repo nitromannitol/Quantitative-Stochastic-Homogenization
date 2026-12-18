@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition115
 # Proposition 3.21 by the printed proof, second part: (3.104) for the Gaussian
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 3.21 (AKM 7186-7188): "apply Lemma 3.22 with β = 2d and
+proof of Proposition 3.21 (p. 103): "apply Lemma 3.22 with β = 2d and
 ψ(x) = exp(−|x|²/4) ... (3.104) is valid with A(d)".
 
 * `contDiff_p321Gauss`, `p321_norm_fderiv_le`: `ψ_b` is smooth and
@@ -23,8 +23,9 @@ proof of Proposition 3.21 (AKM 7186-7188): "apply Lemma 3.22 with β = 2d and
 * N2, `negativeSobolevNormK_one_le_endpoint`: the norm of Lemma 3.22 at `k = 1`, `p = 1` is at most
   `(1 + d)` times the `W^{-1,1}` norm used in (3.85).
 
-The test norm of Lemma 3.22 uses `|∇ψ|` as the operator norm of `Dψ` on the sup-normed `Vec d`
-(`sobolevTestNormK`); it bounds the Euclidean norm of the gradient and each partial derivative.
+The test norm `sobolevTestNormK` of Lemma 3.22 uses the operator norm of `Dψ` on the sup-normed
+`Vec d`. For a scalar test this is the ℓ¹ norm of its partial derivatives, so it bounds both
+the Euclidean norm of the gradient and the magnitude of every partial derivative.
 -/
 
 open MeasureTheory Filter Set
@@ -237,7 +238,7 @@ private theorem p321_rpow_le_rpow_of_nonpos {x y : ℝ≥0∞} {z : ℝ} (hz : z
   rw [e x, e y]
   exact ENNReal.rpow_le_rpow (ENNReal.inv_le_inv.2 h) (neg_nonneg.2 hz)
 
-/-- **(3.104) for the Gaussian** (AKM 7186-7188): with `β = 2d` and `k = 1`, there is `A(d)` with
+/-- **(3.104) for the Gaussian** (p. 103): with `β = 2d` and `k = 1`, there is `A(d)` with
 `‖ψ_b‖_{W̲^{1,q}(B₁)} + sup_{t > 1} t^{2d+1} ‖ψ_b‖_{W̲^{1,q}(B_{2t} ∖ B_t)} ≤ A` for every exponent
 `q` and every `|b| ≤ 1`. -/
 theorem p321Gauss_decay (hd : 1 ≤ d) :
@@ -438,7 +439,7 @@ theorem negativeSobolevNormK_two_le_hat {U : Set (Vec d)} (hU0 : volume U ≠ 0)
       ≤ hatNegativeSobolevNorm U f * ENNReal.ofReal 1 := by gcongr
     _ = hatNegativeSobolevNorm U f := by rw [ENNReal.ofReal_one, mul_one]
 
-/-- **N1** (AKM 7189-7197, the `H^{-1}` norm of (3.85) under Lemma 3.22): for each component,
+/-- **N1** (pp. 103–104, the `H^{-1}` norm of (3.85) under Lemma 3.22): for each component,
 `‖F_i‖_{W̲^{-1,2}(U)} ≤ Σ_j ‖F_j‖_{Ĥ⁻¹(U)}`. -/
 theorem negativeSobolevNormK_two_le_vectorHat {U : Set (Vec d)} (hU0 : volume U ≠ 0)
     (hUt : volume U ≠ ⊤) (F : Vec d → Vec d) (i : Fin d) :
@@ -447,7 +448,7 @@ theorem negativeSobolevNormK_two_le_vectorHat {U : Set (Vec d)} (hU0 : volume U 
     (Finset.single_le_sum (f := fun j => hatNegativeSobolevNorm U (fun x => F x j))
       (fun _ _ => bot_le) (Finset.mem_univ i))
 
-/-- **N2** (AKM 7203, the `W^{-1,1}` norm of (3.85) under Lemma 3.22 at `p = 1`):
+/-- **N2** (p. 104, the `W^{-1,1}` norm of (3.85) under Lemma 3.22 at `p = 1`):
 `‖f‖_{W̲^{-1,1}(U)} ≤ (1 + d) ‖f‖_{W^{-1,1}(U)}`, the second norm with the test norm
 `|U|^{-1/d} ‖ψ‖_{L^∞} + Σ_i ‖∂_i ψ‖_{L^∞}` of (B.1). -/
 theorem negativeSobolevNormK_one_le_endpoint {U : Set (Vec d)} (f : Vec d → ℝ) :

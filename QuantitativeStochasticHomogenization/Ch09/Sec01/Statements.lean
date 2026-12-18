@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
 # Section 9.1: statements of Theorem 9.1 and Lemmas 9.2–9.10
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 9 (Decay of the Parabolic Semigroup), opening and Section 9.1, AKM.txt 21511–22913.
+Chapter 9 (Decay of the Parabolic Semigroup), opening and Section 9.1, pp. 347–369.
 
 Conventions.
 
@@ -22,7 +22,7 @@ Conventions.
 * "The solution of (9.1)" is the function given by the book's formula (9.2),
   `u(t, x) = -∫ g(y) · ∇_yP(t, x, y) dy` (`semigroupSolution`). Its spatial gradient `∇u(t, ·)` is a
   weak gradient `Du a t` of `u(a, t, ·)` (`IsSolutionGradient`), given data of the statements that
-  use `∇u` (Lemmas 9.2 and 9.8; batch b13), as the book's `u` is "the solution of (9.1)".
+  use `∇u` (Lemmas 9.2 and 9.8), as the book's `u` is "the solution of (9.1)".
 * `ā` is the homogenized matrix of Definition 1.2 (`homogenizedMatrix P`), and `P̄(t, x)` is the
   heat kernel (8.45) of `ā` (`homogenizedHeatKernel`).
 * `X = O_σ(θ)` is `|X| ≤ O_σ(θ)`, written with `AEOsBound` (the convention of Remark 5.17 for
@@ -44,21 +44,20 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## The heat kernel of `ā` and the solution (9.2) -/
 
-/-- **The heat kernel of a constant matrix `A`**, (8.45), AKM.txt 19869–19873:
+/-- **The heat kernel of a constant matrix `A`**, (8.45), p. 321:
 `P̄(t, x) = (4πt)^{-d/2} (det A)^{-1/2} exp(-x·A⁻¹x/(4t))`; with `A = ā` it is the book's `P̄`. -/
 def homogenizedHeatKernel (A : Mat d) (t : ℝ) (x : Vec d) : ℝ :=
   (4 * Real.pi * t) ^ (-(d : ℝ) / 2) * A.det ^ (-(1 / 2 : ℝ)) *
     Real.exp (-(dot x (A⁻¹.mulVec x)) / (4 * t))
 
-/-- **The solution of (9.1) by the Green function formula (9.2)**, AKM.txt 21523–21526:
+/-- **The solution of (9.1) by the Green function formula (9.2)**, p. 347:
 `u(t, x) := -∫_{ℝ^d} g(y) · ∇_yP(t, x, y) dy`, for each coefficient field `a`. -/
 def semigroupSolution (g : CoefficientField d Λ → Vec d → Vec d)
     (DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d) (a : CoefficientField d Λ) (t : ℝ)
     (x : Vec d) : ℝ :=
   -∫ y, dot (g a y) (DyG a t x y)
 
-/-- **The hypotheses of Theorem 9.1, in force throughout Section 9.1** (AKM.txt 21652–21660,
-21665–21666): `P` satisfies (0.10)–(0.11); `g` is an `ℝ^d`-valued `ℤ^d`-stationary random field
+/-- **The hypotheses of Theorem 9.1, in force throughout Section 9.1** (pp. 349–350): `P` satisfies (0.10)–(0.11); `g` is an `ℝ^d`-valued `ℤ^d`-stationary random field
 (Definition 3.14) with `‖g‖_{L^∞(ℝ^d)} ≤ 1` and `g(x)` `F(B₁(x))`-measurable for every `x`; and
 `G` is, for every `a`, the parabolic Green function of `a`, with gradients `DxG`, `DyG`, which
 are, for every `a` and `t > 0`, the weak gradients of `G a t x ·` and of `G a t · y` in `ℝ^d`
@@ -76,21 +75,20 @@ structure IsSemigroupDecayData (P : Measure (CoefficientField d Λ))
   sliceGradY : ∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x)
   sliceGradX : ∀ a, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
     HasWeakGradient univ (fun z => G a t z y) (fun z => DxG a t z y)
-  /-- `(a, t, x, y) ↦ DyG a t x y` is measurable. FILL: omitted measurability hypothesis (lc-coord 9 Dec 02:15Z); used by
-    Lemma A.4 in the proof of Theorem 9.1, AKM.txt 22861-22866. -/
+  /-- `(a, t, x, y) ↦ DyG a t x y` is measurable. Filled gap: omitted measurability hypothesis, used by
+    Lemma A.4 in the proof of Theorem 9.1, pp. 368–369. -/
   measurable_gradY : Measurable
     (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => DyG p.1 p.2.1 p.2.2.1 p.2.2.2)
-  /-- `(a, t, x, y) ↦ G a t x y` is measurable. FILL: omitted measurability hypothesis (as
-    `measurable_gradY`; lc-coord 9 Dec 02:15Z); needed to apply Lemma 9.3 to the Section 9.1 data
-    (AKM.txt 21723-21725). Statement repair G1 (check coord-check-L910-step2, ruling lc-coord2
-    10 Dec 02:19Z/02:24Z). -/
+  /-- `(a, t, x, y) ↦ G a t x y` is measurable. Filled gap: omitted measurability hypothesis (as
+    `measurable_gradY`), needed to apply Lemma 9.3 to the Section 9.1 data
+    (p. 351). Statement repair. -/
   measurable_green : Measurable
     (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => G p.1 p.2.1 p.2.2.1 p.2.2.2)
 
 /-- **`Du` is the spatial gradient of `u`**: for every `a`, `(x, t) ↦ Du a t x` is measurable and,
 for every `t > 0`, `Du a t` is the weak gradient of `u(a, t, ·)` in `ℝ^d`; and `(a, t, x) ↦ Du a t x`
-is measurable (FILL: omitted measurability hypothesis (lc-coord 9 Dec 02:15Z); used by Lemma A.4 in
-the proof of Theorem 9.1, AKM.txt 22861-22866). -/
+is measurable (filled gap: omitted measurability hypothesis, used by Lemma A.4 in
+the proof of Theorem 9.1, pp. 368–369). -/
 def IsSolutionGradient (u : CoefficientField d Λ → ℝ → Vec d → ℝ)
     (Du : CoefficientField d Λ → ℝ → Vec d → Vec d) : Prop :=
   (∀ a, Measurable (fun z : Vec d × ℝ => Du a z.2 z.1) ∧
@@ -99,7 +97,7 @@ def IsSolutionGradient (u : CoefficientField d Λ → ℝ → Vec d → ℝ)
 
 /-! ## Theorem 9.1 -/
 
-/-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, AKM.txt 21652–21660:
+/-- **Theorem 9.1 (Optimal decay of the parabolic semigroup)**, pp. 349–350:
 
 "Theorem 9.1 (Optimal decay of the parabolic semigroup) For every σ ∈ (0, 2), there exists a
 constant C(σ, d, Λ) < ∞ such that the following holds. Let g be an Rd-valued, Zd-stationary random
@@ -120,27 +118,26 @@ def theorem_9_1_statement : Prop :=
 
 /-! ## Lemma 9.2 -/
 
-/-- **Lemma 9.2**, AKM.txt 21661–21665 (proof 21667–21678):
+/-- **Lemma 9.2**, p. 350 (proof, p. 350):
 
 "Lemma 9.2 There exists C(d, Λ) < ∞ such that, for every t ∈ (0, ∞),
 ‖u(t, ·)‖_{L∞(Rd)} + t^{1/2} ‖∇u(t, ·)‖_{L∞(Rd)} ⩽ Ct^{−1/2}. (9.8)"
 
-The bound is deterministic (for every `a`). The book's `u` is "the solution of (9.1)" (AKM.txt
-21516-21526: (9.1) and the formula (9.2)), and its proof (AKM.txt 21667-21678) uses `∇u` without
+The bound is deterministic (for every `a`). The book's `u` is "the solution of (9.1)" (p. 347: (9.1) and the
+formula (9.2)), and its proof (p. 350) uses `∇u` without
 constructing it. So the gradient is given data, as in Lemma 9.8: `Du` with
-`IsSolutionGradient (semigroupSolution g DyG) Du` is a hypothesis (FILL of the book's implicit
-setting, batch b13), and the bound is for that `Du`.
+`IsSolutionGradient (semigroupSolution g DyG) Du` is a hypothesis (filled gap in the book's implicit
+setting), and the bound is for that `Du`.
 
-FILL (batch b14, lc-coord2 2026-12-09T18:55Z): the book's u is the solution of (9.1)
-(AKM.txt 21516-21526); Lemma 8.2 is applied to it in the proof (21667-21678). So, for every `a`,
+Filled gap: the book's u is the solution of (9.1)
+(p. 347); Lemma 8.2 is applied to it in the proof (p. 350). So, for every `a`,
 `u = semigroupSolution g DyG a` solves (9.1) weakly in `H¹_par,loc((0, ∞) × ℝ^d)` with spatial
 gradient `Du a` (`IsHalfSpaceParabolicSolution`: on every bounded cylinder `B_R × [t₀, t₁]`,
 `0 < t₀ < t₁`, a `PDE.ParH1Function` that is a weak solution, `IsParabolicSolution` with `F = 0`,
 the form Lemma 8.2 (`lemma_8_2`) consumes).
 
 STATEMENT ERRATUM (L92-grad): the printed L∞ gradient bound is replaced by the local L² form the
-proof (AKM.txt 21677-21678, Lemmas 8.1, 8.2) gives; L∞ is false for measurable a (lc-chk 19:21Z
-REAL ERROR); approved lc-coord2 2026-12-09T19:23Z. The gradient half reads: for every `x`,
+proof (p. 350, Lemmas 8.1, 8.2) gives; L∞ is false for measurable a. The gradient half reads: for every `x`,
 `t^{1/2} ‖∇u(t, ·)‖_{L̲²(B_{√t}(x))} ⩽ C t^{-1/2}` (`PDE.eLpMeanNormOn`, volume-normalized, of the
 Euclidean norm of `Du a t`); the `L∞` bound on `u` is kept as printed. -/
 def lemma_9_2_statement : Prop :=
@@ -171,7 +168,7 @@ def lemma_9_2_statement : Prop :=
   `(a, y) ↦ Pr a t x y` and `(a, y) ↦ DPr a t x y` are measurable for `F(B_r(x)) ⊗ Borel` (the
   book's "Pr(t, x, y) is F(B_r(x))-measurable" for every `y`, jointly in `y`, for the
   `y`-gradient too: the book uses both in the proof of Lemma 9.4); and, on `x ∈ B_ρ(z)`, jointly
-  in `(x, y)` for `F(B_{ρ+r}(z)) ⊗ Borel` (repair G2; see the field `measurable`);
+  in `(x, y)` for `F(B_{ρ+r}(z)) ⊗ Borel` (see the field `measurable`);
 * (9.11), (9.12), (9.13), (9.14) for every `a`, `t ∈ (0, r²]`, `x, y`; the norm in (9.14) is
   volume-normalized. -/
 structure IsLocalizedGreenFunction (C r : ℝ) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -185,9 +182,8 @@ structure IsLocalizedGreenFunction (C r : ℝ) (G : CoefficientField d Λ → �
   /-- (9.10) for each `x`, and jointly in `(x', y)` with locality: on `x' ∈ B_ρ(x)`, the maps
     `(a, x', y) ↦ Pr a t x' y` and `(a, x', y) ↦ DPr a t x' y` are
     `F(B_{ρ+r}(x)) ⊗ Borel`-measurable
-    (AKM.txt 21688-21725; true for the printed `P_{x',r}` with a partition of unity). Statement
-    repair G2, joint-in-x locality (check coord-check-L910-S1S2, ruling lc-coord2 10 Dec
-    02:19Z/02:24Z). -/
+    (pp. 350–351; true for the printed `P_{x',r}` with a partition of unity). Statement
+    repair: joint-in-x locality. -/
   measurable : ∀ t ∈ Ioc (0 : ℝ) (r ^ 2), ∀ x : Vec d,
     Measurable[(localSigma (ball x r)).prod inferInstance]
         (fun p : CoefficientField d Λ × Vec d => Pr p.1 t x p.2) ∧
@@ -211,7 +207,7 @@ structure IsLocalizedGreenFunction (C r : ℝ) (G : CoefficientField d Λ → �
       ENNReal.ofReal (C * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
         Real.exp (-(r ^ 2 + euclideanSq (x - y)) / (C * t)))
 
-/-- **Lemma 9.3 (Localization of P)**, AKM.txt 21688–21710:
+/-- **Lemma 9.3 (Localization of P)**, p. 350:
 
 "Lemma 9.3 (Localization of P) There exist a constant C(d, Λ) < ∞ and, for each r ∈ [2, ∞), a
 random element of L∞loc((0, r²] × Rd × Rd), denoted by (t, x, y) → Pr(t, x, y) which satisfies,
@@ -225,9 +221,9 @@ family (which is unique); the Green function gradients are its weak gradients at
 `t > 0`, as in `IsSemigroupDecayData`. See `IsLocalizedGreenFunction` for the reading of "random
 element" and of (9.10).
 
-`(a, t, x, y) ↦ G a t x y` and `(a, t, x, y) ↦ DyG a t x y` are measurable. FILL: omitted
-measurability hypothesis (lc-coord 9 Dec 02:15Z, as for Sections 9.1 and 9.2); used for the
-measurability (9.10) of `Pr` and `DPr`, AKM.txt 21723-21725 ("It is clear that P_{x',r}(t, x, y)
+`(a, t, x, y) ↦ G a t x y` and `(a, t, x, y) ↦ DyG a t x y` are measurable. Filled gap: omitted
+measurability hypothesis (as for Sections 9.1 and 9.2), used for the
+measurability (9.10) of `Pr` and `DPr`, p. 351 ("It is clear that P_{x',r}(t, x, y)
 is an F(x' + 2r□₀)-measurable random variable"), `P_{x',r}` being `G` and `DyG` at the modified
 field `a_{x',r}`. Plain hypotheses, worded as the fields `measurable_green` (`IsGreenFamily`) and
 `measurable_gradY` (`IsSemigroupDecayData`): the statement has no law and lists its Green function
@@ -248,7 +244,7 @@ def lemma_9_3_statement : Prop :=
 
 /-! ## Lemma 9.4 -/
 
-/-- **Lemma 9.4 (Localization of u)**, AKM.txt 21977–21994, with the definition (9.22):
+/-- **Lemma 9.4 (Localization of u)**, p. 355, with the definition (9.22):
 
 "For each r ∈ [2, ∞), t ∈ (0, r²] and x ∈ Rd, we define
 u′(r, t, x) := −∫_{Rd} g(y) · ∇y Pr(t, x, y) dy, (9.22) where Pr(t, x, y) is the function given by Lemma 9.3. Lemma 9.4 (Localization of u) There
@@ -264,7 +260,7 @@ is `F(B_r(x))`-measurable up to a null set; the book does not discuss the except
 (9.23) holds for every `a`.
 
 Statement erratum L94-grad: (9.24) is omitted: it bounds `∇ₓ(u − u′)` while (9.14) is a `∇_y`
-bound; not true for the interface (check errata/L94-grad.md); no consumer uses it. -/
+bound; not true for the interface; no consumer uses it. -/
 def lemma_9_4_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ C₀ : ℝ, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (g : CoefficientField d Λ → Vec d → Vec d)
@@ -284,7 +280,7 @@ def lemma_9_4_statement : Prop :=
 
 /-! ## The statement `S(T, K, σ)` and Lemma 9.5 -/
 
-/-- **The statement `S(T, K, σ)`**, (9.25), AKM.txt 22002–22010: "given σ ∈ (0, 2), and
+/-- **The statement `S(T, K, σ)`**, (9.25), p. 355: "given σ ∈ (0, 2), and
 T, K ∈ [1, ∞), we denote by S(T, K, σ) the statement that, for every t ∈ [1, T], s ∈ [t, ∞) and
 x ∈ Rd, ∫_{Rd} u(t, y)P̄(s, x − y) dy = Oσ(Ks^{−1/2−d/4})." (9.25) -/
 def semigroupAverageBound (P : Measure (CoefficientField d Λ))
@@ -295,7 +291,7 @@ def semigroupAverageBound (P : Measure (CoefficientField d Λ))
         homogenizedHeatKernel (homogenizedMatrix P) s (x - y)|) σ
       (K * s ^ (-(1 / 2 : ℝ) - (d : ℝ) / 4))
 
-/-- **Lemma 9.5**, AKM.txt 22014–22018:
+/-- **Lemma 9.5**, p. 355:
 
 "Lemma 9.5 Fix σ ∈ (0, 2). There exists C(σ, d, Λ) < ∞ such that the following implication holds
 for every T, K ⩾ 1: S(T, K, σ) =⇒ ∀(t, x) ∈ [1, 2T] × Rd, u(t, x) = Oσ(CKt^{−1/2−d/4})." -/
@@ -312,7 +308,7 @@ def lemma_9_5_statement : Prop :=
 
 /-! ## Lemma 9.6 -/
 
-/-- **Lemma 9.6**, AKM.txt 22029–22042:
+/-- **Lemma 9.6**, p. 356:
 
 "Lemma 9.6 There exist an exponent δ(d, Λ) > 0 and, for each σ ∈ (0, 2), a constant C(σ, d, Λ) < ∞
 such that the following holds. Assume that for some K ∈ [1, ∞) and t ∈ [1, ∞), we have for every
@@ -336,7 +332,7 @@ def lemma_9_6_statement : Prop :=
 
 /-! ## Lemma 9.7 -/
 
-/-- **Lemma 9.7**, AKM.txt 22165–22170:
+/-- **Lemma 9.7**, p. 358:
 
 "Lemma 9.7 There exists C(d, Λ) < ∞ such that for every t ∈ [1, ∞), s ∈ [t, ∞) and x ∈ Rd,
 ∫_{Rd} u(t, y)P̄(s, x − y) dy = O2(Ct^{d/4}s^{−1/2−d/4}). (9.30)" -/
@@ -353,14 +349,14 @@ def lemma_9_7_statement : Prop :=
 
 /-! ## Lemma 9.8 -/
 
-/-- **Lemma 9.8**, AKM.txt 22367–22375:
+/-- **Lemma 9.8**, p. 361:
 
 "Lemma 9.8 For every t1, s ∈ [1, ∞), t2 ∈ [t1, ∞), and x ∈ Rd, we have
 ∫_{Rd} u(t2, y)P̄(s, x − y) dy = ∫_{Rd} u(t1, y)P̄(s + t2 − t1, x − y) dy
 + ∫_{t1}^{t2} ∫_{Rd} (ā − a(y))∇u(t, y) · ∇P̄(s + t2 − t, x − y) dy dt. (9.38)"
 
 An identity for every coefficient field `a`; `∇P̄(s + t₂ − t, x − y)` is the gradient in `y` of
-`y ↦ P̄(s + t₂ − t, x − y)`, the reading under which the book's proof (AKM.txt 22383–22405,
+`y ↦ P̄(s + t₂ − t, x − y)`, the reading under which the book's proof (pp. 361–362,
 `∫ ∂ₜu P̄ = −∫ a∇u · ∇_y[P̄(·, x − y)]`) is consistent. -/
 def lemma_9_8_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
@@ -380,7 +376,7 @@ def lemma_9_8_statement : Prop :=
 
 /-! ## Lemma 9.9 -/
 
-/-- **Lemma 9.9**, AKM.txt 22415–22427:
+/-- **Lemma 9.9**, p. 362:
 
 "Lemma 9.9 Fix σ ∈ (0, d) and α ∈ (0, Λ⁻¹). There exist an exponent δ(d, Λ) > 0, a constant
 C(σ, α, d, Λ) < ∞, and, for each x ∈ Rd, a random variable Yσ(x) satisfying Yσ(x) ⩽ Oσ(C) (9.39)
@@ -395,15 +391,14 @@ are almost sure statements). `∇ₓP(t, z, y)` is the gradient of
 `P(t, ·, y)` at `z`.
 
 `Y_σ(x) ⩾ 0`: the book's `Y_σ` is a length scale (its square is a time threshold), built from scales
-`⩾ 1`; `OsBound` controls only `max(Y, 0)`. Statement repair S1, a completion (check
-coord-check-L910-S1S2, ruling lc-coord2 10 Dec 02:19Z/02:24Z).
+`⩾ 1`; `OsBound` controls only `max(Y, 0)`. Statement repair, a completion.
 
-Statement repair L99-ts (statement erratum, ruling lc-coord2 10 Dec 11:22Z, check coord-check-L99-ts): the
+Statement repair L99-ts (statement erratum): the
 hypothesis `t ≤ s`. The print has no relation between `s` and `t`. For `s ≪ t`, (9.40) fails for
 non-degenerate laws. The leading term of the left side is
 `−∑_k ∂_kP̄(t, x − y) ∂_s(φ_{e_k} ∗ P̄(s, ·))(x)`, of order `t^{-1/2-d/2}` with no gain `t^{-δ}`.
-The printed Step 1 uses `t ≤ s` implicitly, in its bound `C t^{-1} s^{-1/2}` (AKM.txt 22516-22520).
-The only use, Lemma 9.10 (AKM.txt 22629-22636), has time `t/2` and `s ⩾ t`. -/
+The printed Step 1 uses `t ≤ s` implicitly, in its bound `C t^{-1} s^{-1/2}` (p. 364).
+The only use, Lemma 9.10 (p. 366), has time `t/2` and `s ⩾ t`. -/
 def lemma_9_9_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∃ δ : ℝ, 0 < δ ∧
     ∀ σ ∈ Ioo (0 : ℝ) d, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
@@ -423,7 +418,7 @@ def lemma_9_9_statement : Prop :=
 
 /-! ## Lemma 9.10 -/
 
-/-- **Lemma 9.10**, AKM.txt 22586–22597:
+/-- **Lemma 9.10**, p. 365:
 
 "Lemma 9.10 The exist an exponent δ(d, Λ) > 0 and, for each σ ∈ (1, 2), a constant C(σ, d, Λ) < ∞
 such that the following holds. Assume that for some K ∈ [1, ∞) and t ∈ [1, ∞), we have for every

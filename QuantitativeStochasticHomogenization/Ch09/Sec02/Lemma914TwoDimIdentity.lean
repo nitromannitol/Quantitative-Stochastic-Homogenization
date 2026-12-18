@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma92Of
 /-!
 # Lemma 9.14, `d = 2`: the identity in the proof of (9.69)
 
-AKM.txt 23215–23237 ("To prove (9.69) in dimension d = 2, we apply Lemma 9.6 (which we note is
+pp. 374–375 ("To prove (9.69) in dimension d = 2, we apply Lemma 9.6 (which we note is
 valid for every t ∈ [1, ∞) and K = C(σ, d, Λ), by (9.8) and Theorem 9.1) and Lemma A.4
 repeatedly, together with the semigroup property, to obtain δ(d, Λ) > 0 such that, for every
 x ∈ Rd, s ∈ [0, ∞) and t ∈ [1, ∞),
@@ -17,7 +17,7 @@ x ∈ Rd, s ∈ [0, ∞) and t ∈ [1, ∞),
   = ∫ u_e(t/2, z)P(s + t/2, x, z) dz + Oσ(Ct^{−δ(2−σ)−1}) + Oσ(C(s + t)^{−δ(2−σ)−1})
   = u_e(t + s, x) + Oσ(Ct^{−δ(2−σ)−1}).")
 
-The bar of `P̄` and the primes are lost in AKM.txt; `t^{−1} = t^{−1/2−d/4}` at `d = 2`.
+Here `t^{−1} = t^{−1/2−d/4}` at `d = 2`.
 
 | book step | Lean | status |
 |---|---|---|
@@ -227,7 +227,7 @@ theorem identity_9_69_chain {Λ' : ℝ} {A : Mat d} (hsymm : A.transpose = A)
 
 /-! ## The bound (the errors of Lemma 9.6, Lemma A.4) -/
 
-/-- **The identity of (9.69) with its error, `t ≥ 2`**, AKM.txt 23215–23237: for `t ≥ 2`, `s > 0`
+/-- **The identity of (9.69) with its error, `t ≥ 2`**, pp. 374–375: for `t ≥ 2`, `s > 0`
 and `x`, `∫ u(t, y) P̄(s, x − y) dy − u(t + s, x) = O_σ(C t^{−δ(2−σ)−1/2−d/4})` (at `d = 2`,
 `t^{−δ(2−σ)−1}`), for every datum `g` of Section 9.1: the printed computation (Lemma 9.6 at time
 `t/2 ≥ 1`). Printed step proved; inputs open (Proposition E.1, Theorem 9.1, Lemma 9.6). -/
@@ -486,7 +486,7 @@ theorem abs_err969_le (hD : IsSemigroupDecayData P g G DxG DyG) (hΛ : 1 ≤ Λ)
 
 end Error
 
-/-- **The identity of (9.69) with its error**, AKM.txt 23215–23237: for `t ≥ 1` (as printed),
+/-- **The identity of (9.69) with its error**, pp. 374–375: for `t ≥ 1` (as printed),
 `s > 0` and `x`, `∫ u(t, y) P̄(s, x − y) dy − u(t + s, x) = O_σ(C t^{−δ(2−σ)−1/2−d/4})`, for every
 datum `g` of Section 9.1.
 

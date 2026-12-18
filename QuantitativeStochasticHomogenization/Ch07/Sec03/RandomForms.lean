@@ -22,15 +22,22 @@ Theorem 7.16, Proposition 7.17 and Lemma 7.18.
 
 The printed (random) forms follow from the deterministic forms and the stochastic input
 `section_7_3_stochastic_input_statement`, applied at the exponent `p' = lpTwoScaleExponent p q`
-(`two_lt_lpTwoScaleExponent`):
+(`two_lt_lpTwoScaleExponent`), dimension by dimension. Each statement is
+`∀ d Λ, 2 ≤ d → 1 ≤ Λ → <form> d Λ` (`1 < Λ` for Theorem 7.16) (`section73StochasticInputAt`,
+`proposition717RandomAt`, `lemma718RandomAt`, `theorem716RandomAt`, the bodies copied from the
+statements), and for `d ≥ 2`:
 
-* `proposition_7_17_random_of`: from `proposition_7_17_statement` on `V = B_2`, with
-  `Z_ε = C (1 + X_ε)`; the field `F` is `F^ε` of (6.28), and (7.43) is Lemma 6.7 (`lemma_6_7`);
-* `lemma_7_18_random_of`: from `lemma_7_18_statement` with the exponent `γ` of Lemma 6.14 chosen
-  from `β` (for `d = 2`, `α ≤ 1/q` the proof is run with some `β' ∈ (β, 1/p + α - 1/q)`, which
-  absorbs the factor `|log ε|^{β/2}` of `R(ε)^β`);
-* `theorem_7_16_random_of`: from `theorem_7_16_statement` with `β = α ∧ 1/p` and
-  `boundaryLipschitzScale_exists_statement` for the existence of the scale.
+* `proposition717RandomAt_of_section73StochasticInputAt`: from `proposition_7_17_statement` on
+  `V = B_2`, with `Z_ε = C (1 + X_ε)`; the field `F` is `F^ε` of (6.28), and (7.43) is Lemma 6.7
+  (`lemma_6_7`);
+* `lemma718RandomAt_of_section73StochasticInputAt`: from `lemma_7_18_statement` with the
+  exponent `γ` of Lemma 6.14 chosen from `β` (for `d = 2`, `α ≤ 1/q` the proof is run with some
+  `β' ∈ (β, 1/p + α - 1/q)`, which absorbs the factor `|log ε|^{β/2}` of `R(ε)^β`);
+* `theorem716RandomAt_of_section73StochasticInputAt`: from `theorem_7_16_statement` with
+  `β = α ∧ 1/p` and `boundaryLipschitzScale_exists_statement` for the existence of the scale.
+
+The forms over all `d` and `Λ` (`proposition_7_17_random_of`, `lemma_7_18_random_of`,
+`theorem_7_16_random_of`) are these implications applied at each `d` and `Λ`.
 
 The `O_s` calculus is that of Appendix A (`osBound_max`, `OsBound.const_mul`,
 `OsBound.mono_exponent`, `osBound_of_le_const`): a constant is `O_s(C)` and, since
@@ -39,8 +46,8 @@ inequality `X + Y ≤ 2 max(X, Y)`. The rates are compared through the bound
 `ε^t |log ε|^c ≤ C(t, c)` on `(0, 1/2]` for `t > 0` (or `t = 0`, `c ≤ 0`). These helpers are
 shared with Section 6.3 (`Ch06/Sec03/RandomRateCalculus.lean`).
 
-Difference of form (lc-chk3, 8 Dec, ra18 F4; DEVIATIONS, "Section 7.3, printed forms"): the printed
-random variables are nonnegative ("a random variable Zε, p,q satisfying", AKM 18299) and
+Difference of form (DEVIATIONS, "Section 7.3, printed forms"): the printed
+random variables are nonnegative ("a random variable Zε, p,q satisfying", p. 294) and
 `q ∈ (p, ∞)`; the input gives real `X_ε, Y_ε`, used through
 their positive parts (`OsBound.max_zero`, `osBound_one_add_posPart`, `1 + X₊`), and `q` enters the
 random forms as `ENNReal.ofReal q`.
@@ -108,18 +115,18 @@ private theorem lpBoundaryLayerBound_le_ofReal {ε p q α γ : ℝ} (hε : 0 < �
 
 /-- **The rate of Lemma 7.18**: for `β ≤ 1/p`, `β < 1/p + α - 1/q` there is an exponent `γ` of
 Lemma 6.14 with which the bound of the proof is `O(rate of (7.47))`; `1/q = 0` encodes `q = ∞`.
-The exponent is the book's (18488-18491: "Lemma 6.14 implies that, for `β` as in (7.46),
-`‖∇u‖_{L^q(∂U+B_{6R(ε)})} ≤ C R(ε)^{β − 1/p + 1/q} ‖u‖_{W^{1+α,q}}`"), clamped at `0` (E5):
+The exponent is the book's ("Lemma 6.14 implies that, for `β` as in (7.46),
+`‖∇u‖_{L^q(∂U+B_{6R(ε)})} ≤ C R(ε)^{β − 1/p + 1/q} ‖u‖_{W^{1+α,q}}`"), clamped at `0`:
 
-* `d > 2`: Lemma 6.14 at `γ = β − 1/p + 1/q` (18488-18491), `R(ε) = ε`;
+* `d > 2`: Lemma 6.14 at `γ = β − 1/p + 1/q`, `R(ε) = ε`;
 * `d = 2`, `α ≤ 1/q`: at `β' − 1/p + 1/q` with `β' ∈ (β, 1/p + α − 1/q)`, the slack of the proof of
-  Lemma 6.13 (16425-16438) that 18571-18572 cites, absorbing the factor `|log ε|^{β/2}` of
-  `R(ε)^β` (E5);
-* `d = 2`, `α > 1/q`: at `β = 1/p`, as the proof of Lemma 6.13 fixes `σ = α − 1/p` (16402).
+  Lemma 6.13 that the print cites, absorbing the factor `|log ε|^{β/2}` of
+  `R(ε)^β`;
+* `d = 2`, `α > 1/q`: at `β = 1/p`, as the proof of Lemma 6.13 fixes `σ = α − 1/p`.
 
-Difference of form (lc-chk3, 8 Dec, ra18 F3): Lemma 6.14 at the exponent `β − 1/p + 1/q` (18488-18491), which
+Difference of form: Lemma 6.14 at the exponent `β − 1/p + 1/q`, which
 can be `≤ 0` under (7.46) where Lemma 6.14 does not apply; the exponent is `max 0 (β' − 1/p + 1/q)`, with the
-trivial bound at `γ = 0` (E5). -/
+trivial bound at `γ = 0`. -/
 private theorem exists_lpBoundaryLayer_rate {p q α β : ℝ} (hp : 2 < p) (hq0 : 0 ≤ 1 / q)
     (hα : 0 < α) (hβp : β ≤ 1 / p) (hβ : β < 1 / p + α - 1 / q) :
     ∃ γ : ℝ, 0 ≤ γ ∧ γ ≤ 1 / q ∧ γ < α ∧ ∃ K : ℝ, 0 < K ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
@@ -171,8 +178,8 @@ private theorem exists_lpBoundaryLayer_rate {p q α β : ℝ} (hp : 2 < p) (hq0 
     have := h₁ ε h0 h1
     have := h₂ ε h0 h1
     nlinarith
-  · -- the exponent with which the proof is run: the book's `β` for `d > 2` (18488-18491); for
-    -- `d = 2` some `β' ∈ (β, 1/p] ∩ (β, 1/p + α - 1/q)`, the slack of Lemma 6.13 (16425-16438)
+  · -- the exponent with which the proof is run: the book's `β` for `d > 2`; for
+    -- `d = 2` some `β' ∈ (β, 1/p] ∩ (β, 1/p + α - 1/q)`, the slack of Lemma 6.13
     set β' := if d = 2 then min ((β + (1 / p + α - 1 / q)) / 2) (1 / p) else β with hβ'
     have hββ' : β ≤ β' := by
       rw [hβ']
@@ -416,23 +423,138 @@ private theorem one_div_toReal_lt {p : ℝ} (hp : 2 < p) {q : ℝ≥0∞}
     exact one_div_pos.2 hp0
   · exact one_div_lt_one_div_of_lt hp0 ((ENNReal.ofReal_lt_iff_lt_toReal hp0.le htop).1 hq)
 
+/-! ## The forms at fixed `d` and `Λ` -/
+
+/-- The stochastic input of Section 7.3 at fixed `d` and `Λ` (the body of
+`section_7_3_stochastic_input_statement`). -/
+def section73StochasticInputAt (d : ℕ) (Λ : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧
+  ∀ (s : ℝ) (p : ℝ≥0∞), 0 < s → s < 2 → 2 < p →
+  ∀ U V : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U → Bornology.IsBounded V →
+  ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+  ∃ X Y : ℝ → CoefficientField d Λ → ℝ,
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      OsBound P (X ε) (twoScaleIntegrabilityExponent d s δ) (C * correctorSizeFactor d ε) ∧
+      OsBound P (Y ε) (2 + δ) C) ∧
+    ∀ᵐ a ∂P, ∃ D : CorrectorData a (homogenizedMatrix P), ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      twoScaleXOn V ε p D.φ D.S ≤ ENNReal.ofReal (X ε a) ∧
+      boundaryLayerCorrectorX U ε p D.φ ≤ ENNReal.ofReal (X ε a) ∧
+      boundaryLayerFluxX U ε p D.S ≤ ENNReal.ofReal (X ε a) ∧
+      boundaryLayerCorrectorGradX U ε p D.Dφ ≤ ENNReal.ofReal (Y ε a)
+
+/-- Proposition 7.17 as printed at fixed `d` and `Λ` (the body of
+`proposition_7_17_random_statement`). -/
+def proposition717RandomAt (d : ℕ) (Λ : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧
+  ∀ (s α p : ℝ) (q : ℝ≥0∞), 0 < s → s < 2 → 0 < α → α ≤ 1 → 2 < p → ENNReal.ofReal p < q →
+  ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+  ∃ Z : ℝ → CoefficientField d Λ → ℝ,
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      OsBound P (Z ε) (twoScaleIntegrabilityExponent d s δ) (C * correctorSizeFactor d ε)) ∧
+    ∀ᵐ a ∂P, ∃ D : CorrectorData a (homogenizedMatrix P), ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+    ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d),
+    IsW1p Set.univ q u Du → (α = 1 → ∀ k : Fin d, IsW1p Set.univ q (fun x => Du x k) (D2u k)) →
+    ∃ F : Vec d → Vec d,
+      (∀ R : ℝ, 0 < R → ∀ i, MemLp (fun x => F x i) 2 (volume.restrict (ball (0 : Vec d) R))) ∧
+      (∃ Dw : Vec d → Vec d, HasWeakGradient Set.univ (twoScaleExpansion ε u Du D.φ) Dw) ∧
+      (∀ Dw : Vec d → Vec d, HasWeakGradient Set.univ (twoScaleExpansion ε u Du D.φ) Dw →
+        HasWeakDivergence Set.univ
+          (fun x => (a (ε⁻¹ • x)).mulVec (Dw x) - (homogenizedMatrix P).mulVec (Du x) - F x)
+          (fun _ => 0)) ∧
+      eLpNorm (mollifierConv ε fun x => euclideanSq (F x)) (ENNReal.ofReal (p / 2))
+          (volume.restrict (ball (0 : Vec d) 2)) ^ (1 / 2 : ℝ) ≤
+        ENNReal.ofReal (ε ^ α * Z ε a) * sobolevOnePlusNorm α q u Du D2u
+
+/-- Lemma 7.18 as printed at fixed `d` and `Λ` (the body of `lemma_7_18_random_statement`). -/
+def lemma718RandomAt (d : ℕ) (Λ : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧
+  ∀ (s p q α β : ℝ), 0 < s → s < 2 → 2 < p → p < q → 0 < α → α ≤ 1 → 0 < β → β ≤ 1 / p →
+    β < 1 / p + α - 1 / q →
+  ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
+  ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+  ∃ Z : ℝ → CoefficientField d Λ → ℝ,
+    (∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      OsBound P (Z ε) (twoScaleIntegrabilityExponent d s δ)
+        (C * lpBoundaryLayerRate d p q α β ε)) ∧
+    ∀ᵐ a ∂P, ∃ D : CorrectorData a (homogenizedMatrix P), ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+    ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d),
+    IsW1p Set.univ (ENNReal.ofReal q) u Du →
+    (α = 1 → ∀ k : Fin d, IsW1p Set.univ (ENNReal.ofReal q) (fun x => Du x k) (D2u k)) →
+    ∀ DT : Vec d → Vec d, HasWeakGradient U (boundaryLayerTest U ε u Du D.φ) DT →
+      eLpNorm (mollifierConv ε (indicatorSqNorm U DT)) (ENNReal.ofReal (p / 2))
+          (volume.restrict U) ^ (1 / 2 : ℝ) ≤
+        ENNReal.ofReal (Z ε a) * sobolevOnePlusNorm α (ENNReal.ofReal q) u Du D2u
+
+/-- Theorem 7.16 as printed at fixed `d` and `Λ` (the body of `theorem_7_16_random_statement`). -/
+def theorem716RandomAt (d : ℕ) (Λ : ℝ) : Prop :=
+  ∃ δ : ℝ, 0 < δ ∧
+  ∀ (s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 0 < s → s < 2 → 0 < γ → γ ≤ 1 →
+    IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
+  ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧
+    (∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : ℝ → CoefficientField d Λ → Vec d → ℝ,
+        IsBoundaryLipschitzScale P U (s * d / 2) CX CL X) ∧
+    ∀ (α p : ℝ) (q : ℝ≥0∞), 0 < α → α ≤ 1 → 2 < p → ENNReal.ofReal p < q →
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+    ∃ Y : ℝ → CoefficientField d Λ → ℝ,
+      (∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+        OsBound P (Y ε) (twoScaleIntegrabilityExponent d s δ)
+          (C * lpDirichletTwoScaleRate d p α ε)) ∧
+      ∀ X : ℝ → CoefficientField d Λ → Vec d → ℝ,
+        IsBoundaryLipschitzScale P U (s * d / 2) CX CL X →
+      ∀ᵐ a ∂P, ∃ D : CorrectorData a (homogenizedMatrix P), ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 →
+      LipschitzEstimateAbove (fun x => a.field (ε⁻¹ • x)) (fun x => ε * X ε a (ε⁻¹ • x)) CL →
+      BoundaryLipschitzEstimateAbove (fun x => a.field (ε⁻¹ • x)) U
+        (fun x => ε * X ε a (ε⁻¹ • x)) CL →
+      ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d),
+      IsW1p Set.univ q u Du → (α = 1 → ∀ k : Fin d, IsW1p Set.univ q (fun x => Du x k) (D2u k)) →
+      ∀ (uε : Vec d → ℝ) (gε : Vec d → Vec d),
+      H01 U (fun x => uε x - u x) (fun x => gε x - Du x) →
+      HasWeakDivergence U
+        (fun x => (a (ε⁻¹ • x)).mulVec (gε x) - (homogenizedMatrix P).mulVec (Du x))
+        (fun _ => 0) →
+      ∀ Dw : Vec d → Vec d, HasWeakGradient U (twoScaleExpansion ε u Du D.φ) Dw →
+        normalizedLqNorm U (p / 2)
+            (coarsenedMaximalFunction (fun x => ε * X ε a (ε⁻¹ • x))
+              (indicatorSqNorm U fun x => gε x - Dw x)) ^ (1 / 2 : ℝ) ≤
+          ENNReal.ofReal (Y ε a) * sobolevOnePlusNorm α q u Du D2u
+
+theorem section_7_3_stochastic_input_statement_iff_forall :
+    section_7_3_stochastic_input_statement ↔
+      ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 ≤ Λ → section73StochasticInputAt d Λ :=
+  Iff.rfl
+
+theorem proposition_7_17_random_statement_iff_forall :
+    proposition_7_17_random_statement ↔
+      ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 ≤ Λ → proposition717RandomAt d Λ :=
+  Iff.rfl
+
+theorem lemma_7_18_random_statement_iff_forall :
+    lemma_7_18_random_statement ↔ ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 ≤ Λ → lemma718RandomAt d Λ :=
+  Iff.rfl
+
+theorem theorem_7_16_random_statement_iff_forall :
+    theorem_7_16_random_statement ↔ ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → theorem716RandomAt d Λ :=
+  Iff.rfl
+
 /-! ## The printed forms -/
 
-/-- **Proposition 7.17**, the printed form (7.42)-(7.44), from the deterministic form and the
-stochastic input: `Z_ε = C (1 + X_{ε,p'}(B_2 + B_1))`, `F = F^ε`, and (7.43) is Lemma 6.7.
+/-- **Proposition 7.17**, the printed form (7.42)-(7.44), at fixed `d ≥ 2`, `Λ ≥ 1`, from the
+deterministic form and the stochastic input: `Z_ε = C (1 + X_{ε,p'}(B_2 + B_1))`, `F = F^ε`, and
+(7.43) is Lemma 6.7.
 
-Difference of form (lc-chk3, 8 Dec, ra18 F1): (6.25) "as explained in Remark 6.5" (18380) and (7.52) "as
-in the proof of Lemma 6.13" (18538) bound the correctors of `a`; (6.25)/(7.52) from the joint input: correctors
-are data in the model, so the bound comes with an a.s. choice (D3) (`section_7_3_stochastic_input_statement`). -/
-theorem proposition_7_17_random_of (h : proposition_7_17_statement)
-    (hs : section_7_3_stochastic_input_statement) : proposition_7_17_random_statement := by
-  intro d Λ hd hΛ
-  obtain ⟨δ, hδ, hin⟩ := hs d Λ hd hΛ
+Difference of form: (6.25) "as explained in Remark 6.5" and (7.52) "as
+in the proof of Lemma 6.13" bound the correctors of `a`; (6.25)/(7.52) from the joint input: correctors
+are data in the model, so the bound comes with an a.s. choice (`section_7_3_stochastic_input_statement`). -/
+theorem proposition717RandomAt_of_section73StochasticInputAt
+    (hdet : proposition_7_17_statement) {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (h : section73StochasticInputAt d Λ) : proposition717RandomAt d Λ := by
+  obtain ⟨δ, hδ, hin⟩ := h
   have h67s : lemma_6_7_statement := lemma_6_7
   obtain ⟨_, _, h67⟩ := h67s d hd
   refine ⟨δ, hδ, fun s α p q hs0 hs2 hα hα1 hp hpq => ?_⟩
   have hp' : 2 < lpTwoScaleExponent p q := two_lt_lpTwoScaleExponent hp hpq
-  obtain ⟨C₁, hC₁, hdet⟩ := h d Λ α p q hd hα hα1 hp hpq (ball (0 : Vec d) 2) (isOpen_ball _ _)
+  obtain ⟨C₁, hC₁, hdet⟩ := hdet d Λ α p q hd hα hα1 hp hpq (ball (0 : Vec d) 2) (isOpen_ball _ _)
     (isBounded_ball _ _)
   have hU : IsLipschitzDomain (Metric.ball (0 : Vec d) 1) :=
     isLipschitzDomain_of_convex Metric.isOpen_ball (Metric.nonempty_ball.2 one_pos)
@@ -486,17 +608,18 @@ theorem proposition_7_17_random_of (h : proposition_7_17_statement)
           congr 1
           ring
 
-/-- **Lemma 7.18**, the printed form (7.46)-(7.48), from the deterministic form and the
-stochastic input: `Z_ε` is `C` times the bound of the proof with the layer norms `X¹_ε`, `X²_ε`
-of the input, for the exponent `γ` of Lemma 6.14 given by `exists_lpBoundaryLayer_rate`.
+/-- **Lemma 7.18**, the printed form (7.46)-(7.48), at fixed `d ≥ 2`, from the deterministic
+form and the stochastic input: `Z_ε` is `C` times the bound of the proof with the layer norms
+`X¹_ε`, `X²_ε` of the input, for the exponent `γ` of Lemma 6.14 given by
+`exists_lpBoundaryLayer_rate`.
 
-Difference of form (lc-chk3, 8 Dec, ra18 F1): (6.25) "as explained in Remark 6.5" (18380) and (7.52) "as
-in the proof of Lemma 6.13" (18538) bound the correctors of `a`; (6.25)/(7.52) from the joint input: correctors
-are data in the model, so the bound comes with an a.s. choice (D3) (`section_7_3_stochastic_input_statement`). -/
-theorem lemma_7_18_random_of (h : lemma_7_18_statement)
-    (hs : section_7_3_stochastic_input_statement) : lemma_7_18_random_statement := by
-  intro d Λ hd hΛ
-  obtain ⟨δ, hδ, hin⟩ := hs d Λ hd hΛ
+Difference of form: (6.25) "as explained in Remark 6.5" and (7.52) "as
+in the proof of Lemma 6.13" bound the correctors of `a`; (6.25)/(7.52) from the joint input: correctors
+are data in the model, so the bound comes with an a.s. choice (`section_7_3_stochastic_input_statement`). -/
+theorem lemma718RandomAt_of_section73StochasticInputAt
+    (hdet : lemma_7_18_statement) {Λ : ℝ} (hd : 2 ≤ d)
+    (h : section73StochasticInputAt d Λ) : lemma718RandomAt d Λ := by
+  obtain ⟨δ, hδ, hin⟩ := h
   refine ⟨δ, hδ, fun s p q α β hs0 hs2 hp hpq hα hα1 hβ0 hβp hβ U hU hUb => ?_⟩
   have hq0 : 0 < q := by linarith
   have hpq' : ENNReal.ofReal p < ENNReal.ofReal q :=
@@ -504,7 +627,7 @@ theorem lemma_7_18_random_of (h : lemma_7_18_statement)
   have hqt : (ENNReal.ofReal q).toReal = q := ENNReal.toReal_ofReal hq0.le
   obtain ⟨γ, hγ0, hγq, hγα, K, hK, hrate⟩ := exists_lpBoundaryLayer_rate (d := d) hp
     (one_div_pos.2 hq0).le hα hβp hβ
-  obtain ⟨C₁, hC₁, hdet⟩ := h d p α γ (ENNReal.ofReal q) hd hp hpq' hα hα1 hγ0
+  obtain ⟨C₁, hC₁, hdet⟩ := hdet d p α γ (ENNReal.ofReal q) hd hp hpq' hα hα1 hγ0
     (by rw [hqt]; exact hγq) hγα U hU hUb
   have hp' : 2 < lpTwoScaleExponent p (ENNReal.ofReal q) := two_lt_lpTwoScaleExponent hp hpq'
   obtain ⟨C₂, hC₂, hX⟩ := hin s _ hs0 hs2 hp' U U hU hUb hUb
@@ -561,21 +684,21 @@ theorem lemma_7_18_random_of (h : lemma_7_18_statement)
       _ = _ := by
           rw [← ENNReal.ofReal_mul hC₁.le]
 
-/-- **Theorem 7.16**, the printed form (7.39)-(7.41), from the deterministic form, the stochastic
-input and the existence of the scale: `Y_ε` is `C` times `ε^α (1 + X_{ε,p'}(U + B_2)) + Z_ε`, with
-the bound of Lemma 7.18 run with `β = α ∧ 1/p`.
+/-- **Theorem 7.16**, the printed form (7.39)-(7.41), at fixed `d ≥ 2`, `Λ > 1`, from the
+deterministic form, the stochastic input and the existence of the scale: `Y_ε` is `C` times
+`ε^α (1 + X_{ε,p'}(U + B_2)) + Z_ε`, with the bound of Lemma 7.18 run with `β = α ∧ 1/p`.
 
-Difference of form (lc-chk3, 8 Dec, ra18 F2): AKM 18652 "apply Proposition 7.17 and Lemma 7.18"; the two
+Difference of form: p. 299 "apply Proposition 7.17 and Lemma 7.18"; the two
 printed random forms each give their own a.s. choice of correctors and the deterministic Theorem 7.16 needs one,
 so the two printed random bounds are run on one choice `D` of the input and summed. -/
-theorem theorem_7_16_random_of (h : theorem_7_16_statement)
-    (hs : section_7_3_stochastic_input_statement)
-    (hscale : boundaryLipschitzScale_exists_statement) : theorem_7_16_random_statement := by
-  intro d Λ hd hΛ
-  obtain ⟨δ, hδ, hin⟩ := hs d Λ hd hΛ.le
+theorem theorem716RandomAt_of_section73StochasticInputAt_of_scale
+    (hdet : theorem_7_16_statement) {Λ : ℝ} (hscale : boundaryLipschitzScaleAt d Λ)
+    (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (h : section73StochasticInputAt d Λ) : theorem716RandomAt d Λ := by
+  obtain ⟨δ, hδ, hin⟩ := h
   refine ⟨δ, hδ, fun s γU U hs0 hs2 hγU hγU1 hCk hUb => ?_⟩
   have hd0 : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  obtain ⟨CX, CL, hCX, hCL, hex⟩ := hscale d Λ (s * d / 2) γU U hd hΛ (by positivity)
+  obtain ⟨CX, CL, hCX, hCL, hex⟩ := hscale (s * d / 2) γU U (by positivity)
     (by nlinarith) hγU hγU1 hCk hUb
   refine ⟨CX, CL, hCX, hCL, hex, fun α p q hα hα1 hp hpq => ?_⟩
   have hU : IsLipschitzDomain U := isLipschitzDomain_of_isCkAlphaDomain_one hCk
@@ -588,7 +711,7 @@ theorem theorem_7_16_random_of (h : theorem_7_16_statement)
   obtain ⟨γ, hγ0, hγq, hγα, KB, hKB, hrateB⟩ := exists_lpBoundaryLayer_rate (d := d) hp hq0
     hα hβp hβ
   obtain ⟨KD, hKD, hrateD⟩ := exists_lpDirichlet_rate (d := d) hp hqp
-  obtain ⟨C₁, hC₁, hdet⟩ := h d Λ CL α γ p q hd hΛ.le hCL hα hα1 hp hpq hγ0 hγq hγα U hU hUb
+  obtain ⟨C₁, hC₁, hdet⟩ := hdet d Λ CL α γ p q hd hΛ hCL hα hα1 hp hpq hγ0 hγq hγα U hU hUb
   have hp' : 2 < lpTwoScaleExponent p q := two_lt_lpTwoScaleExponent hp hpq
   obtain ⟨C₂, hC₂, hX⟩ := hin s _ hs0 hs2 hp' U (Metric.thickening 2 U) hU hUb hUb.thickening
   set s' := twoScaleIntegrabilityExponent d s δ
@@ -672,7 +795,7 @@ theorem theorem_7_16_random_of (h : theorem_7_16_statement)
           exact hsum.trans (mul_le_mul_of_nonneg_left hrates hM.le)
       _ = C₁ * (2 * 2 ^ s'⁻¹ * (M * ((1 + KB) * KD))) * rD := by ring
   · intro Xs hXs
-    have hsym := homogenizedMatrix_symmetric_elliptic hΛ.le hP
+    have hsym := homogenizedMatrix_symmetric_elliptic hΛ hP
     filter_upwards [hae] with a ⟨D, hD⟩
     refine ⟨D, fun ε hε0 hε1 hLip hBLip u Du D2u hu hu2 uε gε hH01 hdiv Dw hDw => ?_⟩
     obtain ⟨hV, hX1, -, hX2⟩ := hD ε hε0 hε1
@@ -716,5 +839,46 @@ theorem theorem_7_16_random_of (h : theorem_7_16_statement)
               layerCoeffY d ε p q.toReal γ * max (Y ε a) 0)) *
             sobolevOnePlusNorm α q u Du D2u := by gcongr
       _ = _ := by rw [← ENNReal.ofReal_mul hC₁.le]
+
+/-- The original formulation with the strict ellipticity bound. -/
+theorem theorem716RandomAt_of_section73StochasticInputAt
+    (hdet : theorem_7_16_statement) (hscale : boundaryLipschitzScale_exists_statement)
+    {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 < Λ)
+    (h : section73StochasticInputAt d Λ) : theorem716RandomAt d Λ :=
+  theorem716RandomAt_of_section73StochasticInputAt_of_scale hdet
+    (fun s γ U hs hsd hγ hγ1 hU hUb => hscale d Λ s γ U hd hΛ hs hsd hγ hγ1 hU hUb)
+    hd hΛ.le h
+
+/-! ## The statements -/
+
+/-- **Proposition 7.17** as printed (`proposition_7_17_random_statement`), from the deterministic
+form and the stochastic input of Section 7.3. -/
+theorem proposition_7_17_random_of (h : proposition_7_17_statement)
+    (hs : section_7_3_stochastic_input_statement) : proposition_7_17_random_statement :=
+  fun d Λ hd hΛ => proposition717RandomAt_of_section73StochasticInputAt h hd hΛ (hs d Λ hd hΛ)
+
+/-- **Lemma 7.18** as printed (`lemma_7_18_random_statement`), from the deterministic form and
+the stochastic input of Section 7.3. -/
+theorem lemma_7_18_random_of (h : lemma_7_18_statement)
+    (hs : section_7_3_stochastic_input_statement) : lemma_7_18_random_statement :=
+  fun d Λ hd hΛ => lemma718RandomAt_of_section73StochasticInputAt h hd (hs d Λ hd hΛ)
+
+/-- **Theorem 7.16** as printed (`theorem_7_16_random_statement`), from the deterministic form,
+the stochastic input of Section 7.3 and the existence of the scale. -/
+theorem theorem_7_16_random_of (h : theorem_7_16_statement)
+    (hs : section_7_3_stochastic_input_statement)
+    (hscale : boundaryLipschitzScale_exists_statement) : theorem_7_16_random_statement :=
+  fun d Λ hd hΛ =>
+    theorem716RandomAt_of_section73StochasticInputAt h hscale hd hΛ (hs d Λ hd hΛ.le)
+
+/-- The random form with the weak ellipticity bound, from the same deterministic and stochastic
+inputs and an available boundary scale. -/
+theorem theorem_7_16_random_of_inputs_of_one_le (h : theorem_7_16_statement)
+    (hs : section_7_3_stochastic_input_statement)
+    (hscale : boundaryLipschitzScale_exists_statement_of_one_le) :
+    theorem_7_16_random_statement_of_one_le :=
+  fun d Λ hd hΛ => theorem716RandomAt_of_section73StochasticInputAt_of_scale h
+    (fun s γ U hs hsd hγ hγ1 hU hUb => hscale d Λ s γ U hd hΛ hs hsd hγ hγ1 hU hUb)
+    hd hΛ (hs d Λ hd hΛ)
 
 end QSH

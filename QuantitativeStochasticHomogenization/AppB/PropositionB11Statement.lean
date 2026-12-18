@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.FracPoincare
 /-!
 # Proposition B.11 and Remark B.12: statements
 
-Armstrong–Kuusi–Mourrat, AKM 28452-28469 (verbatim, up to the extraction of the formulas):
+Armstrong–Kuusi–Mourrat, p. 469 (verbatim, up to the extraction of the formulas):
 
 "Proposition B.11 (Sobolev–Poincaré–Wirtinger inequality) Fix a bounded Lipschitz domain
 U ⊆ ℝ^d, α ∈ (0, 1], p ∈ [1, d/α), and let
@@ -26,10 +26,10 @@ Reading choices (one per line):
   their conjunction (`proposition_B_11_statement`).
 * R2. `[u]_{W^{1,p}(U)} = ‖∇u‖_{L^p(U)}` (the `α = 1` value of the library's `sobolevSeminorm`;
   the print's normalization (1 − α) in (B.2) is chosen so that `[u]_{W^{α,p}} → c(U)‖∇u‖` as
-  `α → 1`, AKM 28309-28311), with `u ∈ W^{1,p}(U)` as `IsW1p U p u Du`: the form of the proved
+  `α → 1`, p. 466), with `u ∈ W^{1,p}(U)` as `IsW1p U p u Du`: the form of the proved
   `proposition_B_11_convex`.
 * R3. For `α < 1`: `u ∈ W^{α,p}(U)` is `u ∈ L^p(U)` with `[u]_{W^{α,p}(U)} < ∞`
-  (`fractionalSeminormOn`, Definition B.3 with `k = 0`, see qa-b3d-defs R3).
+  (`fractionalSeminormOn`, Definition B.3 with `k = 0`).
 * R4. A cube is `cube z s = {x : ∀ i, |x i − z i| < s/2}`, `s > 0` (open, as in the library);
   the hypothesis "bounded Lipschitz domain" is not repeated for cubes (a cube is one).
 * R5. Norms are unnormalized (`eLpNorm` on `volume.restrict U`), `(u)_U = ⨍_U u`,
@@ -93,7 +93,7 @@ def proposition_B_11_statement : Prop :=
 /-- **Remark B.12**: on balls (`α = 1`) and cubes (`α ∈ (0, 1]`), the constant of Proposition
 B.11 is `C(d, p)/(d − αp)^{1−1/p}`. "Has the form" is read as one constant `C₀ = C(d, p)`,
 uniform in `α`, in the centre and in the size of the ball or cube (the inequality is invariant
-under translation and dilation, so the size is free; statement check qa-b3d). -/
+under translation and dilation, so the size is free). -/
 def remark_B_12_statement : Prop :=
   ∀ (d : ℕ) (p : ℝ), 1 ≤ p → ∃ C₀ : ℝ, 0 < C₀ ∧
     (∀ U : Set (Vec d), ((∃ x r, 0 < r ∧ U = ball x r) ∨ (∃ z s, 0 < s ∧ U = cube z s)) →
@@ -110,7 +110,7 @@ def remark_B_12_statement : Prop :=
         ENNReal.ofReal (C₀ / (d - α * p) ^ (1 - 1 / p)) *
           fractionalSeminormOn α (ENNReal.ofReal p) (cube z s) u)
 
-/-- (i) gives `proposition_B_11_convex` (the comparison above, checked). -/
+/-- (i) gives `proposition_B_11_convex` (the comparison above). -/
 example (h : proposition_B_11_one_statement) {d : ℕ} {U : Set (Vec d)} (hUo : IsOpen U)
     (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (p : ℝ) (hp : 1 ≤ p) (hpd : p < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (u : Vec d → ℝ) (g : Vec d → Vec d),

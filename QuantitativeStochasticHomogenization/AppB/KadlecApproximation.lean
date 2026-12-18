@@ -4,13 +4,13 @@ import QuantitativeStochasticHomogenization.AppB.KadlecInequalitySmoothConvex
 /-!
 # The density of the class of Kadlec's identity in `H² ∩ H¹₀` on smooth convex domains
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (AKM 28572-28586, which
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
 cite Grisvard 3.1.2.1). Plan row K3, step 2 (density), the assembly: on a bounded smooth convex
 domain `U`, every `u ∈ H² ∩ H¹₀(U)` is the limit, in the second derivatives in `L²(U)`, of `C³`
 functions vanishing on `∂U` (`HasKadlecApproximation U`). With the sign of Kadlec's identity (row
 K2) this gives Kadlec's inequality on `U` and Proposition B.18.
 
-Filled gap (AKM 28572-28586 cite the result without proof).
+Filled gap (p. 471 cite the result without proof).
 
 * `exists_smoothConvexFlatChart`: at a boundary point, a flattening chart with a smooth chart
   function, constants `M`, `L` for the flattening, and a ball of the flat side centered on
@@ -150,7 +150,7 @@ private theorem smoothHess_sum_ka {ι : Type*} (s : Finset ι) {f : ι → Vec d
 
 /-! ## The approximation -/
 
-/-- **Step 2 of plan row K3 (density) on bounded smooth convex domains**: every
+/-- **Density on bounded smooth convex domains**: every
 `u ∈ H² ∩ H¹₀(U)` is the limit, in the second derivatives in `L²(U)`, of `C³` functions vanishing
 on `∂U`. Localization by a partition of unity subordinate to finitely many flattening charts and
 an interior open set; in each chart the flat step (odd reflection and mollification), in the

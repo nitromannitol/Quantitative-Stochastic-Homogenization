@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Corollary913TwoBar
 /-!
 # Corollary 9.13 for `d = 2`: the constant `c(y)` and the identity `G − Ḡ + c = ∫_0^∞ (P − P̄)`
 
-Armstrong–Kuusi–Mourrat, (8.50), AKM.txt 19913–19917, and Corollary 9.13 in the form of erratum
+Armstrong–Kuusi–Mourrat, (8.50), p. 322, and Corollary 9.13 in the form of erratum
 C913-d2, `c(y) = ∫_0^∞ (((P − P̄)(t, ·, y)) ∗ Φ(1, ·))(0) dt` (`greenConstant2`).
 
 * `ae_integrableOn_heatAverage_of_osBound`: if `F(t, z) = (P − P̄)(t, z, y)` has heat averages

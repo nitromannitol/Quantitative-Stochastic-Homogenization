@@ -12,7 +12,7 @@ Proposition 5.25, (5.71)-(5.72), and its proof.
 * (5.72) (`tendstoInDistribution_j1CubeFluctuation`): by (5.85) and Lemma 5.29 (iii), the left
   side of (5.72) at the points `(v, v') = fᵢ ± fⱼ ∈ B₁ × B₁` of (5.103) is, up to errors tending
   to zero in probability, the vector of blocks `r^{-d/2} ∫_{□_r(z)} J̄₁^{(δ)}(·, r^{η₁}, v, v')`
-  (both used at `(v/3, v'/3)` in the unit ball, by the fill `J₁^{(δ)}(·, v, v') =
+  (both used at `(v/3, v'/3)` in the unit ball, by the identity `J₁^{(δ)}(·, v, v') =
   9 J₁^{(δ)}(·, v/3, v'/3)`); these converge jointly in law by (5.106), Lemma 5.2 and Remark 5.3
   (`exists_tendstoInDistribution_polarBlocks`), and the bilinear form
   `¼ [J₁(p + p', q + q') - J₁(p - p', q - q')]` at `p, q, p', q' ∈ B₀` of the quadratic form
@@ -116,7 +116,7 @@ theorem tendstoInDistribution_j1CubeFluctuation (hd : 2 ≤ d) (hΛ : 1 < Λ) {�
     rw [abs_of_nonneg h0]
     nlinarith
   -- the errors at the polarization points `(v, v') ∈ B₁ × B₁`: (5.85) and Lemma 5.29 (iii) at
-  -- `(v/3, v'/3)`, by the fill `J₁(·, v, v') = 9 J₁(·, v/3, v'/3)` for `V` and for `J₁^{(δ)}`
+  -- `(v/3, v'/3)`, by the identity `J₁(·, v, v') = 9 J₁(·, v/3, v'/3)` for `V` and for `J₁^{(δ)}`
   have hE : ∀ l, Negligible P fun r a =>
       versionFluctuation P V η r z (pairFst (polarPoint l)) (pairSnd (polarPoint l)) a -
         polarBlocks P W η₁ r z a l := by
@@ -422,7 +422,7 @@ Dependence: `η₁` depends on `d` only (book: (5.82)-(5.83) with `s ∈ (1, 2)`
 `η₁ ∈ (1/2, 1)` with `η₁α > d/2` and `η₁(1 + δ) < 1`); `Q`, i.e. its law `μ`, depends on the law `P`
 (it is unique, being a limit in law) and not on `η`, `z`. Proof route: (5.71) from Lemma 4.17 at
 `α = d/2` and (4.14); (5.72) from the localization (5.85), the induction (5.106)-(5.115) on the
-trimmed blocks (trimmed by `2ρ + 2` per side, ruling R3, item 2) with Lemmas 5.27-5.30, quadratic
+trimmed blocks (trimmed by `2ρ + 2` per side) with Lemmas 5.27-5.30, quadratic
 scaling (`J1Structure.J1_smul_smul`) from `p, q ∈ B₁`, and polarization over `B₁`; the `x`-integrals
 use `HasJointHeatVersion`. -/
 theorem proposition_5_25 (hd : 2 ≤ d) :

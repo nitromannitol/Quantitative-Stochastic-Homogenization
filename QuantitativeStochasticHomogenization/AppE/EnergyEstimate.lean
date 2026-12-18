@@ -24,7 +24,7 @@ controlled by a boundary-layer (Hardy-type) inequality on the ball.
 * `neg_cross_le`: the second Young split, with a parameter `κ > 0`, for the cross term
   `-2ζψ²u ∇ζ·a∇u` of the cutoff `ζ`: `≤ Λκ² ζ²ψ²|∇u|² + Λ/κ² (uψ)²|∇ζ|²`. In the proof of
   Lemma E.4 the second part tends to `0` as `δ → 0` (`tendsto_integral_sq_mul_layer`) and the first
-  is removed by `κ → 0`; both splits and the two limits are part of the FILL recorded in the
+  is removed by `κ → 0`; both splits and the two limits are part of the filled gap recorded in the
   docstring of `lemma_E_4`.
 -/
 

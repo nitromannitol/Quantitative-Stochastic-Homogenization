@@ -6,37 +6,37 @@ import QuantitativeStochasticHomogenization.AppE.GreenHolderGainStatement
 import QuantitativeStochasticHomogenization.AppE.CauchyDirichletBall
 
 /-!
-# Appendix E: proof of the interior Hölder gain of the parabolic Green function (b24)
+# Appendix E: proof of the interior Hölder gain of the parabolic Green function
 
 `greenHolderGain_of` proves `greenHolderGain_statement d Λ` (library statement, not numbered; the
-named input b24 of Lemma 9.3, Step 1) from Proposition E.3 on balls
+named input of Lemma 9.3, Step 1) from Proposition E.3 on balls
 (`propositionE3_balls_statement`) and the existence for the Cauchy-Dirichlet problem on balls
 (`cauchyDirichletBall_existence_statement`), the inputs of Lemma E.8 at the pole `0`
 (`exists_limit_with_column`, AppE/LemmaE8Assembly.lean); `greenHolderGain_of_E3` discharges the
 second by the library's `CauchyDirichlet.cauchyDirichletBall_existence`. The proof uses the
-book's tool: AKM.txt 30671-30672, "by Lemma E.4 and Proposition E.3 the norm of u_δ in the
+book's tool: p. 508, "by Lemma E.4 and Proposition E.3 the norm of u_δ in the
 spaces indicated in (E.28) is uniformly bounded", on interior cylinders where `ψ = 0`. The
 inequality itself is not printed (Filled gap); the book uses it implicitly in Lemma E.8 (uniform
-`C^{0,β}` bounds) and in Lemma 9.3, Step 1 after (9.16) (AKM.txt 21749-21791, erratum 9.16-t2).
+`C^{0,β}` bounds) and in Lemma 9.3, Step 1 after (9.16) (pp. 351–352, erratum 9.16-t2).
 
 ## Route table (step | content | source | Lean)
 
 * 0 | `d = 0`: `P = 1`; `Λ < 1`: no coefficient field | — | `greenHolderGain_of`.
 * 1 | the oscillation of `u_δ` on `Q_{√s/4}(s, y)` by Proposition E.3 with the datum cut off in
-  time (`ψ = 0` on `Q_{√s/2}(s, y)`) | AKM.txt 30671-30672 | `uDelta_osc_le`
+  time (`ψ = 0` on `Q_{√s/2}(s, y)`) | p. 508 | `uDelta_osc_le`
   (GreenHolderGainApprox.lean).
 * 2 | the locally uniform limit `u = lim u_{δ_k}` keeps it; for `ρ > √s/4` the bound `2 sup |u|`
-  | AKM.txt 30673-30676 | `limit_osc_le`, `limit_gain`.
+  | p. 508 | `limit_osc_le`, `limit_gain`.
 * 3 | `u` is a column with pole `0`, and `P(t, 0, x) = u(x, t)` by the duality (E.3) of two
-  columns | AKM.txt 30757-30790 | `isGreenColumn_of_green`, `IsGreenColumn.symm`.
+  columns | p. 510 | `isGreenColumn_of_green`, `IsGreenColumn.symm`.
 * 4 | `sup_{Q_{√s/2}(s, y)} |u|` by (E.30) at `α' = (α + Λ⁻¹)/2` and the shift of the Gaussian
-  centre | (E.30), AKM.txt 30626-30630 | `gauss_shift`, `greenHolderGain_pole_zero`.
+  centre | (E.30), p. 507 | `gauss_shift`, `greenHolderGain_pole_zero`.
 * 5 | the general pole `x` by translation of the coefficient field | — |
   `isParabolicGreenFunction_translate`.
 
 Step 4 uses (E.30) for the limit `u` of Lemma E.8 (the clause of `exists_limit_with_column`), which
 is (E.7) for the column `P(·, 0, ·) = u` (the proof of Proposition E.1 defines `P` from these
-limits, AKM.txt 30754-30756 and 30791), so Proposition E.1 is not an input.
+limits, p. 509), so Proposition E.1 is not an input.
 -/
 
 open MeasureTheory Set Filter
@@ -159,9 +159,9 @@ theorem shift_mem_backwardCylinder {x y : Vec d} {s ρ : ℝ} {z : Vec d × ℝ}
   rw [sub_sub_sub_cancel_right]
   exact hz.1
 
-/-- **Interior Hölder gain of the parabolic Green function** (named input b24,
+/-- **Interior Hölder gain of the parabolic Green function** (named input
 `greenHolderGain_statement`), library statement (not numbered); proof uses the book's tool
-(AKM.txt 30671-30672: "by Lemma E.4 and Proposition E.3 ... uniformly bounded", on interior
+(p. 508: "by Lemma E.4 and Proposition E.3 ... uniformly bounded", on interior
 cylinders where `ψ = 0`). Filled gap: the inequality is not printed; route table in the module
 docstring. Inputs: Proposition E.3 on balls (open) and the existence for the Cauchy-Dirichlet
 problem on balls (proved in the library, see `greenHolderGain_of_E3`). Step 0: `d = 0` (`P = 1`)

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.AppD.DerivativeCommutation
 # Proposition 5.21, Step 2: the annulus estimate (5.55)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 5.21, Step 2, AKM 13419-13474: for `r ≥ 4`,
+proof of Proposition 5.21, Step 2, pp. 213–214: for `r ≥ 4`,
 `sup {W((χ_{2r} - χ_r) f) : ‖(χ_{2r} - χ_r) f‖_{W^{d,1}} ≤ 1} ≤ O₂(C log^{1/2} r)`.
 
 The steps are the printed ones, in the printed order.

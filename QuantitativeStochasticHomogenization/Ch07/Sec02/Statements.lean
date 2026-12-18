@@ -45,19 +45,18 @@ variable {d : ℕ}
 
 /-! ## Domains and boundary conditions -/
 
-/-- **The auxiliary set `Ũ` of the proof of Lemma 7.15** (18109-18113): `V` is an open set with
+/-- **The auxiliary set `Ũ` of the proof of Lemma 7.15**: `V` is an open set with
 `C^{1,γ}` boundary such that `B_{3/4} ∩ U ⊆ V ⊆ B_1 ∩ U` and `B_{3/4} ∩ ∂V = B_{3/4} ∩ ∂U`.
 
 The print selects `Ũ` "a `C^{1,γ}` domain". A domain is connected (Definition B.1), and a connected
 `Ũ` need not exist: for a horseshoe-shaped `U` the set `B_1 ∩ U` has two components that both meet
-`B_{3/4}`. Here `Ũ` is an open set with `C^{1,γ}` boundary, not necessarily connected (lc-coord,
-8 Dec); when `Ũ` is bounded, it is a finite disjoint union of `C^{1,γ}` domains. Nothing in the proof
+`B_{3/4}`. Here `Ũ` is an open set with `C^{1,γ}` boundary, not necessarily connected; when `Ũ` is bounded, it is a finite disjoint union of `C^{1,γ}` domains. Nothing in the proof
 of Lemma 7.15 uses the connectedness of `Ũ`. -/
 def IsLemma715Domain (γ : ℝ≥0) (U V : Set (Vec d)) : Prop :=
   IsCkAlphaOpenSet 1 γ V ∧ ball (0 : Vec d) (3 / 4) ∩ U ⊆ V ∧ V ⊆ ball (0 : Vec d) 1 ∩ U ∧
     ball (0 : Vec d) (3 / 4) ∩ frontier V = ball (0 : Vec d) (3 / 4) ∩ frontier U
 
-/-- **The existence of `Ũ`** (the choice in the proof of Lemma 7.15, 18109-18113): for `γ ∈ (0, 1]`
+/-- **The existence of `Ũ`** (the choice in the proof of Lemma 7.15): for `γ ∈ (0, 1]`
 and a `C^{1,γ}` domain `U` there is an open set `Ũ` with `C^{1,γ}` boundary such that
 `B_{3/4} ∩ U ⊆ Ũ ⊆ B_{7/8} ∩ U` and `B_{3/4} ∩ ∂Ũ = B_{3/4} ∩ ∂U`.
 
@@ -188,13 +187,13 @@ Differences with the print: `p ∈ (2, ∞)` (the print: `[2, ∞)`; as for Lemm
 `p = 2` is not decided here); `U` is bounded (as in Theorem 7.7; the print of Lemma 7.15 does not say
 so); the scale is a general function `ρ` (the book's `ε X(·/ε)`), the constants of Theorems 3.3 and
 3.26 and `Λ` are explicit; the norms are normalized and of `L^{p/2}` as in (7.4). The auxiliary set
-`Ũ` of the proof (18109-18113) is a datum of the statement, for every admissible `Ũ`, and the
+`Ũ` of the proof is a datum of the statement, for every admissible `Ũ`, and the
 constant depends on it (in the print `Ũ` is chosen from `U`, so `C(s, p, d, U, Λ)`); it is an open set
 with `C^{1,γ}` boundary, not necessarily connected (see `IsLemma715Domain`); one exists by
 `lemma715Domain_exists_statement`. The `C^{1,γ}` regularity of `U` and `Ũ` enters the proof through
 Theorem 3.26, which is the hypothesis `BoundaryLipschitzEstimateAbove` here: on `∂U`, and on `∂Ũ`,
 since Step 2 applies Lemma 7.8 on `Ũ` and checks (7.31)-(7.32) at every centre of `Ũ`, near the part
-`∂Ũ \ ∂U` inside `U` too ("using this time Theorem 3.26", 18207-18209). -/
+`∂Ũ \ ∂U` inside `U` too ("using this time Theorem 3.26"). -/
 def lemma_7_15_statement : Prop :=
   ∀ (d : ℕ) (Λ CL p : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 1 ≤ d → 1 ≤ Λ → 0 < CL → 2 < p →
     0 < γ → γ ≤ 1 → IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
@@ -277,6 +276,15 @@ def theorem_7_7_global_statement : Prop :=
 
 /-! ## The stochastic link and the printed form of Theorem 7.7 -/
 
+/-- **`boundaryLipschitzScale_exists_statement` at fixed `d` and `Λ`**: for `s ∈ (0, d)`,
+`γ ∈ (0, 1]` and a bounded `C^{1,γ}` domain `U` there are `CX, CL > 0` such that every law
+satisfying (0.10)-(0.11) has a scale `X_ε` with `IsBoundaryLipschitzScale P U s CX CL X`. -/
+def boundaryLipschitzScaleAt (d : ℕ) (Λ : ℝ) : Prop :=
+  ∀ (s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 0 < s → s < d → 0 < γ → γ ≤ 1 →
+    IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
+  ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+    ∃ X : ℝ → CoefficientField d Λ → Vec d → ℝ, IsBoundaryLipschitzScale P U s CX CL X
+
 /-- **The scale of Theorems 3.3 and 3.26 at every point, 2-Lipschitz**: for `d ≥ 2`, `Λ > 1`,
 `s ∈ (0, d)`, `γ ∈ (0, 1]` and a bounded `C^{1,γ}` domain `U` there are constants `CX`, `CL` such
 that for every law satisfying (0.10)-(0.11) there is a scale `X_ε` with
@@ -290,6 +298,13 @@ dominates the boundary scales of the nearby boundary points. This is the input t
 Theorem 7.7 takes from Section 3.5 (not formalized). -/
 def boundaryLipschitzScale_exists_statement : Prop :=
   ∀ (d : ℕ) (Λ s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 2 ≤ d → 1 < Λ → 0 < s → s < d → 0 < γ →
+    γ ≤ 1 → IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
+  ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+    ∃ X : ℝ → CoefficientField d Λ → Vec d → ℝ, IsBoundaryLipschitzScale P U s CX CL X
+
+/-- The common boundary Lipschitz scale including `Λ = 1`. -/
+def boundaryLipschitzScale_exists_statement_of_one_le : Prop :=
+  ∀ (d : ℕ) (Λ s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 2 ≤ d → 1 ≤ Λ → 0 < s → s < d → 0 < γ →
     γ ≤ 1 → IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
   ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
     ∃ X : ℝ → CoefficientField d Λ → Vec d → ℝ, IsBoundaryLipschitzScale P U s CX CL X
@@ -316,6 +331,36 @@ statement, as in `lemma_7_15_statement`, and one exists by `lemma715Domain_exist
 `Ũ` (each a bounded `C^{1,γ}` domain) and the maximum of the scales. -/
 def theorem_7_7_statement : Prop :=
   ∀ (d : ℕ) (Λ s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 2 ≤ d → 1 < Λ → 0 < s → s < 2 → 0 < γ →
+    γ ≤ 1 → IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
+  ∀ V : Set (Vec d), IsLemma715Domain γ U V →
+  ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧
+    (∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∃ X : ℝ → CoefficientField d Λ → Vec d → ℝ,
+        IsBoundaryLipschitzScale P U (s * d / 2) CX CL X ∧
+          IsBoundaryLipschitzScale P V (s * d / 2) CX CL X) ∧
+    ∀ p : ℝ, 2 < p →
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ X : ℝ → CoefficientField d Λ → Vec d → ℝ,
+        IsBoundaryLipschitzScale P U (s * d / 2) CX CL X →
+        IsBoundaryLipschitzScale P V (s * d / 2) CX CL X →
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 / 2 → ∀ᵐ a ∂P,
+        ∀ (u : Vec d → ℝ) (g F : Vec d → Vec d),
+          IsDivergenceFormSolution (fun x => a.field (ε⁻¹ • x)) (ball (0 : Vec d) 1 ∩ U) u g F →
+          VanishesOnFrontierWithin (ball (0 : Vec d) 1) U u g →
+            normalizedLqNorm (ball (0 : Vec d) (1 / 2) ∩ U) (p / 2)
+                (coarsenedMaximalFunction (fun x => ε * X ε a (ε⁻¹ • x))
+                  (indicatorSqNorm (ball (0 : Vec d) 1 ∩ U) g)) ≤
+              ENNReal.ofReal C *
+                ((PDE.eLpMeanNormOn (ball (0 : Vec d) 1 ∩ U) 2
+                    (fun x => euclideanNorm (g x))) ^ 2 +
+                  normalizedLqNorm (ball (0 : Vec d) 1 ∩ U) (p / 2)
+                    (fun x => ENNReal.ofReal
+                      (variableMollifierConv (fun y => ε * X ε a (ε⁻¹ • y))
+                        (indicatorSqNorm (ball (0 : Vec d) 1 ∩ U) F) x)))
+
+/-- Theorem 7.7 with the same scale and universal estimate, allowing `Λ = 1`. -/
+def theorem_7_7_statement_of_one_le : Prop :=
+  ∀ (d : ℕ) (Λ s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 2 ≤ d → 1 ≤ Λ → 0 < s → s < 2 → 0 < γ →
     γ ≤ 1 → IsCkAlphaDomain 1 γ U → Bornology.IsBounded U →
   ∀ V : Set (Vec d), IsLemma715Domain γ U V →
   ∃ CX CL : ℝ, 0 < CX ∧ 0 < CL ∧

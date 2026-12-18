@@ -3,14 +3,14 @@ import QuantitativeStochasticHomogenization.AppB.LemmaB19Coefficients
 /-!
 # Lemma B.19, step P5: the restriction of `w̃` solves the Neumann problem
 
-Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (AKM 28634-28646): "we check that the
+Armstrong–Kuusi–Mourrat, Appendix B, proof of Lemma B.19 (p. 472): "we check that the
 restriction of `w̃` to `□` solves the Neumann problem (B.15). It only remains to check that the
 boundary condition holds, and for this we argue by symmetry."
 
-ROUTE DEVIATION (form, forced; qa-363): the printed normal-trace argument (AKM 28637-28646: the
+Departure from the printed proof (form, forced): the printed normal-trace argument (p. 472: the
 trace `v ↦ ∂_ν v` is continuous `H²_per(□̃) → L²(∂□)`, `w̃` is approximated in `H²_per` by smooth
 functions with the same symmetries, whose normal derivatives vanish) is replaced by the same
-symmetry argument in the weak form of (B.15) of the approved statement (`∫_□ ∇w·∇φ = ∫_□ f φ` for
+symmetry argument in the weak form of (B.15) of the statement (`∫_□ ∇w·∇φ = ∫_□ f φ` for
 every `φ ∈ H¹(□)`), since the library has no `H²` normal trace on cubes: for `φ ∈ H¹(□)` the
 even reflection `φ̃` is tested in the periodic equation, and the reflection symmetries of `w̃`
 (`∂_l w̃` odd in `x_l`, even in the other coordinates) turn both sides into `2^d` times the
@@ -240,11 +240,11 @@ private theorem solCoeff_mul_cellSq {c : (Fin d → ℤ) → ℂ} (hc0 : c 0 = 0
       Complex.ofReal_ne_zero.2 (by linarith [one_le_cellSq hk])
     rw [solCoeff, mul_div_cancel₀ _ hS]
 
-/-- ROUTE DEVIATION (form, forced; qa-363): the printed normal-trace argument (AKM 28637-28646)
+/-- Departure from the printed proof (form, forced): the printed normal-trace argument (p. 472)
 is replaced by testing the periodic equation with the even reflection `φ̃` of `φ` and the
-orthant symmetries of `∂_l w̃` (see the module docstring and DEVIATIONS.md, F-B.19-P5).
+orthant symmetries of `∂_l w̃` (see the module docstring and DEVIATIONS.md).
 
-**The Neumann problem in weak form (P5).** If `v_l ∈ L²(□̃)` has the coefficients
+**The Neumann problem in weak form.** If `v_l ∈ L²(□̃)` has the coefficients
 `(i ξ_l) F(k)/|ξ_k|²` of `∂_l w̃` (`F` the coefficients of `f̃`, `∫_□ f = 0`), then
 `∫_□ v·∇φ = ∫_□ f φ` for every `φ ∈ H¹(□)`. -/
 theorem neumann_weak_form_unitCube {f : Vec d → ℝ} (hf : MemLp f 2 (volume.restrict (unitCube d)))

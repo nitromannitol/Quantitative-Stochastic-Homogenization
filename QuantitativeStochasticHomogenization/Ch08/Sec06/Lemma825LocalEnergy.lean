@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.Proposition43
 /-!
 # Lemma 8.25, Step 1: the inequality (8.88) integrated on a ball
 
-Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (AKM.txt 20958–21032).
+Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (pp. 338–339).
 
 * `F = greenExpansionFlux` and `f = greenExpansionSource` are in `L²(B_R × [s, T])` for `s > 0`
   (`memLp_greenExpansionFlux_slab`, `memLp_greenExpansionSource_slab`).
@@ -237,7 +237,7 @@ private theorem cross_nonneg_l825f {A : Mat d} (hA : A.transpose = A)
   rw [key] at h0
   exact (mul_nonneg_iff_of_pos_left hδ).1 h0
 
-/-- **Step 1 of Lemma 8.25, (8.88), pointwise** (AKM 20983–21032): for `ε ∈ (0, 1/2)`, `t > 0`,
+/-- **Step 1 of Lemma 8.25, (8.88), pointwise** (pp. 338–339): for `ε ∈ (0, 1/2)`, `t > 0`,
 a symmetric `A` with `|ξ|² ≤ Aξ·ξ ≤ Λ|ξ|²`, `g = ∇w`, `h = ∇ψ`, `φt = ∂ₜψ`,
 `w²ψ∂ₜψ - (A∇w + F)·(ψ²∇w + 2ψw∇ψ) + ψ²wf`
 `≤ w²[Λ|∇ψ|²/(1 - 2ε) + ψ∂ₜψ + εψ²/t] + (2/ε)ψ²(|F|² + t|f|²)`.

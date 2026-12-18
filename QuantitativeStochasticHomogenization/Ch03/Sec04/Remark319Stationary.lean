@@ -12,10 +12,10 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Statements
 /-!
 # Remark 3.19 at every centre: the stationary extension of the scale
 
-Armstrong–Kuusi–Mourrat, Remark 3.19, (3.94) (AKM.txt 7082-7103), is stated at the centre `0`
+Armstrong–Kuusi–Mourrat, Remark 3.19, (3.94) (p. 102), is stated at the centre `0`
 (`remark_3_19`). Its uses take it at every centre `y` above the stationary extension `X_s(y)` of
-the scale, "its stationary extension (X_σ(x), x ∈ Rd)" (Section 8.6, AKM.txt 19937; Section 9.1,
-AKM.txt 22431; Lemma 9.15, AKM.txt 23291-23318).
+the scale, "its stationary extension (X_σ(x), x ∈ Rd)" (Section 8.6, p. 322; Section 9.1,
+p. 362; Lemma 9.15, p. 376).
 
 Filled gap: `remark_3_19_stationary`, proved from `remark_3_19`.
 * For an arbitrary family of correctors `φ_k` of slopes `e_k`, the gradient of `φ_k(a)` at
@@ -302,7 +302,7 @@ surely, for every `y`, `r ≥ X(y)` and `k`, `|φ_k − (φ_k)_{B_r(y)}| ≤ C r
 everywhere in `B_r(y)`.
 
 Filled gap: the book states (3.94) at the centre 0 and uses it at every centre above the stationary
-extension X_s(y) (AKM 19937, 22431); proved from `remark_3_19` by lattice translation
+extension X_s(y) (pp. 322, 362); proved from `remark_3_19` by lattice translation
 (`Corrector.stationary`), the comparison of balls, and the uniqueness of the corrector gradient
 (`Corrector.ae_grad_eq`). Λ = 1 separately (`Corrector.ae_grad_eq_zero_of_unit_ellipticity`). The
 bound is a.e. in z, so it does not depend on the representative of the potentials. -/
@@ -324,7 +324,7 @@ theorem remark_3_19_stationary (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 ≤ 
   · exact statement_of_one_lt hd hΛ1
 
 /-- **Remark 3.19 at every centre for the correctors of homogenization data**, in the form
-`CorrectorOscillationAbove` of Section 8.6 (team B's Lemmas 8.23, 8.24 and Theorem 8.20): the
+`CorrectorOscillationAbove` of Section 8.6 (Lemmas 8.23, 8.24 and Theorem 8.20): the
 specialization of `remark_3_19_stationary` to `φ_k = S.corrector e_k`, with `θ = β(d − s)`. -/
 theorem remark_3_19_stationary_oscillationAbove (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ) (hΛ : 1 ≤ Λ) :
     ∃ β C : ℝ, 0 < β ∧ 0 < C ∧ ∀ s : ℝ, 0 < s → s < d → ∃ Cs : ℝ, 0 < Cs ∧

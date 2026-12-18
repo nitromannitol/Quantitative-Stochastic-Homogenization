@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch07.Sec01.CoarsenedMaximal
 # Section 8.5: the layer-cake form of the heat kernel, (8.61)–(8.62)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Lemma 8.19, Step 1 (AKM.txt 20376-20423).
+Chapter 8, Lemma 8.19, Step 1 (pp. 329–330).
 
 The proof follows the print:
 
@@ -120,7 +120,7 @@ private theorem hasDerivWithinAt_gaussProfile {β : ℝ} (r : ℝ) :
     (((hasDerivAt_pow 2 r).const_mul β).neg.div_const 4).congr_deriv (by norm_num)
   exact (h1.exp.congr_deriv (by ring)).hasDerivWithinAt
 
-/-- **The layer-cake formula with the change of variables** of Step 1 (AKM 20402-20423): for
+/-- **The layer-cake formula with the change of variables** of Step 1 (pp. 329–330): for
 `β > 0` and `ρ ≥ 0`, `exp(-βρ²/4) = ∫_0^∞ 1{exp(-βρ²/4) > λ} dλ`, and the change of variables
 `λ = exp(-βr²/4)` gives `exp(-βρ²/4) = ∫_0^∞ (β/2) r exp(-βr²/4) 1{ρ < r} dr`. -/
 theorem ofReal_gaussProfile_eq_lintegral_layerCake {β : ℝ} (hβ : 0 < β) {ρ : ℝ} (hρ : 0 ≤ ρ) :
@@ -257,7 +257,7 @@ private theorem heatKernel_constant_mul_rpow {β t : ℝ} (hβ : 0 < β) (ht : 0
   have ht' : t ^ ((d : ℝ) / 2) ≠ 0 := (Real.rpow_pos_of_pos ht _).ne'
   field_simp
 
-/-- **(8.61)–(8.62)**, Step 1 of the proof of Lemma 8.19 (AKM 20376-20423). -/
+/-- **(8.61)–(8.62)**, Step 1 of the proof of Lemma 8.19 (pp. 329–330). -/
 theorem heatKernel_layerCake : heatKernel_layerCake_statement := by
   intro d β _ hβ
   set ω : ℝ := (volume (ball (0 : Vec d) 1)).toReal with hω

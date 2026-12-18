@@ -7,6 +7,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxShortHeatHes
 import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorFluxGaussianAverage
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorMeasurability
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CorrectorLinearCombination
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Scalar gradient bounds for flux correctors
@@ -102,7 +103,7 @@ theorem exists_fluxCorrector_gradient_component_bound (d : ℕ) (hd : 2 ≤ d)
 
 /-! ### Step 1 of Lemma 6.1: the times `t ≥ 1` by (6.11) and Lemma A.4
 
-AKM Lemma 6.1, Step 1 (AKM 15426-15440). By (6.11) in the `O_{2+δ}` form,
+AKM Lemma 6.1, Step 1 (pp. 246–247). By (6.11) in the `O_{2+δ}` form,
 `|∂ᵢ∂ⱼΦ_t * g_k|(x) ≤ O_{2+δ}(C t^{-5/4})` for `t ≥ 1`; Lemma A.4 integrates this in `t > 1`, and
 again, after squaring, over `x ∈ B₁`. This replaces the high-contrast pairing radius and the
 `log R²` window. The common random variable for all unit slopes and all correctors comes from the
@@ -156,7 +157,7 @@ private theorem measurable_largeTimeNorm_comp {α : Type*} [MeasurableSpace α]
   exact (measurable_heatHessianKernel_integral_joint (measurable_representativeFlux ψ k) i j).comp
     (((hτ.max measurable_const).prodMk hξ).prodMk hω)
 
-/-- **Step 1 of Lemma 6.1, random part** (AKM 15426-15440), for one corrector. By (6.11) and
+/-- **Step 1 of Lemma 6.1, random part** (pp. 246–247), for one corrector. By (6.11) and
 Lemma A.4 in time, `∫_{t>1} |∂ᵢ∂ⱼΦ_t * g_k|(x) dt ≤ O_{2+δ}(C)` for each `x`; summing over
 `j, k`, squaring and applying Lemma A.4 over `B₁` gives a function `Z` of `x` whose `L²(B₁)` norm is
 at most `W ≤ O_{2+δ}(C)`, and which bounds every time integral almost everywhere in `B₁`. -/
@@ -357,7 +358,7 @@ private theorem heatHessianConv_eq_sum_of_ae_eq {ι : Type*} (s : Finset ι) {f 
   exact Finset.sum_congr rfl fun m _ => integral_const_mul _ _
 
 /-- **The scalar gradient bound of the flux correctors, Step 1 of Lemma 6.1 as printed**
-(AKM 15426-15440). For every unit slope and every flux corrector, each component of the gradient
+(pp. 246–247). For every unit slope and every flux corrector, each component of the gradient
 is bounded on `B₁` by `A₀ (1 + Y) + 2 W`, where `Y ≤ O_{2+ε}(C)` is the common flux amplitude of the
 small times and `W ≤ O_{2+δ}(C_W)` bounds the times `t ≥ 1` through (6.11) and Lemma A.4. `W` is
 built from the correctors of the basis slopes; for a general slope, the flux is the linear
@@ -395,8 +396,8 @@ theorem exists_fluxCorrector_gradient_component_bound_largeTime (d : ℕ) (hd : 
     osBound_finset_sum Finset.univ hne (by linarith) (fun m _ => hWo m), ?_⟩
   intro e he φ S
   filter_upwards [hwindow e he φ, Corrector.ae_grad_eq hd hK.le hP φ (H.linearize.corrector e),
-    ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ,
-    ae_all_iff.mpr fun m => ae_heatFormulaHypotheses_representativeFlux hd hK hP (hunit m)
+    ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ,
+    ae_all_iff.mpr fun m => ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP (hunit m)
       (H.corrector (unitVector m)),
     ae_all_iff.mpr hZW, S.heat_selected] with a hw hga hgφ hgψ hzw hS
   -- the flux `g = a(e + ∇φ)` satisfies the hypotheses of the heat formula

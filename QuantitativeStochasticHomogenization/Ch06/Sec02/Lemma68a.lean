@@ -171,7 +171,7 @@ theorem lintegral_enorm_mollifierConv_rpow_le_of_one_le {ε : ℝ} (hε : 0 < ε
         show G y ^ t = ‖h y‖ₑ ^ t
         rw [hy])
 
-/-- **Young's inequality for `ζ_ε`** ("the convolution contracts `L^p` norms", AKM 15906-15907):
+/-- **Young's inequality for `ζ_ε`** ("the convolution contracts `L^p` norms", p. 255):
 `‖ζ_ε ∗ h‖_{L^p} ≤ ‖ζ_ε‖_{L¹} ‖h‖_{L^p} = ‖h‖_{L^p}`, `1 ≤ p ≤ ∞`. -/
 theorem eLpNorm_mollifierConv_le_of_one_le {ε : ℝ} (hε : 0 < ε) {h : Vec d → ℝ}
     (hh : AEStronglyMeasurable h volume) {p : ℝ≥0∞} (hp : 1 ≤ p) :
@@ -204,7 +204,7 @@ theorem eLpNorm_mollifierConv_le_of_one_le {ε : ℝ} (hε : 0 < ε) {h : Vec d 
       (by have : 0 < p.toReal := by linarith
           positivity)
 
-/-- **`g - ζ_ε ∗ g` on a piece `W` of a cube `Q`** (AKM 15906-15910): if `W ⊆ Q = cube c s` and
+/-- **`g - ζ_ε ∗ g` on a piece `W` of a cube `Q`** (p. 255): if `W ⊆ Q = cube c s` and
 the Euclidean ball of radius `ε` around every point of `W` lies in `Q`, then
 `‖g - ζ_ε ∗ g‖_{L^p(W)} ≤ 2 ‖g - (g)_Q‖_{L^p(Q)}`, `1 ≤ p ≤ ∞`. As printed: since
 `(a ∗ ζ_ε) = a` for a constant `a`, `ζ_ε ∗ g - (g)_Q = ζ_ε ∗ (1_Q (g - (g)_Q))` on `W`, and the

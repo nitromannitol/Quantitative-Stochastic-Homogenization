@@ -1,4 +1,5 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma332
+import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem326UniformCharts
 import QuantitativeStochasticHomogenization.AppB.LipschitzSobolevPoincare
 import QuantitativeStochasticHomogenization.AppC.ReverseHolder
 import QuantitativeStochasticHomogenization.Ch01.Sec02.TestPoincare
@@ -10,18 +11,17 @@ import QuantitativeStochasticHomogenization.Ch02.Sec01.DualEnergy
 import QuantitativeStochasticHomogenization.Ch06.Sec01.HeatFormulaLocal
 
 /-!
-# Lemma 3.32 for every radius `R` (AKM 7690-7781, with the large-`R` gap filled)
+# Lemma 3.32 for every radius `R` (pp. 112–114, with the large-`R` gap filled)
 
 The printed proof of Lemma 3.32 (`Lemma332.lemma_3_32_le`) reaches the radii `R` up to a scale of
-`U`. Its last sentence, "From this (3.114) follows easily", does not cover `R → ∞` (qa-272j); the
+`U`. Its last sentence, "From this (3.114) follows easily", does not cover `R → ∞`; the
 statement is true for every `R` and the scales above `R_s = max(4D, (2K)^{1/α})`, where
-`U ⊆ B_D`, are filled in as follows (lc-chk2, coord-check-326-chain.md):
+`U ⊆ B_D`, are filled in as follows:
 
 * at `r₂ = max(4D, ε max(X, (2K)^{1/α})) ≤ R/2` the approximation `w = w_{r₂}` of (3.137) is
   `A`-harmonic in all of `U` (as `B_{r₂/2} ∩ U = U`), and `w - g ∈ H¹₀(U)` because its zero
   extension
-  has a weak gradient on `B_{r₂/2} ⊇ Ū` (the library fact L-H01, here the hypothesis
-  `ZeroExtensionH01`, card qa-327);
+  has a weak gradient on `B_{r₂/2} ⊇ Ū` (the library fact `ZeroExtensionH01`, here a hypothesis);
 * testing the equation of `w` with `w - g` and the `H¹₀` Poincaré inequality give
   `‖w - g‖_{L̲²(U)} ≤ C ‖∇g‖_{L^∞(U)}`; the Sobolev–Poincaré inequality on the Lipschitz domain
   `U` and
@@ -41,9 +41,9 @@ variable {d : ℕ}
 
 namespace Lemma332
 
-/-- **The library fact L-H01 for `U`** (card qa-327): a function `v ∈ H¹(U)` whose zero extension
+/-- **The library fact `ZeroExtensionH01` for `U`**: a function `v ∈ H¹(U)` whose zero extension
 has the weak gradient `1_U G` in an open `V ⊇ Ū` lies in `H¹₀(U)`. Standard fact used by AKM (3.114)
-at large scales; taken here as a hypothesis until it lands. -/
+at large scales; taken here as a hypothesis. -/
 def ZeroExtensionH01 (U : Set (Vec d)) : Prop :=
   ∀ (V : Set (Vec d)) (v : Vec d → ℝ) (G : Vec d → Vec d), IsOpen V → closure U ⊆ V →
     H1 U v G → VanishesOnFrontierWithin V U v G → H01 U v G
@@ -196,21 +196,20 @@ section Dirichlet
 
 /-- **`‖w - g‖_{L̲²(U)} ≤ (C_P Λ)^{1/2} ‖∇g‖_{L^∞(U)}`** for the `A`-harmonic `w ∈ H¹(U)` with
 `w - g ∈ H¹₀(U)`: the energy estimate and the `H¹₀` Poincaré inequality on the bounded `U`. -/
-theorem exists_scalarRms_sub_le_of_H01 (hd : 2 ≤ d) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) :
-    ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ (Λ : ℝ) (A : Mat d), 0 ≤ Λ → A.transpose = A →
+theorem scalarRms_sub_le_of_H01_of_cube (hd : 2 ≤ d) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) {R : ℝ} (hR : 0 < R)
+    (hUR : U ⊆ cube 0 R) : ∀ (Λ : ℝ) (A : Mat d), 0 ≤ Λ → A.transpose = A →
       HomogenizedMatrixBounds A Λ →
       ∀ (g : Vec d → ℝ) (S : ℝ), 0 ≤ S → MemLp (gradient g) 2 (volume.restrict U) →
       (∀ y ∈ U, euclideanNorm (gradient g y) ≤ S) →
       ∀ (w : Vec d → ℝ) (W : Vec d → Vec d), MemLp W 2 (volume.restrict U) →
       HasWeakDivergence U (fun x => A.mulVec (W x)) (fun _ => 0) →
       H01 U (fun x => w x - g x) (fun x => W x - gradient g x) →
-      scalarRms volume U (fun x => w x - g x) ≤ Real.sqrt (Cp * Λ) * S := by
+      scalarRms volume U (fun x => w x - g x) ≤
+        Real.sqrt ((@testPoincareConstant d ⟨by omega⟩) * R ^ 2 * Λ) * S := by
   have : NeZero d := ⟨by omega⟩
-  obtain ⟨R, hR, hUR⟩ := exists_subset_cube_of_isBounded hUb
   have hCp : 0 ≤ testPoincareConstant d * R ^ 2 :=
     mul_nonneg (testPoincareConstant_nonneg d) (sq_nonneg _)
-  refine ⟨testPoincareConstant d * R ^ 2, hCp, ?_⟩
   intro Λ A hΛ hsym hA g S hS0 hG hS w W hW hdiv hv
   have hUt : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUt
@@ -236,29 +235,69 @@ theorem exists_scalarRms_sub_le_of_H01 (hd : 2 ≤ d) {U : Set (Vec d)} (hUo : I
   have h5 := mul_le_mul_of_nonneg_left h3 (mul_nonneg hCp hΛ)
   nlinarith
 
+/-- **`‖w - g‖_{L̲²(U)} ≤ (C_P Λ)^{1/2} ‖∇g‖_{L^∞(U)}`** for the `A`-harmonic `w ∈ H¹(U)` with
+`w - g ∈ H¹₀(U)` (`scalarRms_sub_le_of_H01_of_cube` with a cube containing `U`). -/
+theorem exists_scalarRms_sub_le_of_H01 (hd : 2 ≤ d) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hU0 : volume U ≠ 0) :
+    ∃ Cp : ℝ, 0 ≤ Cp ∧ ∀ (Λ : ℝ) (A : Mat d), 0 ≤ Λ → A.transpose = A →
+      HomogenizedMatrixBounds A Λ →
+      ∀ (g : Vec d → ℝ) (S : ℝ), 0 ≤ S → MemLp (gradient g) 2 (volume.restrict U) →
+      (∀ y ∈ U, euclideanNorm (gradient g y) ≤ S) →
+      ∀ (w : Vec d → ℝ) (W : Vec d → Vec d), MemLp W 2 (volume.restrict U) →
+      HasWeakDivergence U (fun x => A.mulVec (W x)) (fun _ => 0) →
+      H01 U (fun x => w x - g x) (fun x => W x - gradient g x) →
+      scalarRms volume U (fun x => w x - g x) ≤ Real.sqrt (Cp * Λ) * S := by
+  have : NeZero d := ⟨by omega⟩
+  obtain ⟨R, hR, hUR⟩ := exists_subset_cube_of_isBounded hUb
+  exact ⟨_, mul_nonneg (testPoincareConstant_nonneg d) (sq_nonneg _),
+    scalarRms_sub_le_of_H01_of_cube hd hUo hUb hU0 hR hUR⟩
+
+/-- A set whose closure lies in the Euclidean ball `B_D` lies in the cube `□_{2D}`. -/
+theorem subset_cube_of_closure_subset_ball {U : Set (Vec d)} {D : ℝ}
+    (hD : ∀ x ∈ closure U, euclideanNorm x < D) : U ⊆ cube 0 (2 * D) := fun x hx i => by
+  have h1 := hD x (subset_closure hx)
+  have h2 : |x i| ≤ ‖x‖ := by simpa [Real.norm_eq_abs] using norm_le_pi_norm x i
+  have h3 := norm_le_euclideanNorm x
+  simp only [Pi.zero_apply, sub_zero]
+  linarith
+
+/-- **The Sobolev–Poincaré inequality at the exponent `2_* = 2d/(d+2)`** on a bounded Lipschitz
+domain (`exists_sobolevPoincare_H1_of_isLipschitzDomain`). -/
+theorem exists_sobolevPoincare_two_star (hd : 2 ≤ d) {U : Set (Vec d)}
+    (hU : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) :
+    ∃ C : ℝ, 0 < C ∧ ∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 U u G →
+      PDE.eLpMeanNormOn U (ENNReal.ofReal (PDE.sobolevConjugate d (2 * d / (d + 2))))
+          (fun x => u x - PDE.integralAverage U u) ≤
+        ENNReal.ofReal C * PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (G x)) := by
+  have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  refine exists_sobolevPoincare_H1_of_isLipschitzDomain hd ?_ ?_ ?_ hU hUb
+  · rw [le_div_iff₀ (by linarith)]
+    linarith
+  · rw [div_lt_iff₀ (by linarith)]
+    linarith
+  · rw [div_lt_iff₀ (by linarith)]
+    nlinarith
+
 /-- **`‖g - g(0)‖_{L̲²(U)} ≤ C ‖∇g‖_{L^∞(U)}`** on the bounded `C^{1,γ}` domain `U` with `0 ∈ ∂U`:
 the Sobolev–Poincaré inequality on the Lipschitz domain `U` (exponent `2_* = 2d/(d+2)`, so that
 `2_*^* = 2`) bounds `g - (g)_U`, and the chart of `U` at `0` bounds `(g)_U - g(0)` through the
-average over `B_{ρ₀} ∩ U`. -/
-theorem exists_scalarRms_sub_zero_le (hd : 2 ≤ d) {γ : ℝ≥0} {U : Set (Vec d)}
-    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ CG : ℝ, 0 ≤ CG ∧ ∀ (g : Vec d → ℝ), ContDiff ℝ 1 g → ∀ S : ℝ, 0 ≤ S →
-      (∀ y ∈ U, euclideanNorm (gradient g y) ≤ S) →
-      scalarRms volume U (fun x => g x - g 0) ≤ CG * S := by
-  obtain ⟨δ, L, ν, hδ, hL, hν, hcork, hpath⟩ := exists_chart_at_zero hU h0
-  have hUo : IsOpen U := hU.1
-  have hLip := isLipschitzDomain_of_isCkAlphaDomain_one hU
+average over `B_{ρ₀} ∩ U`. Uniform form: the constant `Csp + (4L + 3)ρ₀ + c₀ Csp` is chosen from
+`(L, δ)` of the Lipschitz chart at `0`, `D` (`Ū ⊆ B_D`) and the Sobolev–Poincaré constant `Csp`
+of `U`, before `U`. -/
+theorem exists_scalarRms_sub_zero_le_uniform (hd : 2 ≤ d) {L δ D Csp : ℝ} (hL : 0 ≤ L)
+    (hδ : 0 < δ) (hD : 0 < D) (hCsp : 0 < Csp) :
+    ∃ CG : ℝ, 0 ≤ CG ∧ ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U →
+      (0 : Vec d) ∈ frontier U → LipschitzChartAt U L δ →
+      (∀ x ∈ closure U, euclideanNorm x < D) →
+      (∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 U u G →
+        PDE.eLpMeanNormOn U (ENNReal.ofReal (PDE.sobolevConjugate d (2 * d / (d + 2))))
+            (fun x => u x - PDE.integralAverage U u) ≤
+          ENNReal.ofReal Csp * PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (G x))) →
+      ∀ (g : Vec d → ℝ), ContDiff ℝ 1 g → ∀ S : ℝ, 0 ≤ S →
+        (∀ y ∈ U, euclideanNorm (gradient g y) ≤ S) →
+        scalarRms volume U (fun x => g x - g 0) ≤ CG * S := by
   obtain ⟨p, hpdef⟩ : ∃ p : ℝ, p = 2 * d / (d + 2) := ⟨_, rfl⟩
   have hd' : (2 : ℝ) ≤ d := by exact_mod_cast hd
-  have hp1 : 1 ≤ p := by
-    rw [hpdef, le_div_iff₀ (by linarith)]
-    linarith
-  have hpd : p < d := by
-    rw [hpdef, div_lt_iff₀ (by linarith)]
-    nlinarith
-  have hp2 : p < 2 := by
-    rw [hpdef, div_lt_iff₀ (by linarith)]
-    linarith
   have hconj : PDE.sobolevConjugate d p = 2 := by
     rw [PDE.sobolevConjugate, hpdef]
     have h1 : (d : ℝ) + 2 ≠ 0 := by linarith
@@ -268,17 +307,17 @@ theorem exists_scalarRms_sub_zero_le (hd : 2 ≤ d) {γ : ℝ≥0} {U : Set (Vec
     rw [h2]
     have h3 : (d : ℝ) ^ 2 ≠ 0 := by positivity
     field_simp
-  obtain ⟨Csp, hCsp, hSP⟩ := exists_sobolevPoincare_H1_of_isLipschitzDomain hd hp1 hp2 hpd hLip hUb
-  obtain ⟨D, hD, hDU⟩ := exists_closure_subset_ball hUb
   obtain ⟨T, hT⟩ : ∃ T : ℝ, T = D + δ := ⟨_, rfl⟩
-  have hTU : ball (0 : Vec d) T ∩ U = U := ball_inter_eq_of_closure hDU (by rw [hT]; linarith)
   obtain ⟨ρ₀, hρ₀⟩ : ∃ ρ : ℝ, ρ = δ / (2 * L + 3) := ⟨_, rfl⟩
   have hρ₀0 : 0 < ρ₀ := by rw [hρ₀]; positivity
   have hρ₀δ : ρ₀ ≤ δ := by rw [hρ₀]; exact div_le_self hδ.le (by linarith)
   have hρ₀T : ρ₀ ≤ T := by rw [hT]; linarith
   obtain ⟨c₀, hc₀⟩ : ∃ c : ℝ, c = Real.sqrt ((T / ρ₀) ^ d * (2 * (L + 2)) ^ d) := ⟨_, rfl⟩
   have hc₀0 : 0 ≤ c₀ := by rw [hc₀]; exact Real.sqrt_nonneg _
-  refine ⟨Csp + (4 * L + 3) * ρ₀ + c₀ * Csp, by positivity, ?_⟩
+  refine ⟨Csp + (4 * L + 3) * ρ₀ + c₀ * Csp, by positivity, fun U hUo hUb h0 hLip hDU hSP => ?_⟩
+  rw [← hpdef] at hSP
+  obtain ⟨ν, hν, hcork, hpath⟩ := exists_chart_at_zero_of_lipschitzChartAt hUo h0 hL hδ hLip
+  have hTU : ball (0 : Vec d) T ∩ U = U := ball_inter_eq_of_closure hDU (by rw [hT]; linarith)
   intro g hg S hS0 hS
   have hU0 : volume U ≠ 0 := fun h => volume_ball_inter_ne_zero hL hcork hδ le_rfl
     (measure_mono_null inter_subset_right h)
@@ -353,6 +392,20 @@ theorem exists_scalarRms_sub_zero_le (hd : 2 ≤ d) {γ : ℝ≥0} {U : Set (Vec
   refine h.trans ?_
   nlinarith
 
+/-- **`‖g - g(0)‖_{L̲²(U)} ≤ C ‖∇g‖_{L^∞(U)}`** on the bounded `C^{1,γ}` domain `U` with `0 ∈ ∂U`
+(`exists_scalarRms_sub_zero_le_uniform` with the numbers of `U`). -/
+theorem exists_scalarRms_sub_zero_le (hd : 2 ≤ d) {γ : ℝ≥0} {U : Set (Vec d)}
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ CG : ℝ, 0 ≤ CG ∧ ∀ (g : Vec d → ℝ), ContDiff ℝ 1 g → ∀ S : ℝ, 0 ≤ S →
+      (∀ y ∈ U, euclideanNorm (gradient g y) ≤ S) →
+      scalarRms volume U (fun x => g x - g 0) ≤ CG * S := by
+  obtain ⟨L, -, -, δ, hL, -, -, hδ, -, hLip⟩ := exists_boundaryChartDataAt_zero hU h0
+  obtain ⟨D, hD, hDU⟩ := exists_closure_subset_ball hUb
+  obtain ⟨Csp, hCsp, hSP⟩ :=
+    exists_sobolevPoincare_two_star hd (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb
+  obtain ⟨CG, hCG, h⟩ := exists_scalarRms_sub_zero_le_uniform hd hL hδ hD hCsp
+  exact ⟨CG, hCG, h U hU.1 hUb h0 hLip hDU hSP⟩
+
 end Dirichlet
 
 section Large
@@ -375,7 +428,7 @@ theorem mul_rpow_le_half {K ε α r₂ : ℝ} (hK : 1 ≤ K) (hε : 0 < ε) (hα
   calc K * (ε / r₂) ^ α ≤ K * (2 * K)⁻¹ := mul_le_mul_of_nonneg_left h2 (by linarith)
     _ = 1 / 2 := h4
 
-/-- **The large-scale bound** (the gap fill for `R → ∞`): with `U ⊆ B_D`, `r₂ ≤ R/2` and
+/-- **The large-scale bound** (the filled gap for `R → ∞`): with `U ⊆ B_D`, `r₂ ≤ R/2` and
 `r₂ ≥ max(4D, ε(2K)^{1/α}, εX)`, the approximation `w_{r₂}` of (3.137) and (3.138) give
 `‖u - g(0)‖_{L̲²(U)} ≤ r₂ S + 2 C_w S`. -/
 theorem scalarRms_le_large {Λ α K ε X R r₂ S D Cp CG : ℝ} {U : Set (Vec d)} {A : Mat d}
@@ -506,12 +559,36 @@ theorem final_case_small {Y C₁ C a S b : ℝ} (h : Y ≤ C₁ * a + C₁ * S +
 
 /-- **Lemma 3.32 at every radius, in real numbers** (the `g`-seminorms bounded by `S` and `H`):
 the printed proof (`lemma_3_32_real`) up to `R ≤ 2R_s`, `R_s = max(4D, (2K)^{1/α})`, and the
-large-scale bound `scalarRms_le_large` above. -/
-theorem lemma_3_32_real_all (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0}
-    {U : Set (Vec d)} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K)
-    (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
-    (h0 : (0 : Vec d) ∈ frontier U) (hH01 : ZeroExtensionH01 U) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+large-scale bound `scalarRms_le_large` above. Uniform form: `C` depends on `U` only through the
+constant `C₂` of Lemma 3.29, the Lipschitz chart `(L, δ)` at `0`, `D` (`Ū ⊆ B_D`, also the cube
+`□_{2D}` of the Poincaré constant) and the Sobolev–Poincaré constant `Csp`, given before `U`. -/
+theorem lemma_3_32_real_all_uniform {Λ α K : ℝ} {γ : ℝ≥0} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
+    (hα0 : 0 < α) (hK : 1 ≤ K) (hγ0 : 0 < γ) {C₂ L δ D Csp : ℝ} (hC₂ : 0 ≤ C₂)
+    (hL : 0 ≤ L) (hδ : 0 < δ) (hD : 0 < D) (hCsp : 0 < Csp) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U →
+      (0 : Vec d) ∈ frontier U → LipschitzChartAt U L δ →
+      (∀ x ∈ closure U, euclideanNorm x < D) →
+      (∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 U u G →
+        PDE.eLpMeanNormOn U (ENNReal.ofReal (PDE.sobolevConjugate d (2 * d / (d + 2))))
+            (fun x => u x - PDE.integralAverage U u) ≤
+          ENNReal.ofReal Csp * PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (G x))) →
+      ZeroExtensionH01 U →
+    (∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+      ∀ R : ℝ, 0 < R → ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+      ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+        H1 (ball 0 R ∩ U) u G →
+        HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+        VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x)
+          (fun x => G x - gradient g x) →
+        ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 8 →
+          ENNReal.ofReal (⨅ q : Vec d,
+              scalarRms volume (ball 0 (θ * R) ∩ U) (fun x => u x - (g 0 + dot q x))) ≤
+            ENNReal.ofReal (C₂ * θ ^ 2 * ⨅ q : Vec d,
+              scalarRms volume (ball 0 R ∩ U) (fun x => u x - (g 0 + dot q x))) +
+            ENNReal.ofReal (C₂ * θ ^ (-(d : ℝ) / 2) * R ^ (γ : ℝ)) *
+              (ENNReal.ofReal (scalarRms volume (ball 0 R ∩ U) (fun x => u x - g x)) +
+                ENNReal.ofReal R * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g))) →
+    ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
     ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → ε < 1 → 2 * ε * X ≤ R →
     ∀ g : Vec d → ℝ, ContDiff ℝ 1 g → ∀ S H : ℝ, 0 ≤ S → 0 ≤ H →
     (∀ y ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g y) ≤ S) →
@@ -528,23 +605,30 @@ theorem lemma_3_32_real_all (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : 
       1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) ≤
         C * (1 / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) + C * S +
           C * (R ^ (γ : ℝ) * H) := by
-  obtain ⟨D, hD, hDU⟩ := exists_closure_subset_ball hUb
+  have : NeZero d := ⟨by omega⟩
   obtain ⟨k', hk'⟩ : ∃ c : ℝ, c = (2 * K) ^ (1 / α) := ⟨_, rfl⟩
   have hk'0 : 0 < k' := by rw [hk']; exact Real.rpow_pos_of_pos (by linarith) _
   obtain ⟨Rs, hRs⟩ : ∃ c : ℝ, c = max (4 * D) k' := ⟨_, rfl⟩
   have hRs4 : 4 * D ≤ Rs := by rw [hRs]; exact le_max_left _ _
   have hRsk : k' ≤ Rs := by rw [hRs]; exact le_max_right _ _
   have hRs0 : 0 < Rs := by linarith
-  obtain ⟨C₁, hC₁, h1⟩ := lemma_3_32_real h329 hd hΛ hα0 hK hγ0 hγ1 hU hUb h0 (2 * Rs)
-  obtain ⟨δ, L, ν, hδ, hL, -, hcork, -⟩ := exists_chart_at_zero hU h0
-  have hU0 : volume U ≠ 0 := fun h => volume_ball_inter_ne_zero hL hcork hδ le_rfl
-    (measure_mono_null inter_subset_right h)
-  obtain ⟨Cp, hCp, hDir⟩ := exists_scalarRms_sub_le_of_H01 hd hU.1 hUb hU0
-  obtain ⟨CG, hCG, hGb⟩ := exists_scalarRms_sub_zero_le hd hU hUb h0
+  obtain ⟨C₁, hC₁, h1⟩ := lemma_3_32_real_uniform (d := d) (Λ := Λ) hα0 hK hγ0 hC₂ hδ hL (2 * Rs)
+  obtain ⟨CG, hCG, hGb⟩ := exists_scalarRms_sub_zero_le_uniform hd hL hδ hD hCsp
+  obtain ⟨Cp, hCpdef⟩ : ∃ c : ℝ, c = testPoincareConstant d * (2 * D) ^ 2 := ⟨_, rfl⟩
+  have hCp : 0 ≤ Cp := hCpdef ▸ mul_nonneg (testPoincareConstant_nonneg d) (sq_nonneg _)
   obtain ⟨Cw, hCw⟩ : ∃ c : ℝ, c = Real.sqrt (Cp * Λ) + CG := ⟨_, rfl⟩
   have hCw0 : 0 ≤ Cw := by rw [hCw]; positivity
   have hq0 : 0 ≤ Cw / Rs := by positivity
-  refine ⟨C₁ * (2 + Cw / Rs) + 1 + 2 * (Cw / Rs), by positivity, ?_⟩
+  refine ⟨C₁ * (2 + Cw / Rs) + 1 + 2 * (Cw / Rs), by positivity,
+    fun U hUo hUb h0 hLip hDU hSP hH01 h29 => ?_⟩
+  obtain ⟨ν, hν, hcork, hpath⟩ := exists_chart_at_zero_of_lipschitzChartAt hUo h0 hL hδ hLip
+  have hU0 : volume U ≠ 0 := fun h => volume_ball_inter_ne_zero hL hcork hδ le_rfl
+    (measure_mono_null inter_subset_right h)
+  have hDir := scalarRms_sub_le_of_H01_of_cube hd hUo hUb hU0 (by positivity : (0 : ℝ) < 2 * D)
+    (subset_cube_of_closure_subset_ball hDU)
+  rw [← hCpdef] at hDir
+  have h1 := h1 U hUo h0 h29 ⟨ν, hν, hcork, hpath⟩
+  have hGb := hGb U hUo hUb h0 hLip hDU hSP
   intro A hsym hA X ε R hX hε hε1 hR2 g hg S H hS0 hH0 hS hH u hu hyp r hr1 hr2
   have hR : 0 < R := by nlinarith
   have hγr0 : (0 : ℝ) < (γ : ℝ) := by exact_mod_cast hγ0
@@ -581,8 +665,8 @@ theorem lemma_3_32_real_all (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : 
     · rw [max_eq_left h]
       exact ht2
   have hr₂R : r₂ ≤ R / 2 := hr₂le _ (by linarith) (by linarith)
-  have hM := scalarRms_le_large hK hε hα0 hS0 hU.1 hUb hH01 hg hD hDU hr₂D hr₂K hr₂X hr₂R
-    hSU huU (hDir Λ A (by linarith) hsym hA g S hS0 (h1_of_contDiff hU.1 hUb hg hSU).2.1 hSU)
+  have hM := scalarRms_le_large hK hε hα0 hS0 hUo hUb hH01 hg hD hDU hr₂D hr₂K hr₂X hr₂R
+    hSU huU (hDir Λ A (by linarith) hsym hA g S hS0 (h1_of_contDiff hUo hUb hg hSU).2.1 hSU)
     (hGb g hg S hS0 hSU) hyp
   rw [← hCw] at hM
   obtain ⟨M, hMdef⟩ : ∃ M : ℝ, M = scalarRms volume U (fun x => u x - g 0) := ⟨_, rfl⟩
@@ -613,18 +697,49 @@ theorem lemma_3_32_real_all (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : 
       Real.rpow_le_rpow (by positivity) hRs2.le hγr0.le
     exact final_case_low h (mul_le_mul_of_nonneg_right h3 hH0) hS0 hCw0 hRs0 hC₁ hr₂Rs hM hNR' hRH
 
-/-- **Lemma 3.32** ((3.137)-(3.139)), for every radius `R ≥ 2εX`, from Lemma 3.29 and the library
-fact L-H01 (`ZeroExtensionH01`, card qa-327).
+/-- **Lemma 3.32 at every radius, in real numbers** (`lemma_3_32_real_all_uniform` with Lemma 3.29
+and the numbers of `U`). -/
+theorem lemma_3_32_real_all (h329 : lemma_3_29_statement) {Λ α K : ℝ} {γ : ℝ≥0}
+    {U : Set (Vec d)} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα0 : 0 < α) (hK : 1 ≤ K)
+    (hγ0 : 0 < γ) (hγ1 : γ ≤ 1) (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U)
+    (h0 : (0 : Vec d) ∈ frontier U) (hH01 : ZeroExtensionH01 U) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+    ∀ X ε R : ℝ, 1 ≤ X → 0 < ε → ε < 1 → 2 * ε * X ≤ R →
+    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g → ∀ S H : ℝ, 0 ≤ S → 0 ≤ H →
+    (∀ y ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g y) ≤ S) →
+    holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) ≤ ENNReal.ofReal H →
+    ∀ u : Vec d → ℝ, MemLp u 2 (volume.restrict (ball 0 R ∩ U)) →
+    (∀ r : ℝ, X * ε ≤ r → r ≤ R / 2 → ∃ (w : Vec d → ℝ) (W : Vec d → Vec d),
+        H1 (ball 0 (r / 2) ∩ U) w W ∧
+        HasWeakDivergence (ball 0 (r / 2) ∩ U) (fun x => A.mulVec (W x)) (fun _ => 0) ∧
+        VanishesOnFrontierWithin (ball 0 (r / 2)) U (fun x => w x - g x)
+          (fun x => W x - gradient g x) ∧
+        scalarRms volume (ball 0 (r / 2) ∩ U) (fun x => u x - w x) ≤
+          K * (ε / r) ^ α * (scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) + r * S)) →
+    ∀ r : ℝ, ε * X ≤ r → r ≤ R →
+      1 / r * scalarRms volume (ball 0 r ∩ U) (fun x => u x - g 0) ≤
+        C * (1 / R * scalarRms volume (ball 0 R ∩ U) (fun x => u x - g 0)) + C * S +
+          C * (R ^ (γ : ℝ) * H) := by
+  obtain ⟨C₂, hC₂, h29⟩ := h329 d Λ γ U hd hΛ hγ0 hγ1 hU hUb h0
+  obtain ⟨L, -, -, δ, hL, -, -, hδ, -, hLip⟩ := exists_boundaryChartDataAt_zero hU h0
+  obtain ⟨D, hD, hDU⟩ := exists_closure_subset_ball hUb
+  obtain ⟨Csp, hCsp, hSP⟩ :=
+    exists_sobolevPoincare_two_star hd (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb
+  obtain ⟨C, hC, h⟩ := lemma_3_32_real_all_uniform hd hΛ hα0 hK hγ0 hC₂ hL hδ hD hCsp
+  exact ⟨C, hC, h U hU.1 hUb h0 hLip hDU hSP hH01 h29⟩
 
-Filled gap: the print's last step "From this (3.114) follows easily" (AKM 7781) covers the radii
+/-- **Lemma 3.32** ((3.137)-(3.139)), for every radius `R ≥ 2εX`, from Lemma 3.29 and the library
+fact `ZeroExtensionH01`.
+
+Filled gap: the print's last step "From this (3.114) follows easily" (p. 114) covers the radii
 `R` up to a scale of `U`; for larger `R` the approximation `w_{r₂}` at a radius
 `r₂ ≥ max(4D, ε(2K)^{1/α})`, `U ⊆ B_D`, is the solution of the Dirichlet problem in `U` with data
-`g`, and (3.138) at `r₂` absorbs (lc-chk2, coord-check-326-chain.md, "Large-R fill").
+`g`, and (3.138) at `r₂` absorbs.
 
-ROUTE DEVIATION (erratum E-3.29-gnorm, approved 2026-12-09T23:36Z): the seminorms of `∇g` in
+Departure from the printed proof (erratum E-3.29-gnorm): the seminorms of `∇g` in
 (3.139) are taken on `B_R ∩ U`, as in (3.114), not on `∂B_R ∩ U`.
 
-ROUTE DEVIATION (erratum E3-32-ball, approved 2026-12-10T03:10Z): `w_r` is asked on
+Departure from the printed proof (erratum E3-32-ball): `w_r` is asked on
 `B_{r/2} ∩ U`. -/
 theorem lemma_3_32_of (h329 : lemma_3_29_statement)
     (hH01 : ∀ (d : ℕ) (U : Set (Vec d)), IsLipschitzDomain U → Bornology.IsBounded U →

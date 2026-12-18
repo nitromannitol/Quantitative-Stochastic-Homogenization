@@ -6,9 +6,8 @@ import Mathlib.MeasureTheory.Covering.Differentiation
 /-!
 # The Cauchy–Dirichlet problem on `U`: the every-time representative
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667), third piece of the representative (card 3 of the route of
-`AppE/CauchyDirichletMollified.lean`).
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (pp. 507–509),
+third piece of the representative (the route of `AppE/CauchyDirichletMollified.lean`).
 
 * `ae_tendsto_wholeSpaceMollify`: the library mollifications of a locally integrable function
   converge to it almost everywhere (Lebesgue differentiation, as Mathlib's

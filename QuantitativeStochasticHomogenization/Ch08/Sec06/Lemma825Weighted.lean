@@ -6,7 +6,7 @@ import EllipticRegularity.Parabolic.Cauchy.Energy.Cutoff
 /-!
 # Lemma 8.25, Steps 2–3: (8.88) with the weight `ψ` and a spatial cutoff
 
-Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (AKM.txt 20983–21080). Steps 2 and 3
+Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (pp. 338–340). Steps 2 and 3
 apply (8.88) with `ψ = 1` and `ψ = exp(α|x - y|²/(4t))` (`remainderWeight β y`, `β = 0` and
 `β = α`) integrated over `ℝ^d`. Here (8.88) is integrated against `ψ η_R`, with `η_R` the smooth
 cutoff of the elliptic regularity library (`1` on `B_R`, supported in `B_{2R}`, `|∇η_R| ≤ 32/R`):

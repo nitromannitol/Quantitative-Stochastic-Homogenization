@@ -132,7 +132,7 @@ theorem abs_entry_le_of_bounds {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ) (hAt : A.
 
 /-! ## The bound -/
 
-/-- **The pointwise bound from the `L²` bounds** (the Morrey step, AKM 7508, filled by the
+/-- **The pointwise bound from the `L²` bounds** (the Morrey step, p. 109, filled by the
 Sobolev inequality on boxes): if every `∂_L v` of order at most `k + d` is in `L²(E_{3R/4})` with
 `‖∂_L v‖_{L̲²(E_{3R/4})} ≤ M |L|`, then for `x ∈ E_{R/2}` and `|L| = k`,
 `|∂_L v(x)| ≤ ∑_{S ⊆ \{1, …, d\}} ℓ^{|S| - d} (2R)^d M(|S| + k)` with `ℓ = R/(8d)`. -/

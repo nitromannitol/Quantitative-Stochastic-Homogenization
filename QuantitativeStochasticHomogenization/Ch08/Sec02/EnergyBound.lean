@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec04.Proposition110
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.2, proof of Lemma 8.4. The factor `‖f‖_{H¹_par(I × U)}` of the bounds of the first three
-terms (AKM 19272-19274, 19292, 19301) comes from the right side of (8.16) (AKM 19146-19148, in the
+terms (p. 311) comes from the right side of (8.16) (p. 309, in the
 corrected form of erratum E3), which is the energy estimate for the solution
 `u ∈ f + H¹_par,⊔(I × U)` of `∂ₜu - ∇·aBar∇u = 0`: the print asserts it, and it is proved here by
 testing the equation with `u - f` (filled gap).

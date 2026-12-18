@@ -20,8 +20,8 @@ For `d = 2`, (8.50) defines `G(x, y)` as the limit as `T → ∞` of
   Theorem 8.16 for `d = 2` (`greenGradOf_theorem_8_16_clause_two`), with the oscillation on
   cylinders `NashHolderOscillationPar` as a named hypothesis.
 
-Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)): the print does not form
-`DG = ∫_0^∞ ∇ₓP dt` for `d = 2` (AKM.txt 20217-20275 works with the oscillation of `G`); the step
+Filled gap: the print does not form
+`DG = ∫_0^∞ ∇ₓP dt` for `d = 2` (p. 327 works with the oscillation of `G`); the step
 "G is a solution with gradient DG" in `d = 2` is proved here.
 -/
 
@@ -396,7 +396,7 @@ theorem integrableOn_ellipticGreenOf_poleAnnulus_two (hd : d = 2) {α K γ KH : 
 /-- **The weak gradient of `G(·, y)` on `ℝ^d \ {y}` is `DG(·, y)`** (`d = 2`), given the weighted
 time bound `GreenGradientTimeSq`: `G = ∫_0^∞ (P - c) dt` on the support of the test function, Fubini
 in `(x, t)` dominated by the envelope of `P - c`, `∫ c(t, y) ∂_iφ = 0`, and the weak gradient of
-every slice `P(t, ·, y)`. Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)). Only the
+every slice `P(t, ·, y)`. Filled gap. Only the
 weak gradients of the slices `P(t, ·, y)` are used. -/
 theorem hasWeakGradient_ellipticGreenOf_two_of_weakGradient (hd : d = 2) {α K γ KH : ℝ}
     (hP : IsParabolicGreenFunction a P DxP DyP)
@@ -537,8 +537,7 @@ theorem hasWeakGradient_ellipticGreenOf_two (hd : d = 2) {α K γ KH : ℝ}
 `DG = ∫_0^∞ ∇ₓP dt` (`greenGradOf`): for every pole `y`, the weak gradient of `G(·, y)` on
 `ℝ^d \ {y}` is `DG(·, y)`, `∇·(a DG(·, y)) = 0` weakly there, and `DG(·, y) ∈ L²(B_R(x))` for
 `R < |x - y|`. Hypotheses: those of Theorem 8.16 on `P`, (E.8), and the oscillation on cylinders
-`NashHolderOscillationPar` (team C's b24 with the symmetry (E.3)). Filled gap (ruling lc-coord
-10 Dec 2026 09:24Z, option (1)). -/
+`NashHolderOscillationPar` (with the symmetry (E.3)). Filled gap. -/
 theorem greenGradOf_theorem_8_16_clause_two (hd : d = 2) (hΛ : 1 ≤ Λ)
     {α K γ KH γp Kp α₁ K₁ : ℝ}
     (hP : IsParabolicGreenFunction a P DxP DyP) (hR : IsParabolicGreenRegular a P DxP DyP DDP)

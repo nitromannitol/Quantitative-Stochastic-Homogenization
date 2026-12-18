@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma824Bound
 # Section 8.6, Lemma 8.24: the bound (8.84)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Lemma 8.24, the bound (8.84) (AKM.txt 20925-20957):
+proof of Lemma 8.24, the bound (8.84) (pp. 337–338):
 
 `‖(|F(t, ·, y)| + t^{1/2}|f(t, ·, y)|) exp(α|· − y|²/(4t))‖²_{L²(ℝ^d)} ⩽ C t^{-d/2-1-θ}`
 
@@ -199,7 +199,7 @@ theorem aestronglyMeasurable_greenExpansion_weighted {Λ : ℝ} (a : Coefficient
 
 /-! ## The bound (8.84) -/
 
-/-- **Lemma 8.24, the bound (8.84)** (AKM.txt 20925-20957): for `d ≥ 2`, `θ ∈ (0, 1]`,
+/-- **Lemma 8.24, the bound (8.84)** (pp. 337–338): for `d ≥ 2`, `θ ∈ (0, 1]`,
 `α ∈ [0, Λ⁻¹)` and `K` there is `C` such that for every coefficient field `a`, symmetric `ā` with
 `|ξ|² ≤ ξ·āξ ≤ Λ|ξ|²`, correctors `φ`, `S` satisfying (3.85) and (6.8) at `y` above the scale
 `X ≥ 1`, and `t ≥ X²`: the heat averages `(φ_{e_k} ∗ Φ(t, ·))(y)` exist, the integrand is in

@@ -8,15 +8,15 @@ import QuantitativeStochasticHomogenization.AppB.SobolevSpaces
 /-!
 # Section 8.6: Lemma 8.22, the first steps of the proof
 
-Armstrong–Kuusi–Mourrat, Section 8.6, plan task G4, the proof of Lemma 8.22 (AKM 20744-20815).
+Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.22 (pp. 335–336).
 This module contains the steps of the printed proof that come before Poincaré's inequality.
 
-* **Duhamel and zero mass** (AKM 20748-20760): for every constant `m`,
+* **Duhamel and zero mass** (p. 335): for every constant `m`,
   `|Q(t, x, s, y) - P(t, x, y)| ≤ C ∫ t^{-d/2}-envelope(s, z - y) |P(t - s, x, z) - m| dz`
   (`abs_greenInitialValueApprox_sub_green_le`), with `m = (P(t - s, x, ·))_{B_{√s}(y)}` in the print.
   The bound of `P̄ - P` enters through the hypothesis `hDbound`, with G1's constant, chosen before
   the Green function and the matrix: this is the order of the statement (`∃ C` before `P`, `aBar`).
-* **The triangle inequality between the two means** (AKM 20771-20777, first inequality):
+* **The triangle inequality between the two means** (p. 335, first inequality):
   `⨍_{B_{rρ}(y)} |f - (f)_{B_ρ(y)}| ≤ 2 r^d ⨍_{B_{rρ}(y)} |f - (f)_{B_{rρ}(y)}|` for `r ≥ 1`
   (`setAverage_abs_sub_setAverage_ball_le`), so that
   `r^d ⨍ |f - (f)_{B_{√s}(y)}| ≤ 2 r^{2d} ⨍ |f - (f)_{B_{r√s}(y)}|`.
@@ -37,7 +37,7 @@ section Green
 variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
   {DxP DyP : ℝ → Vec d → Vec d → Vec d}
 
-/-- **Duhamel's formula with the zero mass** (AKM 20748-20760). Let `0 < s < t` and
+/-- **Duhamel's formula with the zero mass** (p. 335). Let `0 < s < t` and
 `|P̄(s, z - y) - P(s, z, y)| ≤ CD gaussianDecay α' s (z - y)` (G1's
 `exists_abs_homogenizedHeatKernel_sub_green_le`, from the Aronson bound (E.7) with `α'`). Then for
 every constant `m`,
@@ -153,7 +153,7 @@ theorem setIntegral_abs_sub_setAverage_le {s₁ s₂ : Set (Vec d)} (h12 : s₁ 
     _ = (1 + volume.real s₂ / volume.real s₁) * ∫ x in s₂, |f x - m₂| := by
         ring
 
-/-- **The triangle inequality of the proof of Lemma 8.22** (AKM 20771-20777, first inequality):
+/-- **The triangle inequality of the proof of Lemma 8.22** (p. 335, first inequality):
 for `ρ > 0`, `r ≥ 1` and `f` integrable on `B_{rρ}(y)`,
 `⨍_{B_{rρ}(y)} |f - (f)_{B_ρ(y)}| ≤ 2 r^d ⨍_{B_{rρ}(y)} |f - (f)_{B_{rρ}(y)}|`. -/
 theorem setAverage_abs_sub_setAverage_ball_le (y : Vec d) {ρ r : ℝ} (hρ : 0 < ρ) (hr : 1 ≤ r)
@@ -226,7 +226,7 @@ theorem ofReal_setAverage_ball_eq (y : Vec d) {R : ℝ} (hR : 0 < R) {h : Vec d 
     ENNReal.ofReal_inv_of_pos (ENNReal.toReal_pos (volume_ball_pos y hR).ne'
       (volume_ball_lt_top y R).ne), ENNReal.ofReal_toReal (volume_ball_lt_top y R).ne]
 
-/-- `r^{n} e^{-c r²} ≤ n!/cⁿ` for `r ≥ 1` (it absorbs the powers of `r`, AKM 20806-20810). -/
+/-- `r^{n} e^{-c r²} ≤ n!/cⁿ` for `r ≥ 1` (it absorbs the powers of `r`, p. 336). -/
 theorem pow_mul_exp_neg_sq_le {c r : ℝ} (hc : 0 < c) (hr : 1 ≤ r) (n : ℕ) :
     r ^ n * Real.exp (-(c * r ^ 2)) ≤ (n.factorial : ℝ) / c ^ n := by
   have hx : 0 ≤ c * r ^ 2 := by positivity
@@ -276,7 +276,7 @@ section Green
 
 variable {Λ : ℝ}
 
-/-- **Lemma 8.22 from the gradient bound (8.65)** (AKM 20744-20815). For `α ∈ (0, Λ⁻¹)` and
+/-- **Lemma 8.22 from the gradient bound (8.65)** (pp. 335–336). For `α ∈ (0, Λ⁻¹)` and
 `α' = (α + Λ⁻¹)/2`, and the constant `C65` of (8.65), there is `C` such that the
 following holds. The bound of `P̄` is the uniform one of `HomogenizedHeatKernel.lean`. If `P` satisfies the Aronson bound, `DP(τ, ·, x)` is
 the weak gradient of `P(τ, ·, x)`, and at the time `τ = t - s` the bound (8.65) with `q = 1` holds on

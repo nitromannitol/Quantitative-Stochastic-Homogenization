@@ -6,23 +6,21 @@ import QuantitativeStochasticHomogenization.AppE.GreenUniqueness
 # Bridges from Theorem 8.20 to `greenScale_8_76` (library lemmas, in our own terms)
 
 `greenScale_8_76` (Lemma918Of.lean) is the form (8.76) of Theorem 8.20 takes for the data of
-Section 9.2. Team B's `theorem_8_20_statement` has, besides the data, the hypotheses
+Section 9.2. `theorem_8_20_statement` has, besides the data, the hypotheses
 * `∀ a, IsParabolicGreenFunction a (Pg a) (DPg a) (DyPg a)` and the slice weak gradient of
-  `x ↦ Pg a t x y` at every `t > 0` (B4: `green_hypotheses_of_data`);
-* the semigroup property with the integrability of `z ↦ P(t, x, z)P(s, z, y)` (B2:
-  `green_semigroup_integrable`);
+  `x ↦ Pg a t x y` at every `t > 0` (`green_hypotheses_of_data`);
+* the semigroup property with the integrability of `z ↦ P(t, x, z)P(s, z, y)` (`green_semigroup_integrable`);
 * the Nash–Aronson bound (8.47) with a constant function `CA` chosen before the coefficient field
-  (B3: `green_gaussian_bound`, from Proposition E.1 and the uniqueness of the Green function);
-* `1 < Λ`: the case `Λ = 1` is separate (B5): every coefficient field is the identity
+  (`green_gaussian_bound`, from Proposition E.1 and the uniqueness of the Green function);
+* `1 < Λ`: the case `Λ = 1` is separate: every coefficient field is the identity
   (`coefficientField_one_eq`), `ā = Id` (`homogenizedMatrix_eq_one`), `P̄ = Φ`
   (`homogenizedHeatKernel_one`), and, once the standard heat kernel is known to be the Green
   function of the identity (`heatKernelIsGreen_statement`, proved as `heatKernelIsGreen` in
   `HeatKernelGreen.lean`), `G a = P̄` and (8.76) holds with
   `Y ≡ 0` (`greenScale_8_76_one`).
 
-The statements carry the quantifiers of team B's predicates (`HasGreenSemigroupProperty`,
-`IsNashAronsonBounded` with `gaussianDecay α t v = t^{-d/2} exp(-(α|v|²)/(4t))`), written out, so
-that the wrap is a rewriting once their definitions land.
+The statements carry the quantifiers of the predicates (`HasGreenSemigroupProperty`,
+`IsNashAronsonBounded` with `gaussianDecay α t v = t^{-d/2} exp(-(α|v|²)/(4t))`), written out.
 -/
 
 open MeasureTheory Set Filter
@@ -36,7 +34,7 @@ variable {d : ℕ}
 
 namespace Lemma918Bridges
 
-/-! ## B2: the semigroup property with integrability -/
+/-! ## The semigroup property with integrability -/
 
 /-- `z ↦ P(t, x, z)` and `z ↦ P(t, z, y)` are continuous for `t > 0`. -/
 theorem green_continuous_snd {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
@@ -61,7 +59,7 @@ theorem green_integrable_fst {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ →
   rw [hP.mass_fst t ht y]
   exact ENNReal.one_lt_top
 
-/-- **B2: the semigroup property** in the form of team B's `HasGreenSemigroupProperty` (for
+/-- **The semigroup property** in the form of `HasGreenSemigroupProperty` (for
 `0 < d`, needed by `exists_green_le`; 8.20 has `2 ≤ d`): for
 `t, s > 0`, `z ↦ P(t, x, z)P(s, z, y)` is integrable and
 `P(t + s, x, y) = ∫ P(t, x, z)P(s, z, y) dz`
@@ -82,9 +80,9 @@ theorem green_semigroup_integrable (hd : 0 < d) {Λ : ℝ} (a : CoefficientField
   rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (hP.nonneg t ht x z)]
   exact mul_le_mul_of_nonneg_right (hM t le_rfl x z) (abs_nonneg _)
 
-/-! ## B3: the Nash–Aronson bound with the constant of Proposition E.1 -/
+/-! ## The Nash–Aronson bound with the constant of Proposition E.1 -/
 
-/-- **B3: the Gaussian upper bound** (8.47), (E.7), in the form of team B's `IsNashAronsonBounded`:
+/-- **The Gaussian upper bound** (8.47), (E.7), in the form of `IsNashAronsonBounded`:
 one constant function `CA` (that of Proposition E.1) for every coefficient field and every Green
 function of it (by `parabolicGreenFunction_unique`). -/
 theorem green_gaussian_bound {Λ : ℝ} (hE1 : propositionE1_statement d Λ) :
@@ -100,9 +98,9 @@ theorem green_gaussian_bound {Λ : ℝ} (hE1 : propositionE1_statement d Λ) :
     show -(α * euclideanSq (x - y)) = -α * euclideanSq (x - y) by ring, ← mul_assoc]
   exact (hb α ⟨hα0, hα1⟩ t ht x y).1
 
-/-! ## B4: the hypotheses on the Green family -/
+/-! ## The hypotheses on the Green family -/
 
-/-- **B4**: the Green family of Section 9.2 gives the hypotheses of Theorem 8.20 on `Pg`: each
+/-- The Green family of Section 9.2 gives the hypotheses of Theorem 8.20 on `Pg`: each
 `G a` is a Green function of `a`, and `x ↦ G a t x y` has the weak gradient `DxG a t · y` at every
 `t > 0` (`IsGreenFamily.sliceGradX`). -/
 theorem green_hypotheses_of_data {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
@@ -114,7 +112,7 @@ theorem green_hypotheses_of_data {Λ : ℝ} {P : Measure (CoefficientField d Λ)
         HasWeakGradient univ (fun x => G a t x y) (fun x => DxG a t x y) :=
   ⟨h.family.green, h.family.sliceGradX⟩
 
-/-! ## B5: the case `Λ = 1` -/
+/-! ## The case `Λ = 1` -/
 
 theorem dot_add_left (u v w : Vec d) : dot (u + v) w = dot u w + dot v w := by
   simp only [dot, Pi.add_apply, add_mul, Finset.sum_add_distrib]
@@ -156,12 +154,12 @@ theorem matrix_eq_one_of_quadratic {A : Mat d} (hs : A.transpose = A)
   have : A i j = B i j + (1 : Mat d) i j := by rw [hB, Matrix.sub_apply]; ring
   rw [this, hBij, zero_add]
 
-/-- **B5 (i)**: for `Λ = 1`, every coefficient field is the identity: `|ξ|² ⩽ ξ·a(x)ξ ⩽ |ξ|²`. -/
+/-- For `Λ = 1`, every coefficient field is the identity: `|ξ|² ⩽ ξ·a(x)ξ ⩽ |ξ|²`. -/
 theorem coefficientField_one_eq (a : CoefficientField d 1) (x : Vec d) : a.field x = 1 :=
   matrix_eq_one_of_quadratic (a.symmetric x) fun ξ =>
     le_antisymm (by simpa only [one_mul] using (a.elliptic x ξ).2) (a.elliptic x ξ).1
 
-/-- **B5 (ii)**: for `Λ = 1`, `ā = Id`. -/
+/-- For `Λ = 1`, `ā = Id`. -/
 theorem homogenizedMatrix_eq_one {P : Measure (CoefficientField d 1)} (hP : LawHypotheses P) :
     homogenizedMatrix P = 1 := by
   obtain ⟨hs, hb⟩ := homogenizedMatrix_symmetric_elliptic (le_refl (1 : ℝ)) hP
@@ -183,7 +181,7 @@ def heatKernelIsGreen_statement (d : ℕ) : Prop :=
   ∀ a : CoefficientField d 1, ∃ DxP DyP : ℝ → Vec d → Vec d → Vec d,
     IsParabolicGreenFunction a (fun t x y => euclideanHeatKernel t (x - y)) DxP DyP
 
-/-- **B5**: for `Λ = 1`, (8.76) holds with `Y ≡ 0`: the Green function is `Φ = P̄`, by uniqueness,
+/-- For `Λ = 1`, (8.76) holds with `Y ≡ 0`: the Green function is `Φ = P̄`, by uniqueness,
 once `heatKernelIsGreen_statement` is known. -/
 theorem greenScale_8_76_one (hheat : heatKernelIsGreen_statement d) :
     ∃ δ : ℝ, 0 < δ ∧ ∀ τ ∈ Ioo (0 : ℝ) d,

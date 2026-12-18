@@ -6,10 +6,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919GreenL2
 /-!
 # Lemma 9.19: the measurability in `(a, t′)` of the space integral of (9.84)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23644-24037. The random variable of
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, pp. 381–387. The random variable of
 `lemma_9_19_statement` is `|∫_t^{t+s} I(a, t′) dt′|` with
 `I(a, t′) = ∫ (∂ₜK(t′, z, y)P(t + s − t′, x, z) + a(z)∇K(t′, z, y) · ∇_zP(t + s − t′, x, z)) dz`,
-and "integrating over time and applying Lemma A.4" (AKM.txt 24035-24037) needs `I` (and its
+and "integrating over time and applying Lemma A.4" (p. 387) needs `I` (and its
 majorants) measurable in `(a, t′)`.
 
 Filled gap: the book does not discuss the measurability. `IsGreenFamily` gives the joint
@@ -29,7 +29,7 @@ coefficient field and almost everywhere in `z`, by jointly measurable versions:
 `t′ ∈ (0, t + s)` at every coefficient field where the heat averages of the correctors are
 differentiable.
 Lemma A.4 is applied to `1_N|Ĩ|`, with `N` a measurable full-measure set of times on which (9.87)
-holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (`lemmaA4_time`, `step1_9_86_of`; RULING c95-A4t). `N` is given by
+holds a.s.; `∫|I| = ∫1_N|Ĩ|` a.s. (`lemmaA4_time`, `step1_9_86_of`). `N` is given by
 `ae_ae_memLp_gradY`, and the bound at each `t′ ∈ N` combines (9.101), (9.91), (9.97) through (9.87)
 (`perTime_9_86`).
 -/

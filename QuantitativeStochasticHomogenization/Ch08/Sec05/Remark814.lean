@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.Proposition43
 # Remark 8.14: the random scale `X_σ(x)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5, Remark 8.14 (AKM.txt 19934-20010).
+Chapter 8, Section 8.5, Remark 8.14 (pp. 322–323).
 
 Proved here: `remark_8_14 : remark_8_14_statement`. For a lattice family `Y(z) ≥ 0` with
 `Y(z) ≤ O_{(σ+d)/2}(C₀)`, the scale `X(x) = sup_z (2d Y(z) - |x - z|)` (`latticeSupScale`) is

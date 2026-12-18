@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.GrowthIterationTools
 /-!
 # The parabolic (3.27) from the parabolic (3.7)
 
-Armstrong–Kuusi–Mourrat, Section 3.3, (3.26)-(3.27) (AKM 5598-5616), with balls replaced by
-parabolic cylinders for Theorem 8.12 (AKM 19812-19814). The print: "We have by (3.7) that
+Armstrong–Kuusi–Mourrat, Section 3.3, (3.26)-(3.27) (p. 77), with balls replaced by
+parabolic cylinders for Theorem 8.12 (p. 320). The print: "We have by (3.7) that
 `‖(π_{m,y} - π_{m-1,y}) p‖_{L²(B_r(y))} ≤ r^m |∇^m p(y)| ≤ C_m ‖p‖_{L²(B_r(y))}`. This implies the
 equivalence between the following two norms of `A_k`: (3.27)." Here `y = 0`.
 
@@ -231,7 +231,7 @@ theorem scalarRms_le_of_abs_le_cyl {S : Set (Vec d × ℝ)} {f : Vec d × ℝ �
 
 /-! ### (3.27) -/
 
-/-- **The second inequality of (3.27)** for the parts, from the parabolic (3.7) (AKM 5607-5616):
+/-- **The second inequality of (3.27)** for the parts, from the parabolic (3.7) (p. 77):
 for an `A`-caloric polynomial `p = evalSpaceTime P`, the part of parabolic weight `i` satisfies
 `‖parabolicPart P i‖_{L̲²(Q_r)} ≤ C ‖p‖_{L̲²(Q_r)}`, through `r^i |∇^i p(0)|`. -/
 theorem scalarRms_parabolicPart_le_of_caloric (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) (i : ℕ) :
@@ -298,7 +298,7 @@ theorem scalarRms_le_sum_parabolicPart_cyl {P : MvPolynomial (Option (Fin d)) �
     (fun m => memLp_parabolicPart P m r) (fun _ => 1)).trans (le_of_eq ?_)
   simp
 
-/-- **(3.27) for `Ā_k`, with cylinders** (AKM 5612-5616): for an `A`-caloric polynomial `p` of
+/-- **(3.27) for `Ā_k`, with cylinders** (p. 77): for an `A`-caloric polynomial `p` of
 parabolic degree at most `k`,
 `‖p‖_{L̲²(Q_r)} ≤ ∑_{m ≤ k} ‖parabolicPart P m‖_{L̲²(Q_r)} ≤ C_k ‖p‖_{L̲²(Q_r)}`. -/
 theorem caloric_equation_3_27 (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ) (k : ℕ) :

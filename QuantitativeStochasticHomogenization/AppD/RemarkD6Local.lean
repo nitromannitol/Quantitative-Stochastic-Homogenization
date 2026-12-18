@@ -6,19 +6,19 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.MeyersGaussianInputs
 /-!
 # Remark D.6, (D.26) for `p > 2`: the local version of Proposition D.1 with the weight `Ψ`
 
-Armstrong–Kuusi–Mourrat, Remark D.6 (AKM.txt 30074-30117), with the printed proof of the first
-inequality of (D.1) (Step 2 of Proposition D.1, AKM.txt 29794-29915). The weight is
+Armstrong–Kuusi–Mourrat, Remark D.6 (p. 497), with the printed proof of the first
+inequality of (D.1) (Step 2 of Proposition D.1, pp. 492–494). The weight is
 `Ψ(x) = exp(-|x|) = expWeight x`.
 
-This file follows the plan of the c38 report: the route of the `p = 2` file
+This file follows the route of the `p = 2` file
 (AppD/RemarkD6Integer.lean) with the `p > 2` tools of AppD/PropositionD1Integer.lean
 (`lintegral_remainder_heatSquare_le`, `enorm_heatFlow_tau_le`).
 
 ## The weighted heat flow
 * `rpow_lintegral_heatKernel_le`: Jensen for the probability kernel `Φ(s, x - ·)`;
-* `lintegral_expWeight_rpow_heatKernel_le` (FILL): `∫ Ψ (Φ(s) ∗ V)^p ≤ 2^{d/2} e² ∫ Ψ V^p`;
-* `lintegral_expWeight_heatFlow_tau_le` (FILL): the time `τ = 3/8` of (D.24) in `L^p(Ψ)`;
-* `lintegral_expWeight_heatFlow_half_le` (FILL): the contraction from `τ` to `1/2` in `L^p(Ψ)`.
+* `lintegral_expWeight_rpow_heatKernel_le` (filled gap): `∫ Ψ (Φ(s) ∗ V)^p ≤ 2^{d/2} e² ∫ Ψ V^p`;
+* `lintegral_expWeight_heatFlow_tau_le` (filled gap): the time `τ = 3/8` of (D.24) in `L^p(Ψ)`;
+* `lintegral_expWeight_heatFlow_half_le` (filled gap): the contraction from `τ` to `1/2` in `L^p(Ψ)`.
 
 ## The remainder (D.23) and the boundary terms (D.24), `q = p/(p - 1)`
 * `lintegral_remainder_weighted_le`: (D.22) at `s/2`, Cauchy–Schwarz in `s`, Hölder in `x` with
@@ -30,7 +30,7 @@ This file follows the plan of the c38 report: the route of the `p = 2` file
 
 ## (D.26)
 * `enorm_integral_mul_le_heatSquare_Lp`: the pairing with a test of the unit ball of `W^{m,q}(B₁)`;
-  the Taylor order is `k = ⌊m/2⌋ + 1`: AKM.txt 29806 prints "k − 1 ⩽ 2α < k", where "2α" is the
+  the Taylor order is `k = ⌊m/2⌋ + 1`: p. 493 prints "k − 1 ⩽ 2α < k", where "2α" is the
   fraction `α/2`, as "2t" is `t/2` in (D.22);
 * `remarkD6_D26 : remarkD6_D26_statement d`.
 -/
@@ -91,8 +91,8 @@ theorem rpow_lintegral_heatKernel_le {s : ℝ} (hs : 0 < s) {p : ℝ} (hp : 1 < 
 /-- **The heat kernel contracts `L^p(Ψ)`**: for `0 < s ≤ 1` and `p > 1`,
 `∫ Ψ(x) (∫ Φ(s, x - y) V(y) dy)^p dx ≤ 2^{d/2} e² ∫ Ψ V^p`.
 
-FILL: the book uses "the heat kernel contracts `L^p`-norms" (AKM.txt 29891) and Remark D.6 replaces
-`L^p(ℝ^d)` by `L^p(Ψ)` (AKM.txt 30076-30077) without saying how the contraction carries over. In
+Filled gap: the book uses "the heat kernel contracts `L^p`-norms" (p. 494) and Remark D.6 replaces
+`L^p(ℝ^d)` by `L^p(Ψ)` (p. 497) without saying how the contraction carries over. In
 `L^p(Ψ)` it holds up to a constant: Jensen at each point (`rpow_lintegral_heatKernel_le`) and
 `∫ Ψ(x) Φ(s, y - x) dx ≤ 2^{d/2} e^{2s} Ψ(y)` (`lintegral_expWeight_mul_heatKernel_le`). -/
 theorem lintegral_expWeight_rpow_heatKernel_le {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1) {p : ℝ}
@@ -145,13 +145,13 @@ theorem lintegral_expWeight_rpow_heatKernel_le {s : ℝ} (hs : 0 < s) (hs1 : s �
 /-- **The time `τ = 3/8` of (D.24) in `L^p(Ψ)`**:
 `∫ Ψ |u ∗ Φ(τ, ·)|^p ≤ C ∫ Ψ (∫_0^1 t^α |u ∗ Φ(t, ·)|² dt/t)^{p/2}`.
 
-FILL: the book says "we can find τ ∈ (1/4, 1/2) such that ‖u ∗ Φ(τ, ·)‖_{L^p} ⩽ C ‖(∫_0^1 t^α
-|u ∗ Φ(t, ·)|² dt/t)^{1/2}‖_{L^p}" (AKM.txt 29884-29890), and Remark D.6 puts `L^p(Ψ)` in place of
-`L^p` (AKM.txt 30076-30077). For `p > 2` averaging in `t` alone does not give it; as for
+Filled gap: the book says "we can find τ ∈ (1/4, 1/2) such that ‖u ∗ Φ(τ, ·)‖_{L^p} ⩽ C ‖(∫_0^1 t^α
+|u ∗ Φ(t, ·)|² dt/t)^{1/2}‖_{L^p}" (p. 494), and Remark D.6 puts `L^p(Ψ)` in place of
+`L^p` (p. 497). For `p > 2` averaging in `t` alone does not give it; as for
 `lintegral_heatFlow_tau_le` (AppD/PropositionD1Integer.lean), the step uses the heat semigroup
 (`enorm_heatFlow_tau_le`: `u ∗ Φ(τ)` is the average over `t ∈ (1/4, 5/16)` of `Φ(τ - t) ∗ (u ∗ Φ(t))`,
 then Cauchy–Schwarz in `t`), and then the contraction of `L^p(Ψ)` by `Φ(1/8)`
-(`lintegral_expWeight_rpow_heatKernel_le`, itself a FILL). -/
+(`lintegral_expWeight_rpow_heatKernel_le`, itself a filled gap). -/
 theorem lintegral_expWeight_heatFlow_tau_le {α : ℕ} (hα : 1 ≤ α) {p : ℝ} (hp : 1 < p)
     {U : ℝ → Vec d → ℝ}
     (hsg : ∀ a b : ℝ, 0 < a → 0 < b → ∀ x, heatSmooth a (U b) x = U (a + b) x)
@@ -238,10 +238,9 @@ theorem enorm_heatSmooth_le_lintegral (s : ℝ) (hs : 0 < s) (F : Vec d → ℝ)
 `∫ Ψ |u ∗ Φ(1/2, ·)|^p ≤ 2^{d/2} e² ∫ Ψ |u ∗ Φ(3/8, ·)|^p`, since
 `u ∗ Φ(1/2, ·) = Φ(1/8) ∗ (u ∗ Φ(3/8, ·))`.
 
-FILL: "since the heat kernel contracts L^p-norms" (AKM.txt 29891-29893), in `L^p(Ψ)` (Remark D.6,
-AKM.txt 30076-30077) by `lintegral_expWeight_rpow_heatKernel_le`. The book writes `u ∗ Φ(1, ·)`
-there; the term that (D.24) needs is `u ∗ Φ(1/2, ·)` (its own line above, AKM.txt 29880-29883), as
-recorded in the rw04 report for the `p = 2` file. -/
+Filled gap: "since the heat kernel contracts L^p-norms" (p. 494), in `L^p(Ψ)` (Remark D.6,
+p. 497) by `lintegral_expWeight_rpow_heatKernel_le`. The book writes `u ∗ Φ(1, ·)`
+there; the term that (D.24) needs is `u ∗ Φ(1/2, ·)` (its own line above, p. 494). -/
 theorem lintegral_expWeight_heatFlow_half_le {p : ℝ} (hp : 1 < p) {U : ℝ → Vec d → ℝ}
     (hsg : ∀ a b : ℝ, 0 < a → 0 < b → ∀ x, heatSmooth a (U b) x = U (a + b) x)
     (hUm : Measurable (U (3 / 8))) :
@@ -311,7 +310,7 @@ theorem lintegral_enorm_le_of_sobolevNormOn {α q : ℝ} (hq : 1 ≤ q) {ψ : Ve
         mul_le_mul' ((eLpNorm_le_sobolevNormOn α q _ ψ).trans hn) le_rfl
     _ = _ := by rw [one_mul, div_one]
 
-/-- **Away from `B_2`** (AKM.txt 30098-30110), with the `L¹` norm of the test as a parameter:
+/-- **Away from `B_2`** (p. 497), with the `L¹` norm of the test as a parameter:
 `|Φ(τ) ∗ Δ^k ψ (x)| ≤ D V exp(-|x|²/32)` for `|x| ≥ 2`, `τ ≤ 1` and `‖ψ‖_{L¹} ≤ V`; all the
 derivatives are on the kernel. The proof is the one of `abs_heatSmooth_iterLaplacian_le_far`
 (AppD/RemarkD6Integer.lean), whose hypothesis on `ψ` enters only through `‖ψ‖_{L¹}`. -/
@@ -419,7 +418,7 @@ theorem ofReal_expWeight_rpow_mul_rpow {p q : ℝ} (hpq : p.HolderConjugate q) (
     linear_combination euclideanNorm x * this
   rw [h2, Real.exp_zero, ENNReal.ofReal_one]
 
-/-- **(D.23) in `L^p(Ψ)`** (AKM.txt 29820-29864, localized as in Remark D.6): with
+/-- **(D.23) in `L^p(Ψ)`** (p. 493, localized as in Remark D.6): with
 `ρ^{(k)}(s) = ∫ (Φ(s/2) ∗ F) (Φ(s/2) ∗ χ)` (D.22), Cauchy–Schwarz in `s` with the weights `s^n` and
 `s^e` (`n + e = 2P`), then Hölder's inequality in `x` with `Ψ^{1/p} Ψ^{-1/p}`:
 `∫_0^1 s^P |∫ F Φ(s) ∗ χ| ds ≤ (2^{n+1})^{1/2} ‖(∫_0^1 t^n |Φ(t) ∗ F|² dt)^{1/2}‖_{L^p(Ψ)}
@@ -713,7 +712,7 @@ theorem exp_mul_rpow_le_of_far {q : ℝ} (hq : 1 < q) {H : ℝ} (hH : 0 ≤ H) (
         gcongr
     _ = _ := by rw [Real.exp_add]; ring
 
-/-- **The test side of the remainder** (AKM.txt 29903-29913 and 30098-30110), in
+/-- **The test side of the remainder** (p. 494), in
 `L^q(Ψ^{1-q})`: `∫ exp((q - 1)|x|) (∫_0^1 s^e |Φ(s/2) ∗ Δ^K ψ|² ds)^{q/2} dx ≤ C`,
 `e = 2K - m - 1`, over the tests in the unit ball of `W^{m,q}(B₁)`: (D.3) for `g` (Proposition D.2
 with `2K` derivatives, `propositionD2_integer`) near `B₂`, where the weight is at most
@@ -992,7 +991,7 @@ theorem lintegral_boundary_test_weighted_le (α : ℝ) (k : ℕ) {q : ℝ} (hq :
     _ ≤ ∫⁻ x, ENNReal.ofReal (g x) := lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hpt x)
     _ = _ := (ofReal_integral_eq_lintegral_ofReal hgi (Eventually.of_forall hg0)).symm
 
-/-- **A boundary term** `ρ^{(j)}(1)` (AKM.txt 29866-29870, localized): `∫ F Φ(1) ∗ χ =
+/-- **A boundary term** `ρ^{(j)}(1)` (pp. 493–494, localized): `∫ F Φ(1) ∗ χ =
 ∫ (Φ(1/2) ∗ F) (Φ(1/2) ∗ χ)`, then Hölder's inequality with `Ψ^{1/p} Ψ^{-1/p}`. -/
 theorem enorm_integral_mul_heatSmooth_one_le_Lp {p q : ℝ} (hpq : p.HolderConjugate q)
     {F : Vec d → ℝ} (hFm : Measurable F)
@@ -1095,12 +1094,12 @@ theorem ofReal_sq_eq_enorm_rpow_two (a : ℝ) : ENNReal.ofReal (a ^ 2) = ‖a‖
     Real.rpow_two, sq_abs]
 
 /-- **The pathwise bound of the pairing** (the proof of (D.1), Step 2, localized as in Remark D.6,
-AKM.txt 30083-30110): for a test `ψ` in the unit ball of `W^{m,q}(B₁)`, `q = p/(p - 1)`,
+p. 497): for a test `ψ` in the unit ball of `W^{m,q}(B₁)`, `q = p/(p - 1)`,
 `|∫ F ψ| ≤ C ‖(∫_0^1 t^m |Φ(t) ∗ F|² dt/t)^{1/2}‖_{L^p(Ψ)}`. The Taylor formula (D.21) is of the
-order `k` with `k - 1 ≤ α/2 < k`, `α = m`: AKM.txt 29806 prints "k − 1 ⩽ 2α < k", where `2α` is the
+order `k` with `k - 1 ≤ α/2 < k`, `α = m`: p. 493 prints "k − 1 ⩽ 2α < k", where `2α` is the
 fraction `α/2` (as "2t" in (D.22) is `t/2`), so `k = ⌊m/2⌋ + 1` (any `k` with `2k > α` works,
 since (D.3) is used for `∇^{2k}`, and the smallest is taken). The terms `j < k` (D.24) use
-`‖Φ(1/2) ∗ F‖_{L^p(Ψ)} ≤ C (square function)` (the two FILLs above); the remainder (D.23) is
+`‖Φ(1/2) ∗ F‖_{L^p(Ψ)} ≤ C (square function)` (the two filled gaps above); the remainder (D.23) is
 `lintegral_remainder_weighted_le` with the test side `lintegral_remainder_test_weighted_le`. -/
 theorem enorm_integral_mul_le_heatSquare_Lp (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (hp : 2 < p) :
     ∃ K : ℝ≥0∞, K ≠ ⊤ ∧ ∀ F : Vec d → ℝ, Measurable F →
@@ -1219,9 +1218,9 @@ theorem enorm_integral_mul_le_heatSquare_Lp (m : ℕ) (hm : 1 ≤ m) (p : ℝ) (
             (ENNReal.rpow_le_rpow (hR ψ hψ hψn) hq'))
       _ = _ := by ring
 
-/-- **Remark D.6, (D.26)** (AKM.txt 30078-30082): for `m ∈ ℕ`, `m ≥ 1`, and `p ∈ (2, ∞)`,
+/-- **Remark D.6, (D.26)** (p. 497): for `m ∈ ℕ`, `m ≥ 1`, and `p ∈ (2, ∞)`,
 `‖u‖_{W^{-m,p}(B₁)} ≤ C (∫ exp(-|x|) (∫_0^1 t^m |u ∗ Φ(t, ·)(x)|² dt/t)^{p/2} dx)^{1/p}`.
-The order of the Taylor formula (D.21) is `k = ⌊m/2⌋ + 1`: AKM.txt 29806 prints
+The order of the Taylor formula (D.21) is `k = ⌊m/2⌋ + 1`: p. 493 prints
 "k − 1 ⩽ 2α < k" for `k - 1 ≤ α/2 < k` (and "2t" for `t/2` in (D.22)). -/
 theorem remarkD6_D26 : remarkD6_D26_statement d := by
   intro m hm p hp

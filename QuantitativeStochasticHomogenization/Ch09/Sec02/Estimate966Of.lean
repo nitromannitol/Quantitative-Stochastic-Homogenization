@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBound
 # The estimate (9.66) from Lemma 9.14 (printed step proved; inputs open)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 9.2, AKM.txt 23146–23164: "Observe that the bound (9.65) implies the following estimate on
+Section 9.2, p. 373: "Observe that the bound (9.65) implies the following estimate on
 P̄ − Q: ... (9.66)".
 
 Proved here: `estimate_9_66_of_lemma_9_14 : lemma_9_14_statement → estimate_9_66_statement`, and
@@ -14,16 +14,16 @@ Proved here: `estimate_9_66_of_lemma_9_14 : lemma_9_14_statement → estimate_9_
 ROUTE TABLE (book step → Lean):
 * `P̄ − Q = m(t, y)·∇P̄(t, x − y)` ((9.57), algebra) → `Estimate966.sub_firstMomentHeatKernel`;
   `|m·∇P̄| ≤ d|m| max_k |∂_kP̄|` → `Estimate966.abs_dot_le`.
-* the Gaussian bound `|∇P̄(t, z)| ≤ Kt^{−1/2−d/2}exp(−α|z|²/(4t))`, `K = K(α, d, Λ)` (FILL: not
+* the Gaussian bound `|∇P̄(t, z)| ≤ Kt^{−1/2−d/2}exp(−α|z|²/(4t))`, `K = K(α, d, Λ)` (filled gap: not
   written in the book; the direct computation of `Estimates966970Of.lean`) →
   `Estimate966.abs_coordinateDerivative_le`.
 * `t ≥ 1`: (9.65) `|m| ≤ O_σ(C dimLog)` times the deterministic factor (`AEOsBound.const_mul`,
   `AEOsBound.of_le_ae`) → `estimate_9_66_of_lemma_9_14`, first case.
-* `0 < t < 1`: FILL: (9.65) is for `t ≥ 1`; for `t < 1` the deterministic (9.63)
+* `0 < t < 1`: filled gap: (9.65) is for `t ≥ 1`; for `t < 1` the deterministic (9.63)
   `|m| ≤ Ct^{1/2}` is used, with `t^{1/2} ≤ 2 dimLog d (1 + t)` (for `d = 2`:
   `t ≤ 4 log(1 + t)` on `(0, 1]`, `Estimate966.sqrt_le_two_mul_dimLog`) and a deterministic bound
   is `O_σ` (`osBound_of_le_const`) → second case.
-* FILL: the measurability in `a` of `m(t, y)` (from `IsGreenFamily.measurable_green`) →
+* Filled gap: the measurability in `a` of `m(t, y)` (from `IsGreenFamily.measurable_green`) →
   `Estimate966.measurable_greenFirstMoment`.
 -/
 
@@ -59,7 +59,7 @@ theorem abs_dot_le {m v : Vec d} {B : ℝ} (hv : ∀ k, |v k| ≤ B) :
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- FILL (direct computation on the Gaussian, not written in the book):
+/-- Filled gap (direct computation on the Gaussian, not written in the book):
 `|∂_kP̄(t, z)| ≤ K t^{−1/2−d/2} exp(−α|z|²/(4t))` with `K = K(α, d, Λ)` (`gaussK`). -/
 theorem abs_coordinateDerivative_le {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) {t : ℝ} (ht : 0 < t)
@@ -83,7 +83,7 @@ theorem abs_coordinateDerivative_le {A : Mat d} (hsymm : A.transpose = A) {Λ : 
         div_le_div_of_nonneg_right h2 hs.le
     _ = _ := by ring
 
-/-- FILL: `a ↦ m(t, y)` is measurable, from the joint measurability of `G`
+/-- Filled gap: `a ↦ m(t, y)` is measurable, from the joint measurability of `G`
 (`IsGreenFamily.measurable_green`). -/
 theorem measurable_greenFirstMoment {Λ : ℝ}
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
@@ -104,7 +104,7 @@ theorem dimLog_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ dimLog d (1 + t) := by
   · exact zero_le_one
   · exact Real.rpow_nonneg (Real.log_nonneg (by linarith)) _
 
-/-- FILL (small times): `t^{1/2} ≤ 2 dimLog d (1 + t)` for `0 < t ≤ 1`; for `d = 2` it is
+/-- Filled gap (small times): `t^{1/2} ≤ 2 dimLog d (1 + t)` for `0 < t ≤ 1`; for `d = 2` it is
 `t ≤ 4 log(1 + t)`, from `log(1 + t) ≥ 1 − (1 + t)⁻¹ ≥ t/2`. -/
 theorem sqrt_le_two_mul_dimLog {t : ℝ} (ht : 0 < t) (ht1 : t ≤ 1) :
     t ^ (1 / 2 : ℝ) ≤ 2 * dimLog d (1 + t) := by
@@ -127,15 +127,15 @@ end Estimate966
 open Estimate966 Estimate970
 
 /-- **(9.66) from Lemma 9.14** (printed step proved; inputs open: Lemma 9.14),
-AKM.txt 23146–23164: "Observe that the bound (9.65) implies the following estimate on P̄ − Q: for
+p. 373: "Observe that the bound (9.65) implies the following estimate on P̄ − Q: for
 all exponents σ ∈ (0, 2) and α ∈ (0, Λ⁻¹), there exists C(σ, α, d, Λ) < ∞ such that, for every
 t > 0 and x, y ∈ Rd, |P̄(t, x − y) − Q(t, x, y)| ⩽ Oσ(Ct^{−1/2−d/2} exp(−α|x − y|²/(4t))) if
 d > 2, Oσ(C log^{1/2}(1 + t)t^{−1/2−d/2} exp(−α|x − y|²/(4t))) if d = 2. (9.66)"
 
 The printed step: `P̄ − Q = m(t, y)·∇P̄(t, x − y)` (9.57), the bound (9.65) on `|m|` and the
-Gaussian bound on `∇P̄` (FILL: direct computation, `abs_coordinateDerivative_le`). FILL: (9.65) is
+Gaussian bound on `∇P̄` (filled gap: direct computation, `abs_coordinateDerivative_le`). Filled gap: (9.65) is
 for `t ≥ 1`; for `t < 1` the deterministic (9.63) is used (`sqrt_le_two_mul_dimLog`,
-`osBound_of_le_const`). FILL: the measurability in `a` of `m(t, y)`. -/
+`osBound_of_le_const`). Filled gap: the measurability in `a` of `m(t, y)`. -/
 theorem estimate_9_66_of_lemma_9_14 (h914 : lemma_9_14_statement) : estimate_9_66_statement := by
   intro d hd Λ hΛ σ hσ α hα
   obtain ⟨C₁, hC₁⟩ := (h914 d hd Λ hΛ).1
@@ -194,7 +194,7 @@ theorem estimate_9_66_of_lemma_9_14 (h914 : lemma_9_14_statement) : estimate_9_6
     refine (h65.of_le_ae hX.aemeasurable (Eventually.of_forall hpt)).mono_scale ?_
     rw [hsplit]
     linarith
-  · -- `t < 1`: FILL, the deterministic (9.63)
+  · -- `t < 1`: the deterministic (9.63)
     have hs0 : 0 < t ^ (1 / 2 : ℝ) := Real.rpow_pos_of_pos ht _
     have hb : ∀ a, |homogenizedHeatKernel (homogenizedMatrix P) t (x - y) -
         firstMomentHeatKernel (homogenizedMatrix P) (G a) t x y| ≤

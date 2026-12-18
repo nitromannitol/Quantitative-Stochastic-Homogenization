@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricApproximation
 # Theorem 8.12: the parabolic (3.52) above a random scale
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815). In Step 1 of the proof of (3.46),
-AKM.txt 6054-6064:
+replaced by parabolic cylinders (p. 320). In Step 1 of the proof of (3.46),
+p. 85:
 
 "by Theorem 2.18, after appropriate rescaling (`x → x/ε`), we find, for each `m ∈ ℕ`, a solution
 `u_m ∈ A(B_{r_m})` such that `‖u_m − q‖_{L̲²(B_{r_m})} ⩽ C r_m^{−δ} ‖q‖_{L̲²(B_{r_m})}` (3.52).
@@ -44,7 +44,7 @@ namespace QSH
 variable {d : ℕ}
 
 /-- **Existence for the Cauchy–Dirichlet problem with a coefficient field** (missing tool, not
-printed: the print takes "the solution of the Dirichlet problem" as given, AKM.txt 6058-6062). For
+printed: the print takes "the solution of the Dirichlet problem" as given, p. 85). For
 a bounded open `U`, `t₀ < t₁`, a coefficient field `a`, `R > 0` and data `f ∈ W^{1,2}_par(I × U)`
 with `∂ₜf = ∇·G`, there is `u ∈ H¹_par(I × U)` with `u - f ∈ H¹_par,⊔(I × U)` solving
 `∂ₜu - ∇·(a(R·)∇u) = 0` in `I × U` (Lions' theorem for `z = u - f`). The constant-matrix case is
@@ -61,7 +61,7 @@ def cauchy_dirichlet_existence_field_statement : Prop :=
         (fun z => u.grad z - f.grad z) ∧
       IsParabolicFluxSolution U (Ioo t₀ t₁) u (fun z => (a (R • z.1)).mulVec (u.grad z))
 
-/-- **The deterministic part of (3.52) at a fixed `q`** (the rescaling of AKM.txt 6054-6064 with
+/-- **The deterministic part of (3.52) at a fixed `q`** (the rescaling of p. 85 with
 cylinders): there are constants `K_k(d, Λ)` such that, for every symmetric `A` with `1 ≤ A ≤ Λ`,
 every `q ∈ Ā_k` (`A`-caloric of degree at most `k`) and `R ≥ 1`, the rescaled data
 `f(y, τ) = q(2R y, (2R)² τ)` on `B_{1/2} × (-1/4, 0)` is in `W^{1,3}_par` with `∂ₜf = ∇·(A∇f)` and
@@ -87,7 +87,7 @@ def caloric_352_scale_reduction_statement : Prop :=
               scalarRms volume (ball 0 (1 / 2) ×ˢ Ioo (-(1 / 4)) 0)
                 (fun z => uε.toFun z - f.toFun z)
 
-/-- **The parabolic (3.52) above a random scale** (AKM.txt 6054-6064 with cylinders), from
+/-- **The parabolic (3.52) above a random scale** (p. 85 with cylinders), from
 Theorem 8.3, existence for the Cauchy–Dirichlet problem with a coefficient field, and the
 deterministic rescaling `caloric_352_scale_reduction_statement`.
 

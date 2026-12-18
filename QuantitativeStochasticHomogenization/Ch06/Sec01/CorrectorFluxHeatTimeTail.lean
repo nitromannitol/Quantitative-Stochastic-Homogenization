@@ -16,7 +16,7 @@ noncomputable section
 namespace QSH
 
 /-- The sharp scalar flux Hessian decay holds on the whole time interval starting at one:
-Theorem 4.24 through `exists_corrector_flux_heatHessian_bound_of_one_le'` (AKM 15426-15433),
+Theorem 4.24 through `exists_corrector_flux_heatHessian_bound_of_one_le'` (p. 246),
 for every `t ≥ 1`. -/
 theorem exists_corrector_flux_heatHessian_bound_of_one_le (d : ℕ) (hd : 2 ≤ d)
     (K q : ℝ) (hK : 1 < K) (hq : 1 ≤ q) (hq₂ : q < 2) :

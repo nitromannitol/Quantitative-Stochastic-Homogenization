@@ -4,34 +4,34 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem326HalfSpace
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Equation352HalfSpace
 
 /-!
-# (3.46) on half balls above a random scale, for every `p ∈ Ā_k(H_e)` (plan row H10c, gap G9)
+# (3.46) on half balls above a random scale, for every `p ∈ Ā_k(H_e)`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
-Theorem 3.8"), the step (3.46) of the proof of Theorem 3.8 (AKM 6051-6156) in the
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
+Theorem 3.8"), the step (3.46) of the proof of Theorem 3.8 (pp. 85–87) in the
 random form of `statementII_succ`, on the half balls `E_r = B_r ∩ H_e`:
 `(i)_k`, `(ii)_k` and `(iii')_k` on half balls give `(ii)_{k+1}` on half balls.
 
 * `scalarRms_homogeneousComponents_halfBall`, `scalarRms_poly_growth_halfBall`: (3.27) for
   polynomials on half balls (as `scalarRms_homogeneousComponents_zero`; `H_e` is a cone).
 * `growth_halfSpaceHarmonicSpace`: the growth (3.27) of `Ā_k(H_e)`, from (3.143)
-  (`HalfSpace338.exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace`, gap G3): the
-  hypothesis N1 of `implication_346_homogeneous_halfSpace` (report qa-358j).
+  (`HalfSpace338.exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace`): the growth
+  hypothesis of `implication_346_homogeneous_halfSpace`.
 * `HalfStatementI`, `HalfStatementII`, `HalfStatementIIIPrime`: the forms of `(i)_k`, `(ii)_k`,
   `(iii')_k` on half balls used by the induction (as `StatementI`, `StatementII`,
   `StatementIIIPrime`, with `E_r` for `B_r`, `A_k(H_e)`, `Ā_k(H_e)` for `A_k`, `Ā_k`, the unit
-  vector `e` before the law). Filled gap (G9: the print does not say which trace the solution of
+  vector `e` before the law). Filled gap (the print does not say which trace the solution of
   `(ii)_k` has, nor which data `(iii')_k` is used with): in `(ii)_k` the solution has the trace of
   `p` (that of any `q ∈ Ā_k` with `p = q` a.e. on `H_e`); `(iii')_k` is stated for zero data and
-  zero-trace corrections (note N2 of report qa-358j).
+  zero-trace corrections.
 * `statementII_succ_halfSpace`: `(i)_k`, `(ii)_k`, `(iii')_k` ⇒ `(ii)_{k+1}`, step by step as
-  `statementII_succ`: `p = q` a.e. (G3), `q` = (part of degree `≤ k`) + (part of degree `k+1`),
+  `statementII_succ`: `p = q` a.e. (by (3.143)), `q` = (part of degree `≤ k`) + (part of degree `k+1`),
   the first by `(ii)_k`, the second by `implication_346_homogeneous_halfSpace` with (3.52) on half
   balls (`HalfSpace352.equation_3_52_halfSpace`), the sum by the algebra of `A_k(H_e)`.
-* `halfStatements_zero` (`(i)₀` from `HalfSpace338.statementI_zero`, `(ii)₀` directly from G3
+* `halfStatements_zero` (`(i)₀` from `HalfSpace338.statementI_zero`, `(ii)₀` directly from (3.143)
   and the constant solution, `(iii')₀` from `statementIIIPrime_zero`) and
   `halfStatementII_one`: `(ii)₁`.
 * `dyadic_bound`, `sum_bound`, `differentiable_of_mem_harmonicPolys` are public: the deterministic
-  form `HalfSpace358.ii_succ_at_halfSpace` (plan row H14a) uses them.
+  form `HalfSpace358.ii_succ_at_halfSpace` uses them.
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
@@ -160,7 +160,7 @@ theorem scalarRms_halfBall_congr {e : Vec (n + 1)} {f g : Vec (n + 1) → ℝ}
     scalarRms volume (ball 0 R ∩ halfSpace e) f = scalarRms volume (ball 0 R ∩ halfSpace e) g :=
   scalarRms_congr_ae (ae_restrict_of_ae_restrict_of_subset inter_subset_right h)
 
-/-- **The growth (3.27) of `Ā_k(H_e)`** (note N1 of report qa-358j), from (3.143) (gap G3):
+/-- **The growth (3.27) of `Ā_k(H_e)`** from (3.143):
 `p ∈ Ā_k(H_e)` agrees a.e. on `H_e` with some `q ∈ Ā_k`
 (`HalfSpace338.exists_harmonicPolys_ae_eq_of_mem_halfSpaceHarmonicSpace`), and `q` grows as a
 polynomial of degree at most `k` (`scalarRms_poly_growth_halfBall`); `C(k, d)`. -/
@@ -200,8 +200,7 @@ theorem differentiable_of_mem_harmonicPolys {A : Mat (n + 1)} {k : ℕ}
   rw [show q = fun x => eval x P from funext hPe]
   exact (PDE.contDiff_eval_mvPolynomial P (n := 1)).differentiable one_ne_zero
 
-/-- Two elements of `Ā_k` that agree a.e. on `H_e` are equal (gap G10,
-`HalfSpace338.mvPolynomial_eq_zero_of_ae_restrict`). -/
+/-- Two elements of `Ā_k` that agree a.e. on `H_e` are equal (`HalfSpace338.mvPolynomial_eq_zero_of_ae_restrict`). -/
 theorem eq_of_ae_eq_halfSpace {A : Mat (n + 1)} {k : ℕ} {e : Vec (n + 1)}
     (he : euclideanNorm e = 1) {q q' : Vec (n + 1) → ℝ} (hq : q ∈ harmonicPolys A k)
     (hq' : q' ∈ harmonicPolys A k) (h : q =ᵐ[volume.restrict (halfSpace e)] q') : q = q' := by
@@ -245,8 +244,8 @@ def HalfStatementI (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
           C * R ^ (-δ) * scalarRms volume (ball 0 R ∩ halfSpace e) p
 
 /-- Statement `(ii)_k` on half balls above a random scale (the form of `StatementII`). Filled
-gap (G9): the solution `u` has the trace of `p`, that of every `q ∈ Ā_k` with `p = q` a.e. on
-`H_e` (by (3.143) there is one, and by G10 only one). -/
+gap: the solution `u` has the trace of `p`, that of every `q ∈ Ā_k` with `p = q` a.e. on
+`H_e` (by (3.143) there is one, and by `eq_of_ae_eq_halfSpace` only one). -/
 def HalfStatementII (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 / 2 ∧ ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
     ∀ e : Vec d, euclideanNorm e = 1 →
@@ -260,7 +259,7 @@ def HalfStatementII (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
 
 /-- The estimate `(iii')_k` on half balls (the form of `StatementIIIPrime`), for zero data and
 corrections `φ ∈ A_k(H_e)` with zero trace: the form used by
-`implication_346_homogeneous_halfSpace` (filled gap G9; note N2 of report qa-358j). -/
+`implication_346_homogeneous_halfSpace` (filled gap). -/
 def HalfStatementIIIPrime (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
   ∃ δ₁ : ℝ, 0 < δ₁ ∧ δ₁ ≤ 1 / 2 ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
     ∀ e : Vec d, euclideanNorm e = 1 →
@@ -275,9 +274,9 @@ def HalfStatementIIIPrime (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
 
 /-! ## The base case -/
 
-/-- **`(i)₀`, `(ii)₀`, `(iii')₀` on half balls** (gap G8), from `HalfSpace338.statementI_zero`
+/-- **`(i)₀`, `(ii)₀`, `(iii')₀` on half balls**, from `HalfSpace338.statementI_zero`
 (any `δ`, `C = 0`), `HalfSpace338.statementIIIPrime_zero` with the data `c = 0` (correction
-`φ = 0`), and for `(ii)₀`: `p = q` a.e. with `q ∈ Ā_0` constant (G3), and `u = q`. -/
+`φ = 0`), and for `(ii)₀`: `p = q` a.e. with `q ∈ Ā_0` constant (by (3.143)), and `u = q`. -/
 theorem halfStatements_zero {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (hsd : s < d) :
     HalfStatementI d Λ s 0 ∧ HalfStatementII d Λ s 0 ∧ HalfStatementIIIPrime d Λ s 0 := by
@@ -415,14 +414,13 @@ theorem sum_bound {E : Set (Vec (n + 1))} {q ql qt uq v : Vec (n + 1) → ℝ}
             (mul_nonneg hC₂ hRδ))
     _ = _ := by ring
 
-/-- **(3.46) on half balls above a random scale, for every `p ∈ Ā_{k+1}(H_e)`** (plan row H10c,
-gap G9): `(i)_k`, `(ii)_k` and `(iii')_k` on half balls give `(ii)_{k+1}` on half balls. The
+/-- **(3.46) on half balls above a random scale, for every `p ∈ Ā_{k+1}(H_e)`**: `(i)_k`, `(ii)_k` and `(iii')_k` on half balls give `(ii)_{k+1}` on half balls. The
 proof of `statementII_succ` on `E_R`, step by step: `δ = min(δ₁, δ₂, δ₃, γ)`; (3.52) on half
 balls (`HalfSpace352.equation_3_52_halfSpace`); the random scale `max(X₁, X₂, X₃, X₅, H)`; then,
-for `p ∈ Ā_{k+1}(H_e)`, `p = q` a.e. on `H_e` with `q ∈ Ā_{k+1}` ((3.143), gap G3), `q` = (sum of
+for `p ∈ Ā_{k+1}(H_e)`, `p = q` a.e. on `H_e` with `q ∈ Ā_{k+1}` (by (3.143)), `q` = (sum of
 the homogeneous parts of degree `⩽ k`, in `Ā_k ⊆ Ā_k(H_e)`) + (part of degree `k+1`); the second
 by `implication_346_homogeneous_halfSpace` (its growth hypothesis by
-`growth_halfSpaceHarmonicSpace`), the first by `(ii)_k`, and `u = u_q + v`. Filled gap (G9): the
+`growth_halfSpaceHarmonicSpace`), the first by `(ii)_k`, and `u = u_q + v`. Filled gap: the
 trace of `u` is `q` (the traces add), and the zero-data form of `(iii')_k`. -/
 theorem statementII_succ_halfSpace {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ}
     (hs : 0 < s) (hsd : s < d) {k : ℕ} (hI : HalfStatementI d Λ s k)
@@ -560,7 +558,7 @@ theorem statementII_succ_halfSpace {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 
         (by filter_upwards [hpq] with x hx; rw [hx]) R]
     exact hb.trans_eq (by ring)
 
-/-- **`(ii)₁` on half balls** (plan row H10c): `statementII_succ_halfSpace` at `k = 0`, with the
+/-- **`(ii)₁` on half balls**: `statementII_succ_halfSpace` at `k = 0`, with the
 inputs `(i)₀`, `(ii)₀`, `(iii')₀` of `halfStatements_zero`. -/
 theorem halfStatementII_one {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (hsd : s < d) : HalfStatementII d Λ s 1 := by

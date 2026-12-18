@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04FirstOrderCorrectors
 # Section 9.2: statements of Theorem 9.12, Corollary 9.13, Lemmas 9.14–9.19 and Definition 9.16
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 9, Section 9.2 (Homogenization of the Green Functions: Optimal Scaling), AKM.txt 22914–24282.
+Chapter 9, Section 9.2 (Homogenization of the Green Functions: Optimal Scaling), pp. 369–392.
 
 Conventions (those of Section 9.1, `Ch09/Sec01/Statements.lean`, with the following additions).
 
@@ -48,9 +48,8 @@ structure IsGreenFamily (G : CoefficientField d Λ → ℝ → Vec d → Vec d �
   sliceGradY : ∀ a, ∀ t : ℝ, 0 < t → ∀ x : Vec d, HasWeakGradient univ (G a t x) (DyG a t x)
   sliceGradX : ∀ a, ∀ t : ℝ, 0 < t → ∀ y : Vec d,
     HasWeakGradient univ (fun z => G a t z y) (fun z => DxG a t z y)
-  /-- `(a, t, x, y) ↦ G a t x y` is measurable. FILL: omitted measurability hypothesis (lc-coord
-    9 Dec 02:15Z, as for Section 9.1); used by Lemma A.4 in the proof of Lemma 9.17, AKM.txt
-    23466-23468 ("By Lemmas 9.15 and A.4"), and for the measurability in `a` of the random variable
+  /-- `(a, t, x, y) ↦ G a t x y` is measurable. Filled gap: omitted measurability hypothesis (as
+    for Section 9.1); used by Lemma A.4 in the proof of Lemma 9.17 ("By Lemmas 9.15 and A.4"), and for the measurability in `a` of the random variable
     of its conclusion (through `G` and the first moment (9.58)). -/
   measurable_green : Measurable
     (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d => G p.1 p.2.1 p.2.2.1 p.2.2.2)
@@ -68,12 +67,12 @@ structure IsGreenFunctionData (P : Measure (CoefficientField d Λ))
 def dimLog (d : ℕ) (r : ℝ) : ℝ :=
   if 2 < d then 1 else Real.log r ^ (1 / 2 : ℝ)
 
-/-- **The center of mass of `P(t, ·, y)` relative to `y`**, (9.58), AKM.txt 23073–23075:
+/-- **The center of mass of `P(t, ·, y)` relative to `y`**, (9.58), p. 372:
 "m(t, y) := ∫_{Rd} (x − y)P(t, x, y) dx." -/
 def greenFirstMoment (G : ℝ → Vec d → Vec d → ℝ) (t : ℝ) (y : Vec d) : Vec d :=
   ∫ x, G t x y • (x - y)
 
-/-- **The function `Q`**, (9.57), AKM.txt 23069–23071:
+/-- **The function `Q`**, (9.57), p. 372:
 "Q(t, x, y) := P̄(t, x − y) − m(t, y) · ∇P̄(t, x − y)", with `P̄` the heat kernel of the matrix
 `A` (the book's `ā`). -/
 def firstMomentHeatKernel (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (t : ℝ) (x y : Vec d) : ℝ :=
@@ -85,7 +84,7 @@ def firstMomentHeatKernel (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (t :
 def correctorHeatAverage (φ : Vec d → ℝ) (t : ℝ) (y : Vec d) : ℝ :=
   ∫ z, φ z * euclideanHeatKernel t (y - z)
 
-/-- **The two-scale expansion `K` of `Q`**, (9.59), AKM.txt 23084–23088:
+/-- **The two-scale expansion `K` of `Q`**, (9.59), p. 372:
 "K(t, x, y) := Q(t, x, y) + ∑_{k=1}^d (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q(t, x, y)",
 with the potentials `φ k = φ_{e_k}` of the coefficient field. -/
 def twoScaleFirstMoment (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ)
@@ -110,15 +109,14 @@ def hessianNorm (f : Vec d → ℝ) (x : Vec d) : ℝ :=
   Real.sqrt (∑ i : Fin d, ∑ j : Fin d, coordinateDerivative i (coordinateDerivative j f) x ^ 2)
 
 /-- **The elliptic Green function obtained from a parabolic one**, (8.49)–(8.50),
-AKM.txt 19906–19917:
+p. 322:
 
 "G(x, y) = ∫_0^∞ P(t, x, y) dt. (8.49) Actually, we see from (8.47) that the integral on the right
 of (8.49) is only finite in dimensions d > 2. Therefore we need to be slightly more precise in
 dimension d = 2. In this case we can define
 G(x, y) := lim_{T→∞} ∫_0^T (P(t, x, y) − (P(t, ·, y) ∗ Φ(1, ·))(0)) dt. (8.50)"
 
-The repository has no elliptic Green function yet; this definition by the book's formulas is
-flagged for the audit. With `P(t, x, y) = P̄(t, x − y)` it gives the book's `Ḡ(x − y)`. -/
+The elliptic Green function is defined here by the book's formulas. With `P(t, x, y) = P̄(t, x − y)` it gives the book's `Ḡ(x − y)`. -/
 def ellipticGreenOf (Pt : ℝ → Vec d → Vec d → ℝ) (x y : Vec d) : ℝ :=
   if 2 < d then ∫ t in Ioi (0 : ℝ), Pt t x y
   else limUnder atTop (fun T : ℝ =>
@@ -134,7 +132,7 @@ def greenConstant2 (Pt Pbart : ℝ → Vec d → Vec d → ℝ) (y : Vec d) : �
 
 /-! ## Theorem 9.12 and Corollary 9.13 -/
 
-/-- **Theorem 9.12 (Optimal convergence of parabolic Green function)**, AKM.txt 22920–22936:
+/-- **Theorem 9.12 (Optimal convergence of parabolic Green function)**, pp. 369–370:
 
 "Theorem 9.12 (Optimal convergence of parabolic Green function) Fix σ ∈ (0, 2) and
 α ∈ (0, Λ⁻¹). There exists C(σ, α, d, Λ) < ∞ such that, for every t ∈ [1, ∞) and x, y ∈ Rd,
@@ -150,7 +148,7 @@ def theorem_9_12_statement : Prop :=
           (C * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
             Real.exp (-α * euclideanSq (x - y) / (4 * t)))
 
-/-- **Corollary 9.13 (Optimal convergence of elliptic Green function)**, AKM.txt 22939–22948:
+/-- **Corollary 9.13 (Optimal convergence of elliptic Green function)**, p. 370:
 
 "Corollary 9.13 (Optimal convergence of elliptic Green function) For each σ ∈ (0, 2), there exists
 a constant C(σ, d, Λ) < ∞ such that, for every t ∈ [1, ∞) and x, y ∈ Rd with |x − y| ⩾ 1,
@@ -163,8 +161,7 @@ quantifier over `t ∈ [1, ∞)` is kept although `t` does not occur in (9.52).
 STATEMENT ERRATUM (erratum C913-d2): for d = 2 the printed (9.52) omits the random constant c(y). With `G` and `Ḡ`
 both normalized by (8.50), `G(x, y) − Ḡ(x − y) + c(y)` has the printed decay, where
 `c(y) = ∫_0^∞ (((P − P̄)(t, ·, y)) ∗ Φ(1, ·))(0) dt` (`greenConstant2`). The constant does not depend on `x` and is not
-zero in general. The d = 2 branch states (9.52) for `G(x, y) − Ḡ(x − y) + c(y)`; the d > 2 branch is the printed one
-(approved by lc-coord, 2026-12-09). -/
+zero in general. The d = 2 branch states (9.52) for `G(x, y) − Ḡ(x − y) + c(y)`; the d > 2 branch is the printed one. -/
 def corollary_9_13_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -187,7 +184,7 @@ def corollary_9_13_statement : Prop :=
 
 /-! ## Lemma 9.14 and the estimates (9.66), (9.70) -/
 
-/-- **Lemma 9.14**, AKM.txt 23129–23144:
+/-- **Lemma 9.14**, p. 373:
 
 "Lemma 9.14 There exists a constant C(d, Λ) < ∞ such that, for t > 0 and y ∈ Rd,
 |m(t, y)| + t|∂t m(t, y)| ⩽ Ct^{1/2}. (9.63) Moreover, for every σ ∈ (0, 2), there exists
@@ -214,7 +211,7 @@ def lemma_9_14_statement : Prop :=
             AEOsBound P (fun a => euclideanNorm (greenFirstMoment (G a) t y)) σ
               (C * dimLog d (1 + t))
 
-/-- **The estimate (9.66) on `P̄ − Q`**, AKM.txt 23146–23164 (unnumbered statement):
+/-- **The estimate (9.66) on `P̄ − Q`**, p. 373 (unnumbered statement):
 
 "Observe that the bound (9.65) implies the following estimate on P̄ − Q: for all exponents
 σ ∈ (0, 2) and α ∈ (0, Λ⁻¹), there exists C(σ, α, d, Λ) < ∞ such that, for every t > 0 and
@@ -231,7 +228,7 @@ def estimate_9_66_statement : Prop :=
           (C * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
             Real.exp (-α * euclideanSq (x - y) / (4 * t)))
 
-/-- **The deterministic decay estimate (9.70) for `Q`**, AKM.txt 23257–23266 (unnumbered
+/-- **The deterministic decay estimate (9.70) for `Q`**, p. 375 (unnumbered
 statement):
 
 "Observe that, as a consequence of (9.63), we obtain the following deterministic decay estimate for
@@ -256,7 +253,7 @@ def estimate_9_70_statement : Prop :=
 
 /-! ## Lemma 9.15 -/
 
-/-- **Lemma 9.15**, AKM.txt 23271–23288:
+/-- **Lemma 9.15**, pp. 375–376:
 
 "Lemma 9.15 For every σ ∈ (0, 2) and α ∈ (0, Λ⁻¹), there exists C(σ, α, d, Λ) < ∞ such that, for
 every x, y ∈ Rd and t ∈ [1, ∞), |K(t, x, y) − Q(t, x, y)|
@@ -265,15 +262,15 @@ Oσ(C log^{1/2}(1 + t)t^{−1/2−d/2} exp(−α|x − y|²/(4t))) if d = 2. (9.
 
 (The printed "For++" is read as "For".)
 
-`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
-(lc-coord2 2026-12-09T18:09Z, as for Lemmas 9.17, 9.18 and (9.73)); used for the measurability in `a`,
-at fixed points, of `|K − Q|` in the conclusion (9.71): by the proof (AKM.txt 23293-23312),
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. Filled gap: omitted measurability hypothesis
+(as for Lemmas 9.17, 9.18 and (9.73)); used for the measurability in `a`,
+at fixed points, of `|K − Q|` in the conclusion (9.71): by the proof (p. 376),
 `K − Q = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q`, which contains `φ_{e_k}(x)` and the
 convolution `(φ_{e_k} ∗ Φ(t, ·))(y)`, an integral in `z` of `φ_{e_k}(z)`. A plain hypothesis:
 `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
 
 `φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
-evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
+evaluates it at points (formalization mismatch L915-cont) -/
 def lemma_9_15_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -292,7 +289,7 @@ def lemma_9_15_statement : Prop :=
 
 /-! ## Definition 9.16 and the induction step (9.73) -/
 
-/-- **The statement `S(T, C, σ, α)`**, Definition 9.16, AKM.txt 23319–23335:
+/-- **The statement `S(T, C, σ, α)`**, Definition 9.16, p. 376:
 
 "Definition 9.16 Given T ∈ [1, ∞], C ∈ [1, ∞), σ ∈ (0, 2) and α ∈ (0, Λ⁻¹), we let S(T, C, σ, α)
 denote the statement that, for every t ∈ [1, T] and x, y ∈ Rd,
@@ -311,7 +308,7 @@ def greenExpansionBound (P : Measure (CoefficientField d Λ))
       (Cs * dimLog d (1 + t) * t ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
         Real.exp (-α * euclideanSq (x - y) / (4 * t)))
 
-/-- **The induction step (9.73)**, AKM.txt 23337–23340 (unnumbered statement, proved at (9.104), AKM.txt 24193–24196):
+/-- **The induction step (9.73)**, p. 376 (unnumbered statement, proved at (9.104), p. 390):
 
 "The main induction step in the argument is to show that, for every σ ∈ (0, 2) and
 α ∈ (0, Λ⁻¹), there exists C̄(σ, α, d, Λ) < ∞ such that, for every T, C ⩾ C̄,
@@ -319,14 +316,13 @@ S(T, C, σ, α) =⇒ S(2T, C, σ, α). (9.73)"
 
 `T` is real here (for `T = ∞` the implication is trivial).
 
-`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
-(lc-coord 9 Dec 02:15Z and 04:30Z, as for Sections 9.1 and 9.2); used for the measurability in `a`,
-at fixed points, of `|P − K|` in the conclusion `S(2T, C, σ, α)` (AKM.txt 23340-23374, proved at
-24193-24196), `K` (9.59) containing `φ_{e_k}(x)`. A plain hypothesis: `Corrector` is frozen and
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. Filled gap: omitted measurability hypothesis
+(as for Sections 9.1 and 9.2); used for the measurability in `a`,
+at fixed points, of `|P − K|` in the conclusion `S(2T, C, σ, α)` (pp. 376–377), `K` (9.59) containing `φ_{e_k}(x)`. A plain hypothesis: `Corrector` is frozen and
 `IsGreenFunctionData` does not contain `φ`.
 
 `φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
-evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
+evaluates it at points (formalization mismatch L915-cont) -/
 def induction_9_73_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C₀ : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -342,7 +338,7 @@ def induction_9_73_statement : Prop :=
 
 /-! ## Lemmas 9.17 and 9.18 -/
 
-/-- **Lemma 9.17**, AKM.txt 23375–23394:
+/-- **Lemma 9.17**, p. 377:
 
 "Lemma 9.17 Fix σ ∈ (0, 2), α ∈ (0, Λ⁻¹) and C, T ∈ [1, ∞) such that S(T, C, σ, α) is valid. There
 exists M(σ, α, d, Λ) < ∞ such that, for every x, y ∈ Rd, t ∈ (1, T] and s ∈ [Mt, ∞), we have
@@ -352,17 +348,17 @@ Oσ((1/4)C log^{1/2}(1 + t)(t + s)^{−1/2−d/2} exp(−α|x − y|²/(4(t + s)
 
 `M` depends only on `(σ, α, d, Λ)`, so it is chosen before the law, `C` and `T`.
 
-`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
-(lc-coord 9 Dec 04:51Z, fallback (a), as for Lemma 9.18 and (9.73)); used by Lemma A.4 in the proof
-(AKM.txt 23466-23468, "By Lemmas 9.15 and A.4 and the assumption that S(T, C, σ, α) is valid"),
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. Filled gap: omitted measurability hypothesis
+(as for Lemma 9.18 and (9.73)); used by Lemma A.4 in the proof
+(p. 379, "By Lemmas 9.15 and A.4 and the assumption that S(T, C, σ, α) is valid"),
 whose integrand in `z` is `|(P − K)(t, z, y)| + |(Q − K)(t, z, y)|`, `K` (9.59) containing `φ_{e_k}(z)`.
-A measurable version of the potential (route (c)) does not suffice: `S(T, C, σ, α)` and Lemma 9.15
+A measurable version of the potential does not suffice: `S(T, C, σ, α)` and Lemma 9.15
 bound random variables built from the given potential at each fixed `z`, and moving these bounds to
-another version needs the joint measurability of the given potential itself (card c51 report).
+another version needs the joint measurability of the given potential itself.
 A plain hypothesis: `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`.
 
 `φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
-evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
+evaluates it at points (formalization mismatch L915-cont) -/
 def lemma_9_17_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ M : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)
@@ -380,7 +376,7 @@ def lemma_9_17_statement : Prop :=
             ((1 / 4 : ℝ) * Cs * dimLog d (1 + t) * (t + s) ^ (-(1 / 2 : ℝ) - (d : ℝ) / 2) *
               Real.exp (-α * euclideanSq (x - y) / (4 * (t + s))))
 
-/-- **Lemma 9.18**, AKM.txt 23508–23519:
+/-- **Lemma 9.18**, p. 379:
 
 "Lemma 9.18 Fix σ ∈ (0, 2), α ∈ (0, Λ⁻¹) and C, T ∈ [1, ∞) such that S(T, C, σ, α) is valid. There
 exist δ(σ, d, Λ) > 0 and C(σ, α, d, Λ) < ∞ such that, for every x, y ∈ Rd, t ∈ (1, T] and
@@ -389,17 +385,17 @@ s ∈ [t, ∞), we have
 ⩽ Oσ(CC (s/t)^{1/2} s^{−δ}(t + s)^{−1/2−d/2} exp(−α|x − y|²/(4(t + s)))). (9.77)"
 
 `δ` depends on `(σ, d, Λ)` and is chosen before `α`; `C` on `(σ, α, d, Λ)`; both before the law,
-`C` (here `Cs`) and `T`. The second absolute value, lost in AKM.txt, is the one of the proof
-(AKM.txt 23522–23632).
+`C` (here `Cs`) and `T`. The second absolute value is the one of the proof
+(pp. 379–381).
 
-`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
-(lc-coord 9 Dec 02:15Z and 04:30Z, as for Sections 9.1 and 9.2); used by Lemma A.4 in the proof
-(AKM.txt 23531, 23568, 23610) and for the measurability in `a` of the random variable of the
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. Filled gap: omitted measurability hypothesis
+(as for Sections 9.1 and 9.2); used by Lemma A.4 in the proof
+(pp. 379–381) and for the measurability in `a` of the random variable of the
 conclusion, through `K` (9.59), which contains `φ_{e_k}(z)`. A plain hypothesis: `Corrector` is
 frozen and `IsGreenFunctionData` does not contain `φ`.
 
 `φ_{e_k}` is the continuous version (scalar case, De Giorgi–Nash; Remark 3.19); the statement
-evaluates it at points (formalization mismatch L915-cont, ruling lc-coord2 10 Dec 00:23Z) -/
+evaluates it at points (formalization mismatch L915-cont) -/
 def lemma_9_18_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ δ : ℝ, 0 < δ ∧
     ∀ α ∈ Ioo (0 : ℝ) Λ⁻¹, ∃ C : ℝ,
@@ -421,7 +417,7 @@ def lemma_9_18_statement : Prop :=
 
 /-! ## Lemma 9.19 -/
 
-/-- **Lemma 9.19**, AKM.txt 23644–23665:
+/-- **Lemma 9.19**, p. 381:
 
 "Lemma 9.19 Fix σ ∈ (0, 2) and α ∈ (0, Λ⁻¹). There exists C(σ, α, d, Λ) < ∞ such that, for every
 x, y ∈ Rd, t ∈ [1, ∞) and s ∈ [t, ∞),
@@ -436,9 +432,9 @@ weak form, as the book uses it in (9.84):
 with `∇zK` the gradient `twoScaleFirstMomentGrad` (weak gradients of the correctors) and
 `∇zP(t + s − t′, x, z) = DyG a (t + s − t′) x z`.
 
-`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. FILL: omitted measurability hypothesis
-(lc-coord 9 Dec 04:51Z, as for Lemmas 9.17, 9.18 and (9.73)); used by Lemma A.4 in the proof
-(AKM.txt 23959, (9.98), and 24036), applied to integrands in `z` containing
+`(a, x) ↦ φ_{e_k}(a, x)` is measurable for every `k`. Filled gap: omitted measurability hypothesis
+(as for Lemmas 9.17, 9.18 and (9.73)); used by Lemma A.4 in the proof
+(p. 386, (9.98)), applied to integrands in `z` containing
 `g(t′, z, y) = ∑ a_ij(z)(φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y))` (9.89), and for the measurability in
 `a` of the random variable of the conclusion, whose integrand contains `φ_{e_k}(z)` through `K`.
 A plain hypothesis: `Corrector` is frozen and `IsGreenFunctionData` does not contain `φ`. -/

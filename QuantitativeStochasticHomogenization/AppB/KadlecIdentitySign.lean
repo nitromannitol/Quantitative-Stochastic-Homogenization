@@ -8,13 +8,13 @@ import QuantitativeStochasticHomogenization.AppB.C11Flattening
 /-!
 # The sign of Kadlec's identity on a smooth convex domain
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (AKM 28572-28586, which
-cite Grisvard 3.1.2.1). Plan row K2, continued: the identity of `KadlecIdentity.lean` on one flat
-chart is moved to the charts of a smooth convex domain (`IsSmoothConvexDomain`, row K1) and summed
-over a partition of unity. The output is the hypothesis of row K3 in its integral form: for `φ ∈ C³`
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
+cite Grisvard 3.1.2.1). The identity of `KadlecIdentity.lean` on one flat
+chart is carried to the charts of a smooth convex domain (`IsSmoothConvexDomain`) and summed
+over a partition of unity. The output, in integral form: for `φ ∈ C³`
 vanishing on `∂U`, `∫_U |∇²φ|² ≤ ∫_U (Δφ)²`.
 
-Filled gap (AKM 28572-28586 cite the result without proof; route per `RULING-B18-B14.md`).
+Filled gap (p. 471 cites the result without proof).
 
 * `kadlecFieldVec φ = ∇φ Δφ - ∇²φ ∇φ` in the coordinates of `ℝ^d`, with divergence
   `(Δφ)² - |∇²φ|²` (`sum_coordinateDerivative_kadlecFieldVec`).
@@ -839,8 +839,8 @@ theorem integral_coordinateDerivative_eq_zero_of_hasCompactSupport {F : Vec d �
   simp only [ContinuousLinearMap.mul_apply', mul_zero, mul_one, integral_zero] at key
   linarith
 
-/-- **The sign of Kadlec's identity on a smooth convex domain** (the integral form of row K2, the
-hypothesis `KadlecIdentitySign U` of row K3): for a bounded smooth convex domain `U` and `φ ∈ C³`
+/-- **The sign of Kadlec's identity on a smooth convex domain** (the integral form of the identity, the
+hypothesis `KadlecIdentitySign U`): for a bounded smooth convex domain `U` and `φ ∈ C³`
 with `φ = 0` on `∂U`, `∫_U ∑_{k,j} (∂_j ∂_k φ)² ≤ ∫_U (Δφ)²`. With a partition of unity
 `∑_o ζ_o = 1` near `\bar U`, subordinate to an interior set and to finitely many box charts
 (`exists_kadlecChartBox`), `∫_U (Δφ)² - |∇²φ|² = ∑_o ∫_U div(ζ_o V)`; the interior term is `0` and

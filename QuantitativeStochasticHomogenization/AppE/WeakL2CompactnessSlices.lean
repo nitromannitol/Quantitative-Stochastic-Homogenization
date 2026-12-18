@@ -3,8 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.WeakL2CompactnessGlue
 /-!
 # The slices of the glued limit (part 3 of the proof of `weakL2Compactness_statement`)
 
-Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
-30672–30676: "u_δ → u weakly in H¹par((ε², ∞) × Rd)").
+Filled gap (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 ("u_δ → u weakly in H¹par((ε², ∞) × Rd)").
 
 If `u` is continuous on `ℝ^d × (0, ∞)` and `Du` is in `L²` of every cylinder and the spatial weak
 gradient of `u` in every open cylinder (the output of `WeakL2Glue.exists_glued_gradient`), then
@@ -122,7 +121,7 @@ theorem parSpaceGrad_prod {ψ : Vec d → ℝ} {χ : ℝ → ℝ} (hψ : ContDif
 
 /-! ### One test function -/
 
-/-- **The slice identity for one test.** Filled gap for AKM.txt 30672–30676: if `Du` is the
+/-- **The slice identity for one test.** Filled gap for p. 508: if `Du` is the
 spatial weak gradient of `u` in every open cylinder, then for a fixed smooth `ψ` with compact
 support, `∫ u(x, t) ∂ᵢψ(x) dx = -∫ Duᵢ(x, t) ψ(x) dx` for almost every `t > 0`. -/
 theorem ae_slice_identity {u : Vec d × ℝ → ℝ} {Du : Vec d × ℝ → Vec d}
@@ -290,7 +289,7 @@ theorem integrable_mul_of_integrableOn {h b : Vec d → ℝ} {B : Set (Vec d)}
   exact ⟨hon.integrable_of_forall_notMem_eq_zero hzero,
     (setIntegral_eq_integral_of_forall_compl_eq_zero hzero).symm⟩
 
-/-- **The slice weak gradient.** Filled gap for AKM.txt 30672–30676: if `u` is continuous on
+/-- **The slice weak gradient.** Filled gap for p. 508: if `u` is continuous on
 `ℝ^d × (0, ∞)` and `Du` is in `L²` of every cylinder and the spatial weak gradient of `u` in every
 open cylinder, then for almost every `t > 0`, `Du(·, t)` is the weak gradient of `u(·, t)` on
 `ℝ^d`. -/

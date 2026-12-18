@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Lemma824Identity
 /-!
 # Lemma 8.25: the two-scale expansion `H` in `H¹_par`
 
-Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (AKM.txt 20958–20994): the energy
+Armstrong–Kuusi–Mourrat, Section 8.6, the proof of Lemma 8.25 (p. 338): the energy
 estimate (8.88) for `w = H - Q - v` is a computation in the energy space. This file shows that the
 two-scale expansion (8.68)
 `H(t, x, y) = P̄(t, x - y) + ∑_k (φ_{e_k}(x) - (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_kP̄(t, x - y)`

@@ -3,12 +3,12 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317
 /-!
 # Lemma 3.17, (3.85)-(3.86), for every corrector
 
-Armstrong–Kuusi–Mourrat, Lemma 3.17 (AKM 6974-7056): for `r ≥ X_s` and `e ∈ ∂B₁`, the
+Armstrong–Kuusi–Mourrat, Lemma 3.17 (pp. 100–101): for `r ≥ X_s` and `e ∈ ∂B₁`, the
 oscillation term of (3.85) is at most `C r^{1-β(d-s)}`, and (3.86) `‖∇φ_e‖_{L̲²(B_r)} ≤ C`.
 
 `lemma_3_17` states these for the correctors `S.linearize.corrector e` of one homogenization
 data `S`. `exists_corrector_bounds` states them for every corrector `φ : Corrector P e`.
-The passage is the uniqueness of Lemma 3.16 (AKM 6939-6948): the corrector is determined, up to
+The passage is the uniqueness of Lemma 3.16 (p. 99): the corrector is determined, up to
 an additive constant, by membership of `ℓ_e + φ_e` in `A₁` and sublinearity. The oscillation and
 `∇φ` do not see the constant.
 
@@ -29,7 +29,7 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **Lemma 3.16, uniqueness** (AKM 6939-6948): two first-order correctors of the same slope
+/-- **Lemma 3.16, uniqueness** (p. 99): two first-order correctors of the same slope
 differ, almost surely, by an additive constant, and their gradients agree almost everywhere.
 Printed route: `ℓ_e + φ` and `ℓ_e + ψ` are elements of `A₁` (`exists_harmonicA1_of_corrector`)
 sublinear from `e`, hence differ by a constant by (i)₀ of Theorem 3.8
@@ -96,7 +96,7 @@ theorem ballOscillation_eq_of_ae_eq_add_const {f g : Vec d → ℝ} {c r : ℝ} 
   rw [hx]
   ring
 
-/-- **`exists_corrector_bounds` from the printed Lemma 3.17** (AKM 6974-6991, proof 6993-7056),
+/-- **`exists_corrector_bounds` from the printed Lemma 3.17** (pp. 100–101),
 with the statement of `exists_corrector_bounds_highContrast` (HighContrastEnergyBounds.lean)
 verbatim. One `S` is fixed by `homogenizationDataExists` before the scale, so `X` does not
 depend on `S`; `Measurable X` is the first field of `OsBound`. The oscillation term of (3.85)

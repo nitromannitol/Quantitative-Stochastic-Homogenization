@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.CubeLattice
 # Lemma 6.1, (6.11): the normalized `H^{-1}(B₁)` norm against the norm (B.4) of `W^{-α,2}(B₁)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 6.1, Step 1 (AKM 15426-15433): (6.11) "according to Theorem 4.24". For `d = 2` the
+Lemma 6.1, Step 1 (p. 246): (6.11) "according to Theorem 4.24". For `d = 2` the
 `O_{2+δ}` branch uses Theorem 4.24 at `α = 3/4`, whose bound is in the norm (B.4) of
 `W^{-3/4,2}(B₁)` (`negativeSobolevNormBall`), while the pairing with the test pieces of the
 heat Hessian is in the normalized `H^{-1}(B₁)` norm (0.29) (`negativeIntegerSobolevNorm`).

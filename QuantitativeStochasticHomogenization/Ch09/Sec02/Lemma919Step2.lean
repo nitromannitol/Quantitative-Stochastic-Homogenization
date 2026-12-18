@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step2B
 /-!
 # Lemma 9.19, Step 2: (9.102)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, AKM.txt 24038-24099:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, pp. 387–388:
 
 "Step 2. We next show that there is a constant C(σ, α, d, Λ) < ∞ such that
 ∫_{t+s−2}^{t+s−1} |∫_{ℝ^d} (K(t′, z, y) − K̄(z)) P(t + s − t′, x, z) dz| dt′
@@ -11,17 +11,17 @@ Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 2, AKM.txt 24038-24099:
   O_{2+δ}(…) if d > 2. (9.102)
 … Using the semigroup property, together with Lemma A.4, we obtain (9.102) after integration in time."
 
-ROUTE DEVIATION (erratum L919-S2, approved; DEVIATIONS.md): the first pointwise display of Step 2
-(AKM.txt 24070-24078) holds only on `|z − x| < √(t + s)`; the bound at one time `t′`
-(`step2_det`, `Lemma919Step2B.lean`) splits near/far, and `B̄` is FILL F1. Here the bound is integrated
+Departure from the printed proof (erratum L919-S2; DEVIATIONS.md): the first pointwise display of Step 2
+(p. 388) holds only on `|z − x| < √(t + s)`; the bound at one time `t′`
+(`step2_det`, `Lemma919Step2B.lean`) splits near/far, and `B̄` is a filled gap. Here the bound is integrated
 over `t′ ∈ [t + s − 2, t + s − 1]` with Lemma A.4 on `[t + s − 2, t + s − 1] × ℝ^d`
 (`aeOsBound_integral_abs_sub_mul_prod`). The right side has `Φ((t + s)/α, x − y)`: the printed
-`z − y` is a print slip (F2, erratum L919-S2), `z` being integrated out.
+`z − y` is a print slip (erratum L919-S2), `z` being integrated out.
 
 * `measurable_correctorHeatAverage_time`: `(a, t) ↦ (f_a ∗ Φ(t, ·))(y)` is measurable.
 * `aeOsBound_integral_abs_sub_mul_prod`: Lemma A.4 for `∫|f(z) − h(τ)|w(τ, z) d(τ, z)` on a product.
 * `integrable_prod_Ioc_le`: a product integral over `(a, b] × ℝ^d` bounded slice by slice.
-* N11 `display_9_102`: (9.102), for `t ≥ 1`, `s ≥ 2`.
+* `display_9_102`: (9.102), for `t ≥ 1`, `s ≥ 2`.
 -/
 
 open MeasureTheory Set Filter
@@ -126,19 +126,19 @@ theorem integrable_prod_Ioc_le {a b c : ℝ} (hab : a ≤ b) {F : ℝ × Vec d �
         rw [integral_const, Measure.real, Measure.restrict_apply_univ, Real.volume_Ioc,
           ENNReal.toReal_ofReal (by linarith), smul_eq_mul, mul_comm]
 
-/-! ## N11: (9.102) -/
+/-! ## (9.102) -/
 
-/-- ROUTE DEVIATION (erratum L919-S2): **N11, (9.102)** (AKM.txt 24038-24099). Book location
-AKM.txt 24070-24078 (the first pointwise display, "for z ∈ ℝ^d", which fails for `|z − x| ≫ √(t + s)`);
+/-- Departure from the printed proof (erratum L919-S2): **(9.102)** (pp. 387–388). Book location
+p. 388 (the first pointwise display, "for z ∈ ℝ^d", which fails for `|z − x| ≫ √(t + s)`);
 the Lean route: the bound at one time `t′` by the near/far split (`step2_det`: `integral_A_le`,
 (9.90), (8.63), (9.70) and the Nash–Aronson tail), `B` by the printed second display and `B̄`
-(FILL F1) by (9.94) at time `t + s`, then Lemma A.4 on `[t + s − 2, t + s − 1] × ℝ^d`
+(filled gap) by (9.94) at time `t + s`, then Lemma A.4 on `[t + s − 2, t + s − 1] × ℝ^d`
 (`aeOsBound_integral_abs_sub_mul_prod`) with (9.94) at times `t′` and `t + s` and the semigroup
 property. For `1 ≤ t`, `2 ≤ s`, there is `X` with, almost surely (where `m(·, y)` is differentiable),
 `∫_{t+s−2}^{t+s−1} |∫(K(t′, z, y) − K̄(z))P(t + s − t′, x, z) dz| dt′ ≤ X` and
 `X ≤ O_σ(C dimLog(1 + t + s)(t + s)^{−1/2}Φ((t + s)/α, x − y))`. The right side reads `x − y`
-(F2, print slip: the printed `Φ((t + s)/α, z − y)` has `z` integrated out); `dimLog d (1 + t + s)`
-as printed (AKM.txt 24050-24051). -/
+(print slip: the printed `Φ((t + s)/α, z − y)` has `z` integrated out); `dimLog d (1 + t + s)`
+as printed (p. 387). -/
 theorem display_9_102 (h914 : lemma_9_14_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →

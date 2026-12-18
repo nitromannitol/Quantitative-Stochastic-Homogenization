@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.AppB.SteinExtensionConvexGlue
 /-!
 # Proposition B.14 on convex domains: the gradient of Stein's extension is Lipschitz
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28487-28505: citation of Stein;
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470: citation of Stein;
 statement), the extension theorem. Filled gap: the book gives no proof and cites Stein, Chapter VI.
 The construction versus Stein's weight `ψ`: see the Filled gap note of
-`AppB/SteinExtensionConvex.lean`. Plan row X4, the step after `AppB/SteinExtensionConvexGlue.lean`.
+`AppB/SteinExtensionConvex.lean`. It builds on `AppB/SteinExtensionConvexGlue.lean`.
 Here `u ∈ C²(ℝ^d)` with `|u| ≤ M₀`, `‖Du‖ ≤ M₁`, `‖D²u‖ ≤ M`, and `W = steinGlue u`.
 
 * `steinBlock_le`, `abs_steinNormalCoeff_div_le`: outside `Ū` near `∂U`, the terms of the
@@ -18,7 +18,7 @@ Here `u ∈ C²(ℝ^d)` with `|u| ≤ M₀`, `‖Du‖ ≤ M₁`, `‖D²u‖ �
 * `steinExt θ u = θ W` is differentiable with derivative `steinExtDeriv` (`hasFDerivAt_steinExt`),
   and `exists_abs_steinExtDeriv_sub_le`: each `x ↦ D(θW)(x) v` is globally Lipschitz.
 
-Still open (ra180 item 3): the weak second derivatives of `θ W` (Lipschitz gradient, so
+Open: the weak second derivatives of `θ W` (Lipschitz gradient, so
 `LipschitzWith.hasWeakGradient_lineDerivGradient`), their a.e. identification with the derivatives
 bounded in `AppB/SteinExtensionConvexHessian.lean`, and the `L²` bound.
 -/

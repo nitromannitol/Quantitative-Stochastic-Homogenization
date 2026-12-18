@@ -231,7 +231,7 @@ theorem exists_eLpNorm_heatHessianWindow_truncation_le (d : ℕ) :
 
 /-! ### Step 1 of Lemma 6.1: the times `t ≥ 1` in one piece
 
-AKM Lemma 6.1, Step 1 (AKM 15426-15440): the piece `t ∈ (1, ∞)` of (6.7) is bounded by the time
+AKM Lemma 6.1, Step 1 (pp. 246–247): the piece `t ∈ (1, ∞)` of (6.7) is bounded by the time
 integral of `|∂ⱼ∂ᵢΦ_t * f|` over `t > 1`, which (6.11) and Lemma A.4 control. The window `[ε, T]`
 is split at `t = 1` only. -/
 

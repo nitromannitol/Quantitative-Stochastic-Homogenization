@@ -5,13 +5,13 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.Proposition427Steps
 # Proposition 4.27: the bound (4.155) and its form in the metric of `ā`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, Step 2 (AKM 11775-11798), `d = 2`, and item 3 of the gap erratum
+proof of Proposition 4.27, Step 2 (p. 183), `d = 2`, and item 3 of the gap erratum
 E-4.27-S6 (the deterministic bounds in the coordinates `x = Q y`).
 
 * (fill) `H = ∫_{r²}^{R²} Φ(t, ·) dt` is smooth and `∇^m H(x) = ∫_{r²}^{R²} ∇^m Φ(t, x) dt`
   (`p427_iteratedFDeriv_heatPotential`, `p427_contDiff_heatPotential`): differentiation under
   the integral, dominated by the pointwise bounds of `HeatKernelPointwise.lean`.
-* AKM 11777-11787: for `m ≥ 1` and `|x| ≥ ρ`,
+* p. 183: for `m ≥ 1` and `|x| ≥ ρ`,
   `|∇^m H(x)| ≤ ∫_{r²}^{R²} |∇^m Φ(t, x)| dt ≤ C ∫_{r²}^{R²} t^{-m/2-1} exp(-ρ²/(8t)) dt
   ≤ C r^{-m} exp(-ρ²/(8R²))` (`p427_norm_iteratedFDeriv_heatPotential_le`).
 * (4.155): with (4.152) for `η_k`, `‖∇^m (η_k ∇H)‖_{L∞(A_k)} ≤ C r^{-(m+1)} exp(-ρ²/(8R²))`
@@ -204,7 +204,7 @@ theorem p427_contDiff_heatPotential {r R : ℝ} (hr : 0 < r) (hrR : r ≤ R) :
 
 /-! ## The derivatives of `H` away from the origin (`d = 2`) -/
 
-/-- **Step 2 of the proof of Proposition 4.27** (AKM 11777-11787), `d = 2`: for `m ≥ 1` and
+/-- **Step 2 of the proof of Proposition 4.27** (p. 183), `d = 2`: for `m ≥ 1` and
 `|x| ≥ ρ`, `|∇^m H(x)| ≤ ∫_{r²}^{R²} |∇^m Φ(t, x)| dt ≤ C ∫_{r²}^{R²} t^{-m/2-1}
 exp(-ρ²/(8t)) dt ≤ C r^{-m} exp(-ρ²/(8R²))`. -/
 theorem p427_norm_iteratedFDeriv_heatPotential_le (m : ℕ) (hm : 1 ≤ m) : ∃ C : ℝ, 0 ≤ C ∧
@@ -282,7 +282,7 @@ theorem p427_gradient_eq (f : Vec d → ℝ) : gradient f = ⇑(p427GradEval d) 
   funext x i
   rfl
 
-/-- **(4.155)** (AKM 11789-11798), `d = 2`: if `η` satisfies (4.152) on `A`,
+/-- **(4.155)** (p. 183), `d = 2`: if `η` satisfies (4.152) on `A`,
 `‖∇^j η‖ ≤ B ρ⁻ʲ` for `j ≤ m` (in the print `ρ = r 2^k`), and `|y| ≥ ρ'` on `A`, then
 `‖∇^m (η ∇H)‖ ≤ C r^{-(m+1)} exp(-ρ'²/(8R²))` on `A`. -/
 theorem estimate_4_155 (m : ℕ) (B : ℝ) : ∃ C : ℝ, 0 ≤ C ∧
@@ -354,7 +354,7 @@ theorem p427_gradient_const_mul (c : ℝ) {g : Vec d → ℝ} {y : Vec d}
   simp only [gradient, coordinateDerivative, fderiv_const_mul hg, Pi.smul_apply,
     _root_.smul_apply, smul_eq_mul]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 3: **(4.155^ā)**. The field `η_k^ā ∇H^ā` of the
+/-- Departure from the printed proof (erratum E-4.27-S6), item 3: **(4.155^ā)**. The field `η_k^ā ∇H^ā` of the
 metric of `ā` is `y ↦ D⁻¹Q⁻ᵀ (η_k ∇H)(Q⁻¹y)`, so the printed bound (4.155) (`estimate_4_155`)
 transfers by `x = Q y`: on `Q A_k`,
 `‖∇^m (η_k^ā ∇H^ā)‖ ≤ ‖D⁻¹Q⁻ᵀ‖ · C r^{-(m+1)} exp(-ρ'²/(8R²)) · ‖Q⁻¹‖^m`. -/

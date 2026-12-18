@@ -10,15 +10,14 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.HeatNegativeNorm
 /-!
 # Proposition 5.21: the endpoint duality bound for a localized distribution
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (AKM 13375-13382):
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 1 (p. 212):
 "By Propositions B.13 and D.1, it suffices to show that
-`∫_0^1 t^{α/2-1} sup_x |W(χ₄ P_ā(χ Φ(t, · - x)))| dt ≤ O₂(C)`" (5.52), and Step 3 (AKM 13457-13460),
+`∫_0^1 t^{α/2-1} sup_x |W(χ₄ P_ā(χ Φ(t, · - x)))| dt ≤ O₂(C)`" (5.52), and Step 3 (p. 213),
 the same words for (5.56).
 
-Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (AKM 13375-13382): the first
+Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (p. 212): the first
 inequality of (D.2) at p = ∞, applied to the heat mollification of G₄ through the endpoint lemma of
 Proposition 5.14, ε → 0; B.13 is not needed at p = ∞; the boundary term t = 1 is bounded by (5.53).
-(Ruling FILL of lc-chk3 on qa-275f2-form.)
 
 The lemma is written once for a continuous linear functional `L` on the tests and the localized
 functional `G(f) = L(χ f)`, `χ = euclideanCutoff 1`; it serves `G₄` (Step 1, `L = ∇₄(· e_j)`) and
@@ -598,7 +597,7 @@ supported in `{‖z‖ ≤ R}`,
 ‖f‖_{W^{α,1}}`,
 with the test norm of (5.20). For `L = ∇₄(· e_j)` the time integral is the left side of (5.52).
 
-Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (AKM 13375-13382): the first
+Filled gap: (5.52) ⟹ (5.50) "by Propositions B.13 and D.1" (p. 212): the first
 inequality of (D.2) at p = ∞, applied to the heat mollification of G₄ through the endpoint lemma of
 Proposition 5.14, ε → 0; B.13 is not needed at p = ∞; the boundary term t = 1 is bounded by (5.53).
 -/

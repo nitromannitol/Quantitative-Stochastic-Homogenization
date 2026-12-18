@@ -11,13 +11,13 @@ import Homogenization.Sobolev.W1p.GlobalMollifierLp
 /-!
 # Approximation of `H² ∩ H¹₀` on a half-ball by smooth functions vanishing on the plane
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (AKM 28572-28586, which
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.18 on convex domains (p. 471, which
 cite Grisvard 3.1.2.1). Plan row K3, step 2 (density), the flat part of the route "flatten, odd
 reflection, mollify, unflatten": on the half-ball `B⁺ = B_R(z) ∩ {x_i > 0}` (`z_i = 0`), a function
 `w ∈ H²(B⁺) ∩ H¹₀(B⁺)` vanishing outside a compact subset of `B_R(z)` is the limit in `W^{2,2}(B⁺)`
 of smooth functions with compact support in `B_R(z)` that vanish on the plane `{x_i = 0}`.
 
-Filled gap (AKM 28572-28586 cite the result without proof).
+Filled gap (p. 471 cite the result without proof).
 
 * `oddReflection i w`: `w(x)` for `x_i > 0`, `-w(σx)` for `x_i < 0`, `0` on the plane, where `σ`
   is the reflection `halfSpaceScaling i (-1)`. It is odd: `w̃(σx) = -w̃(x)`.
@@ -491,7 +491,7 @@ theorem coordinateDerivative_convolution_of_hasWeakPartialDerivative {Kf u g : V
 
 /-! ## The approximation on the half-ball -/
 
-/-- **Smooth approximation on a half-ball, vanishing on the plane** (plan row K3, the flat step).
+/-- **Smooth approximation on a half-ball, vanishing on the plane** (the flat step).
 Let `z_i = 0`, `B⁺ = B_R(z) ∩ {x_i > 0}`, and let `w ∈ H²(B⁺) ∩ H¹₀(B⁺)` vanish outside a compact
 set `K ⊆ B_R(z)`. Then there are smooth `ψ_n`, all supported in one compact subset of `B_R(z)` and
 vanishing on the plane `{x_i = 0}`, with `ψ_n → w` in `W^{2,2}(B⁺)`. The `ψ_n` are the mollifications

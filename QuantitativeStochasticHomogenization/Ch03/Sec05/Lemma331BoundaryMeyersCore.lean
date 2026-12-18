@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppB.TheoremB10
 /-!
 # Lemma 3.31: the cut-off Meyers estimate at one scale
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688). At a
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112). At a
 fixed scale `t`, on `D₁ = B_{15t/16} ∩ U` with `e = u - g̃`, `E = G - ∇g̃`, `|∇g̃| ≤ M`, and the
 cut-off solution `v = φ e` with gradient `φ E + e ∇φ`: Theorem C.7 for `v` (hypothesis `h7`),
 the `W̲^{-1,p}` bound of an `L²` source (hypothesis `hS`), the `L̲^p` bound of `e ∇φ` (hypothesis
@@ -31,7 +31,7 @@ def cacConst (d : ℕ) (Λ κ : ℝ) : ℝ :=
     16384 * Λ)))
 
 /-- Filled gap (L331-unif): **the cut-off Meyers estimate at one scale** (the displays of the
-printed proof of Lemma 3.31 for `v = φ (u - g̃)`, AKM 7679-7687). -/
+printed proof of Lemma 3.31 for `v = φ (u - g̃)`, p. 112). -/
 theorem local_estimate (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (A : CoefficientField d Λ) {p : ℝ}
     (hp : 2 < p) {t : ℝ} (ht : 0 < t) {D₁ W : Set (Vec d)} (hD₁o : IsOpen D₁)
     (hD₁t : D₁ ⊆ ball 0 t) (hWm : MeasurableSet W) (hWD : W ⊆ D₁) (hW0 : volume W ≠ 0)

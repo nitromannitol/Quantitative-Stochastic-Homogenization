@@ -9,11 +9,11 @@ import PDEFoundation.PDE.HarmonicLinfty
 /-!
 # (3.7): interior regularity of `ā`-harmonic functions
 
-Armstrong–Kuusi–Mourrat, Section 3.1, (3.6)–(3.7), AKM 5262-5270: for every `k ∈ ℕ` there is
+Armstrong–Kuusi–Mourrat, Section 3.1, (3.6)–(3.7), p. 71: for every `k ∈ ℕ` there is
 `C(k, d, Λ)` such that every `ā`-harmonic `u` on `B_R` satisfies
 `‖∇^k u‖_{L^∞(B_{R/2})} ⩽ C R^{-k} ‖u‖_{L̲²(B_R)}`.
 
-Filled gap (AKM 5263-5266, cited from [53], [79]): the book cites the estimate. The proof here is
+Filled gap (p. 71, cited from [53], [79]): the book cites the estimate. The proof here is
 the one of the cited sources. By the change of variables `x = M y`, `M Mᵀ = ā`
 (`|ξ| ⩽ |Mᵀ ξ| ⩽ Λ^{1/2} |ξ|`, so `|M⁻¹ x| ⩽ |x|` and `|M y| ⩽ Λ^{1/2} |y|`), the function
 `y ↦ u(M y + x)` is weakly harmonic on `B_ρ`, `ρ = R / (2 Λ^{1/2})`, for every `x ∈ B_{R/2}`; the
@@ -327,11 +327,11 @@ theorem abs_inv_entry_le_one {M : Mat d} {Λ : ℝ}
 end Equation37
 
 open Equation37 in
-/-- **(3.7)** (AKM 5262-5270): for `ā` symmetric with `Id ⩽ ā ⩽ Λ Id` and every `k`, there is
+/-- **(3.7)** (p. 71): for `ā` symmetric with `Id ⩽ ā ⩽ Λ Id` and every `k`, there is
 `C(k, d, Λ)` such that every `ā`-harmonic `u` on `B_R` has a smooth representative `v` on `B_R`
 with `|∇^k v(x)| ⩽ C R^{-k} ‖u‖_{L̲²(B_R)}` for every `x ∈ B_{R/2}`.
 
-Filled gap (AKM 5263-5266, cited from [53], [79]): the estimate for the Laplacian
+Filled gap (p. 71, cited from [53], [79]): the estimate for the Laplacian
 (`PDE.harmonicPointwise_of_representative`, `PDE.exists_harmonicWeylRepresentative`) at the centre
 of the ball `B_{R/(2Λ^{1/2})}` after the change of variables `x' = M y + x`, `M Mᵀ = ā`, for
 every `x ∈ B_{R/2}`. -/

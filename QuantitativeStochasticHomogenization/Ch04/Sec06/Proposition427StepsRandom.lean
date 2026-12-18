@@ -6,10 +6,10 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.CorrectorGradAeEq
 # Proposition 4.27, Steps 1-4 in the metric of `ā`, random part I: (4.154^ā) per term
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27, Steps 2-3 (AKM 11759-11878), `d = 2`, in the coordinates `x = Q y` of
+proof of Proposition 4.27, Steps 2-3 (pp. 183–185), `d = 2`, in the coordinates `x = Q y` of
 the gap erratum E-4.27-S6 (items 2-3) and the kernels of E-4.156.
 
-ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: the `k`-th term of (4.159) in the metric of `ā`,
+Departure from the printed proof (erratum E-4.27-S6), items 2-3: the `k`-th term of (4.159) in the metric of `ā`,
 `Y_ρ = ∫ η_ρ^ā ā∇G^ā · ∇φ_e` at the scale `ρ = r2^k`, is bounded as in Step 2: "By (4.149) it
 suffices to check" an `H²` bound of the test field, which "follows from straightforward
 computations". The test field is `g = ā(η_ρ^ā ∇G^ā) = ā∇Ψ_ρ` (`gradient_p427Psi_eq`), with
@@ -20,6 +20,10 @@ computations". The test field is `g = ā(η_ρ^ā ∇G^ā) = ā∇Ψ_ρ` (`gradi
 (`p427_integerSobolevTestNorm_le`), and (4.149) (`negativeSobolevCorrectorRescaled_holds`, `m = 2`,
 at `L = κρ`) gives `|Y_ρ| ≤ O_s(C L³ ρ^{-3}) = O_s(C)` (`p427_step2_term`), for every real
 `ρ ≥ 1`, the input `hY` of `p427_step7_sum` (`p427_step7_sum_of_step2`).
+
+(4.149) enters through the general-field form of Step 2 (`p427_step2_field`). For (6.16)
+the Steps 2-3 lemmas also come in field-parametric forms `…_of_field`: a random field `F` with the
+conclusion of `p427_step2_field` as hypothesis in place of the corrector gradient.
 
 Filled gap (the printed (4.154) is the bound for `H`; Step 7 uses it for the `G` term, "(4.154)
 and (4.163) also imply"): the same computation with `G^ā` in place of `H^ā`, since
@@ -42,7 +46,7 @@ variable {d : ℕ}
 
 /-! ## The test field `ā∇Ψ` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the `j`-th component of the test field `A∇Ψ`
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the `j`-th component of the test field `A∇Ψ`
 of Step 2, `(A∇Ψ)_j = Σ_i A_{ji} ∂_iΨ` (`A = ā`, `∇Ψ = η^ā ∇G^ā`). -/
 def p427TestField (A : Mat d) (Ψ : Vec d → ℝ) (j : Fin d) (x : Vec d) : ℝ :=
   ∑ i, A j i * coordinateDerivative i Ψ x
@@ -76,7 +80,7 @@ private theorem p427_norm_rowCLM_le [NeZero d] {A : Mat d} {Λ : ℝ} (hΛ : 0 �
         rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the test field `A∇Ψ` of a test function `Ψ` is
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the test field `A∇Ψ` of a test function `Ψ` is
 smooth, vanishes off the support of `Ψ`, and `‖∇^n (A∇Ψ)_j‖ ≤ dΛ ‖∇^{n+1}Ψ‖` for `|A_{ij}| ≤ Λ`
 (Step 2, "straightforward computations"). -/
 theorem p427_testField_props [NeZero d] {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ)
@@ -98,7 +102,7 @@ theorem p427_testField_props [NeZero d] {A : Mat d} {Λ : ℝ} (hΛ : 0 ≤ Λ)
 
 /-! ## The derivatives of `Ψ_ρ` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 2: the derivatives of the potential `Ψ_ρ` of the
+/-- Departure from the printed proof (erratum E-4.27-S6), item 2: the derivatives of the potential `Ψ_ρ` of the
 profile `η̂(v/ρ²)`: `‖∇^nΨ_ρ‖ ≤ B (ρ⁻¹(|K| + 1))^n` for `n ≤ N`, `|det Q| ≥ 1` and
 `‖Q⁻¹‖ ≤ K` (`Ψ_ρ = |det Q|⁻¹Ψ₁(ρ⁻¹Q⁻¹ ·)`, `p427Psi_scale_eq`); the printed
 `|∇^m G| ≤ C|x|^{-m}` on `A_k` with (4.152). -/
@@ -143,10 +147,80 @@ theorem p427_norm_iteratedFDeriv_psi_le {η : ℝ → ℝ} {a b : ℝ} (ha : 0 <
           (norm_nonneg _) zero_le_one
     _ = _ := one_mul _
 
+/-! ## Step 2 for a general test field -/
+
+/-- Departure from the printed proof (erratum E-4.27-S6), items 2-3: **Step 2 for a general test field** ("By
+(4.149) it suffices to check" the `H²` bound, p. 183, at the scale `L` of the support).
+For `s ∈ (0, 2)` there is `C₀(s, Λ)` such that for every law, datum `S`, `|e| ≤ 1`, `L ≥ 1` and
+every field `g` whose components are test functions in `B_L` with `‖g_j‖_{H²(B_L)} ≤ N`,
+`|∫ g · ∇φ_e| = O_s(C₀ L³ N)` (correctors of `S.doubleHalf`): (4.149) at `L` (`m = 2`,
+`negativeSobolevCorrectorRescaled_holds`), one random factor per component
+(`p427_abs_sum_integral_le_of_rescaled`), transferred to `S` by `Corrector.ae_grad_eq`. -/
+theorem p427_step2_field {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2) :
+    ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ L : ℝ, 1 ≤ L →
+        ∀ g : Vec 2 → Vec 2, (∀ j, IsSpatialTest (originBall 2 L) (fun x => g x j)) →
+        ∀ N : ℝ, 0 < N →
+        (∀ j, integerSobolevTestNorm 2 (originBall 2 L) (fun x => g x j) ≤ N) →
+          AEOsBound P (fun w => |∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j|) s
+            (C₀ * L ^ 3 * N) := by
+  obtain ⟨C₀, hC₀, h149⟩ :=
+    negativeSobolevCorrectorRescaled_holds 2 le_rfl Λ s hΛ hs0 hs2 2 (by norm_num)
+  set c₂ : ℝ := (2 * (2 : ℝ) ^ s⁻¹) ^ 2 with hc₂
+  refine ⟨c₂ * C₀, by positivity, ?_⟩
+  intro P hP S e he L hL g hg N hN hnorm
+  have : IsProbabilityMeasure P := hP.1
+  have hL0 : 0 < L := one_pos.trans_le hL
+  obtain ⟨S₀, hS₀⟩ := h149 P hP
+  choose Z hZm hZos hZae using fun j : Fin 2 => hS₀ e he L hL j
+  set X : CoefficientField 2 Λ → ℝ := fun w => ∑ j, N * max (Z j w) 0 with hX
+  have hXos : OsBound P X s (c₂ * C₀ * L ^ 3 * N) := by
+    have hpow : L ^ (((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ)) = L ^ 3 := by
+      rw [show ((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    have hj : ∀ j ∈ (Finset.univ : Finset (Fin 2)), OsBound P
+        (fun w => N * max (Z j w) 0) s (N * (C₀ * L ^ 3)) := fun j _ => by
+      have h := (hZos j).max_zero.const_mul hN
+      rwa [hpow] at h
+    have h := osBound_finset_sum_of_pos Finset.univ hs0 (by positivity) hj
+    rw [Finset.card_univ, Fintype.card_fin] at h
+    exact h.mono_scale (le_of_eq (by rw [hc₂]; ring))
+  have hres := p427_abs_sum_integral_le_of_rescaled (S := S₀) (e := e) (L := L) (m := 2) Z hZae
+    g hg hnorm
+  have hcorr := Corrector.ae_grad_eq le_rfl hΛ.le hP (S.doubleHalf.corrector e) (S₀.corrector e)
+  have hle : ∀ᵐ w ∂P, |∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j| ≤ X w := by
+    filter_upwards [hcorr, hres, (S.doubleHalf.corrector e).weak_gradient] with w hw hr hwg
+    have hint : ∀ j, Integrable fun x => g x j * (S.doubleHalf.corrector e).grad w x j :=
+      fun j => by
+        have hloc : LocallyIntegrable fun x => (S.doubleHalf.corrector e).grad w x j := by
+          have := (hwg j).2.1
+          rwa [locallyIntegrableOn_univ] at this
+        refine (hloc.integrable_smul_right_of_hasCompactSupport (hg j).1.continuous
+          (hg j).2.1).congr (Eventually.of_forall fun x => ?_)
+        simp only [smul_eq_mul]
+        ring
+    rw [integral_finsetSum _ fun j _ => hint j]
+    have hsw : ∑ j, ∫ x, g x j * (S.doubleHalf.corrector e).grad w x j =
+        ∑ j, ∫ x, g x j * (S₀.corrector e).grad w x j :=
+      Finset.sum_congr rfl fun j _ => integral_congr_ae (by
+        filter_upwards [hw] with x hx
+        rw [hx])
+    rw [hsw]
+    refine hr.trans (le_of_eq ?_)
+    rw [hX, Finset.sum_mul]
+    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
+  have hYm : Measurable fun w =>
+      |∫ x, ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j| := by
+    have hF : Measurable fun p : CoefficientField 2 Λ × Vec 2 =>
+        ∑ j, g p.2 j * (S.doubleHalf.corrector e).grad p.1 p.2 j :=
+      Finset.measurable_sum _ fun j _ =>
+        ((hg j).1.continuous.measurable.comp measurable_snd).mul
+          ((measurable_pi_apply j).comp (S.doubleHalf.corrector e).measurable_grad)
+    exact (hF.stronglyMeasurable.integral_prod_right').measurable.abs
+  exact (hXos.aeOsBound_of_ae_eq EventuallyEq.rfl).of_le_ae hYm.aemeasurable hle
+
 /-! ## (4.154^ā) per term -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), items 2-3: **(4.154^ā) per term** (Step 2, AKM
-11759-11798, for the `G^ā` term of (4.159^ā); Filled gap: the printed (4.154) is for `H`, and
+/-- Departure from the printed proof (erratum E-4.27-S6), items 2-3: **(4.154^ā) per term** (Step 2, for the `G^ā` term of (4.159^ā); Filled gap: the printed (4.154) is for `H`, and
 Step 7 uses the same bound for `G`). Let `s ∈ (0, 2)` and `η̂` a smooth profile vanishing on
 `(-∞, a)` and `[b, ∞)`, `a > 0`. There is `θ(s, Λ, η̂, K)` such that for every law, every datum
 `S`, `|e| ≤ 1`, `Q` with `|det Q| ≥ 1`, `|Qv| ≤ K|v|`, `‖Q⁻¹‖ ≤ K`, and every real `ρ ≥ 1`, the
@@ -154,19 +228,26 @@ term `Y_ρ = ∫ η̂(|Q⁻¹x|²/ρ²) ā∇G^ā · ∇φ_e` (correctors of `S.
 Proof: `Y_ρ = Σ_j ∫ (ā∇Ψ_ρ)_j ∂_jφ_e`, the test field is supported in `B_{κρ}` with
 `‖(ā∇Ψ_ρ)_j‖_{H²(B_{κρ})} ≤ c ρ^{-3}`, and (4.149) at `L = κρ` (`m = 2`) gives
 `|Y_ρ| ≤ Σ_j c ρ^{-3} Z_j⁺` with `Z_j = O_s(C₀ L³)`; (4.149) passes from its datum to `S` by
-`Corrector.ae_grad_eq`. -/
-theorem p427_step2_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+`Corrector.ae_grad_eq`.
+
+Field-parametric form (for (6.16)): the correctors of `S.doubleHalf` are replaced by a
+random field `F` with the conclusion of `p427_step2_field` (constant `C₀`) as hypothesis;
+`p427_step2_term` is the case `F = ∇φ_e`. -/
+theorem p427_step2_term_of_field {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ}
     {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
-    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) {C₀ : ℝ} (hC₀ : 0 < C₀) :
     ∃ θ : ℝ, 0 < θ ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
-      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2),
+      ∀ (S : HomogenizationData P) (F : CoefficientField 2 Λ → Vec 2 → Vec 2),
+        (∀ L : ℝ, 1 ≤ L → ∀ g : Vec 2 → Vec 2,
+          (∀ j, IsSpatialTest (originBall 2 L) (fun x => g x j)) → ∀ N : ℝ, 0 < N →
+          (∀ j, integerSobolevTestNorm 2 (originBall 2 L) (fun x => g x j) ≤ N) →
+          AEOsBound P (fun w => |∫ x, ∑ j, g x j * F w x j|) s (C₀ * L ^ 3 * N)) →
+        ∀ (Q : Mat 2),
         IsUnit Q.det → 1 ≤ |Q.det| → (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) →
         ‖p427MulVecCLM Q⁻¹‖ ≤ K → ∀ ρ : ℝ, 1 ≤ ρ →
           AEOsBound P (fun w => |∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
             dot (S.homogenized *ᵥ gradient (p427Green Q) x)
-              ((S.doubleHalf.corrector e).grad w x)|) s θ := by
-  obtain ⟨C₀, hC₀, h149⟩ :=
-    negativeSobolevCorrectorRescaled_holds 2 le_rfl Λ s hΛ hs0 hs2 2 (by norm_num)
+              (F w x)|) s θ := by
   obtain ⟨B, hB0, hB⟩ := p427_norm_iteratedFDeriv_psi_le ha hη h0 h1 K 3
   have hΛ0 : 0 < Λ := by linarith
   set κ : ℝ := |K| * Real.sqrt b + 1 with hκ
@@ -177,16 +258,13 @@ theorem p427_step2_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 :
   have hc0 : 0 < c := by
     have := p427TestConst_nonneg 2 2
     positivity
-  set c₂ : ℝ := (2 * (2 : ℝ) ^ s⁻¹) ^ 2 with hc₂
-  refine ⟨c₂ * (c * (C₀ * κ ^ 3)), by positivity, ?_⟩
-  intro P hP S e he Q hQ hQ1 hQK hQiK ρ hρ
+  refine ⟨c * (C₀ * κ ^ 3), by positivity, ?_⟩
+  intro P hP S Fw hFw Q hQ hQ1 hQK hQiK ρ hρ
   have : IsProbabilityMeasure P := hP.1
   have hρ0 : 0 < ρ := one_pos.trans_le hρ
   have hρ2 : 0 < ρ ^ 2 := by positivity
-  obtain ⟨S₀, hS₀⟩ := h149 P hP
   set L : ℝ := κ * ρ with hL
   have hρL : ρ ≤ L := by nlinarith
-  choose Z hZm hZos hZae using fun j : Fin 2 => hS₀ e he L (hρ.trans hρL) j
   -- the potential `Ψ_ρ` and the test field `ā∇Ψ_ρ`
   set ηρ : ℝ → ℝ := fun v => η (v / ρ ^ 2) with hηρ
   have hηρs : ContDiff ℝ ∞ ηρ := hη.comp (contDiff_id.div_const _)
@@ -251,77 +329,87 @@ theorem p427_step2_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 :
         ≤ p427TestConst 2 2 * (2 * Λ * B * (|K| + 1) ^ 3 * ρ⁻¹) * ρ⁻¹ ^ 2 := h
       _ = p427TestConst 2 2 * (2 * Λ * B * (|K| + 1) ^ 3) * ρ⁻¹ ^ 3 := by ring
       _ ≤ c * ρ⁻¹ ^ 3 := mul_le_mul_of_nonneg_right (by rw [hc]; linarith) (by positivity)
-  -- the random factor
-  set X : CoefficientField 2 Λ → ℝ := fun w => ∑ j, (c * ρ⁻¹ ^ 3) * max (Z j w) 0 with hX
-  have hXos : OsBound P X s (c₂ * (c * (C₀ * κ ^ 3))) := by
-    have hpow : L ^ (((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ)) = L ^ 3 := by
-      rw [show ((2 : ℕ) : ℝ) / 2 + ((2 : ℕ) : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
-    have hj : ∀ j ∈ (Finset.univ : Finset (Fin 2)), OsBound P
-        (fun w => (c * ρ⁻¹ ^ 3) * max (Z j w) 0) s (c * (C₀ * κ ^ 3)) := fun j _ => by
-      have h := (hZos j).max_zero.const_mul
-        (by positivity : 0 < c * ρ⁻¹ ^ 3)
-      rw [hpow] at h
-      refine h.mono_scale (le_of_eq ?_)
-      rw [hL]
-      field_simp
-    have h := osBound_finset_sum_of_pos Finset.univ hs0 (by positivity) hj
-    rwa [Finset.card_univ, Fintype.card_fin] at h
-  -- (4.149) for the data `S₀`, transferred to `S.doubleHalf`
-  have hres := p427_abs_sum_integral_le_of_rescaled (S := S₀) (e := e) (L := L) (m := 2) Z hZae
-    g htest hnorm
-  have hcorr := Corrector.ae_grad_eq le_rfl hΛ.le hP (S.doubleHalf.corrector e) (S₀.corrector e)
-  have hle : ∀ᵐ w ∂P, |∫ x, p427Cutoff Q ηρ x * dot (S.homogenized *ᵥ gradient (p427Green Q) x)
-      ((S.doubleHalf.corrector e).grad w x)| ≤ X w := by
-    filter_upwards [hcorr, hres, (S.doubleHalf.corrector e).weak_gradient] with w hw hr hwg
-    have hint : ∀ j, Integrable fun x => g x j * (S.doubleHalf.corrector e).grad w x j :=
-      fun j => by
-        have hloc : LocallyIntegrable fun x => (S.doubleHalf.corrector e).grad w x j := by
-          have := (hwg j).2.1
-          rwa [locallyIntegrableOn_univ] at this
-        refine (hloc.integrable_smul_right_of_hasCompactSupport (hprops j).1.continuous
-          (hprops j).2.1).congr (Eventually.of_forall fun x => ?_)
-        simp only [smul_eq_mul]
-        ring
-    have hpt : ∀ x, p427Cutoff Q ηρ x * dot (S.homogenized *ᵥ gradient (p427Green Q) x)
-        ((S.doubleHalf.corrector e).grad w x) =
-          ∑ j, g x j * (S.doubleHalf.corrector e).grad w x j := fun x => by
+  have hmain := hFw L (hρ.trans hρL) g htest (c * ρ⁻¹ ^ 3) (by positivity) hnorm
+  have hθ : C₀ * L ^ 3 * (c * ρ⁻¹ ^ 3) = c * (C₀ * κ ^ 3) := by
+    rw [hL]
+    field_simp
+  rw [hθ] at hmain
+  have hpt : ∀ w, (∫ x, p427Cutoff Q ηρ x * dot (S.homogenized *ᵥ gradient (p427Green Q) x)
+      (Fw w x)) = ∫ x, ∑ j, g x j * Fw w x j := fun w =>
+    integral_congr_ae (Eventually.of_forall fun x => by
       simp only [hg, p427TestField, hΨdef, coordinateDerivative_p427Psi_eq Q
         (by positivity : 0 < ρ ^ 2 * a) hηρs h0ρ, dot, Matrix.mulVec, dotProduct,
         Finset.mul_sum, Finset.sum_mul, gradient]
-      exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-    rw [integral_congr_ae (Eventually.of_forall hpt), integral_finsetSum _ fun j _ => hint j]
-    have hsw : ∑ j, ∫ x, g x j * (S.doubleHalf.corrector e).grad w x j =
-        ∑ j, ∫ x, g x j * (S₀.corrector e).grad w x j :=
-      Finset.sum_congr rfl fun j _ => integral_congr_ae (by
-        filter_upwards [hw] with x hx
-        rw [hx])
-    rw [hsw]
-    refine hr.trans (le_of_eq ?_)
-    rw [hX, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => mul_comm _ _
-  -- measurability
-  have hYm : Measurable fun w => |∫ x, p427Cutoff Q ηρ x *
-      dot (S.homogenized *ᵥ gradient (p427Green Q) x) ((S.doubleHalf.corrector e).grad w x)| := by
-    have hcut : Measurable (p427Cutoff Q ηρ) :=
-      (hηρs.continuous.comp (contDiff_p427Quad Q).continuous).measurable
-    have hgr : Measurable (gradient (p427Green Q)) :=
-      measurable_pi_iff.mpr fun i => measurable_fderiv_apply_const ℝ _ _
-    have hM : Measurable fun x => S.homogenized *ᵥ gradient (p427Green Q) x :=
-      (LinearMap.continuous_of_finiteDimensional (Matrix.mulVecLin S.homogenized)).measurable.comp
-        hgr
-    have hF : Measurable fun p : CoefficientField 2 Λ × Vec 2 => p427Cutoff Q ηρ p.2 *
-        dot (S.homogenized *ᵥ gradient (p427Green Q) p.2)
-          ((S.doubleHalf.corrector e).grad p.1 p.2) := by
-      refine (hcut.comp measurable_snd).mul ?_
-      simp only [dot]
-      exact Finset.measurable_sum _ fun i _ =>
-        ((measurable_pi_apply i).comp (hM.comp measurable_snd)).mul
-          ((measurable_pi_apply i).comp (S.doubleHalf.corrector e).measurable_grad)
-    exact (hF.stronglyMeasurable.integral_prod_right').measurable.abs
-  exact (hXos.aeOsBound_of_ae_eq EventuallyEq.rfl).of_le_ae hYm.aemeasurable hle
+      exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring)
+  simp only [hpt]
+  exact hmain
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 10: **Step 7, (4.168), for the local terms, with
-(4.154^ā)** (AKM 12048-12065, "(4.154) and (4.163) also imply `S_k = O_s(C)`"): `p427_step7_sum`
+/-- Departure from the printed proof (erratum E-4.27-S6), items 2-3: the `k`-th term of (4.159^ā),
+`Y_ρ = O_s(θ)` for every real `ρ ≥ 1`: `p427_step2_term_of_field` for the correctors of
+`S.doubleHalf` (the hypothesis on the field from `p427_step2_field`). -/
+theorem p427_step2_term {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    ∃ θ : ℝ, 0 < θ ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
+      ∀ (S : HomogenizationData P) (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2),
+        IsUnit Q.det → 1 ≤ |Q.det| → (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) →
+        ‖p427MulVecCLM Q⁻¹‖ ≤ K → ∀ ρ : ℝ, 1 ≤ ρ →
+          AEOsBound P (fun w => |∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
+            dot (S.homogenized *ᵥ gradient (p427Green Q) x)
+              ((S.doubleHalf.corrector e).grad w x)|) s θ := by
+  obtain ⟨C₀, hC₀, hF⟩ := p427_step2_field hΛ hs0 hs2
+  obtain ⟨θ, hθ, h⟩ := p427_step2_term_of_field hΛ ha hη h0 h1 K hC₀
+  exact ⟨θ, hθ, fun P hP S e he => h P hP S _ (hF P hP S e he)⟩
+
+/-- Departure from the printed proof (erratum E-4.27-S6), item 10: `p427_step7_sum_of_step2` for given
+`δ, C_k, J₁^{(δ)}` of (4.163^ā) (`hJ`, `hsk` as in `p427_step7_sum_of_sk`), so that the assembly
+uses one family `S_k` in every Step 7 bound: `p427_step7_sum_of_sk` with its input `hY`
+given by `p427_step2_term` at every real `ρ ≥ 2^m`. -/
+theorem p427_step7_sum_of_step2_of_sk {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 < s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) (m : ℕ) (ham : (1 / 8 + (2 ^ m)⁻¹) ^ 2 ≤ a)
+    (hbm : b ≤ (2 - (2 ^ m)⁻¹) ^ 2) {δ Ck : ℝ} (hδ : 0 < δ) (hCk : 0 < Ck)
+    {Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ}
+    (hJ : ∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+      (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+      @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+        (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+        (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2))
+    (hsk : ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+      (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+      (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+      ∀ ρ : ℝ, 2 ^ m ≤ ρ →
+      AEOsBound P (fun w => |p427Sk Jδ S.homogenized
+          (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) (p427StepTime δ m ρ) e w -
+        ∫ x, p427Cutoff Q (fun v => η (v / ρ ^ 2)) x *
+          dot (S.homogenized *ᵥ gradient (p427Green Q) x)
+            ((S.doubleHalf.corrector e).grad w x)|) s
+        (Ck * ρ ^ (-(δ / 2) / (1 + δ)))) :
+    ∃ C : ℝ, 0 < C ∧
+      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+        (e : Vec 2), euclideanNorm e ≤ 1 → ∀ (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+        (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+        (∀ v, euclideanNorm (Q⁻¹ *ᵥ v) ≤ euclideanNorm v) →
+        ∀ (r R : ℝ) (k₀ n : ℕ), 1 ≤ r → 2 * r ≤ R → 2 ^ m ≤ r * 2 ^ k₀ → 0 < n →
+        (2 : ℝ) ^ (n - 1) * r ≤ R →
+        OsBound P (fun w => ∑ k ∈ Finset.range n,
+            (p427StepS Jδ S.homogenized Q η b δ m e r (k₀ + k) w -
+              ∫ w', p427StepS Jδ S.homogenized Q η b δ m e r (k₀ + k) w' ∂P)) s
+          (C * Real.sqrt (Real.log (R / r) / Real.log 2)) ∧
+        OsBound P (fun w => -∑ k ∈ Finset.range n,
+            (p427StepS Jδ S.homogenized Q η b δ m e r (k₀ + k) w -
+              ∫ w', p427StepS Jδ S.homogenized Q η b δ m e r (k₀ + k) w' ∂P)) s
+          (C * Real.sqrt (Real.log (R / r) / Real.log 2)) := by
+  obtain ⟨θ, hθ, hY⟩ := p427_step2_term hΛ (by linarith) hs2 ha hη h0 h1 K
+  obtain ⟨C, hC, h7⟩ := p427_step7_sum_of_sk hs1 hs2 hη h0 h1 K m ham hbm hδ hCk hJ hsk
+  refine ⟨C * (θ + 1), by positivity, ?_⟩
+  intro P hP S e he Q hQ hQ1 hQK hQiK hQc r R k₀ n hr hrR hk₀ hn hnR
+  exact h7 P hP S e he Q hQ hQ1 hQK hQiK hQc θ hθ
+    (fun ρ hρ => hY P hP S e he Q hQ hQ1 hQK hQiK ρ ((one_le_pow₀ one_le_two).trans hρ))
+    r R k₀ n hr hrR hk₀ hn hnR
+
+/-- Departure from the printed proof (erratum E-4.27-S6), item 10: **Step 7, (4.168), for the local terms, with
+(4.154^ā)** (pp. 187–188, "(4.154) and (4.163) also imply `S_k = O_s(C)`"): `p427_step7_sum`
 with its input `hY` given by `p427_step2_term` at every real `ρ ≥ 2^m`. For `s ∈ (1, 2)` and the
 profile and `m` of `p427_step7_sum`, for `r ≥ 1`, `2r ≤ R`, any index `k₀` with `r2^{k₀} ≥ 2^m`
 and `n` scales with `2^{n−1}r ≤ R`,
@@ -346,12 +434,10 @@ theorem p427_step7_sum_of_step2 {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 < s
             (p427StepS Jδ S.homogenized Q η b δ m e r (k₀ + k) w -
               ∫ w', p427StepS Jδ S.homogenized Q η b δ m e r (k₀ + k) w' ∂P)) s
           (C * Real.sqrt (Real.log (R / r) / Real.log 2)) := by
-  obtain ⟨θ, hθ, hY⟩ := p427_step2_term hΛ (by linarith) hs2 ha hη h0 h1 K
-  obtain ⟨δ, C, hδ, hC, Jδ, h7⟩ := p427_step7_sum hΛ hs1 hs2 ha hη h0 h1 K m ham hbm
-  refine ⟨δ, C * (θ + 1), hδ, by positivity, Jδ, ?_⟩
-  intro P hP S e he Q hQ hQ1 hQK hQiK hQc r R k₀ n hr hrR hk₀ hn hnR
-  exact h7 P hP S e he Q hQ hQ1 hQK hQiK hQc θ hθ
-    (fun ρ hρ => hY P hP S e he Q hQ hQ1 hQK hQiK ρ ((one_le_pow₀ one_le_two).trans hρ))
-    r R k₀ n hr hrR hk₀ hn hnR
+  obtain ⟨δ, Ck, hδ, -, hCk, Jδ, hJ, hsk⟩ :=
+    p427_step6_sk_term hΛ hs1.le hs2 ha hη h0 h1 K m
+  obtain ⟨C, hC, h⟩ :=
+    p427_step7_sum_of_step2_of_sk hΛ hs1 hs2 ha hη h0 h1 K m ham hbm hδ hCk hJ hsk
+  exact ⟨δ, C, hδ, hC, Jδ, h⟩
 
 end QSH

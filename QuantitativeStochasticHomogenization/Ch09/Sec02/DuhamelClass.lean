@@ -8,15 +8,14 @@ import QuantitativeStochasticHomogenization.Ch01.Sec05.BoundaryLayer
 import QuantitativeStochasticHomogenization.Ch06.Sec04.LayerFacts
 
 /-!
-# The Duhamel identity b20: the two-scale class as test functions (piece D2 of card c80p)
+# The Duhamel identity: the two-scale class as test functions
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693), which the book states without proof.
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84), which the book states without proof.
 
-Step R2 of the plan (tasks/c80.report.md, 'c80p plan'): a function `W(r, ·) = A(r, ·) +
-∑_k B_k(r, ·) φ_k` of the two-scale class at a fixed time is a test function for the pairing R1
-(`green_pairing_sub_eq_general`):
+A function `W(r, ·) = A(r, ·) +
+∑_k B_k(r, ·) φ_k` of the two-scale class at a fixed time is a test function for the pairing
+`green_pairing_sub_eq_general`:
 
 * `hasWeakGradient_twoScaleClass`: `∇W(r, ·) = twoScaleClassGrad … r` weakly in `ℝ^d` (product
   rule with a `C¹` factor, `HasWeakGradient.mul_contDiff_one`);

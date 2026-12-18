@@ -14,7 +14,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletMinimizer
 
 The deterministic bound of erratum 8.5-c (ii) for (8.51) at radii `r ∈ [√t/8, √t]`
 (`green_slice_large`, no regularity scale) and the tools of the proof of (8.51)
-(AKM 20097-20131):
+(p. 325):
 
 * `constParH1`, `subConstParH1Fin`: a solution minus a constant is a solution (used to turn the
   oscillation bound (8.24) into a gradient bound by Lemma 8.1, as in Remark 8.8);
@@ -416,7 +416,7 @@ theorem green_slice_memLp_ae (hP : IsParabolicGreenFunction a P DxP DyP) (y x₀
   simp only
   rw [(hu1 (x, τ) ⟨hx, Ioo_subset_Icc_self h3⟩).2]
 
-/-- **The slice at the exact time `t`** (fill of erratum 8.5-c (i), with M4), from the weak
+/-- **The slice at the exact time `t`** (filled gap of erratum 8.5-c (i)), from the weak
 gradient of `P(τ, ·, y)` at every time `τ > 0`: a bound for almost every time of `(t, t + δ)` on
 an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. Shared with the slice step of (8.65)
 (erratum E-8.65-cite, Section 8.6). -/
@@ -455,7 +455,7 @@ theorem green_slice_le_of_ae_of_grad (hP : IsParabolicGreenFunction a P DxP DyP)
       vectorRms volume U (fun x => DxP t x y) ≤ m :=
   green_slice_le_of_ae_of_weakGradient hP y (fun τ hτ => hRx τ y hτ) x₀ hU hUb hU0 ht hδ hm hae
 
-/-- **The slice at the exact time `t`** (fill of erratum 8.5-c (i), with M4): a bound for
+/-- **The slice at the exact time `t`** (filled gap of erratum 8.5-c (i)): a bound for
 almost every time of `(t, t + δ)` on an open `U ⊆ B_ρ(x₀)` gives the bound and `L²` at time `t`. -/
 theorem green_slice_le_of_ae (hP : IsParabolicGreenFunction a P DxP DyP)
     (hR : IsParabolicGreenRegular a P DxP DyP DDP) (y x₀ : Vec d) {ρ t δ m : ℝ}
@@ -752,8 +752,8 @@ theorem green_ball_ae_large {C₁ C₂ K α α₁ ε : ℝ} (h81 : CentredLemma8
   have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * ρ by positivity)
   positivity
 
-/-- ROUTE DEVIATION (erratum 8.5-c): **(8.51) for `r ∈ [√t/8, √t]`, deterministic** (erratum
-8.5-c (ii), approved replacement): cover `B_r(x) ⊆ B_{√t}(x)` by the `(16d + 1)^d` balls
+/-- Departure from the printed proof (erratum 8.5-c): **(8.51) for `r ∈ [√t/8, √t]`, deterministic** (erratum
+8.5-c (ii)): cover `B_r(x) ⊆ B_{√t}(x)` by the `(16d + 1)^d` balls
 `B_{√t/8}(x_i)` and use `green_ball_ae_large` on each; the exact time `t` by
 `green_slice_le_of_ae_of_grad`. No scale enters; only the first clause of
 `IsParabolicGreenRegular` is used (the weak `x`-gradient at every time). -/

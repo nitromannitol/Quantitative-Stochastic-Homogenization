@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.AnisotropicGaussian
 # Proposition 4.27: the kernels in the metric of `ā`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27 (AKM 11699-11961), Steps 1-4, in the coordinates `x = Q y` of the gap
+proof of Proposition 4.27 (pp. 182–186), Steps 1-4, in the coordinates `x = Q y` of the gap
 erratum E-4.27-S6 (`Q = ā^{1/2}`, `D = det Q`).
 
 Here `Q` is any invertible matrix; the choice `Q = ā^{1/2}` is made where the pieces are used.
@@ -65,7 +65,7 @@ theorem norm_iteratedFDeriv_mulVec_comp_le (A Q : Mat d) {f : Vec d → Vec d}
     (by exact_mod_cast le_top)).trans ?_
   exact mul_le_mul_of_nonneg_left (norm_iteratedFDeriv_comp_mulVec_le Q hf m x) (norm_nonneg _)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the printed bounds (4.152), (4.155) and (4.158) are
+/-- Departure from the printed proof (erratum E-4.27-S6): the printed bounds (4.152), (4.155) and (4.158) are
 stated for the isotropic pieces; in the metric of `ā` the pieces are `y ↦ A f(Q⁻¹ y)` (with
 `A = D⁻¹ Q⁻ᵀ` for gradients, `A = 1` for cutoffs), and every bound `‖∇^m f‖ ≤ B` on a set `S`
 gives `‖∇^m [A f(Q⁻¹ ·)]‖ ≤ ‖A‖ B ‖Q⁻¹‖^m` on `Q S` (change of variables `x = Q y`, constants
@@ -97,7 +97,7 @@ theorem p427_gradient_comp_mulVec (Q : Mat d) {f : Vec d → ℝ} (hf : Differen
 
 /-! ## The heat kernel and the heat potential in the metric of `ā` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the heat kernel of `∂_t = ∇·ā∇`,
+/-- Departure from the printed proof (erratum E-4.27-S6): the heat kernel of `∂_t = ∇·ā∇`,
 `Φ^ā(t, x) = D⁻¹ Φ(t, Q⁻¹x)` with `Q = ā^{1/2}` and `D = det Q`, in place of the printed `Φ`. -/
 def p427AdaptedHeatKernel (Q : Mat d) (t : ℝ) (x : Vec d) : ℝ :=
   |Q.det|⁻¹ * euclideanHeatKernel t (Q⁻¹ *ᵥ x)
@@ -106,12 +106,12 @@ def p427AdaptedHeatKernel (Q : Mat d) (t : ℝ) (x : Vec d) : ℝ :=
 def p427HeatPotential (r R : ℝ) (y : Vec d) : ℝ :=
   ∫ t in r ^ 2..R ^ 2, euclideanHeatKernel t y
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): `H^ā = ∫_{r²}^{R²} Φ^ā(t, ·) dt`, in place of the
+/-- Departure from the printed proof (erratum E-4.27-S6): `H^ā = ∫_{r²}^{R²} Φ^ā(t, ·) dt`, in place of the
 printed `H` of (4.150). -/
 def p427AdaptedHeatPotential (Q : Mat d) (r R : ℝ) (x : Vec d) : ℝ :=
   ∫ t in r ^ 2..R ^ 2, p427AdaptedHeatKernel Q t x
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): `H^ā = D⁻¹ H(Q⁻¹ ·)`, so the printed bounds on `H`
+/-- Departure from the printed proof (erratum E-4.27-S6): `H^ā = D⁻¹ H(Q⁻¹ ·)`, so the printed bounds on `H`
 transfer through `norm_iteratedFDeriv_adapted_le`. -/
 theorem p427AdaptedHeatPotential_eq (Q : Mat d) (r R : ℝ) (x : Vec d) :
     p427AdaptedHeatPotential Q r R x = |Q.det|⁻¹ * p427HeatPotential r R (Q⁻¹ *ᵥ x) := by
@@ -120,11 +120,11 @@ theorem p427AdaptedHeatPotential_eq (Q : Mat d) (r R : ℝ) (x : Vec d) :
 
 /-! ## The radial profiles -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the radial variable of the metric of `ā` is the quadratic
+/-- Departure from the printed proof (erratum E-4.27-S6): the radial variable of the metric of `ā` is the quadratic
 form `|Q⁻¹x|²`, in place of the printed `|x|` of the radial pieces `η_k` and `G`. -/
 def p427Quad (Q : Mat d) (x : Vec d) : ℝ := euclideanSq (Q⁻¹ *ᵥ x)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the variable `|Q⁻¹x|²` of the metric of `ā` is smooth
+/-- Departure from the printed proof (erratum E-4.27-S6): the variable `|Q⁻¹x|²` of the metric of `ā` is smooth
 (fill: a quadratic form), where the printed `|x|` is smooth only away from `0`. -/
 theorem contDiff_p427Quad (Q : Mat d) : ContDiff ℝ ∞ (p427Quad Q) := by
   have hL : ContDiff ℝ ∞ fun x : Vec d => Q⁻¹ *ᵥ x := contDiff_mulVec Q⁻¹
@@ -133,12 +133,12 @@ theorem contDiff_p427Quad (Q : Mat d) : ContDiff ℝ ∞ (p427Quad Q) := by
   exact ContDiff.sum fun i _ =>
     ((contDiff_apply ℝ ℝ i).comp hL).mul ((contDiff_apply ℝ ℝ i).comp hL)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the Green function of `-∇·ā∇` in `d = 2`,
+/-- Departure from the printed proof (erratum E-4.27-S6): the Green function of `-∇·ā∇` in `d = 2`,
 `G^ā(x) = D⁻¹ G(Q⁻¹x) = -(4πD)⁻¹ log |Q⁻¹x|²`, in place of the printed `G` of (4.156). -/
 def p427Green (Q : Mat d) (x : Vec d) : ℝ :=
   -(4 * Real.pi * |Q.det|)⁻¹ * Real.log (p427Quad Q x)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the cutoff `η^ā = η ∘ Q⁻¹` of a radial cutoff `η`,
+/-- Departure from the printed proof (erratum E-4.27-S6): the cutoff `η^ā = η ∘ Q⁻¹` of a radial cutoff `η`,
 written with the profile `η̂(v) = η(√v)`: `η^ā(x) = η̂(|Q⁻¹x|²)`. -/
 def p427Cutoff (Q : Mat d) (η : ℝ → ℝ) (x : Vec d) : ℝ := η (p427Quad Q x)
 
@@ -173,21 +173,21 @@ theorem contDiff_p427RadialPrimitive {η : ℝ → ℝ} (hk : ContDiff ℝ ∞ (
 
 /-! ## The potential `Ψ` of item 4 of the erratum -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: the potential
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: the potential
 `Ψ(x) = -∫_{|Q⁻¹x|}^∞ η(σ) g'(σ) dσ` with `g(ρ) = -(2πD)⁻¹ log ρ`, written in the variable
 `v = σ²`: `Ψ(x) = (4πD)⁻¹ ∫_{|Q⁻¹x|²}^{b} η̂(v)/v dv` when `η̂ = 0` beyond `b`. New: the printed
 proof has no `Ψ`. -/
 def p427Psi (Q : Mat d) (η : ℝ → ℝ) (b : ℝ) (x : Vec d) : ℝ :=
   (4 * Real.pi * |Q.det|)⁻¹ * (p427RadialPrimitive η b - p427RadialPrimitive η (p427Quad Q x))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: `Ψ` is smooth (fill: the primitive of the smooth
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: `Ψ` is smooth (fill: the primitive of the smooth
 density `η̂(v)/v` composed with `|Q⁻¹x|²`). New: the printed proof has no `Ψ`. -/
 theorem contDiff_p427Psi (Q : Mat d) {η : ℝ → ℝ} (hk : ContDiff ℝ ∞ (p427RadialDensity η))
     (b : ℝ) : ContDiff ℝ ∞ (p427Psi Q η b) :=
   contDiff_const.mul (contDiff_const.sub
     ((contDiff_p427RadialPrimitive hk).comp (contDiff_p427Quad Q)))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: the chain rule for `Ψ` in the variable
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: the chain rule for `Ψ` in the variable
 `v = |Q⁻¹x|²`, `∂_iΨ = -(4πD)⁻¹ (η̂(v)/v) ∂_i v`. New: the printed proof has no `Ψ`. -/
 theorem coordinateDerivative_p427Psi (Q : Mat d) {η : ℝ → ℝ}
     (hc : Continuous (p427RadialDensity η)) (b : ℝ) (i : Fin d) (x : Vec d) :
@@ -204,7 +204,7 @@ theorem coordinateDerivative_p427Psi (Q : Mat d) {η : ℝ → ℝ}
   rw [hΨ.fderiv, smul_apply, neg_apply, smul_apply, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the gradient of `G^ā` in the variable `v = |Q⁻¹x|²`,
+/-- Departure from the printed proof (erratum E-4.27-S6): the gradient of `G^ā` in the variable `v = |Q⁻¹x|²`,
 `∂_iG^ā = -(4πD)⁻¹ v⁻¹ ∂_i v` for `v ≠ 0`, in place of the gradient of `G` of (4.156). -/
 theorem coordinateDerivative_p427Green (Q : Mat d) (i : Fin d) {x : Vec d}
     (hx : p427Quad Q x ≠ 0) :
@@ -220,7 +220,7 @@ theorem coordinateDerivative_p427Green (Q : Mat d) (i : Fin d) {x : Vec d}
   unfold coordinateDerivative
   rw [hG.fderiv, smul_apply, smul_apply, smul_eq_mul, smul_eq_mul]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: `∇Ψ = η^ā ∇G^ā` (fill: the chain rule in the
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: `∇Ψ = η^ā ∇G^ā` (fill: the chain rule in the
 variable `v = |Q⁻¹x|²`; both sides vanish where `η̂(|Q⁻¹x|²) = 0`, in particular near `x = 0`). -/
 theorem coordinateDerivative_p427Psi_eq (Q : Mat d) {η : ℝ → ℝ} {a : ℝ} (ha : 0 < a)
     (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0) (b : ℝ) (i : Fin d) (x : Vec d) :
@@ -235,7 +235,7 @@ theorem coordinateDerivative_p427Psi_eq (Q : Mat d) {η : ℝ → ℝ} {a : ℝ}
     simp only [p427Cutoff, p427RadialDensity]
     ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: `Ψ = 0` where `|Q⁻¹x|² ≥ b`, i.e. outside an
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: `Ψ = 0` where `|Q⁻¹x|² ≥ b`, i.e. outside an
 ellipse of the metric of `ā` in place of a ball. New: the printed proof has no `Ψ`. -/
 theorem p427Psi_eq_zero (Q : Mat d) {η : ℝ → ℝ} (hc : Continuous (p427RadialDensity η))
     {b : ℝ} (h1 : ∀ v, b ≤ v → η v = 0) {x : Vec d} (hx : b ≤ p427Quad Q x) :
@@ -265,7 +265,7 @@ theorem p427_norm_le_euclideanNorm (v : Vec d) : ‖v‖ ≤ euclideanNorm v :=
     rw [Real.norm_eq_abs]
     exact p427_abs_apply_le v i
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: `Ψ` has compact support, in the ball of radius
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: `Ψ` has compact support, in the ball of radius
 `‖Q‖ √|b|` that contains the ellipse `{|Q⁻¹x|² < b}` (fill). New: the printed proof has no `Ψ`. -/
 theorem hasCompactSupport_p427Psi {Q : Mat d} (hQ : IsUnit Q.det) {η : ℝ → ℝ}
     (hc : Continuous (p427RadialDensity η)) {b : ℝ} (h1 : ∀ v, b ≤ v → η v = 0) :
@@ -287,7 +287,7 @@ theorem hasCompactSupport_p427Psi {Q : Mat d} (hQ : IsUnit Q.det) {η : ℝ → 
         unfold euclideanNorm
         exact Real.sqrt_le_sqrt (hlt.le.trans (le_abs_self b))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: `Ψ ∈ C_c^∞(ℝ^d)` for an invertible `Q` and a
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: `Ψ ∈ C_c^∞(ℝ^d)` for an invertible `Q` and a
 smooth profile `η̂` vanishing on `(-∞, a)` and on `[b, ∞)`, `a > 0`. With
 `coordinateDerivative_p427Psi_eq` this is the test function of the corrector equation in
 `Y_k = -∫ ∇Ψ_k · Ξ_e`. -/

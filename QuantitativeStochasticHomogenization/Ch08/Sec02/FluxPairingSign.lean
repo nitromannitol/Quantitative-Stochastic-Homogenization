@@ -8,7 +8,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 8.2, the energy argument in the proof of Lemma 8.5. Let `I = (t₀, t₁)`,
 `z ∈ H¹_par,⊔(I × U)` (`IsParabolicDirichletZero`) and `∂ₜz = ∇·G` weakly with
 `G ∈ L²(U × I; ℝ^d)`. The printed inequality
-`∫ ∇z · a∇z ≤ C ∫ z (∂ₜ - ∇·a∇) z` (AKM 19328-19331) uses `∫_I ⟨∂ₜz, z⟩ = ½ ‖z(t₁)‖² ≥ 0`
+`∫ ∇z · a∇z ≤ C ∫ z (∂ₜ - ∇·a∇) z` (p. 312) uses `∫_I ⟨∂ₜz, z⟩ = ½ ‖z(t₁)‖² ≥ 0`
 without proof (filled gap). Its weak form `∫_{U × I} G · ∇z ≤ 0` is proved here by Steklov
 averages in time.
 
@@ -855,7 +855,7 @@ theorem fluxPairing_shift_nonpos {U : Set (Vec d)} (hU : IsOpen U) {t₀ t₁ : 
         linarith
 
 /-- **The sign of `∫_I ⟨∂ₜz, z⟩`** for `z ∈ H¹_par,⊔(I × U)` with `∂ₜz = ∇·G`, `G ∈ L²`:
-`∫_{U × I} G · ∇z ≤ 0` (filled gap: the printed inequality at AKM 19328-19331 uses
+`∫_{U × I} G · ∇z ≤ 0` (filled gap: the printed inequality on p. 312 uses
 `∫⟨∂ₜz, z⟩ ≥ 0` without proof). Proof by Steklov averages in time: the shift inequality
 `fluxPairing_shift_nonpos` and the limit `fluxPairing_sum_nonpos_of_shift`. -/
 theorem parabolicDirichletZero_flux_pairing_nonpos :

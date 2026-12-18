@@ -9,9 +9,9 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.LocalMeasurability
 # Theorem 2.4 by the printed proof
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, the proof of Theorem 2.4 (AKM 4795-4819), from Proposition 2.11.
+Section 2.2, the proof of Theorem 2.4 (pp. 61–62), from Proposition 2.11.
 
-Step 1 (AKM 4795-4799): `J(U, p, ā p)` is `F(U)`-measurable, subadditive and bounded by (2.11),
+Step 1 (p. 61): `J(U, p, ā p)` is `F(U)`-measurable, subadditive and bounded by (2.11),
 so Lemma A.7 (`osBound_triadicCube_sub_two_integral`) gives, for `m ≤ n` and `p ∈ B₁`,
 `J(□_n, p, ā p) ≤ 2 E[J(□_m, p, ā p)] + O₁(C 3^{-d(n-m)})`
 (`osBound_dualityDefect_sub_two_integral`). The variable `ρ(U)` of Lemma A.7 is `J(U, p, ā p)` on
@@ -273,7 +273,7 @@ theorem dualityDefect_cube_le_sum [NeZero d] (a : CoefficientField d Λ) (c : Ve
       (isOpen_cube_aux ((3 : ℝ) ^ N • triadicOffset k j) ((3 : ℝ) ^ N))
       (isBounded_cube_aux ((3 : ℝ) ^ N • triadicOffset k j) ((3 : ℝ) ^ N)).measure_lt_top.ne,
       preimage_sub_cube_aux, add_comm]
-  have h := dualityDefect_le_sum_of_partition (translate c a) (isOpen_triadicCube (N + k))
+  have h := dualityDefect_le_sum_of_partition_convex (translate c a) (isOpen_triadicCube (N + k))
     (isBounded_triadicCube (N + k)) (convex_triadicCube (N + k)) (triadicCube_nonempty (N + k))
     (isOpen_partitionCube N k) (pairwise_disjoint_partitionCube N k) (partitionCube_subset N k)
     (volume_triadicCube_diff_partitionCube N k) p q
@@ -291,7 +291,7 @@ theorem cubeDefect_cube_le_sum [NeZero d] (P : Measure (CoefficientField d Λ)) 
   simp only [cubeDefect_cube_pow]
   exact dualityDefect_cube_le_sum a c N k p _
 
-/-- **Step 1 of the proof of Theorem 2.4** (AKM 4795-4799): by Lemma A.7, for `m ≤ n` and
+/-- **Step 1 of the proof of Theorem 2.4** (p. 61): by Lemma A.7, for `m ≤ n` and
 `p ∈ B₁`, `J(□_n, p, ā p) ≤ 2 E[J(□_m, p, ā p)] + O₁(2 · 3^d K 3^{-d(n-m)})` with
 `K = cubeDefectBound d Λ`. For `m < n` this is (A.9) with `n = m + j + 1`; for `m = n` the
 variable is at most `K` (fill). -/
@@ -350,7 +350,7 @@ theorem osBound_dualityDefect_sub_two_integral [NeZero d] {P : Measure (Coeffici
 
 /-! ## Step 2: (2.64) -/
 
-/-- **Step 2 of the proof of Theorem 2.4**, (2.64) (AKM 4801-4804): with `α`, `C` of
+/-- **Step 2 of the proof of Theorem 2.4**, (2.64) (pp. 61–62): with `α`, `C` of
 Proposition 2.11, for `p ∈ B₁` and `m ≤ n`,
 `J(□_n, p, ā p) ≤ 2 C 3^{-mα} + O₁(2 · 3^d K 3^{-d(n-m)})`. -/
 theorem estimate_2_64 (hd : 2 ≤ d) (hΛ : 1 < Λ) :

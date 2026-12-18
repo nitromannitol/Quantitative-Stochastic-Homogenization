@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch07.Sec02.GlobalSetup
 /-!
 # Lemma 3.29 below the chart scale: the half balls, the chart transfer and `g̃`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Steps 1-4 (AKM 7514-7642), in a chart ball
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Steps 1-4 (pp. 109–111), in a chart ball
 `(Q, i, ψ)` at `0 ∈ ∂U` with `∇ψ(0) = 0` (`exists_c1HolderChartBall_fderiv_eq_zero`),
 `Φ = chartFlatten Q i ψ`, `Ψ = Φ⁻¹ = chartUnflatten Q i ψ`, `E_s = B_s ∩ {y_i > 0}` and
 `O_s = Ψ⁻¹(B_s) ∩ {y_i > 0} = Φ(B_s ∩ U)`.
@@ -541,7 +541,7 @@ end Chart
 
 /-! ## The Caccioppoli inequality in integral form -/
 
-/-- **The boundary Caccioppoli inequality** (AKM 7621-7626, "testing the equation of `ũ` with
+/-- **The boundary Caccioppoli inequality** (p. 111, "testing the equation of `ũ` with
 `(ũ − g̃)φ²`"), done in the `x` coordinates with `boundaryCaccioppoli_data` from `B_{R/2} ∩ U` to
 `B_{R/4} ∩ U` (the region `B_{3R/4} ∩ U` star-shaped with respect to a ball): with `|∇g| ≤ M` on
 `B_{R/2} ∩ U`,
@@ -692,7 +692,7 @@ section Chart
 variable {U : Set (Vec d)} {γ : ℝ≥0} {H ρ ε : ℝ} {Q : Mat d} {i : Fin d}
   {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}
 
-/-- **The flattened coefficient near `0`** (AKM 7556-7563, (3.126) and "the ellipticity of `b`
+/-- **The flattened coefficient near `0`** (p. 110, (3.126) and "the ellipticity of `b`
 is dictated by `a`"): for `Ψ(y) ∈ B_{r'}`, `r' ≤ ρ`, with `δ` bounding the entries of
 `b(y) − Q A Qᵀ` as in (3.126) and `dδ ≤ 1/2`: `b(y)` is symmetric,
 `|ξ|²/2 ≤ ξ·b(y)ξ ≤ (Λ + 1/2)|ξ|²`, `|b(y)ξ| ≤ (Λ + 1/2)|ξ|` and
@@ -1042,18 +1042,20 @@ theorem step3_poincare [NeZero d] {E : Set (Vec d)} {R : ℝ} (hR : 0 < R)
       hg.1.integrable_sq fun y => by nlinarith [sq_nonneg (w y - ut y + 2 * gt y)]
   linarith
 
-/-- **Step 3 of the proof of Lemma 3.29** (AKM 7564-7636, (3.128)-(3.133)) in a chart ball at
+/-- **Step 3 of the proof of Lemma 3.29** (pp. 110–111, (3.128)-(3.133)) in a chart ball at
 `0 ∈ ∂U` with `∇ψ(0) = 0`: for `R` below the chart scale, `g` with `g(0) = 0`, `∇g(0) = 0` and
 `|∇g| ≤ h R^γ` on `B_R ∩ U`, and `u` as in (3.118), there is an `ā`-harmonic `w̃ ∈ H¹(E_{R/8})`,
 `ā = Q A Qᵀ`, vanishing on the flat part of `∂E_{R/8}`, with
 `∫_{E_{R/8}} |w̃ − ũ|² ≤ K R^{2γ} (∫_{B_R ∩ U} |u − g|² + |B_R ∩ U| R² h²)`, `ũ = u ∘ Ψ`.
 The Caccioppoli step is done in the `x` coordinates (`integral_caccioppoli`) and transported by
 the volume-preserving `Ψ`; Poincaré's inequality is `setIntegral_sq_le_of_H01` on a cube
-containing `E_{R/8}`. `K` depends on `d`, `Λ` and the chart (`H`, `ε`). -/
-theorem step3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
-    (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hD : fderiv ℝ ψ 0 = 0) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ A : Mat d, Aᵀ = A → HomogenizedMatrixBounds A Λ →
+containing `E_{R/8}`. `K` depends on `d`, `Λ` and the chart (`H`, `ε`), not on `U`: it is chosen
+before `U` and the chart ball. -/
+theorem step3_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hH0 : 0 ≤ H) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ {U : Set (Vec d)} {ρ : ℝ} {Q : Mat d} {i : Fin d}
+      {ψ : ({k : Fin d // k ≠ i} → ℝ) → ℝ}, IsOpen U → Bornology.IsBounded U →
+      (0 : Vec d) ∈ frontier U → IsC1HolderChartBall U γ H 0 ρ Q i ψ ε → fderiv ℝ ψ 0 = 0 →
+    ∀ A : Mat d, Aᵀ = A → HomogenizedMatrixBounds A Λ →
     ∀ R : ℝ, 0 < R → 2 * R ≤ ρ → R ≤ 1 → H * R ^ (γ : ℝ) ≤ 1 →
       d * (2 * d ^ 2 * Λ * (1 + d * (H * R ^ (γ : ℝ))) * (d * (H * R ^ (γ : ℝ)))) ≤ 1 / 2 →
     ∀ p : Vec d, ball p (3 * R / 4 / 8) ⊆ ball 0 (3 * R / 4) ∩ U →
@@ -1091,7 +1093,7 @@ theorem step3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
   have hDδ0 : 0 ≤ Dδ := by rw [hDδ]; positivity
   refine ⟨16 * Cp * Dδ * c * Kc +
     (Cp / 4 * (4 * Dδ * c * Kc * Λ ^ 2 + 2 * Dδ * c + (Kg + 1) * c) + c / 32), by positivity, ?_⟩
-  intro A hAs hA R hR hRρ hR1 hHR hδR p hp hstar g hg hg00 hg0 h hh hgM u G hu hdiv hbc
+  intro U ρ Q i ψ hUo hUb h0 hch hD A hAs hA R hR hRρ hR1 hHR hδR p hp hstar g hg hg00 hg0 h hh hgM u G hu hdiv hbc
   have hRγ0 : 0 ≤ R ^ (γ : ℝ) := Real.rpow_nonneg hR.le _
   have hRγ1 : R ^ (γ : ℝ) ≤ 1 := Real.rpow_le_one hR.le hR1 γ.2
   have hP1 : (R ^ (γ : ℝ)) ^ 2 ≤ 1 := pow_le_one₀ hRγ0 hRγ1
@@ -1185,6 +1187,33 @@ theorem step3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
     hR hc0 hKc0 hDδ0 hKg0 hCp0 (sq_nonneg _)
     (integral_nonneg fun _ => sq_nonneg _) measureReal_nonneg (sq_nonneg h) h1 h2' h3 h4 le_rfl h6
     h57
+
+/-- **Step 3 of the proof of Lemma 3.29** (`step3_uniform` for the chart ball of `U`). -/
+theorem step3 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
+    (hch : IsC1HolderChartBall U γ H 0 ρ Q i ψ ε) (hH0 : 0 ≤ H) (hD : fderiv ℝ ψ 0 = 0) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ A : Mat d, Aᵀ = A → HomogenizedMatrixBounds A Λ →
+    ∀ R : ℝ, 0 < R → 2 * R ≤ ρ → R ≤ 1 → H * R ^ (γ : ℝ) ≤ 1 →
+      d * (2 * d ^ 2 * Λ * (1 + d * (H * R ^ (γ : ℝ))) * (d * (H * R ^ (γ : ℝ)))) ≤ 1 / 2 →
+    ∀ p : Vec d, ball p (3 * R / 4 / 8) ⊆ ball 0 (3 * R / 4) ∩ U →
+      (∀ y ∈ ball 0 (3 * R / 4) ∩ U, ∀ w ∈ ball p (3 * R / 4 / 8),
+        segment ℝ w y ⊆ ball 0 (3 * R / 4) ∩ U) →
+    ∀ g : Vec d → ℝ, ContDiff ℝ 1 g → g 0 = 0 → gradient g 0 = 0 →
+    ∀ h : ℝ, 0 ≤ h →
+      (∀ x ∈ ball (0 : Vec d) R ∩ U, euclideanNorm (gradient g x) ≤ h * R ^ (γ : ℝ)) →
+    ∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 (ball 0 R ∩ U) u G →
+      HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+      VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x) (fun x => G x - gradient g x) →
+    ∃ (w : Vec d → ℝ) (Gw : Vec d → Vec d),
+      H1 (ball 0 (R / 8) ∩ {y | 0 < y i}) w Gw ∧
+      HasWeakDivergence (ball 0 (R / 8) ∩ {y | 0 < y i}) (fun y => (Q * A * Qᵀ).mulVec (Gw y))
+        (fun _ => 0) ∧
+      VanishesOnFrontierWithin (ball 0 (R / 8)) {y | 0 < y i} w Gw ∧
+      (∫ y in ball 0 (R / 8) ∩ {y | 0 < y i}, (w y - u (chartUnflatten Q i ψ y)) ^ 2) ≤
+        K * (R ^ (γ : ℝ)) ^ 2 * ((∫ x in ball 0 R ∩ U, (u x - g x) ^ 2) +
+          volume.real (ball (0 : Vec d) R ∩ U) * R ^ 2 * h ^ 2) :=
+  let ⟨K, hK, h⟩ := step3_uniform (γ := γ) (ε := ε) hd hΛ hH0
+  ⟨K, hK, h hUo hUb h0 hch hD⟩
 
 end Chart
 

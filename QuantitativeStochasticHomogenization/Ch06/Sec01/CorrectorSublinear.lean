@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.SublinearCorrectorsStatem
 /-!
 # Sublinearity of the scalar and flux correctors of correctors
 
-Moved from einstein-relation-lean c97689e `EinsteinFull/Homogenization/SourceCorrectorSublinear.lean`.
+Taken from einstein-relation-lean, file `EinsteinFull/Homogenization/SourceCorrectorSublinear.lean`.
 
 This module proves the statement `sublinearCorrectorsStatement`: the oscillation and local
 gradient bounds of Armstrong, Kuusi and Mourrat, *Quantitative Stochastic Homogenization and

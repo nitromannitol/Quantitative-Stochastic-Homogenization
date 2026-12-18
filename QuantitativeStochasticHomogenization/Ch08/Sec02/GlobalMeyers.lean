@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.ParabolicSobolevPoincare
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.2, the global Meyers estimate (8.17) for the constant symmetric matrix `ā`.
 
-Filled gap: the book cites [7, Proposition B.2] (AKM 19158-19163) and gives no proof. No printed
+Filled gap: the book cites [7, Proposition B.2] (p. 309) and gives no proof. No printed
 step is replaced. The proof here is the standard one: the Caccioppoli inequality with the energy
 term `sup_t ⨍ |v(t) - c|²` and the slice Sobolev–Poincaré inequality give, through the
 interpolation of Giaquinta and Struwe, a reverse Hölder inequality for the zero extension of `∇v`
@@ -739,7 +739,7 @@ integrable on `U ∩ B_r(x)` and
 `∫_{U ∩ B_r(x)} v(·, s)² ≤ C r⁻² ∫_{(I × U) ∩ Q_{2r}} v² + C ∫_{(I × U) ∩ Q_{2r}} |F|²`,
 with `C` depending only on `Λ`.
 
-Filled gap: the book cites (8.17) from [7, Proposition B.2] (AKM 19158-19163). The proof tests the
+Filled gap: the book cites (8.17) from [7, Proposition B.2] (p. 309). The proof tests the
 energy inequality with `ψ = θ(τ) χ(τ) ζ(y)`: `ζ` the cutoff of `B_r(x)` in `B_{3r/2}(x)`, `θ` the
 time cutoff of Lemma 8.1 at `t`, and `χ` a time cutoff that falls from `1` to `0` on `[s, s + h]`.
 The term `-χχ'θ²ζ²v²` of `v² ψ ∂ₜψ` is moved to the left; the flux term is bounded below as in the

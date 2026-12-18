@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec02.Proposition211Iteration3
 # The iteration in the proof of Proposition 2.11, continued: the matrix `â` and (2.63)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, proof of Proposition 2.11, AKM 4759-4778: (2.56), (2.58) and (2.59) give
+Section 2.2, proof of Proposition 2.11, p. 61: (2.56), (2.58) and (2.59) give
 `τ_n ≤ C 3^{-nα}` (`propIter_estimate_tau`); by (2.44), `|ā_m - ā_n|² ≤ C 3^{-nα}` for `m ≥ n`
 (`propIter_averagedDualMatrix_sub_le`); hence a matrix `â` with `|ā_n - â|² ≤ C 3^{-nα}`
 (`propIter_mat_limit`, `propIter_limit_matrix`); and (2.46) with (2.56) give (2.63)
@@ -41,7 +41,7 @@ theorem propIter_sum_Ico_pow_le {ρ : ℝ} (hρ0 : 0 ≤ ρ) (hρ1 : ρ < 1) (n 
 
 /-! ## `τ_n ≤ C 3^{-nα}` -/
 
-/-- `τ_n ≤ C 3^{-nα}` (AKM 4759-4762): by (2.59), `τ_n ≤ 2^d (F_n - F_{n+1}) ≤ 2^d F_n`, and
+/-- `τ_n ≤ C 3^{-nα}` (p. 61): by (2.59), `τ_n ≤ 2^d (F_n - F_{n+1}) ≤ 2^d F_n`, and
 `F_n ≤ C 3^{-nα}` from the proof of (2.56); with it, (2.56) `E_n ≤ C 3^{-nα}`. -/
 theorem propIter_estimate_tau [NeZero d] :
     ∀ Λ : ℝ, 1 ≤ Λ → ∃ α C : ℝ, 0 < α ∧ 0 ≤ C ∧
@@ -66,9 +66,9 @@ theorem propIter_estimate_tau [NeZero d] :
 
 /-! ## (2.44) for `ā` -/
 
-/-- (2.44) applied to `ā` (AKM 4764-4766; fill): for `p ∈ B₁`,
+/-- (2.44) applied to `ā` (p. 61; fill): for `p ∈ B₁`,
 `|ā_{n+r} p - ā_n p|² ≤ 2Λ⁴ Σ_{k=n}^{n+r-1} τ_k`. The book states (2.44) for `ā⁻¹`
-(AKM 4273-4277) and applies it to `ā`: with `x = ā_{n+r} p`, `|x| ≤ Λ|p|` and `y = Λ⁻¹ x ∈ B₁`,
+(p. 53) and applies it to `ā`: with `x = ā_{n+r} p`, `|x| ≤ Λ|p|` and `y = Λ⁻¹ x ∈ B₁`,
 `ā_{n+r} p - ā_n p = ā_n (Λ (ā_n⁻¹ y - ā_{n+r}⁻¹ y))`, and `|ā_n v| ≤ Λ|v|` by (2.42). -/
 theorem propIter_averagedDualMatrix_sub_le [NeZero d] {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 1 ≤ Λ) (n r : ℕ) {p : Vec d} (hp : p ∈ originBall d 1) :
@@ -146,7 +146,7 @@ theorem propIter_averagedDualMatrix_sub_le [NeZero d] {P : Measure (CoefficientF
 /-! ## The matrix `â` -/
 
 /-- A sequence of matrices with `|M_m p - M_n p|² ≤ b_n` for `n ≤ m` and `p ∈ B₁`, and `b_n → 0`,
-has a limit `L` with `|L p - M_n p|² ≤ b_n` for `p ∈ B₁` (AKM 4768-4772, "It follows that there
+has a limit `L` with `|L p - M_n p|² ≤ b_n` for `p ∈ B₁` (p. 61, "It follows that there
 exists a matrix"; fill: the entries are Cauchy sequences, tested with `p = ½ e_j`). -/
 theorem propIter_mat_limit {M : ℕ → Mat d} {b : ℕ → ℝ} (hb : Tendsto b atTop (𝓝 0))
     (h : ∀ n m : ℕ, n ≤ m → ∀ p ∈ originBall d 1,
@@ -197,7 +197,7 @@ theorem propIter_mat_limit {M : ℕ → Mat d} {b : ℕ → ℝ} (hb : Tendsto b
     exact tendsto_finsetSum _ fun i _ => (hv i).mul (hv i)
   exact le_of_tendsto hE (eventually_atTop.mpr ⟨n, fun m hm => h n m hm p hp⟩)
 
-/-- AKM 4759-4772: for every `Λ ≥ 1` there are `α(d, Λ) > 0` and `C(d, Λ) < ∞` such that, for
+/-- p. 61: for every `Λ ≥ 1` there are `α(d, Λ) > 0` and `C(d, Λ) < ∞` such that, for
 every law satisfying (0.10)–(0.11), `τ_n ≤ C 3^{-nα}`, (2.56) `E_n ≤ C 3^{-nα}`,
 `|ā_m p - ā_n p|² ≤ C 3^{-nα}` for `m ≥ n` and `p ∈ B₁` (by (2.44) and the geometric sum of
 the `τ_k`, `k ≥ n`), and there is a matrix `â` with `|â p - ā_n p|² ≤ C 3^{-nα}` for `p ∈ B₁`. -/
@@ -264,8 +264,8 @@ theorem propIter_limit_matrix [NeZero d] :
 
 /-! ## (2.63) -/
 
-/-- **(2.63)** (AKM 4774-4778): for every `Λ ≥ 1` there are `α(d, Λ) > 0` and `C(d, Λ) < ∞` such
-that, for every law satisfying (0.10)–(0.11), the matrix `â` of AKM 4768-4772 satisfies
+/-- **(2.63)** (p. 61): for every `Λ ≥ 1` there are `α(d, Λ) > 0` and `C(d, Λ) < ∞` such
+that, for every law satisfying (0.10)–(0.11), the matrix `â` of p. 61 satisfies
 `|â p - ā_n p|² ≤ C 3^{-nα}` and `E[J(□_n, p, â p)] ≤ C 3^{-nα}` for every `p ∈ B₁` and `n`.
 "The previous inequality, (2.46) and (2.56)": `E[J(□_n, p, â p)] ≤ E[J(□_n, p, ā_n p)] +
 ½|â p - ā_n p|² ≤ E_n + ½ C 3^{-nα}`. -/

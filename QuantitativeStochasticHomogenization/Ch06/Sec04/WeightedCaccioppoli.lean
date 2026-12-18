@@ -12,7 +12,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 # The weighted Caccioppoli inequality (Step 2 of Proposition 6.19)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 6, Section 6.4, Step 2 in the proof of Proposition 6.19 (AKM 17017-17054).
+Chapter 6, Section 6.4, Step 2 in the proof of Proposition 6.19 (pp. 272–273).
 
 Write `δ(x) = dist(x, Uᶜ)` (the distance of the supremum norm of `Vec d`) and
 `U_t = {x ∈ U : δ(x) > t}`. For a coefficient field `b` with ellipticity ratio `Λ` and `v ∈ H¹(U)`
@@ -138,7 +138,7 @@ private theorem wcac_lintegral_indicator {U A : Set (Vec d)} (hA : MeasurableSet
 
 /-! ## One shell: the covering with bounded overlap -/
 
-/-- **One shell** (Step 2 of the proof of Proposition 6.19, AKM 17017-17030). For `r > 0`, the
+/-- **One shell** (Step 2 of the proof of Proposition 6.19, p. 272). For `r > 0`, the
 Caccioppoli inequality `∫_{B_{r/2}(x)} |g|² ≤ C r^{-2} ∫_{B_r(x)} v²` at the centres
 `x ∈ U_{2r} \ U_{4r}` and a covering of `U_{2r} \ U_{4r}` by balls `B_{r/2}(x)` with centres in
 `U_{2r} \ U_{4r}`, the balls `B_r(x) ⊆ U_r \ U_{5r}` overlapping at most `(4d + 5)^d` times, give
@@ -272,7 +272,7 @@ theorem weightedCaccioppoliConstant_nonneg (d : ℕ) {Λ : ℝ} (hΛ : 1 ≤ Λ)
   positivity
 
 /-- **The weighted Caccioppoli inequality on `U_ε`** (Step 2 of the proof of Proposition 6.19,
-AKM 17030-17040). For a bounded open `U`, `d ≥ 1`, `ε > 0`, `v ∈ H¹(U)` with weak gradient `g` and
+p. 272). For a bounded open `U`, `d ≥ 1`, `ε > 0`, `v ∈ H¹(U)` with weak gradient `g` and
 `∇·(b g) = 0` weakly in `U`, the sum of `weighted_caccioppoli_shell` over the radii
 `r = 2^{-k} diam U ≥ ε/4` gives `∫_{U_ε} |g|² dist(·, Uᶜ)² ≤ C(d, Λ) ∫_U v²`. -/
 theorem weighted_caccioppoli_interior {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : CoefficientField d Λ)
@@ -411,7 +411,7 @@ theorem weighted_caccioppoli_interior {Λ : ℝ} (hΛ : 1 ≤ Λ) (b : Coefficie
 /-! ## The weight `ρ_U^ε = ε ∨ dist(·, Uᶜ)` -/
 
 /-- **The weighted Caccioppoli inequality for `a(·/ε)`** (Step 2 of the proof of Proposition 6.19,
-AKM 17017-17053). For a bounded open `U`, `d ≥ 1`, `ε > 0`, `v ∈ H¹(U)` with weak gradient `gv` and
+pp. 272–273). For a bounded open `U`, `d ≥ 1`, `ε > 0`, `v ∈ H¹(U)` with weak gradient `gv` and
 `∇·(a(·/ε) gv) = 0` weakly in `U`, and the weight `ρ = ε ∨ dist(·, Uᶜ)` of (6.58):
 `|gv|² ρ²` is integrable on `U` and `∫_U |gv|² ρ² ≤ C(d, Λ) ∫_U v² + ε² ∫_U |gv|²`. As printed, the
 integral over `U_ε`, where `ρ = dist(·, Uᶜ)`, is bounded by `weighted_caccioppoli_interior`, and on

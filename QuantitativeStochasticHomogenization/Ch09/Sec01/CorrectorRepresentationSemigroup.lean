@@ -1,12 +1,11 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationFlux
 
 /-!
-# The representation (9.3) of the corrector: its semigroup (library, piece E2 of P4)
+# The representation (9.3) of the corrector: its semigroup (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r): the limit `T → ∞` in probability. The route sketched in batches/b23r-chk2.md (c)
-(lc-team-c) moves the semigroup from the kernel to the corrector: `∫ φ_e P_TK = ∫ v_T K` with
+`correctorRepresentation_9_3_statement` (named input, p. 348), in the form of
+the limit `T → ∞` in probability. The semigroup is moved from the kernel to the corrector: `∫ φ_e P_TK = ∫ v_T K` with
 `v_T(y) = (P(T)φ_e)(y) = ∫ P(T, z, y) φ_e(z) dz` (`correctorSemigroup`).
 
 * `pairing_eq_integral_correctorSemigroup_mul`: for `K` continuous with a Gaussian bound,

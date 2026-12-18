@@ -4,13 +4,13 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.KernelConvolutionHessian
 /-!
 # Lemma 9.19, Step 1: the expansion (9.92) of `∂ₜ(K − P̄)`, with the term of erratum E-9.92-m
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23836-23845:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 384:
 
 "We next estimate the third integral in (9.87). Expanding the time derivative appearing in (9.87)
 as ∂t(K(t′, z, y) − P̄(t′, z − y)) = −∂t m(t′, y) · ∇P̄(t′, z − y) + ∂t(∑_{k=1}^d (φ_{e_k}(x) −
 (φ_{e_k} ∗ Φ(t′, ·))(y)) ∂_{z_k}Q(t′, z, y)). (9.92)"
 
-Erratum E-9.92-m (approved by lc-coord2, 11 Dec 2026, RULING c95h): since
+Erratum E-9.92-m: since
 `K − P̄ = −m(t′, y) · ∇P̄(t′, z − y) + ∑_k (φ_{e_k}(z) − (φ_{e_k} ∗ Φ(t′, ·))(y)) ∂_{z_k}Q`, the time
 derivative has the further term `−m(t′, y) · ∂ₜ∇P̄(t′, z − y)`, missing from the print. By the heat
 equation (8.46) and the symmetry of second derivatives it equals `−∇·ā∇²P̄(t′, z − y)m(t′, y)`
@@ -147,7 +147,7 @@ theorem dot_dtGrad_eq_heatW {A : Mat d} (hsymm : A.transpose = A) (hdet : IsUnit
   refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun l _ => ?_
   ring
 
-/-- **The time derivative of `K`, term by term** (AKM.txt 23836-23845): at `t′ > 0`,
+/-- **The time derivative of `K`, term by term** (p. 384): at `t′ > 0`,
 `∂ₜK = ∂ₜP̄ − ∑_j (∂ₜm_j ∂_jP̄ + m_j ∂ₜ∂_jP̄) + ∑_k ((φ_{e_k}(z) − h_k)∂ₜ∂_kQ − h′_k ∂_kQ)`. -/
 theorem hasDerivAt_twoScaleFirstMoment_terms (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ)
     (φ : Fin d → Vec d → ℝ) (y : Vec d)
@@ -178,11 +178,11 @@ theorem hasDerivAt_twoScaleFirstMoment_terms (A : Mat d) (G : ℝ → Vec d → 
   simp only [Pi.add_apply, Pi.sub_apply, Pi.mul_apply, Finset.sum_apply, heatAvg]
   rfl
 
-/-- **(9.92) with the term of erratum E-9.92-m** (AKM.txt 23836-23845): at `t′ > 0`,
+/-- **(9.92) with the term of erratum E-9.92-m** (p. 384): at `t′ > 0`,
 `∂ₜK(t′, z, y) − ∂ₜP̄(t′, z − y) = −∂ₜm(t′, y) · ∇P̄(t′, z − y) − ∇·ā∇²P̄(t′, z − y)m(t′, y)
   + ∑_k (φ_{e_k}(z) − h_k(t′))∂ₜ∂_{z_k}Q(t′, z, y) − ∑_k h′_k(t′)∂_{z_k}Q(t′, z, y)`,
 with `h_k(t′) = (φ_{e_k} ∗ Φ(t′, ·))(y)`. Erratum E-9.92-m (marked on the (9.97) lemma): the second
-term on the right is missing from the printed (9.92) (AKM.txt 23842-23845); it is `−m · ∂ₜ∇P̄`
+term on the right is missing from the printed (9.92) (p. 384); it is `−m · ∂ₜ∇P̄`
 (`dot_dtGrad_eq_heatW`). -/
 theorem deriv_twoScaleFirstMoment_sub_heatT {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
     (hA : HomogenizedMatrixBounds A Λ) (G : ℝ → Vec d → Vec d → ℝ)

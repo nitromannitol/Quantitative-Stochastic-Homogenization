@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41Polarization
 # Lemma 5.36: the statement's objects and jointly measurable versions of `b_r(x)`, `H_r(x)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 5.5, Lemma 5.36, (5.129)–(5.130), in the corrected form of the ruling on Chapter 5.
+Section 5.5, Lemma 5.36, (5.129)–(5.130), in the corrected form.
 
 The objects of the statement: the pairing of (5.130) (`lemma536Pairing`), the decay (5.129) for
 `|x| ≥ 1` (`DecaysAtInfinity`) and the exponent `κ(s, d)` (`lemma536Kappa`).

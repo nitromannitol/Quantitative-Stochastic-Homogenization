@@ -4,22 +4,21 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.Proposition43
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma914TwoDimLimit
 
 /-!
-# The Duhamel identity b20: the identity on `[t₁, t₂] ⊂ [t, t + s)` (piece D3 of card c80p)
+# The Duhamel identity for the two-scale class: the identity on `[t₁, t₂] ⊂ [t, t + s)`
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693), which the book states without proof ("by an integration by parts—passing the
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84), which the book states without proof ("by an integration by parts—passing the
 parabolic operator from K̃ to P and using that P is a solution").
 
-Step R3 of the plan (tasks/c80.report.md, 'c80p plan'). With `τ(r) = T − r`,
+With `τ(r) = T − r`,
 `Φ(r, ρ) = ∫ W(r, z) P(T − ρ, x, z) dz` and `t₀ ≤ t₁ < t₂ < T`:
 
 * `integral_class_mul_sub_eq` (time step, `ρ` fixed):
   `Φ(r₂, ρ) − Φ(r₁, ρ) = ∫_{r₁}^{r₂} ∫ ∂ₜW(r) P(T − ρ)`,
   from the absolute continuity of `A`, `B_k` and Fubini;
 * `integral_class_green_sub_eq` (Green step, `r` fixed): `Φ(r, ρ₂) − Φ(r, ρ₁) =
-  ∫_{ρ₁}^{ρ₂} ∫ a∇W(r) · ∇_zP(T − ρ)`, the pairing R1 (`green_pairing_sub_eq_general`) with the test
-  function `W(r)` (piece D2) and the symmetry of `a`;
+  ∫_{ρ₁}^{ρ₂} ∫ a∇W(r) · ∇_zP(T − ρ)`, the pairing (`green_pairing_sub_eq_general`) with the test
+  function `W(r)` and the symmetry of `a`;
 * `class_green_sub_eq_integral`: `Φ(t₂, t₂) − Φ(t₁, t₁) = ∫_{t₁}^{t₂} (∫ ∂ₜW(r) P(T − r) +
   ∫ a∇W(r) · ∇_zP(T − r)) dr`. Telescoping over a uniform partition `r_i` writes the left side as
   `∑_i ∫_{r_i}^{r_{i+1}} ∫ ∂ₜW(r) P(T − r_{i+1}) dr +
@@ -27,7 +26,7 @@ Step R3 of the plan (tasks/c80.report.md, 'c80p plan'). With `τ(r) = T − r`,
   The errors against the diagonal are bounded by moduli of continuity that do not depend on the
   frozen variable: `ρ ↦ P(T − ρ, x, ·)` in the weighted `L¹` (Gaussian bound (E.7)), and
   `r ↦ ∇W(r, ·)` in the Gaussian-weighted `L²`, paired with the weighted `L²` bound of `∇_zP` on
-  compact time intervals (piece D1). No time regularity of `∇_zP` is used.
+  compact time intervals. No time regularity of `∇_zP` is used.
 -/
 
 open MeasureTheory Set Filter
@@ -495,8 +494,8 @@ theorem integral_class_mul_sub_eq {t₀ T : ℝ} {A A' : ℝ → Vec d → ℝ}
 /-! ## The Green step -/
 
 /-- **The Green step**: for `r ∈ [t₀, T]` and `ρ₁ < ρ₂ < T`,
-`∫ W(r) P(T − ρ₂) − ∫ W(r) P(T − ρ₁) = ∫_{ρ₁}^{ρ₂} ∫ a∇W(r) · ∇_zP(T − ρ) dρ`: the pairing R1 with
-the test function `W(r)` (piece D2), the symmetry of `a` (`dot_mulVec_comm_of_coefficientField`) and
+`∫ W(r) P(T − ρ₂) − ∫ W(r) P(T − ρ₁) = ∫_{ρ₁}^{ρ₂} ∫ a∇W(r) · ∇_zP(T − ρ) dρ`: the pairing with
+the test function `W(r)`, the symmetry of `a` (`dot_mulVec_comm_of_coefficientField`) and
 `τ = T − ρ`. -/
 theorem integral_class_green_sub_eq (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ)
     (a : CoefficientField d Λ) {G : ℝ → Vec d → Vec d → ℝ} {DxG D : ℝ → Vec d → Vec d → Vec d}

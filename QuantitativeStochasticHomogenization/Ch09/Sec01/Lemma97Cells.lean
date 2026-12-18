@@ -8,20 +8,20 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 /-!
 # Lemma 9.7, Steps 2-3: the cell decomposition (9.35)
 
-Armstrong–Kuusi–Mourrat, Lemma 9.7, Step 2, AKM.txt 22234-22339. For a kernel `D(y, z)` (the
+Armstrong–Kuusi–Mourrat, Lemma 9.7, Step 2, pp. 359–360. For a kernel `D(y, z)` (the
 book's `∇_z P_r(t, y, z)`, or a difference of two of them in Step 3) supported in `|y - z| < ρ`,
 with `∫ |D(y, ·)| ≤ M` and `∫ D(·, z) = 0`, the pairing
 `V = ∫ (∫ g(z)·D(y, z) dz) K(y) dy` (with `K = P̄(s, x - ·)`) is split over the cells
 `z ∈ L j + [-L/2, L/2)^d`, `L = 4ρ`:
 
 * the cell pieces `X_j = ∫ (∫_{cell j} g·D(y, ·)) (K(y) - (K)_{Q_j}) dy` (the constant may be
-  subtracted since `∫ D(·, z) = 0`, AKM.txt 22258-22264), supported in `y ∈ L j + (-L/2 - ρ,
+  subtracted since `∫ D(·, z) = 0`, p. 359), supported in `y ∈ L j + (-L/2 - ρ,
   L/2 + ρ)^d`;
 * `|X_j| ≤ M ∫_{Q_j} |K - (K)_{Q_j}|` (from (9.36)), with `Q_j` the cube of side `2L` around `L j`,
   and by the Poincaré inequality (1.43) and Cauchy–Schwarz `∑ |X_j|² ≤ C M² L^{d+2} ∫ |∇K|²`
-  (the book's Poincaré and Hölder steps, AKM.txt 22299-22339);
+  (the book's Poincaré and Hölder steps, p. 360);
 * `X_j` is almost surely equal to an `F(Q_j)`-measurable random variable ("the measurability
-  follows from (9.10) and the definition of w", AKM.txt 22296-22298): for every `(y, z)` the
+  follows from (9.10) and the definition of w", p. 360): for every `(y, z)` the
   integrand is `F(B₁(z) ∪ B_ρ(y))`-measurable, and an integral of such integrands is almost surely
   equal to an `F(Q_j)`-measurable variable (`exists_stronglyMeasurable_ae_eq_integral`, a filled
   gap: the field `g` is local at each point, which does not make it jointly local);
@@ -311,7 +311,7 @@ structure IsCellKernel (ρ M : ℝ) (h : Vec d → Vec d) (Dk : Vec d → Vec d 
     ∫ y, (ball (0 : Vec d) (R + ρ)).indicator (fun y => Dk y z) y i = 0
 
 /-- The flux of `h · Dk(y, ·)` through the cell `L j + [-L/2, L/2)^d`: the book's
-`∫_{z + r□₀} w(r, t, y, z) dz` (AKM.txt 22243-22252). -/
+`∫_{z + r□₀} w(r, t, y, z) dz` (p. 359). -/
 def cellFlux (h : Vec d → Vec d) (Dk : Vec d → Vec d → Vec d) (L : ℝ) (j : LatticeIndex d)
     (y : Vec d) : ℝ :=
   ∫ z in latticeCell L j, dot (h z) (Dk y z)
@@ -391,7 +391,7 @@ theorem cellFlux_eq_zero_of_notMem (hk : IsCellKernel ρ M h Dk) {L : ℝ} (j : 
   rw [hs hzy, Pi.zero_apply]
   simp [dot]
 
-/-- **`∫ cellFlux(y) dy = 0`** (AKM.txt 22258-22264, the second equality of (9.35)): Fubini on
+/-- **`∫ cellFlux(y) dy = 0`** (p. 359, the second equality of (9.35)): Fubini on
 `B × cell` and `∫ Dk(·, z) = 0`. -/
 theorem integral_cellFlux_eq_zero (hk : IsCellKernel ρ M h Dk) {L : ℝ} (hL : 0 < L)
     (hρ : 0 < ρ) (j : LatticeIndex d) : ∫ y, cellFlux h Dk L j y = 0 := by

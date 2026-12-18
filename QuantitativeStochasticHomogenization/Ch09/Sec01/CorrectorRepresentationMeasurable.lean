@@ -3,13 +3,12 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41StationaryCorrec
 import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem41OscillationSteps
 
 /-!
-# The representation (9.3) of the corrector: measurability in `a` (library, piece E7 of P4)
+# The representation (9.3) of the corrector: measurability in `a` (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). The probability bound of route b23r-chk2 (c) takes expectations of functionals of
+`correctorRepresentation_9_3_statement` (named input, p. 348). The probability bound takes expectations of functionals of
 `∇v_T`, `v_T = P(T)φ_e`; this piece shows that they are almost surely equal to measurable
-functions of `a` (lc-chk NOTE 2; RULING c80-E7: proved, no measurability FILL).
+functions of `a`.
 
 * `measurable_gradYVersion_param`: the measurable version `gradYVersion` of `∇_yP` (mollified
   difference quotients) is jointly measurable in `(a, x, y)`, from `IsGreenFamily.measurable_green`.

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CoordinateMinimizerCoerci
 /-!
 # The extension by zero from `B₁` in `W^{β,q}`, step 0: the tail integral and the split
 
-FILL (library, D6-frac repair (i), card c52a). The proof of Remark D.6 (AKM.txt 30094) uses, without
+Filled gap (D6-frac repair (i)). The proof of Remark D.6 (p. 497) uses, without
 saying so, that a test `h ∈ C_c^∞(B₁)` has `[h]_{W^{β,q}(ℝ^d)} ≤ C ‖h‖_{W^{β,q}(B₁)}` for
 `βq ≠ 1`. This file proves the first step of that bound, for every `h` vanishing outside `B₁`:
 
@@ -243,7 +243,7 @@ theorem lintegral_gagliardo_eq_of_support {β q : ℝ} (hq : 0 < q) {h : Vec d �
     rw [hyx, hcross y x hx]
   rw [← lintegral_add_compl _ hBm, h1, h2, add_assoc, two_mul]
 
-/-- **Step 0 of the zero extension** (D6-frac repair (i), library FILL): for `β > 0`, `q > 1` and
+/-- **Step 0 of the zero extension** (D6-frac repair (i)): for `β > 0`, `q > 1` and
 `h` measurable and zero outside `B₁`,
 `[h]^q_{W^{β,q}(ℝ^d)} ≤ [h]^q_{W^{β,q}(B₁)} + 2^{d+1} |B₁| (1 - 2^{-βq})^{-1}
 ∫_{B₁} |h(x)|^q (1 - |x|)^{-βq} dx` (seminorms of (B.2): `fractionalSeminorm`,

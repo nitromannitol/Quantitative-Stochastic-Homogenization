@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma323
 # Remark 4.18, (4.70), by the printed route
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, Remark 4.18 (AKM 9698-9706): Lemma 4.17 with quadratic response estimates
+Section 4.3, Remark 4.18 (p. 149): Lemma 4.17 with quadratic response estimates
 `J₁(Φ_{x,r}, p, q)` by the value of (4.8) at the corrected field of slope `ξ* = −p + ā⁻¹q`
 (`trialGapEstimateAt_of_lemma_4_17`); taking the expectation and combining with Lemma 3.23 gives
 `|E[J₁(Φ_{x,r}, p, q)] − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ C r^{-2α}` (4.70).
@@ -111,7 +111,7 @@ theorem integral_avg_sub_const_half {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     integral_const_mul]
   simp
 
-/-- **The expected averages from Lemma 3.23** (Remark 4.18, AKM 9698-9703): the bounds
+/-- **The expected averages from Lemma 3.23** (Remark 4.18, p. 149): the bounds
 `C exp(−c r²)` of Lemma 3.23 at unit slopes, with `exp(−c r²) ≤ K r^{-β}` and homogeneity in the
 slope, give `|E ∫ Φ_{z,r} ∇φ_ξ − ξ|, |E ∫ Φ_{z,r} a∇φ_ξ − āξ| ≤ 2CK |ξ| r^{-β}` and
 `|E ∫ Φ_{z,r} ∇φ_ξ·a∇φ_ξ − ξ·āξ| ≤ 2CK |ξ|² r^{-β}`. -/
@@ -225,7 +225,7 @@ theorem expectedAveragesEstimateAt_of_lemma_3_23 {P : Measure (CoefficientField 
     linarith
 
 /-- **(4.70) with constants chosen before the law, by the printed route** (Remark 4.18,
-AKM 9698-9706): under `Fluc(s, α)`, for every homogenization data,
+p. 149): under `Fluc(s, α)`, for every homogenization data,
 `|E[J₁(Φ_{z,r}, p, q)] − (½ p·āp + ½ q·ā⁻¹q − p·q)| ≤ D r^{-2α}`. Lemma 4.17 and quadratic
 response give the trial gap `O_{s/2}(C r^{-2α})` (`trialGapEstimateAt_of_lemma_4_17`); its
 expectation, and Lemma 3.23 for the expectation of the trial
@@ -242,7 +242,7 @@ theorem uniformExpectationEstimates_printed (hd : 2 ≤ d) (hΛ : 1 < Λ) :
     fun P hP S' J hJ hF z r hr p q hp hq => ?_⟩
   have := hP.1
   obtain ⟨S, hS⟩ := h323 P hP
-  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville hd hΛ hP S
+  have hspan := ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S
   have hA := S.homogenizedMatrixBounds (by linarith : (0 : ℝ) ≤ Λ)
   have hint := averagesIntegrable_of_lawHypotheses hd hΛ hP S
   have hE := expectedAveragesEstimateAt_of_lemma_3_23 S hint hC hK hexp hS

@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Theorem87Assembled
 /-!
 # The Cauchy–Dirichlet problem with zero data and a source, for the field `a(R ·)`
 
-Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12. The parabolic (3.52) (AKM.txt 6058-6062 with
+Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12. The parabolic (3.52) (p. 85 with
 cylinders) presupposes the solution of the Cauchy–Dirichlet problem; its existence, the named
 input `cauchy_dirichlet_zero_source_field_statement`, is Lions' theorem with a source on a domain
 of Appendix E (`CauchyDirichlet.exists_domain_parH1_solution_source`), with zero initial value.
@@ -53,7 +53,7 @@ theorem isSlabFlux_indicator {U : Set (Vec d)} (hU : MeasurableSet U) {s T : ℝ
 
 /-- **The Cauchy–Dirichlet problem with zero data and a source, for the field `a(R ·)`**
 (`cauchy_dirichlet_zero_source_field_statement`; filled gap, the print presupposes the solution,
-AKM.txt 6058-6062): Lions' theorem with a source on `U` (`exists_domain_parH1_solution_source`)
+p. 85): Lions' theorem with a source on `U` (`exists_domain_parH1_solution_source`)
 for the coefficient field `a(R ·)`, the zero initial value and the source `F` extended by zero,
 restricted from `[t₀, t₁]` to `(t₀, t₁)`. -/
 theorem cauchy_dirichlet_zero_source_field : cauchy_dirichlet_zero_source_field_statement := by
@@ -106,12 +106,12 @@ theorem cauchy_dirichlet_existence_field_holds : cauchy_dirichlet_existence_fiel
   cauchy_dirichlet_existence_field_of_zero_source cauchy_dirichlet_zero_source_field
 
 /-- **Existence for the Cauchy–Dirichlet problem with a constant matrix**
-(`cauchy_dirichlet_existence_statement`, plan row T8): the case of a constant field,
+(`cauchy_dirichlet_existence_statement`): the case of a constant field,
 `cauchy_dirichlet_existence_of_field`. -/
 theorem cauchy_dirichlet_existence_holds : cauchy_dirichlet_existence_statement :=
   cauchy_dirichlet_existence_of_field cauchy_dirichlet_existence_field_holds
 
-/-- **Theorem 8.12 for every `k`, per-`k` form** (AKM.txt 19785-19815; plan D1): `(i)_k`, `(ii)_k`
+/-- **Theorem 8.12 for every `k`, per-`k` form** (pp. 319–320): `(i)_k`, `(ii)_k`
 and `(iii)_k` for every `k`, from Theorem 8.7 and Theorem 8.3 (random form) only:
 `theorem_8_12_per_k_conditional` with `cauchy_dirichlet_zero_source_field`. -/
 theorem theorem_8_12_per_k_of_8_7_8_3 (h87 : theorem_8_7_statement)
@@ -122,7 +122,7 @@ theorem theorem_8_12_per_k_of_8_7_8_3 (h87 : theorem_8_7_statement)
 
 /-- **The Cauchy–Dirichlet problem on `U` with a source** (the named input
 `exists_domain_parH1_solution_source` of Section 8.3; filled gap, the print presupposes the
-solution): team C's `CauchyDirichlet.exists_domain_parH1_solution_source` with the source `F`
+solution): `CauchyDirichlet.exists_domain_parH1_solution_source` with the source `F`
 extended by zero to the slab (`isSlabFlux_indicator`); the two sources agree on `U × [s, T]`. -/
 theorem exists_domain_parH1_solution_source_holds (d : ℕ) :
     exists_domain_parH1_solution_source d := by
@@ -155,7 +155,7 @@ theorem remark_8_8_of_theorem_8_3_only (h83 : theorem_8_3_random_statement) :
   remark_8_8_of_theorem_8_3 h83 exists_domain_parH1_solution_source_holds
 
 /-- **Theorem 8.12 for every `k`, per-`k` form, from Theorem 8.3 (random form) only**
-(AKM.txt 19785-19815): `theorem_8_12_per_k_of_8_7_8_3` with `theorem_8_7_of_theorem_8_3_only`. -/
+(pp. 319–320): `theorem_8_12_per_k_of_8_7_8_3` with `theorem_8_7_of_theorem_8_3_only`. -/
 theorem theorem_8_12_per_k_of_8_3 (h83 : theorem_8_3_random_statement) {Λ s : ℝ} (k : ℕ) :
     parabolicStatementI d Λ s k ∧ parabolicStatementII d Λ s k ∧
       parabolicStatementIII d Λ s k :=

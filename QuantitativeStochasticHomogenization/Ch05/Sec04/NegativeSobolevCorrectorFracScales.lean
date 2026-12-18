@@ -5,15 +5,15 @@ import QuantitativeStochasticHomogenization.AppD.RemarkD6D28
 # (4.126) for non-integer orders: the square function of (D.28)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 4.24 for `α ∉ ℕ` (AKM.txt 11535-11600), at `p = 2` and without the mollifier
-(AKM.txt 11101-11124, 11479-11481), with `α − ⌊α⌋ ≠ 1/2` (statement erratum D6-frac).
+proof of Theorem 4.24 for `α ∉ ℕ` (pp. 179–180), at `p = 2` and without the mollifier
+(pp. 172–173, 179), with `α − ⌊α⌋ ≠ 1/2` (statement erratum D6-frac).
 
 By (D.28) (`remarkD6_D28`), `‖u‖_{H^{-α}(B₁)} ≤ C (∫₀¹ t^α ‖Φ(t) ∗ u‖²_{L²(Ψ)} dt/t)^{1/2}`, the
 right side being `fracHeatSquare α u`. As printed, the time integral is split at `t = ε²`:
-* **small times** (AKM.txt 11543-11558): (4.143) at `p = 2`, i.e. Young's inequality with the
+* **small times** (pp. 179–180): (4.143) at `p = 2`, i.e. Young's inequality with the
   weight (`lintegral_expWeight_heatSmooth_sq_le_of_measurable`), and `∫₀^{ε²} t^{α-1} dt = ε^{2α}/α`
   (`lintegral_fracHeat_small_le`);
-* **large times** (AKM.txt 11562-11576): (4.142) for the rescaled field
+* **large times** (p. 180): (4.142) for the rescaled field
   (`osBound_abs_heatSmooth_rescaled`) and Lemma A.4 over `(x, t)`
   (`exists_osBound_lintegral_weighted_sq`, with the weight `t^{α-1}` carried by the field), and
   `∫_{ε²}^1 t^{α-1} (ε²/t)^b dt ≤ ε^{2 min(α, b)}/|b − α|` (`integral_Ioc_rpow_mul_rpow_le`).
@@ -85,7 +85,7 @@ def fracHeatSquare (α : ℝ) (f : Vec d → ℝ) : ℝ≥0∞ :=
   ∫⁻ t in Ioc (0 : ℝ) 1, ENNReal.ofReal (t ^ α / t) *
     ∫⁻ x, ENNReal.ofReal (Real.exp (-euclideanNorm x)) * ‖heatSmooth t f x‖ₑ ^ (2 : ℝ)
 
-/-- The splitting `(0, 1] = (0, τ] ∪ (τ, 1]` of the times of (D.28) (AKM.txt 11538). -/
+/-- The splitting `(0, 1] = (0, τ] ∪ (τ, 1]` of the times of (D.28) (p. 179). -/
 theorem fracHeatSquare_eq_add (α : ℝ) (f : Vec d → ℝ) {τ : ℝ} (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1) :
     fracHeatSquare α f =
       (∫⁻ t in Ioc (0 : ℝ) τ, ENNReal.ofReal (t ^ α / t) *
@@ -109,7 +109,7 @@ theorem lintegral_Ioc_rpow_div_self {α τ : ℝ} (hα : 0 < α) (hτ : 0 ≤ τ
     ← intervalIntegral.integral_of_le hτ, integral_rpow (Or.inl hr),
     show α - 1 + 1 = α by ring, Real.zero_rpow hα.ne', sub_zero]
 
-/-- **The small times** (AKM.txt 11543-11558, (4.143) at `p = 2`): for `τ ∈ (0, 1]`,
+/-- **The small times** (pp. 179–180, (4.143) at `p = 2`): for `τ ∈ (0, 1]`,
 `∫₀^τ t^α ∫ exp(-|x|) |Φ(t) ∗ F|² dx dt/t ≤ C τ^α/α ∫ exp(-|y|) F(y)² dy`. -/
 theorem lintegral_fracHeat_small_le {α : ℝ} (hα : 0 < α) {τ : ℝ} (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1)
     {F : Vec d → ℝ} (hF : Measurable F) :
@@ -173,7 +173,7 @@ section Assembly
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- **The large times** (AKM.txt 11562-11576): (4.142) for the rescaled field and Lemma A.4. -/
+/-- **The large times** (p. 180): (4.142) for the rescaled field and Lemma A.4. -/
 theorem exists_osBound_fracHeat_large [IsProbabilityMeasure P] {α : ℝ} {F : Ω → Vec d → ℝ}
     (hFm : Measurable (Function.uncurry F)) {ε σ A b : ℝ} (hε : 0 < ε) (hε1 : ε < 1)
     (hσ : 0 < σ)
@@ -255,7 +255,7 @@ def fracSquareScale (d : ℕ) (α σ A b B ε : ℝ) : ℝ :=
       heatYoungConst d * ((ε ^ 2) ^ α / α) * B)
 
 /-- **The square function of (D.28) for a rescaled random field** (proof of Theorem 4.24,
-`α ∉ ℕ`, AKM.txt 11535-11600, at `p = 2`): (4.142) at the radii `1 ≤ r ≤ ε⁻¹` and the weighted
+`α ∉ ℕ`, pp. 179–180, at `p = 2`): (4.142) at the radii `1 ≤ r ≤ ε⁻¹` and the weighted
 `L²` bound `W ≤ O_{σ/2}(B)` of (4.143) give `fracHeatSquare α F(·/ε) ≤ Z ≤
 O_{σ/2}(fracSquareScale d α σ A b B ε)`. -/
 theorem exists_osBound_fracHeatSquare_rescaled [IsProbabilityMeasure P] {α : ℝ} (hα : 0 < α)
@@ -319,7 +319,7 @@ theorem fracSquareScale_nonneg {α σ A b B ε : ℝ} (hα : 0 < α) (hε : 0 < 
   have : 0 ≤ (ε ^ 2) ^ α / α := div_nonneg (Real.rpow_nonneg (by positivity) _) hα.le
   positivity
 
-/-- **The two time integrals together** (AKM.txt 11543-11576): for `ε ∈ (0, 1)` and `b ≠ α`,
+/-- **The two time integrals together** (pp. 179–180): for `ε ∈ (0, 1)` and `b ≠ α`,
 `fracSquareScale ≤ κ (ε^{min(α, b)})²`. -/
 theorem fracSquareScale_le {α σ A b B ε : ℝ} (hα : 0 < α) (hb : b ≠ α) (hε : 0 < ε)
     (hε1 : ε < 1) (hσ : 0 < σ) (hB : 0 ≤ B) :

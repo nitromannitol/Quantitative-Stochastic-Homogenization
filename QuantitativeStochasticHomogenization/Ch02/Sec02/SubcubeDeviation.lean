@@ -69,7 +69,7 @@ theorem sum_euclideanSq_vectorAverage_sub_le [NeZero d] (a : CoefficientField d 
   have hw0 : 0 ≤ w := by positivity
   have hUb := isBounded_triadicCube (d := d) (k + r)
   have hUfin : volume (triadicCube d (k + r)) ≠ ⊤ := volume_triadicCube_ne_top d (k + r)
-  choose wk h hwk using fun z => exists_isDefectMaximizer a (isOpen_partitionCube k r z)
+  choose wk h hwk using fun z => exists_isDefectMaximizer_convex a (isOpen_partitionCube k r z)
     (isBounded_partitionCube k r z) (convex_partitionCube k r z) (partitionCube_nonempty k r z) p q
   have hS := sum_setAverage_euclideanSq_sub_le a hUb (isOpen_partitionCube k r)
     (pairwise_disjoint_partitionCube k r) (partitionCube_subset k r)
@@ -194,7 +194,7 @@ theorem exists_vecVariance_meanGradient_le [NeZero d] :
             (3 : ℝ) ^ (-(κ * ((m : ℝ) - n))) * additivityDefect P n := by
   obtain ⟨κ, C, hκ, hC, h⟩ := lemma_2_13 (d := d)
   refine ⟨κ, C, hκ, hC, fun Λ P hP p hp q hq m => ?_⟩
-  choose v g hvg using fun a : CoefficientField d Λ => exists_isDefectMaximizer a
+  choose v g hvg using fun a : CoefficientField d Λ => exists_isDefectMaximizer_convex a
     (isOpen_triadicCube' m) (isBounded_triadicCube m) (convex_triadicCube m)
     (triadicCube_nonempty m) p q
   have h' := (h Λ P hP p hp q hq m v g hvg).2

@@ -3,14 +3,14 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Statements
 /-!
 # Lemma 9.10, Step 1: the quenched Green-gradient bound as a named library statement
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.10, Step 1 (AKM.txt 22659-22668). The book obtains the
-bound of the integrand of (9.46) from Lemma 8.19, which needs `s ⩾ X_σ(y)²` (AKM.txt 20338-20341)
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.10, Step 1 (p. 366). The book obtains the
+bound of the integrand of (9.46) from Lemma 8.19, which needs `s ⩾ X_σ(y)²` (p. 328)
 for a Lipschitz scale `X_σ`, while Step 1 uses it for every `s ⩾ t`.
 
-ROUTE DEVIATION (erratum L910-input, approved by lc-coord2 10 Dec 00:39Z): Lemma 9.10 takes, in
+Departure from the printed proof (erratum L910-input): Lemma 9.10 takes, in
 place of Lemma 8.19, the deterministic bound `quenchedGreenGradient_9_10_statement` for every
 `s ⩾ t`: no scale is needed, because the datum `∇P̄(s, x − ·)` is bounded. It is a named library
-statement (open input, tracked in `teams/C/OPEN-INPUTS.md`), to be proved from Proposition E.1.
+statement (open input), to be proved from Proposition E.1.
 The absolute value is inside the integral (the form Step 1 uses), and the integral is a lower
 Lebesgue integral, so the statement also asserts integrability.
 -/
@@ -22,11 +22,11 @@ noncomputable section
 
 namespace QSH
 
-/-- The quenched bound of AKM.txt 22659-22668 (proof of Lemma 9.10, Step 1), deterministic form,
+/-- The quenched bound of p. 366 (proof of Lemma 9.10, Step 1), deterministic form,
 for every `s ⩾ t > 0`: for a coefficient field `a`, a symmetric matrix `A` with `1 ⩽ A ⩽ Λ`, and
 the parabolic Green function `G` of `a` with gradient `DxG` in its first space variable,
 `∫ |(A − a(y)) ∇ₓG(t, y, z) · ∇P̄_A(s, x − y)| dy ⩽ C t^{-1/2} s^{-1/2} (t + s)^{-d/2}
-exp(−α|z − x|² / (4(t + s)))`. ROUTE DEVIATION (erratum L910-input): replaces the use of
+exp(−α|z − x|² / (4(t + s)))`. Departure from the printed proof (erratum L910-input): replaces the use of
 Lemma 8.19 in Step 1. The absolute value is inside the integral and `t ⩽ s` (with `0 < t`):
 this is stronger than the printed display and implies the printed bound at time `t/2`. -/
 def quenchedGreenGradient_9_10_statement : Prop :=

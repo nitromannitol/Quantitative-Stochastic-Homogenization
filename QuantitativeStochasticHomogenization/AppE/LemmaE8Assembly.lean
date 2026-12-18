@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppE.WeakL2CompactnessAssembly
 /-!
 # Appendix E: Lemma E.8 at the pole `0` — the limit with every clause
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660) and its proof (AKM.txt 30661-30752),
+Armstrong–Kuusi–Mourrat, Lemma E.8 (pp. 507–508) and its proof (pp. 508–509),
 at the pole `0`, `d ⩾ 1`: `exists_limit_with_column` collects
 
 * the limit of Step 1 and the clauses (E.27), (E.29), (E.30), (E.32)-(E.33)

@@ -1,25 +1,24 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationLattice
 
 /-!
-# The representation (9.3) of the corrector: the probability bound (library, piece E8b of P4)
+# The representation (9.3) of the corrector: the probability bound (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), items 1–3:
+`correctorRepresentation_9_3_statement` (named input, p. 348), in three steps:
 with `v_T = P(T)φ_e` and a unit-scale Gaussian weight `e^{-c|y − x|²}` (the decay of the flux
 `F` of `P̄(s', ·) − P̄(s, ·)`),
 
 `P{∫ e^{-c|y − x|²} |∇v_T(y)| dy ≥ δ} → 0` as `T → ∞`, for every `δ > 0`.
 
 * Markov: `P{Q_T ≥ δ} ≤ E[min(1, Q_T/δ)]`, `Q_T = ∫ e^{-c|y − x|²}|∇v_T|`.
-* Stationarity (E6) and the invariance of `P` under lattice shifts: `E[min(1, Q_T/δ)]` is the
+* Stationarity and the invariance of `P` under lattice shifts: `E[min(1, Q_T/δ)]` is the
   same for `Q_T ∘ τ_ζ`, and `Q_T(τ_ζ a) = ∫ e^{-c|y − ζ − x|²}|∇v_T(a)(y)| dy`.
-* Averaging over the lattice weights `p_k` of E8a (`∑ p_k = 1`, `∑ p_k min(1, t_k) ≤
+* Averaging over the lattice weights `p_k` (`∑ p_k = 1`, `∑ p_k min(1, t_k) ≤
   min(1, ∑ p_k t_k)`): `E[min(1, Q_T/δ)] ≤ E[min(1, C R_T/δ)]` with
   `R_T = T^{-d/2} ∫ e^{-(c'/T)|y − x|²}|∇v_T|`, which is the summable lattice bound of the weight
-  (ra-c80a N3) in the form used here.
-* `R_T → 0` almost surely (E5, sublinearity of `φ_e`), and bounded convergence, with the
-  measurability of E7 (on the measurable potential `gradPotential`, uniformly in `T`).
+  in the form used here.
+* `R_T → 0` almost surely (sublinearity of `φ_e`), and bounded convergence, with the
+  measurability (on the measurable potential `gradPotential`, uniformly in `T`).
 -/
 
 open MeasureTheory Set Filter
@@ -83,7 +82,7 @@ theorem ae_lintegral_translate_cr (hE1 : propositionE1_statement d Λ) (hΛ : 1 
   exact h
 
 /-- The real inequality behind item 2: the lattice average of the shifted unit-scale weights
-is bounded by the weight at scale `√T` (E8a). -/
+is bounded by the weight at scale `√T`. -/
 theorem sum_latticeP_mul_le_cr {c C c' T : ℝ}
     (hlat : ∀ w : Vec d, ∑ k ∈ latticeIdx T, latticeP T k *
           Real.exp (-c * euclideanSq (w - latticeShift (latticeBoxPoint T k))) ≤
@@ -150,7 +149,7 @@ theorem ae_sum_lintegral_translate_le (hE1 : propositionE1_statement d Λ) (hΛ 
       mul_nonneg (latticeP_nonneg hT k) (mul_nonneg (Real.exp_pos _).le hn)]
   exact ENNReal.ofReal_le_ofReal (sum_latticeP_mul_le_cr hlat x y hn)
 
-/-- **The probability bound** (b23r-chk2 (c), items 1–3): for every `x`, `c > 0` and `δ > 0`,
+/-- **The probability bound** (items 1–3 above): for every `x`, `c > 0` and `δ > 0`,
 `P{∫ e^{-c|y − x|²} |∇v_T(y)| dy ≥ δ} → 0` as `T → ∞`, with `v_T = P(T)φ_e` and `∇_yP` in its
 measurable version `gradYVersion`. -/
 theorem tendsto_measure_lintegral_gradSemigroup (hE1 : propositionE1_statement d Λ)

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Terminal
 /-!
 # Lemma 9.19, setup (eighth part): (9.85)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23716-23729: "Notice that (9.83) is indeed
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, p. 382: "Notice that (9.83) is indeed
 satisfied, so that (9.84) is valid. Since K̄(·) is independent of t′ and ∇z · a∇z K̄(z) = 0 by the
 equation for the first-order correctors, we have that
 ∫_t^{t+s} ∫_{Rd} (∂t − ∇z · a∇z) K̃(t′, z) P(t + s − t′, x, z) dz dt′
@@ -24,7 +24,7 @@ Contents:
 * `twoScaleClassTime_combo`, `twoScaleClassGrad_combo`, `classIntegrand_combo`: the integrand for
   `K̃` is `τ · (integrand for K) + τ′ (K − K̄)P + (1 − τ) · (integrand for K̄)`;
 * `isTwoScaleCoefficients_const`: `K̄` (time-independent coefficients) is in the class;
-* `display_9_85_of`: (9.85) at one coefficient field, from the conclusions of b20 for `K`, `K̃`, `K̄`
+* `display_9_85_of`: (9.85) at one coefficient field, from the conclusions of `duhamelTwoScale_statement` for `K`, `K̃`, `K̄`
   and the vanishing of the flux term of `K̄` at almost every time;
 * `ae_terminal_classIntegrand_eq_zero`: that vanishing, almost surely, for every `s > 0`;
 * `display_9_85`: (9.85) almost surely, for `s ≥ 2` (for `s ∈ [1, 2)`: erratum L919-tau,
@@ -170,8 +170,8 @@ theorem ae_ne_real (c : ℝ) : ∀ᵐ r ∂(volume : Measure ℝ), r ≠ c := by
   rw [ae_iff]
   simp
 
-/-- **(9.85)**, AKM.txt 23716-23729, at one coefficient field, for `s ≥ 2` (for `s ∈ [1, 2)`:
-erratum L919-tau, `Lemma919Short.lean`). Hypotheses: the conclusions of b20 for the coefficients of
+/-- **(9.85)**, p. 382, at one coefficient field, for `s ≥ 2` (for `s ∈ [1, 2)`:
+erratum L919-tau, `Lemma919Short.lean`). Hypotheses: the conclusions of `duhamelTwoScale_statement` for the coefficients of
 `K` (clamped to
 `[t, t + s]`), of `K̃` and of `K̄`; the coefficients of `K` and `K̄` differentiable in space; and the
 flux term of `K̄` vanishing at almost every time (`ae_integral_flux_greenGradY_eq_zero`).
@@ -366,9 +366,9 @@ theorem green_le_heatKernel {Λ : ℝ} (hE1 : propositionE1_statement d Λ) (hΛ
         rw [e3, mul_one]
     _ = _ := by ring
 
-/-- **The flux term of `K̄` vanishes at almost every time** (AKM.txt 23717-23718: "K̄(·) is
+/-- **The flux term of `K̄` vanishes at almost every time** (p. 382: "K̄(·) is
 independent of t′ and ∇z · a∇z K̄(z) = 0 by the equation for the first-order correctors"),
-almost surely: for continuous potentials, all `x`, `y`, `0 < t`, `0 < s`, the integrand of b20
+almost surely: for continuous potentials, all `x`, `y`, `0 < t`, `0 < s`, the integrand of `duhamelTwoScale_statement`
 for `K̄` (time densities `0`) has space integral `0` at almost every `t′ ∈ (t, t + s)`. Filled gap
 `∫ a∇K̄ · ∇zP = 0` (`ae_integral_flux_greenGradY_eq_zero`). Used by `display_9_85` (`s ≥ 2`) and
 by `display_9_85_short` (`s ∈ [1, 2)`). -/
@@ -423,14 +423,14 @@ theorem ae_terminal_classIntegrand_eq_zero (hb20 : duhamelTwoScale_statement) {d
       (by positivity : (0 : ℝ) < 2 * Λ * (t + s - t'))
       (fun z => hCG a (G a) (DxG a) (DyG a) (hG.family.green a) _ hr x z) k
 
-/-- **(9.85)**, AKM.txt 23716-23729, almost surely, in the objects of `lemma_9_19_statement`: for
+/-- **(9.85)**, p. 382, almost surely, in the objects of `lemma_9_19_statement`: for
 continuous potentials, every `y` at which `t ↦ m(t, y)` is differentiable at positive times,
 `0 < t`, `s ≥ 2` with `∂ₜm(·, y)` bounded on `[t, t + s]` (by (9.63)), and every `x`,
 `|∫_t^{t+s} ∫ (∂t − ∇z · a∇z)K(t′, z, y) P(t + s − t′, x, z) dz dt′|
   ≤ ∫_t^{t+s−1} |∫ (∂t − ∇z · a∇z)K(t′, z, y) P(t + s − t′, x, z) dz| dt′
   + ∫_{t+s−2}^{t+s−1} |∫ (K(t′, z, y) − K̄(z)) P(t + s − t′, x, z) dz| dt′`,
 with `K̄ = terminalExpansion` and the space integrals in the weak form of the statement. The left
-side is that of (9.85) by (9.84) (`duhamel_9_84`). Inputs: b20 (for `K`, `K̃` and `K̄`), the
+side is that of (9.85) by (9.84) (`duhamel_9_84`). Inputs: `duhamelTwoScale_statement` (for `K`, `K̃` and `K̄`), the
 Gaussian bound (E.7) (Proposition E.1), and the filled gap `∫ a∇K̄ · ∇zP = 0`
 (`ae_integral_flux_greenGradY_eq_zero`). -/
 theorem display_9_85 (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 ≤ d) {Λ : ℝ}

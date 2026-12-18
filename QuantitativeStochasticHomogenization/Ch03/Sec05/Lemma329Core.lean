@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.AppB.H2Energy
 /-!
 # Lemma 3.29 below the chart scale: the reduction `g(0) = 0`, `∇g(0) = 0`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29 (AKM 7511-7513): "since `u − g(0) − ∇g(0)·x` still
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29 (p. 109): "since `u − g(0) − ∇g(0)·x` still
 solves the same equation, we may assume that both `g(0) = 0` and `∇g(0) = 0`."
 
 * `UpToFlat d Λ γ U R₀ C`: (3.119) for `R ≤ R₀` and boundary data with `g(0) = 0`, `∇g(0) = 0`.
@@ -75,7 +75,7 @@ theorem iInf_shift (S : Set (Vec d)) (u : Vec d → ℝ) (c : ℝ) (p : Vec d) :
   exact (Equiv.addLeft p).iInf_comp
     (g := fun q => scalarRms volume S (fun x => u x - (c + dot q x)))
 
-/-- **The reduction `g(0) = 0`, `∇g(0) = 0`** (AKM 7511-7513): "since `u − g(0) − ∇g(0)·x`
+/-- **The reduction `g(0) = 0`, `∇g(0) = 0`** (p. 109): "since `u − g(0) − ∇g(0)·x`
 still solves the same equation, we may assume that both `g(0) = 0` and `∇g(0) = 0`." -/
 theorem upTo_of_upToFlat {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} {R₀ C : ℝ}
     (h : UpToFlat d Λ γ U R₀ C) : UpTo d Λ γ U R₀ C := by

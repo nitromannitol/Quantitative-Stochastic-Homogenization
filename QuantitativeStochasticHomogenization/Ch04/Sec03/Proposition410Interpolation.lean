@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Proposition410Printed
 # Proposition 4.10 by the printed route: the interpolation (4.68)-(4.69)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.3, proof of Proposition 4.10 (AKM 9596-9696), second part: `Add(s/2, 2α)` and the base
+Section 4.3, proof of Proposition 4.10 (pp. 147–149), second part: `Add(s/2, 2α)` and the base
 case Proposition 4.3 give `Add(s, α + η)`.
 
 With `Y` the minimal scale of Proposition 4.3 and `b(x) = 1{Y(x) ≥ r}`, the additivity defect
@@ -22,7 +22,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The split of the defect into good and bad centers** (AKM 9605-9622, (4.68)-(4.69)): for a
+/-- **The split of the defect into good and bad centers** (p. 148, (4.68)-(4.69)): for a
 probability density `Φ`, an integrable bounded `g` with `|g| ≤ M` and a weight `b ∈ [0, 1]`,
 `∫ Φ g = ∫ Φ g (1 − b) + ∫ Φ g b` and `|∫ Φ g b| ≤ M ∫ Φ b`. -/
 theorem integral_split_good_bad {Φ g b : Vec d → ℝ} {M : ℝ} (hΦ0 : ∀ x, 0 ≤ Φ x)
@@ -62,7 +62,7 @@ theorem integral_split_good_bad {Φ g b : Vec d → ℝ} {M : ℝ} (hΦ0 : ∀ x
     rw [integral_const_mul] at h2
     linarith
 
-/-- **The real inequalities of the interpolation** (AKM 9626-9671): with `Δ = I + B`, `|B| ≤ m`,
+/-- **The real inequalities of the interpolation** (p. 148): with `Δ = I + B`, `|B| ≤ m`,
 `|Δ| ≤ M` and an indicator value `e ∈ [0, 1]` of `{Y(z) ≥ R}`,
 `|Δ| ≤ |I| (1 − e) + m + M e` and `|I| (1 − e) ≤ |Δ| + m`. -/
 theorem abs_le_good_add_bad {Δ I B m M e : ℝ} (hΔ : Δ = I + B) (hB : |B| ≤ m) (hM : |Δ| ≤ M)
@@ -81,7 +81,7 @@ theorem abs_le_good_add_bad {Δ I B m M e : ℝ} (hΔ : Δ = I + B) (hB : |B| �
       (sub_nonneg.mpr he1)]
   · nlinarith [mul_le_mul_of_nonneg_right hI (sub_nonneg.mpr he1)]
 
-/-- **Lemma A.3 (i) applied to the good part** (AKM 9639-9654): if `0 ≤ W ≤ δ` almost surely and
+/-- **Lemma A.3 (i) applied to the good part** (p. 148): if `0 ≤ W ≤ δ` almost surely and
 `W ≤ O_{s/2}(θ)`, then `W ≤ O_s(δ (θ/δ)^{1/2})`. Lemma A.3 (i) (`OsBound.of_mem_Icc`) is applied,
 with `s/2 < s`, to `X = min(W/δ, 1)` (fill: the minimum makes `X ∈ [0, 1]` everywhere; it equals
 `W/δ` almost surely). -/
@@ -106,7 +106,7 @@ theorem osBound_of_ae_le_of_half {Ω : Type*} [MeasurableSpace Ω] {P : Measure 
   show W ω ≤ δ * min (δ⁻¹ * W ω) 1
   rw [min_eq_left h1, ← mul_assoc, mul_inv_cancel₀ hδ.ne', one_mul]
 
-/-- The indicator `1{y ≥ r}` of a bad center (AKM 9605, (4.68)). -/
+/-- The indicator `1{y ≥ r}` of a bad center (p. 148, (4.68)). -/
 def badIndicator (r y : ℝ) : ℝ := if r ≤ y then 1 else 0
 
 theorem badIndicator_of_le {r y : ℝ} (h : r ≤ y) : badIndicator r y = 1 := by
@@ -136,7 +136,7 @@ theorem measurable_badIndicator {α : Type*} [MeasurableSpace α] {f : α → �
   unfold badIndicator
   exact Measurable.ite (measurableSet_le measurable_const hf) measurable_const measurable_const
 
-/-- **(4.68)-(4.69) at a fixed coefficient field** (AKM 9596-9671). Let `Φ` be a probability
+/-- **(4.68)-(4.69) at a fixed coefficient field** (pp. 147–148). Let `Φ` be a probability
 density, `f(x) = J₁(Φ_{x,r})`, `J_R = J₁(Φ_{z,R})`, `Y` the minimal scales with `Y ≥ 1`, and
 `|J_R − f| ≤ M` ((4.15)). Suppose Proposition 4.3 holds at the good centers: `|f(x) − c| ≤ δ/2` for
 almost every `x` with `Y(x) < r`, and `|J_R − c| ≤ δ/2` if `Y(z) < R`. With
@@ -244,7 +244,7 @@ variable {Λ : ℝ}
 
 open BaseExponent
 
-/-- **The stochastic combination of (4.66)-(4.69) at fixed parameters** (AKM 9626-9696): from
+/-- **The stochastic combination of (4.66)-(4.69) at fixed parameters** (pp. 148–149): from
 `Add(s/2, 2α)` at `(z, r, R, p, q)`, the minimal scales `Y` of Proposition 4.3 with their
 `O_t` bounds and the heat kernel averages of `(Y/r)^{κ}`, `(Y/r)^{2κ}` (Lemma A.4), the additivity
 defect is `O_s(D r^{-(α+η)})` (`addEstimateAt_improved_of_lemma_4_17`). -/
@@ -433,7 +433,7 @@ theorem addEstimateAt_improved_core {P : Measure (CoefficientField d Λ)} [IsPro
           exact hmax.trans (add_le_add hθ₁ hθ₂)
       _ = 2 * ((2 : ℝ) ^ s⁻¹ * (c₁ + c₂)) * r ^ (-(α + η)) := by ring
 
-/-- **Proposition 4.10, `Add(s, α + η)`, by the printed interpolation** (AKM 9596-9696): with
+/-- **Proposition 4.10, `Add(s, α + η)`, by the printed interpolation** (pp. 147–149): with
 `t = d(2 + s)/4` and the rate `μ` of Proposition 4.3 at the exponent `t` (the `β` of (4.68)),
 `Fluc(s, α)` gives `Add(s, α + η)` with `η = ½ min(μ, (2 − s)/4)` and a constant chosen before the
 law. Steps: `Add(s/2, 2α)` (`addEstimateAt_half_of_lemma_4_17`); the good part `W` of the defect

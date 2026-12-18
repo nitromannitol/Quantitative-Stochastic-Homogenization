@@ -4,13 +4,13 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338Base
 /-!
 # `Ā_k(H_e)` is the set of restrictions of `Ā_k` to `H_e`: (3.143), Exercise 3.36
 
-Armstrong–Kuusi–Mourrat, Section 3.5 (AKM 7817-7882), plan rows G3 and G10 (the inputs of the
-rows (3.47) and (3.42)/(3.76) of the Theorem 3.8 table for Theorem 3.38, and of (3.150)).
+Armstrong–Kuusi–Mourrat, Section 3.5 (pp. 114–116). These facts are inputs of the proofs of (3.47), (3.42), (3.76)
+and (3.150) for Theorem 3.38.
 
   "The purpose of Exercises 3.34 and 3.36 is to show that Ā_k(H_e) := {...} is simply the set of
-   restrictions of elements of Ā_k = Ā_k(ℝ^d) to H_e." (AKM 7817-7825)
-  "Exercise 3.34 Verify the claim that Ā_k(H_e) = {u|_{H_e} : u ∈ Ā_k}, (3.143)" (AKM 7827-7828)
-  "Exercise 3.36 Verify (3.143) using Lemma 3.35." (AKM 7882)
+   restrictions of elements of Ā_k = Ā_k(ℝ^d) to H_e." (pp. 114–115)
+  "Exercise 3.34 Verify the claim that Ā_k(H_e) = {u|_{H_e} : u ∈ Ā_k}, (3.143)" (p. 115)
+  "Exercise 3.36 Verify (3.143) using Lemma 3.35." (p. 116)
 
 * G10 (`mvPolynomial_eq_zero_of_eqOn_open`, `mvPolynomial_eq_zero_of_ae_restrict`,
   `eq_zero_of_mem_harmonicPolys_of_ae_restrict`): a polynomial vanishing on a nonempty open set,
@@ -288,7 +288,7 @@ private theorem vanishes_of_ae_eq {R : ℝ} {e : Vec (n + 1)} {u q g : Vec (n + 
 
 /-- **Filled gap (G3, Exercise 3.36)**, the inclusion `⊆` of (3.143): every `u ∈ Ā_k(H_e)` agrees
 almost everywhere on `H_e` with some `q ∈ Ā_k`, and `q` has the trace of `u` on `∂H_e`. Printed
-hint "Verify (3.143) using Lemma 3.35" (AKM 7882): Lemma 3.35 on `E_r` with data the trace `P`
+hint "Verify (3.143) using Lemma 3.35" (p. 116): Lemma 3.35 on `E_r` with data the trace `P`
 (Hölder seminorm `0`, `exists_approx`) gives `p_r ∈ Ā_k` with
 `‖u − p_r‖_{L̲²(E_s)} ⩽ C (s/r)^{k+1} ‖u‖_{L̲²(E_r)}`, which tends to `0` as `r → ∞` by the growth
 condition; `Ā_k` is finite dimensional, so `u` agrees on `E_s` with an element `q_s` of `Ā_k`

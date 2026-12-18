@@ -5,10 +5,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.MeasurableCorrectorsProof
 /-!
 # Theorem 4.1, (4.7) with `log^{1/2}`, from (4.147)
 
-Armstrong–Kuusi–Mourrat, Section 4.7 (AKM 11612-11640): (4.144), that is (4.7), from (4.146),
+Armstrong–Kuusi–Mourrat, Section 4.7 (pp. 180–181): (4.144), that is (4.7), from (4.146),
 (4.147) of Proposition 4.27 and "a comparison with `φ_e ∗ Φ_{R+|x−y|}` and the triangle
-inequality". Proposition 4.27 is the named input `h427`, in the form of team A's statement qa-269
-(as in `lemma_9_14_of`); the result is the approved statement
+inequality". Proposition 4.27 is the named input `h427` (as in `lemma_9_14_of`); the result is the statement
 `theorem_4_1_oscillation_sqrtLog_statement` (`theorem_4_1_oscillation_sqrtLog_of_estimate_4_147`).
 
 The route is that of `theorem_4_1_oscillation_log` with (4.147) in place of (4.148): with
@@ -19,7 +18,7 @@ The route is that of `theorem_4_1_oscillation_log` with (4.147) in place of (4.1
 Filled gap (Theorem 4.1 (4.7)): the print's "by stationarity, we will restrict to the case
 `x = 0`" with only `ℤ²`-stationarity: (4.147) at the lattice point `⌊x⌋` by the stationarity of
 the differences of heat averages (they depend on `∇φ` only), then from `⌊x⌋` to `x` by (4.146) at
-the scales `r, R ≥ 2`; this is `Lemma915.scale_two` (ruling lc-coord2, 10 Dec), with the bound
+the scales `r, R ≥ 2`; this is `Lemma915.scale_two`, with the bound
 `O_s(C(log^{1/2}(R/r) + 1))`.
 
 Filled gap (Theorem 4.1 (4.7)): the print reduces to `2r ⩽ R`; for `r ⩽ R < 2r` the two averages
@@ -50,8 +49,7 @@ private theorem abs_sub_le_three' (a b c d : ℝ) : |a - b| ≤ |c - a| + |c - d
   rw [abs_sub_comm a c] at t1
   linarith
 
-/-- **Theorem 4.1, (4.7)** (`d = 2`), from (4.147) of Proposition 4.27 (`h427`, the form of team
-A's statement qa-269): for `Λ ≥ 1`, `s ∈ (0, 2)`, `e ∈ B₁`, `2 ≤ r ≤ R` and `x, y ∈ ℝ²`,
+/-- **Theorem 4.1, (4.7)** (`d = 2`), from (4.147) of Proposition 4.27 (`h427`): for `Λ ≥ 1`, `s ∈ (0, 2)`, `e ∈ B₁`, `2 ≤ r ≤ R` and `x, y ∈ ℝ²`,
 `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ Φ_R)(y)| ≤ O_s(C log^{1/2}(2 + (R + |x − y|)/r))`.
 See the module docstring for the filled gaps. -/
 theorem theorem_4_1_oscillation_sqrtLog_of_estimate_4_147

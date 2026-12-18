@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526CellSums
 /-!
 # Lemma 9.10
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10 (AKM.txt 22586-22827), assembled from Step 1
+Armstrong–Kuusi–Mourrat, Lemma 9.10 (pp. 365–368), assembled from Step 1
 (`lemma_9_10_step1_of`) and Step 2 on the `z`-side (erratum L910-S2): the representation
 `∫ f·∇P̄ = ∫ h` (`integral_flux_eq_integral_semigroup`), the localized densities `h_r` (Lemmas 9.3 and
 9.4, `exists_abs_localizedFlux_sub_le`), their locality (`exists_localSigma_ae_eq_setIntegral_localizedFlux`),
@@ -20,22 +20,21 @@ noncomputable section
 namespace QSH
 
 set_option maxHeartbeats 8000000 in
-/-- ROUTE DEVIATION (erratum L910-S2): Step 2 is carried out on the `z`-side, for
+/-- Departure from the printed proof (erratum L910-S2): Step 2 is carried out on the `z`-side, for
 `h(z) = u(t/2, z)W(z)`, `W(z) = ∫ (ā − a(y))∇ₓP(t/2, y, z)·∇P̄(s, x − y) dy`, with `∫ f·∇P̄ = ∫ h`
 (Fubini, `integral_flux_eq_integral_semigroup`), localized by `h_r(z) = u′(r, t/2, z)W_r(z)` (Lemma 9.3,
-(9.23), (9.14)); Step 1 gives the bound (9.46′) on the cubes in `z`. Filled gap L910-S2d: each cube
+(9.23), (9.14)); Step 1 gives the bound (9.46′) on the cubes in `z`. Filled gap: each cube
 integral is centred before Lemma A.12, and the total of the means is bounded by periodization
-(exponentially small in `s`). Difference of form (lc-chk2 L910-RQ1, FORCED): Lemma A.12 is applied to
+(exponentially small in `s`). Difference of form: Lemma A.12 is applied to
 the local versions of the cube integrals, equal almost surely (`exists_local_setIntegral_latticeCell`).
-ROUTE DEVIATION (errata E-L910-r, E-L910-A12): E-L910-r (AKM 22704-22706; Lemma 9.3 is
-stated for `r ∈ [2, ∞)`, 21683-21684): the printed `r := t^{(1+ε)/2}` is `< 2` for
+Departure from the printed proof (errata E-L910-r, E-L910-A12): E-L910-r (p. 366; Lemma 9.3 is
+stated for `r ∈ [2, ∞)`): the printed `r := t^{(1+ε)/2}` is `< 2` for
 `t ∈ [1, 2^{2/(1+ε)})`; here `r = M t^{(1+ε)/2}`, `M = 2 + √(cd)` (`M ⩾ 2` for Lemma 9.3, `M² ⩾ cd`
-for the constant-free geometric sum `geom_exp_le_l910`). E-L910-A12 (AKM 22785-22800; Lemma A.12:
-28199-28203): no `R` admits Lemma A.12 at the printed lattices `rℤ^d` and `2^k rℤ^d`; here the cells
-have side `4(R + 1)`, `R = r + 1` for `f(r, ·)` and `R = 2^{k+1}r + 1` for `g_k`. Print slip (22786):
+for the constant-free geometric sum `geom_exp_le_l910`). E-L910-A12 (pp. 367–368): no `R` admits Lemma A.12 at the printed lattices `rℤ^d` and `2^k rℤ^d`; here the cells
+have side `4(R + 1)`, `R = r + 1` for `f(r, ·)` and `R = 2^{k+1}r + 1` for `g_k`. Print slip:
 `g_k(r, y)` is `F(B_{2^{k+1}r}(y))`-measurable, not `F(B_{2^k r}(y))`-measurable.
 
-**Lemma 9.10** (AKM.txt 22586-22602): (9.44) implies (9.45). Step 2 as printed otherwise:
+**Lemma 9.10** (p. 365): (9.44) implies (9.45). Step 2 as printed otherwise:
 `r = M t^{(1+ε)/2}`, `ε = δ₁(2−σ)/d` (`δ₁` of Step 1), the families `f(r, ·)` on the cubes of side
 `4(r + 2)` and `g_k = f(2^{k+1}r, ·) − f(2^k r, ·)` on the cubes of side `4(2^{k+1}r + 2)` (errata
 E-L910-r, E-L910-A12), Lemma A.12 on each family, Lemma A.4 over `k`, and `δ = δ₁/2`
@@ -46,7 +45,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
   intro d hd Λ hΛ
   have hd0 : 0 < d := by omega
   have hd1 : (1 : ℝ) ≤ d := by exact_mod_cast (show 1 ≤ d by omega)
-  have hΛ0 : 0 < Λ := by linarith
+  have hΛ0 : 0 < Λ := by linarith only [hΛ]
   obtain ⟨δ1, hδ1, hS1⟩ := lemma_9_10_step1_of h99 hq d hd Λ hΛ
   refine ⟨δ1 / 2, by positivity, ?_⟩
   intro σ hσ
@@ -60,26 +59,30 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
   obtain ⟨Cf, hCf, hfam⟩ := exists_osBound_family_l910 (Λ := Λ) hd0 hσ1 hσ2.le
   obtain ⟨Cm, hCm, hmean⟩ := exists_abs_integral_expectation_flux_le
     (semigroupSolution_regular_of hE1 d Λ) (hE1 d Λ) hΛ hd0
-  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ := ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith)⟩
+  have hα : (2 * Λ)⁻¹ ∈ Ioo (0 : ℝ) Λ⁻¹ := ⟨by positivity, inv_strictAnti₀ hΛ0 (by linarith only [hΛ0])⟩
   obtain ⟨Cw, hCw, hgb⟩ := exists_gradient_homogenizedHeatKernel_le_uniform (d := d) hα
   -- the exponents
   set δ : ℝ := δ1 / 2 with hδdef
   have hδ : 0 < δ := by positivity
-  have h2σ : 0 < 2 - σ := by linarith
+  have h2σ : 0 < 2 - σ := by linarith only [hσ2]
   set ε : ℝ := δ1 * (2 - σ) / d with hεdef
   have hε : 0 < ε := by positivity
   have hεd : ε * d = δ1 * (2 - σ) := by rw [hεdef]; field_simp
   set M : ℝ := 2 + Real.sqrt (c * d) with hMdef
-  have hM2 : 2 ≤ M := by have := Real.sqrt_nonneg (c * d); linarith
-  have hM0 : 0 < M := by linarith
+  have hM2 : 2 ≤ M := by
+    rw [hMdef]
+    linarith only [Real.sqrt_nonneg (c * d)]
+  have hM0 : 0 < M := by linarith only [hM2]
   have hMc : c * d ≤ M ^ 2 := by
     have h1 := Real.sq_sqrt (show 0 ≤ c * d by positivity)
     have h2 := Real.sqrt_nonneg (c * d)
-    nlinarith
+    rw [hMdef]
+    nlinarith only [h1, h2]
   set x0 : ℝ := 2 * M ^ 2 / c with hx0def
   have hx0 : 0 < x0 := by positivity
   have hx0d : 2 * d ≤ x0 := by
-    rw [hx0def, le_div_iff₀ hc]; nlinarith
+    rw [hx0def, le_div_iff₀ hc]
+    nlinarith only [hMc]
   obtain ⟨Cpe, hCpe, hpe⟩ := exists_rpow_mul_exp_neg_le (x := x0) (ε := ε)
     (N := (1 + ε) * d / 4 + δ * (2 - σ)) hx0 hε
   obtain ⟨Cps, hCps, hps⟩ := exists_rpow_mul_exp_neg_le (x := Real.pi ^ 2) (ε := 1)
@@ -107,8 +110,8 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
   refine ⟨A0 + A1 + 2 * Bg + Am * cσ, ?_⟩
   intro P g G DxG DyG Du hD hDu K t hK ht h44 s hts x
   have : IsProbabilityMeasure P := hD.law.1
-  have ht0 : 0 < t := by linarith
-  have hs0 : 0 < s := by linarith
+  have ht0 : 0 < t := by linarith only [ht]
+  have hs0 : 0 < s := ht0.trans_le hts
   have hs1 : 1 ≤ s := ht.trans hts
   set A := homogenizedMatrix P with hAdef
   have hsymm : A.transpose = A := homogenizedMatrix_transpose hD.law hΛ0.le
@@ -117,7 +120,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       (homogenizedMatrix_dot_bounds hD.law hΛ0.le ξ).2⟩
   set τ : ℝ := t / 2 with hτdef
   have hτ0 : 0 < τ := by positivity
-  have hτs : τ ≤ s := by linarith
+  have hτs : τ ≤ s := by linarith only [hτdef, hts, ht0]
   -- the radii
   set ρt : ℝ := t ^ ((1 + ε) / 2) with hρt
   have hρt1 : 1 ≤ ρt := Real.one_le_rpow ht (by positivity)
@@ -125,7 +128,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     rw [hρt, ← Real.rpow_natCast, ← Real.rpow_mul ht0.le]; congr 1; push_cast; ring
   have htε : t ≤ t ^ (1 + ε) := by
     calc t = t ^ (1 : ℝ) := (Real.rpow_one t).symm
-      _ ≤ t ^ (1 + ε) := Real.rpow_le_rpow_of_exponent_le ht (by linarith)
+      _ ≤ t ^ (1 + ε) := Real.rpow_le_rpow_of_exponent_le ht (by linarith only [hε])
   set r : ℕ → ℝ := fun k => M * ρt * 2 ^ k with hrdef
   have hr2 : ∀ k, 2 ≤ r k := fun k => by
     have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
@@ -134,8 +137,8 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     simpa [hrdef] using this
   have hrmono : ∀ k, r k ≤ r (k + 1) := fun k => by
     simp only [hrdef, pow_succ]
-    have : 0 ≤ M * ρt * 2 ^ k := by positivity
-    nlinarith
+    have h : 0 ≤ M * ρt * 2 ^ k := by positivity
+    nlinarith only [h]
   have hrsq : ∀ k, r k ^ 2 / (c * τ) = (4 : ℝ) ^ k * (x0 * t ^ ε) := fun k => by
     simp only [hrdef, hx0def, hτdef]
     rw [mul_pow, mul_pow, hρt2, Real.rpow_add ht0, Real.rpow_one, ← pow_mul,
@@ -148,11 +151,11 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       have : ρt ≤ r k := by
         have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
         have : 1 * ρt * 1 ≤ M * ρt * 2 ^ k :=
-          mul_le_mul (mul_le_mul_of_nonneg_right (by linarith) (by linarith)) h2k zero_le_one
+          mul_le_mul (mul_le_mul_of_nonneg_right (by linarith only [hM2]) (by linarith only [hρt1])) h2k zero_le_one
             (by positivity)
         simpa [hrdef] using this
-      exact pow_le_pow_left₀ (by linarith) this 2
-    linarith
+      exact pow_le_pow_left₀ (zero_le_one.trans hρt1) this 2
+    linarith only [hτdef, ht0, h1, h2]
   -- the localized kernels (Lemma 9.3)
   choose Pr DPr hPr using fun k => hC₀ G DxG DyG hD.green hD.sliceGradY hD.sliceGradX
     hD.measurable_green hD.measurable_gradY (r k) (hr2 k)
@@ -168,7 +171,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       Real.exp (-((2 * Λ)⁻¹ * euclideanSq (z - x)) / (4 * (τ + s))) +
     s ^ (-(d : ℝ) / 2) * Real.exp (-β * euclideanSq (x - z) / (8 * s)) with hGsdef
   obtain ⟨hGsi, hGs2i, hGs2⟩ := integral_sq_errorGauss_le (d := d) hα.1 hβ hs0
-    (show s ≤ τ + s by linarith) x
+    (show s ≤ τ + s by linarith only [hτ0]) x
   have hGs0 : ∀ z, 0 < Gs z := fun z => by simp only [hGsdef]; positivity
   set ek : ℕ → ℝ := fun k => (KE + 1) / τ * Real.exp (-(r k ^ 2) / (c * τ)) * s ^ (-(1 / 2 : ℝ))
     with hekdef
@@ -203,7 +206,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     refine h1.trans ?_
     simp only [hEdef, hekdef, hGsdef]
     gcongr
-    linarith
+    linarith only []
   set Bh : Vec d → ℝ := fun z => Mh * t⁻¹ * s ^ (-(1 / 2 : ℝ)) * Gs z with hBhdef
   have hBh0 : ∀ z, 0 ≤ Bh z := fun z => by simp only [hBhdef]; have := hGs0 z; positivity
   have hBhi : Integrable Bh := hGsi.const_mul _
@@ -212,7 +215,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     simp only [hBhdef, hGsdef]
     have : 0 ≤ s ^ (-(d : ℝ) / 2) * Real.exp (-β * euclideanSq (x - z) / (8 * s)) := by positivity
     have h0 : 0 ≤ Mh * t⁻¹ * s ^ (-(1 / 2 : ℝ)) := by positivity
-    nlinarith
+    nlinarith only [mul_nonneg h0 this]
   have hhm : ∀ a, Measurable (h a) := fun a => measurable_fluxDensity_l910 hD A hτ0 hs0 x a
   have hrm : ∀ k a, Measurable (hr k a) := fun k a =>
     measurable_localizedDensity_l910 hD (hPr k) (hτr k) A hs0 x a
@@ -224,7 +227,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     have h2 := hErrk k a z
     have := abs_sub_abs_le_abs_sub (hr k a z) (h a z)
     rw [abs_sub_comm (hr k a z)] at this
-    linarith
+    linarith only [h1, h2, this]
   have hri : ∀ k a, Integrable (hr k a) := fun k a =>
     (hBhi.add (hEi k)).mono' (hrm k a).aestronglyMeasurable (ae_of_all _ fun z => by
       rw [Real.norm_eq_abs]; exact hrb k a z)
@@ -252,7 +255,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     rw [hα1, hδdef]
     have : (1 + ε) * d / 4 = (d : ℝ) / 4 + ε * d / 4 := by ring
     rw [this, hεd]
-    nlinarith
+    nlinarith only [mul_nonneg hδ1.le h2σ.le]
   have hy0 : x0 ≤ x0 * t ^ ε := le_mul_of_one_le_right hx0.le (Real.one_le_rpow ht hε.le)
   have hP2 : ρt ^ ((d : ℝ) / 2) * t⁻¹ * Real.exp (-(x0 * t ^ ε)) ≤
       Cpe * t ^ (-(δ * (2 - σ)) - 1) := by
@@ -280,7 +283,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
   set Φ : Vec d → ℝ := fun z => euclideanHeatKernel (2 * Λ * (t + s)) (z - x) with hΦdef
   obtain ⟨hΦi, hΦ2i, hΦ2⟩ := integral_sq_heatKernel_le (d := d) hΛ ht0.le hs0 x
   set b1 : ℝ := C1 * K * t ^ α1 * s ^ (-(1 / 2 : ℝ)) with hb1
-  have hb10 : 0 ≤ b1 := by have : 0 < K := by linarith
+  have hb10 : 0 ≤ b1 := by have : 0 < K := by linarith only [hK]
                            positivity
   have hcube : ∀ (L : ℝ), 0 < L → ∀ j (f : Vec d → ℝ),
       ∫ z in cube (L • latticeShift j) L, f z = ∫ z in latticeCell L j, f z :=
@@ -315,7 +318,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     have h4 : |(∫ z in latticeCell L0 j, hr 0 a z) - ∫ z in latticeCell L0 j, h a z| =
         |(∫ z in latticeCell L0 j, h a z) - ∫ z in latticeCell L0 j, hr 0 a z| :=
       abs_sub_comm (∫ z in latticeCell L0 j, hr 0 a z) (∫ z in latticeCell L0 j, h a z)
-    linarith
+    linarith only [this, h3, h4]
   have hS0 : ∀ N : ℕ, ∑ j ∈ latticeBox d N, (b1 * ∫ z in latticeCell L0 j, Φ z) ^ 2 ≤
       b1 ^ 2 * (L0 ^ d * ∫ z, Φ z ^ 2) := fun N => by
     simp_rw [mul_pow]
@@ -325,14 +328,14 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
   obtain ⟨Y0, hY0m, hY0e, hY0i, hY0os⟩ := hfam P hD.law (hr 0) (fun z => Bh z + E 0 z) (E 0)
     (r 0 + 1) L0 (b1 ^ 2 * (L0 ^ d * ∫ z, Φ z ^ 2)) (fun j => b1 * ∫ z in latticeCell L0 j, Φ z)
     (hri 0) (hBhi.add (hEi 0)) (fun z => add_nonneg (hBh0 z) (hE0 0 z).le)
-    (fun a => ae_of_all _ (hrb 0 a)) (by linarith [hr2 0]) le_rfl (hloc 0) (hEi 0) (hE2i 0)
+    (fun a => ae_of_all _ (hrb 0 a)) (by linarith only [hr2 0]) le_rfl (hloc 0) (hEi 0) (hE2i 0)
     (hE0 0) hcell0 hS0
   have hsqL0 : Real.sqrt (L0 ^ d) ≤ m8 * ρt ^ ((d : ℝ) / 2) := by
     have e : L0 = 4 * (r 0 + 2) := by rw [hL0]; ring
     rw [e]
     refine (sqrt_pow_cell_le_l910 (hr2 0)).trans (le_of_eq ?_)
     simp only [hrdef, pow_zero, mul_one, hm8]
-    rw [Real.mul_rpow hM0.le (by linarith)]
+    rw [Real.mul_rpow hM0.le (zero_le_one.trans hρt1)]
     ring
   have hB0 : Cf * (Real.sqrt (b1 ^ 2 * (L0 ^ d * ∫ z, Φ z ^ 2)) +
       Real.sqrt (L0 ^ d) * Real.sqrt (∫ z, E 0 z ^ 2)) ≤ (A0 * K + A1) * T0 := by
@@ -350,7 +353,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
               (by positivity)) hb10
         _ = b1 * (m8 * ρt ^ ((d : ℝ) / 2)) * s ^ (-(d : ℝ) / 4) := by ring
     have h1' : b1 * (m8 * ρt ^ ((d : ℝ) / 2)) * s ^ (-(d : ℝ) / 4) ≤ C1 * K * m8 * T0 := by
-      have : 0 < K := by linarith
+      have : 0 < K := by linarith only [hK]
       calc b1 * (m8 * ρt ^ ((d : ℝ) / 2)) * s ^ (-(d : ℝ) / 4)
           = C1 * K * m8 * ((t ^ α1 * ρt ^ ((d : ℝ) / 2)) *
             (s ^ (-(1 / 2 : ℝ)) * s ^ (-(d : ℝ) / 4))) := by rw [hb1]; ring
@@ -392,7 +395,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       have h2 := hrb k a z
       have h3 := hEmono k z
       have := abs_sub (hr (k + 1) a z) (hr k a z)
-      linarith
+      linarith only [h1, h2, h3, this]
     have hlock : ∀ (z' : Vec d) (ρ : ℝ), 0 < ρ → ∀ Q : Set (Vec d), MeasurableSet Q →
         Q ⊆ ball z' ρ → ∃ X : CoefficientField d Λ → ℝ,
           Measurable[localSigma (ball z' (ρ + (r (k + 1) + 1)))] X ∧
@@ -406,7 +409,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
         have hsub : ball z' (ρ + (r k + 1)) ⊆ ball z' (ρ + (r (k + 1) + 1)) := fun w hw => by
           have hw' : euclideanNorm (w - z') < ρ + (r k + 1) := hw
           show euclideanNorm (w - z') < ρ + (r (k + 1) + 1)
-          linarith [hrmono k]
+          linarith only [hrmono k, hw']
         exact hX1.sub (hX2.mono (monotone_localSigma hsub) le_rfl)
       · filter_upwards [hX1e, hX2e] with a h1 h2
         rw [integral_sub (hri (k + 1) a).integrableOn (hri k a).integrableOn]
@@ -416,7 +419,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
           ∀ᵐ a ∂P, |∫ z in latticeCell (Lk k) j, (hr (k + 1) a z - hr k a z)| ≤
             Z a + ∫ z in latticeCell (Lk k) j, E k z := by
       intro j
-      refine ⟨_, osBound_setIntegral_latticeCell_const (P := P) (by linarith) (hLkpos k) j
+      refine ⟨_, osBound_setIntegral_latticeCell_const (P := P) (by linarith only [hσ1]) (hLkpos k) j
         (hEi k) (hE0 k), ae_of_all _ fun a => ?_⟩
       have hle : ∀ z, |hr (k + 1) a z - hr k a z| ≤ E k z + E k z := fun z => by
         have h1 := hErrk (k + 1) a z
@@ -426,7 +429,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
           ring
         rw [e]
         have := abs_sub (h a z - hr k a z) (h a z - hr (k + 1) a z)
-        linarith
+        linarith only [h1, h2, h3, this]
       calc |∫ z in latticeCell (Lk k) j, (hr (k + 1) a z - hr k a z)|
           ≤ ∫ z in latticeCell (Lk k) j, (E k z + E k z) :=
             abs_integral_le_integral_abs.trans (setIntegral_mono_on
@@ -446,7 +449,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       (fun j => (∫ z in latticeCell (Lk k) j, E k z) / Real.log 2 ^ σ⁻¹)
       (fun a => (hri (k + 1) a).sub (hri k a)) ((hBhi.const_mul 2).add ((hEi k).const_mul 2))
       (fun z => by have := hBh0 z; have := (hE0 k z).le; positivity)
-      (fun a => ae_of_all _ (hHb a)) (by linarith [hr2 (k + 1)]) le_rfl hlock (hEi k) (hE2i k)
+      (fun a => ae_of_all _ (hHb a)) (by linarith only [hr2 (k + 1)]) le_rfl hlock (hEi k) (hE2i k)
       (hE0 k) hcellk hSk
   choose Y hYm hYe hYi hYos using hfamk
   have hBk : ∀ k, Cf * (Real.sqrt (cσ ^ 2 * (Lk k ^ d * ∫ z, E k z ^ 2)) +
@@ -460,7 +463,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       simp only [hrdef, hm8, pow_succ]
       rw [show M * ρt * (2 ^ k * 2) = M * ρt * 2 * 2 ^ k by ring,
         Real.mul_rpow (by positivity) (by positivity), Real.mul_rpow (by positivity) (by positivity),
-        Real.mul_rpow hM0.le (by linarith)]
+        Real.mul_rpow hM0.le (zero_le_one.trans hρt1)]
       ring
     have hE := hsqE k
     rw [hekf k] at hE
@@ -535,10 +538,13 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
         have h1 : (1 : ℝ) ≤ ((2 : ℝ) ^ N) ^ ((d : ℝ) / 2) :=
           Real.one_le_rpow (one_le_pow₀ (by norm_num)) (by positivity)
         have h2 : Real.exp (-((4 : ℝ) ^ N * (x0 * t ^ ε))) ≤ (1 / 2) ^ N := by
-          have h3 : Real.exp (-(x0 * t ^ ε)) ≤ 1 := Real.exp_le_one_iff.2 (by
-            have := Real.one_le_rpow ht hε.le; nlinarith)
-          nlinarith [Real.exp_pos (-((4 : ℝ) ^ N * (x0 * t ^ ε))),
-            pow_pos (show (0 : ℝ) < 1 / 2 by norm_num) N]
+          have h3 : Real.exp (-(x0 * t ^ ε)) ≤ 1 :=
+            Real.exp_le_one_iff.2 (neg_nonpos.mpr (mul_nonneg hx0.le (Real.rpow_nonneg ht0.le _)))
+          calc Real.exp (-((4 : ℝ) ^ N * (x0 * t ^ ε)))
+              ≤ ((2 : ℝ) ^ N) ^ ((d : ℝ) / 2) * Real.exp (-((4 : ℝ) ^ N * (x0 * t ^ ε))) := by
+                simpa only [one_mul] using mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
+            _ ≤ (1 / 2) ^ N * Real.exp (-(x0 * t ^ ε)) := hg
+            _ ≤ (1 / 2) ^ N := mul_le_of_le_one_right (pow_nonneg (by norm_num) _) h3
         have hG : 0 ≤ ∫ z, Gs z := integral_nonneg fun z => (hGs0 z).le
         simp only [hedef]
         rw [hekf N]
@@ -558,7 +564,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     exact squeeze_zero h0 hb hlim
   -- the mean
   have hmB : |∫ a, I a ∂P| ≤ Am * T0 := by
-    have hs4 : 1 / 4 ≤ s / 4 := by linarith
+    have hs4 : 1 / 4 ≤ s / 4 := by linarith only [hs1]
     set θs : ℝ := thetaError (s / 4) with hθs
     have hθs0 : 0 ≤ θs := thetaError_nonneg (by positivity)
     have hθs1 : θs ≤ θq * Real.exp (Real.pi ^ 2) * Real.exp (-(Real.pi ^ 2 * s)) := by
@@ -567,7 +573,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
     have hθs2 : θs ≤ θq := by
       refine hθs1.trans ?_
       rw [mul_assoc, ← Real.exp_add]
-      exact mul_le_of_le_one_right hθq0 (Real.exp_le_one_iff.2 (by nlinarith [Real.pi_pos]))
+      exact mul_le_of_le_one_right hθq0 (Real.exp_le_one_iff.2 (by nlinarith only [mul_nonneg (sq_nonneg Real.pi) (sub_nonneg.mpr hs1)]))
     have hpow := one_add_pow_sub_one_le_l910 (d := d) hθs0
     have hexp : Real.exp (d * θs) ≤ Real.exp (d * θq) :=
       Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left hθs2 (Nat.cast_nonneg d))
@@ -580,7 +586,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
           (s ^ (-(δ * (2 - σ)) - 1) * s ^ (-(1 / 2 : ℝ) - (d : ℝ) / 4)) := by
         rw [← Real.rpow_add hs0, ← Real.rpow_add hs0]; congr 1; ring
       have h2 : s ^ (-(δ * (2 - σ)) - 1) ≤ t ^ (-(δ * (2 - σ)) - 1) :=
-        Real.rpow_le_rpow_of_nonpos ht0 hts (by nlinarith)
+        Real.rpow_le_rpow_of_nonpos ht0 hts (by linarith only [mul_nonneg hδ.le h2σ.le])
       rw [e, hT0def]
       calc s ^ ((d : ℝ) / 2 + 3 / 2 + δ * (2 - σ)) *
             (s ^ (-(δ * (2 - σ)) - 1) * s ^ (-(1 / 2 : ℝ) - (d : ℝ) / 4)) *
@@ -592,7 +598,8 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       _ ≤ Cm * s ^ ((d : ℝ) / 4) * (d * (θq * Real.exp (Real.pi ^ 2) *
             Real.exp (-(Real.pi ^ 2 * s))) * Real.exp (d * θq)) := by
           have hX0 : 0 ≤ (1 + θs) ^ d - 1 := by
-            have := one_le_pow₀ (show (1 : ℝ) ≤ 1 + θs by linarith) (n := d); linarith
+            have hh := one_le_pow₀ (show (1 : ℝ) ≤ 1 + θs by linarith only [hθs0]) (n := d)
+            linarith only [hh]
           have hXY : (1 + θs) ^ d - 1 ≤ d * (θq * Real.exp (Real.pi ^ 2) *
               Real.exp (-(Real.pi ^ 2 * s))) * Real.exp (d * θq) :=
             hpow.trans (mul_le_mul (mul_le_mul_of_nonneg_left hθs1 (Nat.cast_nonneg d)) hexp
@@ -601,7 +608,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       _ = Cm * d * θq * Real.exp (Real.pi ^ 2) * Real.exp (d * θq) *
             (s ^ ((d : ℝ) / 4) * Real.exp (-(Real.pi ^ 2 * s))) := by ring
       _ ≤ Cm * d * θq * Real.exp (Real.pi ^ 2) * Real.exp (d * θq) * (Cps * T0) := by gcongr
-      _ ≤ Am * T0 := by rw [hAm]; nlinarith
+      _ ≤ Am * T0 := by rw [hAm]; nlinarith only [hT0]
   -- the assembly
   obtain ⟨Z, hZ, hZle⟩ := osBound_abs_of_dyadic_l910 (P := P) hσ1.le (I := I) (Y₀ := Y0) (Y := Y)
     (e := e) (B₀ := (A0 * K + A1) * T0) (B := Bg * T0) (Bm := Am * T0) hIi hY0i hYi hJ he
@@ -614,7 +621,7 @@ theorem lemma_9_10_of (hE1 : ∀ (d : ℕ) (Λ : ℝ), propositionE1_statement d
       rw [hT0def]; ring
     rw [e, div_eq_mul_inv, ← hcσ]
     have hK1 : 1 ≤ K := hK
-    nlinarith [mul_le_mul_of_nonneg_left hK1 (show 0 ≤ (A1 + 2 * Bg + Am * cσ) * T0 by positivity)]
+    nlinarith only [mul_le_mul_of_nonneg_left hK1 (show 0 ≤ (A1 + 2 * Bg + Am * cσ) * T0 by positivity)]
   have hZ' := (hZ.mono_scale hsc).aeOsBound_of_ae_eq (X := Z) (ae_of_all _ fun _ => rfl)
   exact AEOsBound.of_le (continuous_abs.measurable.comp_aemeasurable hIi.aemeasurable) hZ' hZle
 

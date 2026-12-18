@@ -96,8 +96,8 @@ theorem setLIntegral_enorm_rpow_le_of_min {U : Set (Vec d)} {f : Vec d → ℝ} 
         lintegral_iSup hmeas hmono
     _ ≤ B := iSup_le fun n => h _ (by positivity)
 
-/-- ROUTE DEVIATION (erratum E-f): the absorbed quantity `Ψ` in place of `‖f_m‖^p_{L^p(U)}`
-(AKM 17975-18012).
+/-- Departure from the printed proof (erratum E-f): the absorbed quantity `Ψ` in place of `‖f_m‖^p_{L^p(U)}`
+(p. 289).
 
 **The integrated good-λ inequality on `U` before absorption.** With
 `Ψ = ∫_U f² (|f| ∧ m)^ε` and `λ₀ = 8^d C_U⁴ (‖f‖_{L̲²(U)} + ‖G‖_{L̲²(U)})` (7.34),
@@ -527,12 +527,12 @@ theorem lemma_7_8_measurable {p q A CU : ℝ} (hp : 2 < p) (hpq : p < q) (hA : 1
           PDE.eLpMeanNormOn U (ENNReal.ofReal (2 + ε)) g) := by
         rw [← mul_add, ← mul_assoc, ENNReal.ofReal_mul (le_max_of_le_left zero_le_one)]
 
-/-- ROUTE DEVIATION (erratum E1): (7.33) in the normalized form; the factor `|U|^{-(p-2)/p}` of
-AKM 17939-17940, 18007-18008 (the printed page (p. 288) agrees) fails
+/-- Departure from the printed proof (erratum E1): (7.33) in the normalized form; the factor `|U|^{-(p-2)/p}` of
+pp. 288–289 (the printed page (p. 288) agrees) fails
 under dilation, the proof gives `|U|^{-(p-2)/(2p)}` (`lemma_7_8_statement`).
-ROUTE DEVIATION (erratum E-f): the absorbed quantity is `Ψ = ∫_U f² (|f| ∧ m)^{p-2}`
-(`cz_step_domain`), not `‖f_m‖^p_{L^p(U)}` (AKM 17975-18012).
-ROUTE DEVIATION (erratum E-b): the printed equality of (7.12) holds for the `ℓ²` combination
+Departure from the printed proof (erratum E-f): the absorbed quantity is `Ψ = ∫_U f² (|f| ∧ m)^{p-2}`
+(`cz_step_domain`), not `‖f_m‖^p_{L^p(U)}` (p. 289).
+Departure from the printed proof (erratum E-b): the printed equality of (7.12) holds for the `ℓ²` combination
 `E = (‖f‖²_{L̲²} + ‖G‖²_{L̲²})^{1/2}`; `E` is defined as such (minimal fix), with the printed
 thresholds `λ/2` in (7.35) (`cz_goodLambda_domain`).
 

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma331Hypotheses
 # Theorem 2.18 on the class `G_η`, with `β` and `X` before the domain
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Theorem 2.18 (AKM 4943-4966) on the members of the class `G_η` of graph cylinders of side `a₀`
+Theorem 2.18 (pp. 64–65) on the members of the class `G_η` of graph cylinders of side `a₀`
 (`InGraphClass η a₀`, rotated charts) contained in `□₀`, `0 ≤ η ≤ 1/8`. Filled gap (L331-unif):
 the proof of Lemma 3.31 applies Theorem 2.18 on the domains `W_t` of the class with one exponent
 `β(δ, d, Λ)` and one random variable `X` for all of them (`Theorem218ClassStatement`). The proof
@@ -24,7 +24,7 @@ namespace QSH
 
 /-- **Theorem 2.18 on the class `G_η`, `β` and `X` before the domain** (Filled gap (L331-unif);
 on `G_η` the exponent `β(δ, d, Λ, η)` is chosen before `s` and the domain, the printed order of
-AKM 4944; for a general `U` see erratum E-1.62-delta0): one random variable `X` serves every
+p. 64; for a general `U` see erratum E-1.62-delta0): one random variable `X` serves every
 `W ∈ G_η` of side `a₀` inside `□₀`. -/
 theorem theorem218ClassStatement_holds : Theorem218ClassStatement := by
   intro d Λ η b δ hd hΛ hη0 hη8 hb hδ

@@ -161,7 +161,7 @@ theorem exists_eLpNorm_cubeThickening_layer_le_pow (h14 : lemma_6_14_statement) 
 `g = ∂_k u`, `‖f |ζ_ε ∗ g|‖_{L²(L)} ≤ C r^{α ∧ 1/2} Y²_{2r} ‖g‖_{W^{α,p}}`, `L` the open layer of
 width `2r` and `Y²_{2r}` the layer norm with the exponent `q = (p + 2)/2`.
 
-ROUTE DEVIATION (erratum E-d): (6.68) (AKM 16837-16856) is printed as
+Departure from the printed proof (erratum E-d): (6.68) (p. 269) is printed as
 `‖(∂_k u ∗ ζ_ε)∇φ^ε‖_{L²} ≤ ‖|∇u|(∇φ^ε ∗ ζ_ε)‖_{L²}`, then Hölder; no bound
 `‖(g ∗ ζ_ε)h‖_{L²} ≤ C‖g(|h| ∗ ζ_ε)‖_{L²}` holds (`g = 1_{B_ε}`, `h = 1_{B_δ}`, `δ ≪ ε`). Replaced
 by Jensen `(g ∗ ζ_ε)² ≤ g² ∗ ζ_ε` and Fubini, `‖(g ∗ ζ_ε)h‖²_{L²(L)} ≤ ∫ g² (1_L h² ∗ ζ_ε)`, then
@@ -169,7 +169,7 @@ the printed Hölder with `‖∇u‖²_{L^q}` ((6.66), Lemma 6.14) and `‖1_L |
 (`exists_eLpNorm_mul_mollifierConv_le_holder`).
 
 Difference of form: the norm `‖1_L |∇φ^ε|² ∗ ζ_ε‖_{L^{q/(q-2)}}` is bounded by `C` times the square
-of the lattice norm `Y²_{2r}` of the approved statement (the cube majorant of
+of the lattice norm `Y²_{2r}` of the statement (the cube majorant of
 `lintegral_scaledMollifier_mul_indicator_le`). -/
 theorem exists_eLpNorm_mul_mollifierConv_layer_le (h14 : lemma_6_14_statement) [NeZero d]
     {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hb : Bornology.IsBounded U) {α : ℝ}
@@ -274,7 +274,7 @@ theorem rpow_mul_rpow_le_two_mul {α θ ε r : ℝ} (hα1 : α ≤ 1) (hθ0 : 0 
 and `g = ∂_k u`, `ε ‖f |∇(ζ_ε ∗ g)|‖_{L²(L)} ≤ C ε^{α ∧ (1/2 - 1/p)} r^{α ∧ 1/2} Y¹_{2r}
 [g]_{W^{α,p}}`, with `Y¹_{2r}` the layer norm with the exponent `p`.
 
-ROUTE DEVIATION (erratum E-e): (6.69) (AKM 16857-16869) is printed as "almost identical" to (6.68),
+Departure from the printed proof (erratum E-e): (6.69) (p. 269) is printed as "almost identical" to (6.68),
 `‖εφ^ε∇(∂_k u ∗ ζ_ε)‖_{L²(U\U_r)} ≤ Cr^{α-1/2}‖u‖ ε‖φ^ε ∗ ζ_ε‖_{L^{q/(q-2)}}`; the analogue of (6.66)
 would need `‖∇(∂_k u ∗ ζ_ε)‖_{L^q} ≤ Cr^{α-1/2}‖u‖_{W^{1+α,p}}`, of order `ε^{α-1}` for `α < 1`.
 Replaced by (6.34) of Lemma 6.9, as in Lemma 6.13: the gradient falls on `ζ_ε` and uses up the
@@ -416,33 +416,35 @@ theorem aestronglyMeasurable_euclideanNorm_of_vec {μ : Measure (Vec d)} {G : Ve
     exact Finset.aestronglyMeasurable_fun_sum _ fun i _ => (hc i).mul (hc i)
   exact Real.continuous_sqrt.comp_aestronglyMeasurable hsq
 
-/-- **Proposition 6.18** (Dirichlet boundary layer estimate), in the deterministic form
-`proposition_6_18_statement`.
-
-ROUTE DEVIATION (erratum E-c): Step 4 (AKM 16772-16786) says that `R(ε)^{-1/2} X_ε` has the desired
-integrability by (6.37); for `α < 1/2`, (6.37) gives `X_ε` of size `ε^α`, so this is of size
-`ε^{α-1/2}` (`a = ā = I`, `φ = S = 0`). Replaced by `r^{-1/2} ≤ r^{α-1/2} R(ε)^{-α}` for `r ≥ R(ε)`:
-the term of Theorem 6.11 is bounded by `r^{α ∧ 1/2} R(ε)^{-(α ∧ 1/2)} X_ε`, the first term of
-`dirichletLayerY`. The terms with `∇φ` and `φ^ε` carry the errata E-d and E-e
-(`exists_eLpNorm_mul_mollifierConv_layer_le`, `exists_eLpNorm_mul_gradient_mollifierConv_layer_le`). -/
-theorem proposition_6_18 : proposition_6_18_statement := by
-  intro d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hU hb
+/-- The first three terms in the proof of Proposition 6.18, namely the gradient of the
+microscopically smoothed two-scale expansion on the boundary layer. -/
+theorem exists_eLpNorm_twoScaleExpansionGradient_layer_le {d : ℕ} {α : ℝ} {p : ℝ≥0∞}
+    (hd : 2 ≤ d) (hα0 : 0 < α) (hα1 : α ≤ 1) (hp : 2 < p)
+    {U : Set (Vec d)} (hU : IsLipschitzDomain U) (hb : Bornology.IsBounded U) :
+    ∃ C : ℝ, 0 < C ∧ ∀ {Λ : ℝ} {a : CoefficientField d Λ} {aBar : Mat d}
+      (D : CorrectorData a aBar) (ε : ℝ), 0 < ε → ε ≤ 1 / 2 →
+      ∀ r : ℝ, boundaryLayerWidth d ε ≤ r → r ≤ 1 →
+      ∀ (u : Vec d → ℝ) (Du : Vec d → Vec d) (D2u : Fin d → Vec d → Vec d),
+      IsW1p Set.univ p u Du → (α = 1 → ∀ k : Fin d, IsW1p Set.univ p (fun x => Du x k) (D2u k)) →
+      eLpNorm (fun x => euclideanNorm (twoScaleExpansionGradient ε Du D.φ D.Dφ x)) 2
+        (volume.restrict (U \ innerParallelSet U r)) ≤
+      ENNReal.ofReal (C * r ^ min α (1 / 2)) *
+        (1 + layerCorrectorGradX U (2 * r) ε ((p + 2) / 2) D.Dφ +
+          ENNReal.ofReal (ε ^ min α (1 / 2 - 1 / p.toReal)) * layerCorrectorX U (2 * r) ε p D.φ) *
+        sobolevOnePlusNorm α p u Du D2u := by
   have : NeZero d := ⟨by omega⟩
-  obtain ⟨C11, hC11, h11⟩ := theorem_6_11 d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hU hb
   obtain ⟨C1, hC1, h1⟩ := exists_eLpNorm_diff_innerParallelSet_le lemma_6_14 hU hb hp hα0 hα1
   obtain ⟨C2, hC2, h2⟩ := exists_eLpNorm_mul_mollifierConv_layer_le lemma_6_14 hU hb hp hα0 hα1
   obtain ⟨C3, hC3, h3⟩ :=
     exists_eLpNorm_mul_gradient_mollifierConv_layer_le hU.1 hb hp hα0 hα1
-  refine ⟨C11 + C1 + C2 + C3, by positivity, ?_⟩
-  intro a aBar hsym hell D ε hε hε2 r hRr hr1 u Du D2u hu hu1 uε gε hH hdiv
+  refine ⟨C1 + C2 + C3, by positivity, ?_⟩
+  intro Λ a aBar D ε hε hε2 r hRr hr1 u Du D2u hu hu1
   have hR := boundaryLayerWidth_pos (d := d) hε hε2
   have hr : 0 < r := lt_of_lt_of_le hR hRr
   have hεr : ε ≤ 2 * r :=
     (le_two_mul_boundaryLayerWidth (d := d) hε hε2).trans (by linarith)
-  have hm0 : 0 < min α (1 / 2) := lt_min hα0 (by norm_num)
   have hu' : IsH1Loc u Du := IsW1p.isH1Loc hp.le hu
   have hDwU := (hasWeakGradient_twoScaleExpansion D hε hu').mono (Set.subset_univ U)
-  have hth := h11 a aBar hsym hell D ε hε hε2 u Du D2u hu hu1 uε gε hH hdiv _ hDwU
   -- the data `∂_k u`
   have hgk : ∀ k : Fin d, MemLp (fun x => Du x k) p volume := fun k => by
     have := hu.2.1.eval k
@@ -551,72 +553,18 @@ theorem proposition_6_18 : proposition_6_18_statement := by
             fun k _ => e k, ← Finset.mul_sum]
           unfold layerCorrectorX
           ring
-  -- the term `∇u^ε - ∇w^ε`
-  have hT4 : ∑ i : Fin d, eLpNorm (fun x => ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖)
-        2 (volume.restrict (U \ innerParallelSet U r)) ≤
-      ENNReal.ofReal (C11 * r ^ min α (1 / 2)) *
-        (ENNReal.ofReal (boundaryLayerWidth d ε ^ (-min α (1 / 2))) *
-          dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S) * sobolevOnePlusNorm α p u Du D2u := by
-    have hRm : boundaryLayerWidth d ε ^ min α (1 / 2) ≤ r ^ min α (1 / 2) :=
-      Real.rpow_le_rpow hR.le hRr hm0.le
-    have hone : (1 : ℝ) ≤ r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2)) := by
-      calc (1 : ℝ) = boundaryLayerWidth d ε ^ min α (1 / 2) *
-            boundaryLayerWidth d ε ^ (-min α (1 / 2)) := by
-            rw [← Real.rpow_add hR]
-            simp
-        _ ≤ r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2)) := by
-            gcongr
-    have hge : C11 ≤ C11 * r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2)) := by
-      nlinarith [mul_le_mul_of_nonneg_left hone hC11.le]
-    calc _ ≤ ∑ i : Fin d, eLpNorm (fun x => (gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i) 2
-            (volume.restrict U) :=
-          Finset.sum_le_sum fun i _ => (eLpNorm_two_norm_le _ _).trans
-            (eLpNorm_mono_measure _ hμSU)
-      _ ≤ w1pNorm U 2 (fun x => uε x - twoScaleExpansion ε u Du D.φ x)
-            (fun x => gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) := le_add_self
-      _ ≤ ENNReal.ofReal C11 * dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S *
-            sobolevOnePlusNorm α p u Du D2u := hth
-      _ ≤ ENNReal.ofReal (C11 * r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2))) *
-            dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S * sobolevOnePlusNorm α p u Du D2u := by
-          gcongr
-      _ = _ := by
-          rw [ENNReal.ofReal_mul (by positivity)]
-          ring
-  -- the measurability of `|∇u^ε|` on the layer
-  have hgm : AEStronglyMeasurable gε (volume.restrict (U \ innerParallelSet U r)) := by
-    have hDu : AEStronglyMeasurable Du (volume.restrict U) := by
-      have := hu.2.1.aestronglyMeasurable
-      rw [Measure.restrict_univ] at this
-      exact this.mono_measure Measure.restrict_le_self
-    have h' : AEStronglyMeasurable (fun x => (gε x - Du x) + Du x) (volume.restrict U) :=
-      hH.2.1.aestronglyMeasurable.add hDu
-    have e : (fun x => (gε x - Du x) + Du x) = gε := by
-      funext x
-      simp
-    rw [e] at h'
-    exact h'.mono_measure hμSU
-  have hmeas : AEStronglyMeasurable (fun x => euclideanNorm (gε x))
-      (volume.restrict (U \ innerParallelSet U r)) := aestronglyMeasurable_euclideanNorm_of_vec hgm
-  -- the pointwise bound
-  have hpt : ∀ x, euclideanNorm (gε x) ≤ (∑ k : Fin d, ‖Du x k‖) +
-      ∑ k : Fin d, (‖boundaryLayerGradTerm ε D.Dφ Du k x‖ +
-        ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖) +
-      ∑ i : Fin d, ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖ := by
-    intro x
-    have e : gε x = twoScaleExpansionGradient ε Du D.φ D.Dφ x +
-        (gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) := by abel
-    have b1 := euclideanNorm_add_le (twoScaleExpansionGradient ε Du D.φ D.Dφ x)
-      (gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x)
-    have b2 := euclideanNorm_twoScaleExpansionGradient_le hε.le Du D.φ D.Dφ x
-    have b3 : euclideanNorm (Du x) ≤ ∑ k : Fin d, ‖Du x k‖ := by
-      simpa only [Real.norm_eq_abs] using euclideanNorm_le_sum_abs_apply (Du x)
-    have b4 : euclideanNorm (gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) ≤
-        ∑ i : Fin d, ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖ := by
-      simpa only [Real.norm_eq_abs] using
-        euclideanNorm_le_sum_abs_apply (gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x)
-    calc euclideanNorm (gε x) = _ := congrArg euclideanNorm e
-      _ ≤ _ := b1
-      _ ≤ _ := by linarith
+  have hDw2 := (memLp_twoScaleExpansion_sub_of_isBounded D hε hu' hU.1 hb hDwU).2
+  have hDu2 : MemLp Du 2 (volume.restrict U) := by
+    obtain ⟨R, hR, hsub⟩ := exists_subset_ball_zero hb
+    exact ((hu'.1 R hR).2).mono_measure (Measure.restrict_mono hsub le_rfl)
+  have hDm : AEStronglyMeasurable (twoScaleExpansionGradient ε Du D.φ D.Dφ)
+      (volume.restrict (U \ innerParallelSet U r)) := by
+    have hm := (memLp_pi_iff.mpr hDw2).aestronglyMeasurable.add hDu2.aestronglyMeasurable
+    have he : (fun x => twoScaleExpansionGradient ε Du D.φ D.Dφ x - Du x) + Du =
+        twoScaleExpansionGradient ε Du D.φ D.Dφ := funext fun _ => sub_add_cancel _ _
+    rw [he] at hm
+    exact hm.mono_measure hμSU
+  have hmeas := aestronglyMeasurable_euclideanNorm_of_vec hDm
   -- the middle sum
   have hmid : eLpNorm (fun x => ∑ k : Fin d, (‖boundaryLayerGradTerm ε D.Dφ Du k x‖ +
         ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖)) 2
@@ -636,65 +584,132 @@ theorem proposition_6_18 : proposition_6_18_statement := by
               (fun x => ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖) _).trans
               (add_le_add (eLpNorm_two_norm_le _ _) (eLpNorm_two_const_mul_norm_le hε.le _ _))
       _ = _ := by rw [Finset.sum_add_distrib, Finset.mul_sum]
-  -- the conclusion
-  have hKmono : ∀ C' : ℝ, C' ≤ C11 + C1 + C2 + C3 →
+  have hKmono : ∀ C' : ℝ, C' ≤ C1 + C2 + C3 →
       ENNReal.ofReal (C' * r ^ min α (1 / 2)) ≤
-        ENNReal.ofReal ((C11 + C1 + C2 + C3) * r ^ min α (1 / 2)) := fun C' h =>
+        ENNReal.ofReal ((C1 + C2 + C3) * r ^ min α (1 / 2)) := fun C' h =>
     ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right h (Real.rpow_nonneg hr.le _))
-  have hK1 := hKmono C1 (by linarith)
-  have hK2 := hKmono C2 (by linarith)
-  have hK3 := hKmono C3 (by linarith)
-  have hK4 := hKmono C11 (by linarith)
-  set K : ℝ≥0∞ := ENNReal.ofReal ((C11 + C1 + C2 + C3) * r ^ min α (1 / 2))
-  set N : ℝ≥0∞ := sobolevOnePlusNorm α p u Du D2u
-  calc eLpNorm (fun x => euclideanNorm (gε x)) 2 (volume.restrict (U \ innerParallelSet U r))
-      ≤ eLpNorm (fun x => ((∑ k : Fin d, ‖Du x k‖) +
+  set K := ENNReal.ofReal ((C1 + C2 + C3) * r ^ min α (1 / 2))
+  set N := sobolevOnePlusNorm α p u Du D2u
+  calc eLpNorm (fun x => euclideanNorm (twoScaleExpansionGradient ε Du D.φ D.Dφ x)) 2
+          (volume.restrict (U \ innerParallelSet U r))
+      ≤ eLpNorm (fun x => (∑ k : Fin d, ‖Du x k‖) +
           ∑ k : Fin d, (‖boundaryLayerGradTerm ε D.Dφ Du k x‖ +
-            ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖)) +
-          ∑ i : Fin d, ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖) 2
+            ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖)) 2
           (volume.restrict (U \ innerParallelSet U r)) := by
         refine eLpNorm_mono_ae_real hmeas (ae_of_all _ fun x => ?_)
-        rw [Real.norm_of_nonneg (show 0 ≤ euclideanNorm (gε x) from Real.sqrt_nonneg _)]
-        exact hpt x
-    _ ≤ (eLpNorm (fun x => ∑ k : Fin d, ‖Du x k‖) 2 (volume.restrict (U \ innerParallelSet U r)) +
-          eLpNorm (fun x => ∑ k : Fin d, (‖boundaryLayerGradTerm ε D.Dφ Du k x‖ +
-            ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖)) 2
-            (volume.restrict (U \ innerParallelSet U r))) +
-          eLpNorm (fun x => ∑ i : Fin d, ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖) 2
-            (volume.restrict (U \ innerParallelSet U r)) :=
-        (eLpNorm_two_add_fun_le _ _ _).trans
-          (add_le_add (eLpNorm_two_add_fun_le _ _ _) le_rfl)
-    _ ≤ (∑ k : Fin d, eLpNorm (fun x => ‖Du x k‖) 2 (volume.restrict (U \ innerParallelSet U r)) +
-          ((∑ k : Fin d, eLpNorm (boundaryLayerGradTerm ε D.Dφ Du k) 2
-              (volume.restrict (U \ innerParallelSet U r))) +
-            ENNReal.ofReal ε * ∑ k : Fin d, eLpNorm (boundaryLayerHessTerm ε D.φ Du k) 2
-              (volume.restrict (U \ innerParallelSet U r)))) +
-          ∑ i : Fin d, eLpNorm (fun x => ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖)
-            2 (volume.restrict (U \ innerParallelSet U r)) :=
-        add_le_add (add_le_add (eLpNorm_two_sum_fun_le _ (fun k x => ‖Du x k‖) _) hmid)
-          (eLpNorm_two_sum_fun_le _ (fun i x => ‖(gε x - twoScaleExpansionGradient ε Du D.φ D.Dφ x) i‖) _)
-    _ ≤ (ENNReal.ofReal (C1 * r ^ min α (1 / 2)) * N +
-          (ENNReal.ofReal (C2 * r ^ min α (1 / 2)) *
-              layerCorrectorGradX U (2 * r) ε ((p + 2) / 2) D.Dφ * N +
-            ENNReal.ofReal (C3 * r ^ min α (1 / 2)) *
-              (ENNReal.ofReal (ε ^ min α (1 / 2 - 1 / p.toReal)) *
-                layerCorrectorX U (2 * r) ε p D.φ) * N)) +
-          ENNReal.ofReal (C11 * r ^ min α (1 / 2)) *
-            (ENNReal.ofReal (boundaryLayerWidth d ε ^ (-min α (1 / 2))) *
-              dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S) * N :=
-        add_le_add (add_le_add hT1 (add_le_add hT2 hT3)) hT4
-    _ ≤ (K * 1 * N + (K * layerCorrectorGradX U (2 * r) ε ((p + 2) / 2) D.Dφ * N +
-            K * (ENNReal.ofReal (ε ^ min α (1 / 2 - 1 / p.toReal)) *
-              layerCorrectorX U (2 * r) ε p D.φ) * N)) +
-          K * (ENNReal.ofReal (boundaryLayerWidth d ε ^ (-min α (1 / 2))) *
-            dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S) * N := by
-        rw [mul_one]
-        exact add_le_add (add_le_add (mul_le_mul' hK1 le_rfl)
-          (add_le_add (mul_le_mul' (mul_le_mul' hK2 le_rfl) le_rfl)
-            (mul_le_mul' (mul_le_mul' hK3 le_rfl) le_rfl)))
-          (mul_le_mul' (mul_le_mul' hK4 le_rfl) le_rfl)
-    _ = K * dirichletLayerY U r ε p α γ D.φ D.Dφ D.S * N := by
-        unfold dirichletLayerY
-        ring
+        rw [Real.norm_of_nonneg (show 0 ≤ euclideanNorm _ from Real.sqrt_nonneg _)]
+        exact (euclideanNorm_twoScaleExpansionGradient_le hε.le Du D.φ D.Dφ x).trans
+          (add_le_add (by simpa [Real.norm_eq_abs] using euclideanNorm_le_sum_abs_apply (Du x)) le_rfl)
+    _ ≤ eLpNorm (fun x => ∑ k : Fin d, ‖Du x k‖) 2
+          (volume.restrict (U \ innerParallelSet U r)) +
+        eLpNorm (fun x => ∑ k : Fin d, (‖boundaryLayerGradTerm ε D.Dφ Du k x‖ +
+          ε * ‖boundaryLayerHessTerm ε D.φ Du k x‖)) 2
+          (volume.restrict (U \ innerParallelSet U r)) := eLpNorm_two_add_fun_le _ _ _
+    _ ≤ _ := (add_le_add ((eLpNorm_two_sum_fun_le _ (fun k x => ‖Du x k‖) _).trans hT1)
+        (hmid.trans (add_le_add hT2 hT3))).trans (by
+          calc _ ≤ K * 1 * N + (K * layerCorrectorGradX U (2 * r) ε ((p + 2) / 2) D.Dφ * N +
+              K * (ENNReal.ofReal (ε ^ min α (1 / 2 - 1 / p.toReal)) *
+                layerCorrectorX U (2 * r) ε p D.φ) * N) := by
+                  rw [mul_one]
+                  exact add_le_add (mul_le_mul' (hKmono C1 (by linarith)) le_rfl)
+                    (add_le_add (mul_le_mul' (mul_le_mul' (hKmono C2 (by linarith)) le_rfl) le_rfl)
+                      (mul_le_mul' (mul_le_mul' (hKmono C3 (by linarith)) le_rfl) le_rfl))
+            _ = _ := by ring)
+
+/-- **Proposition 6.18** (Dirichlet boundary layer estimate), in the deterministic form
+`proposition_6_18_statement`.
+
+Departure from the printed proof (erratum E-c): Step 4 (p. 268) says that `R(ε)^{-1/2} X_ε` has the desired
+integrability by (6.37); for `α < 1/2`, (6.37) gives `X_ε` of size `ε^α`, so this is of size
+`ε^{α-1/2}` (`a = ā = I`, `φ = S = 0`). Replaced by `r^{-1/2} ≤ r^{α-1/2} R(ε)^{-α}` for `r ≥ R(ε)`:
+the term of Theorem 6.11 is bounded by `r^{α ∧ 1/2} R(ε)^{-(α ∧ 1/2)} X_ε`, the first term of
+`dirichletLayerY`. The terms with `∇φ` and `φ^ε` carry the errata E-d and E-e
+(`exists_eLpNorm_mul_mollifierConv_layer_le`, `exists_eLpNorm_mul_gradient_mollifierConv_layer_le`). -/
+theorem proposition_6_18 : proposition_6_18_statement := by
+  intro d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hU hb
+  obtain ⟨C11, hC11, h11⟩ := theorem_6_11 d Λ α γ p hd hα0 hα1 hp hγ0 hγp hγα U hU hb
+  obtain ⟨Cw, hCw, hw⟩ := exists_eLpNorm_twoScaleExpansionGradient_layer_le hd hα0 hα1 hp hU hb
+  refine ⟨C11 + Cw, by positivity, ?_⟩
+  intro a aBar hsym hell D ε hε hε2 r hRr hr1 u Du D2u hu hu1 uε gε hH hdiv
+  have hR := boundaryLayerWidth_pos (d := d) hε hε2
+  have hr : 0 < r := hR.trans_le hRr
+  have hu' : IsH1Loc u Du := hu.isH1Loc hp.le
+  have hDwU := (hasWeakGradient_twoScaleExpansion D hε hu').mono (Set.subset_univ U)
+  have hth := h11 a aBar hsym hell D ε hε hε2 u Du D2u hu hu1 uε gε hH hdiv _ hDwU
+  set W := twoScaleExpansionGradient ε Du D.φ D.Dφ
+  have hDw2 := (memLp_twoScaleExpansion_sub_of_isBounded D hε hu' hU.1 hb hDwU).2
+  obtain ⟨R₀, hR₀, hsub⟩ := exists_subset_ball_zero hb
+  have hDu2 : MemLp Du 2 (volume.restrict U) := (hu'.1 R₀ hR₀).2.mono_measure
+    (Measure.restrict_mono hsub le_rfl)
+  have hw2 : MemLp W 2 (volume.restrict U) := by
+    have h := (memLp_pi_iff.mpr hDw2).add hDu2
+    have e : (fun x => W x - Du x) + Du = W := funext fun x => sub_add_cancel _ _
+    rwa [e] at h
+  have hg2 : MemLp gε 2 (volume.restrict U) := by
+    have h := hH.2.1.add hDu2
+    have e : (fun x => gε x - Du x) + Du = gε := funext fun x => sub_add_cancel _ _
+    rwa [e] at h
+  let L := U \ innerParallelSet U r
+  have hμ : volume.restrict L ≤ volume.restrict U := Measure.restrict_mono Set.sdiff_subset le_rfl
+  have hsum : eLpNorm (fun x => euclideanNorm (gε x)) 2 (volume.restrict L) ≤
+      eLpNorm (fun x => euclideanNorm (W x)) 2 (volume.restrict L) +
+        eLpNorm (fun x => euclideanNorm (gε x - W x)) 2 (volume.restrict L) := by
+    have hg := hg2.mono_measure hμ
+    have h := memLp_euclideanNorm_of_memLp_two hg
+    refine (eLpNorm_mono_real h.aestronglyMeasurable (fun x => ?_)).trans (eLpNorm_add_le one_le_two)
+    change ‖euclideanNorm (gε x)‖ ≤ _
+    rw [Real.norm_of_nonneg (show 0 ≤ euclideanNorm (gε x) from Real.sqrt_nonneg _)]
+    have e : gε x = W x + (gε x - W x) := by abel
+    calc euclideanNorm (gε x) = _ := congrArg euclideanNorm e
+      _ ≤ _ := euclideanNorm_add_le _ _
+  have hdif : eLpNorm (fun x => euclideanNorm (gε x - W x)) 2 (volume.restrict L) ≤
+      ENNReal.ofReal C11 * dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S * sobolevOnePlusNorm α p u Du D2u := by
+    calc _ ≤ eLpNorm (fun x => euclideanNorm (gε x - W x)) 2 (volume.restrict U) :=
+          eLpNorm_mono_measure _ hμ
+      _ ≤ eLpNorm (fun x => ∑ i : Fin d, ‖(gε x - W x) i‖) 2 (volume.restrict U) := by
+          refine eLpNorm_mono_real
+            (memLp_euclideanNorm_of_memLp_two (hg2.sub hw2)).aestronglyMeasurable (fun x => ?_)
+          change ‖euclideanNorm (gε x - W x)‖ ≤ _
+          rw [Real.norm_of_nonneg (show 0 ≤ euclideanNorm (gε x - W x) from Real.sqrt_nonneg _)]
+          simpa only [Real.norm_eq_abs] using euclideanNorm_le_sum_abs_apply (gε x - W x)
+      _ ≤ ∑ i : Fin d, eLpNorm (fun x => ‖(gε x - W x) i‖) 2 (volume.restrict U) :=
+          eLpNorm_two_sum_fun_le Finset.univ _ _
+      _ ≤ w1pNorm U 2 (fun x => uε x - twoScaleExpansion ε u Du D.φ x)
+          (fun x => gε x - W x) := by
+          unfold w1pNorm
+          exact (Finset.sum_le_sum fun i _ => eLpNorm_two_norm_le _ _).trans le_add_self
+      _ ≤ _ := hth
+  have hRm : boundaryLayerWidth d ε ^ min α (1 / 2) ≤ r ^ min α (1 / 2) :=
+    Real.rpow_le_rpow hR.le hRr (le_min hα0.le (by norm_num))
+  have hone : (1 : ℝ) ≤ r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2)) := by
+    calc (1 : ℝ) = boundaryLayerWidth d ε ^ min α (1 / 2) *
+        boundaryLayerWidth d ε ^ (-min α (1 / 2)) := by rw [← Real.rpow_add hR]; simp
+      _ ≤ _ := mul_le_mul_of_nonneg_right hRm (by positivity)
+  have hC : ENNReal.ofReal C11 ≤ ENNReal.ofReal ((C11 + Cw) * r ^ min α (1 / 2)) *
+      ENNReal.ofReal (boundaryLayerWidth d ε ^ (-min α (1 / 2))) := by
+    rw [← ENNReal.ofReal_mul (by positivity)]
+    apply ENNReal.ofReal_le_ofReal
+    calc C11 = C11 * 1 := (mul_one _).symm
+      _ ≤ C11 * (r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2))) :=
+        mul_le_mul_of_nonneg_left hone hC11.le
+      _ ≤ (C11 + Cw) * (r ^ min α (1 / 2) * boundaryLayerWidth d ε ^ (-min α (1 / 2))) :=
+        mul_le_mul_of_nonneg_right (by linarith) (by positivity)
+      _ = _ := by ring
+  have hW := hw D ε hε hε2 r hRr hr1 u Du D2u hu hu1
+  have hCw' : ENNReal.ofReal (Cw * r ^ min α (1 / 2)) ≤
+      ENNReal.ofReal ((C11 + Cw) * r ^ min α (1 / 2)) :=
+    ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (by linarith) (Real.rpow_nonneg hr.le _))
+  refine hsum.trans ((add_le_add hW hdif).trans ?_)
+  unfold dirichletLayerY
+  calc _ ≤ ENNReal.ofReal ((C11 + Cw) * r ^ min α (1 / 2)) *
+        (1 + layerCorrectorGradX U (2 * r) ε ((p + 2) / 2) D.Dφ +
+          ENNReal.ofReal (ε ^ min α (1 / 2 - 1 / p.toReal)) * layerCorrectorX U (2 * r) ε p D.φ) *
+        sobolevOnePlusNorm α p u Du D2u +
+      (ENNReal.ofReal ((C11 + Cw) * r ^ min α (1 / 2)) *
+        ENNReal.ofReal (boundaryLayerWidth d ε ^ (-min α (1 / 2)))) *
+          dirichletTwoScaleX U ε p α γ D.φ D.Dφ D.S * sobolevOnePlusNorm α p u Du D2u := by
+            exact add_le_add (mul_le_mul' (mul_le_mul' hCw' le_rfl) le_rfl)
+              (mul_le_mul' (mul_le_mul' hC le_rfl) le_rfl)
+    _ = _ := by ring
 
 end QSH

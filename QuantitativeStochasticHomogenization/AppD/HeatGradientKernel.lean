@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppD.DerivativeCommutation
 # Appendix D: the derivatives of order `k` of the heat flow of a test function
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, proof of Lemma D.3 (AKM.txt 29179-29197): by the semigroup property of the heat kernel
+Appendix D, proof of Lemma D.3 (p. 483): by the semigroup property of the heat kernel
 and Young's inequality for convolutions,
 `‖∇^k Φ(t, ·) ∗ u‖_{L²} = ‖∇ Φ(t/2, ·) ∗ ∇^{k-1} Φ(t/2, ·) ∗ u‖_{L²}
   ≤ ‖∇ Φ(t/2, ·)‖_{L¹} ‖∇^{k-1} Φ(t/2, ·) ∗ u‖_{L²} ≤ C t^{-1/2} ‖∇^{k-1} Φ(t/2, ·) ∗ u‖_{L²}`
@@ -276,7 +276,7 @@ theorem lintegral_ofReal_heatGradSq_eq {k : ℕ} (t : ℝ) :
     ((continuous_kconv_of_hasCompactSupport (continuous_heatKernelDeriv t _) hψ.continuous
       hcψ).measurable.enorm).pow_const 2
 
-/-- **The reduction `k → k - 1`** (AKM.txt, proof of Lemma D.3): by the semigroup property, Young's
+/-- **The reduction `k → k - 1`** (proof of Lemma D.3): by the semigroup property, Young's
 inequality and `‖∇Φ(t/2)‖_{L¹} = C t^{-1/2}`,
 `∫_0^∞ t^{n+1} ‖∇^{n+2} Φ(t) ∗ ψ‖² dt ≤ C(d) 2^{n+2} ∫_0^∞ s^n ‖∇^{n+1} Φ(s) ∗ ψ‖² ds`
 (the time integral after the change of variables `t = 2s`). -/

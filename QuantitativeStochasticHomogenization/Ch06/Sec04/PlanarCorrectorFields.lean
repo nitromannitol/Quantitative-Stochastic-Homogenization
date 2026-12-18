@@ -4,16 +4,17 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62PlanarOscill
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPotentialTranslation
 import QuantitativeStochasticHomogenization.Ch06.Sec04.PlanarRandomInputs
 import QuantitativeStochasticHomogenization.Ch06.Sec04.RandomCorrectorData
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Section 6.4, `d = 2`: the corrector bounds at the lattice centres (part 1)
 
 Armstrong–Kuusi–Mourrat, Remark 6.5, (6.25) in `d = 2` ("By Theorem 4.1, Proposition 6.2 and
-Lemma A.4", AKM 15718-15726). The per-cube bound behind (6.25) at the cube `εn + 2ε□₀` uses (4.6)
-and (6.15) at the lattice centre `n` (AKM 8281-8284, 15600-15609); the print states them at the
+Lemma A.4", p. 252). The per-cube bound behind (6.25) at the cube `εn + 2ε□₀` uses (4.6)
+and (6.15) at the lattice centre `n` (pp. 124, 250); the print states them at the
 centre `0` only.
 
-The fill of FILL CHECK fc-rd2asm (marked on the per-cube bound of (6.25) at `d = 2`, card R2'):
+Filled gap (the per-cube bound of (6.25) at `d = 2`):
 (4.6) and (6.15) are printed at centre `0` and are used at the lattice centre `n` through the
 `ℤ²`-stationarity of the gradient. Almost surely `φ_e(τ_n a) = φ_e(a)(· + n) − κ(a)`, and the
 quantity `‖φ_e − (φ_e ∗ Φ_r)(n)‖_{L̲²(B_r(n))}` does not see the additive constant (`∫ Φ_r = 1`),
@@ -32,7 +33,7 @@ The same holds for the flux corrector `S_e`, entrywise, with the Frobenius norm.
 * `log_div_le_mul_abs_log`, `sqrt_log_le_mul_sqrt_abs_log`: `log(A/ε) ≤ (1 + log A / log 2)|log ε|`
   for `ε ≤ 1/2`, which turns the factor of (4.7) and (6.16) into `C |log ε|^{1/2}`.
 
-Part 2 (card R1'b):
+Part 2:
 * `PlanarCorrectorFields P δ s C`: one jointly measurable choice of `φ_{e_k}`, `∇φ_{e_k}`,
   `S_{e_k}`, `∇S_{e_k}` at `d = 2`, almost surely `CorrectorData a ā`, with (3.87), (4.6) and
   (6.15) at the lattice centres, (4.7) and (6.16).
@@ -203,7 +204,7 @@ end Measurability
 
 /-! ## The transport from the centre `0` to a lattice centre -/
 
-/-- **(4.6) at a lattice centre, by stationarity.** The fill of the module docstring: a bound
+/-- **(4.6) at a lattice centre, by stationarity.** Filled gap of the module docstring: a bound
 `O_s(θ)` of the oscillation of `φ_e` on `B_r` around `(φ_e ∗ Φ_r)(0)` gives the same bound on
 `B_r(n)` around `(φ_e ∗ Φ_r)(n)`, for every `n ∈ ℤ^d`. -/
 theorem osBound_corrector_ballOscillation_latticeShift (hd : 0 < d)
@@ -226,7 +227,7 @@ theorem osBound_corrector_ballOscillation_latticeShift (hd : 0 < d)
   obtain ⟨κ, hκ⟩ := hκ
   exact (congrArg Real.sqrt (ballOscillation_eq_of_ae_eq_translate hr ha hκ)).le
 
-/-- **(6.15) at a lattice centre, by stationarity.** The fill of the module docstring, through
+/-- **(6.15) at a lattice centre, by stationarity.** Filled gap of the module docstring, through
 `FluxCorrector.ae_potential_add_latticeShift`. -/
 theorem osBound_fluxCorrector_ballOscillation_latticeShift (hd : 1 ≤ d)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) {e : Vec d} {φ : Corrector P e}
@@ -256,7 +257,7 @@ theorem osBound_fluxCorrector_ballOscillation_latticeShift (hd : 1 ≤ d)
 /-- **Theorem 4.1, (4.6), at every lattice centre** (`d = 2`): for homogenization data with
 jointly measurable potentials, `‖φ_e − (φ_e ∗ Φ_r)(n)‖_{L̲²(B_r(n))} ≤ O_s(C log^{1/2} r)` for
 `e ∈ B₁`, `r ≥ 2` and every `n ∈ ℤ²`. From `theorem_4_1_oscillation_ball` and the transport
-`osBound_corrector_ballOscillation_latticeShift` (the fill of the module docstring). -/
+`osBound_corrector_ballOscillation_latticeShift` (the filled gap of the module docstring). -/
 theorem theorem_4_1_oscillation_ball_latticeShift (hΛ : 1 < Λ) {s : ℝ} (hs0 : 0 < s)
     (hs2 : s < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
@@ -275,7 +276,7 @@ theorem theorem_4_1_oscillation_ball_latticeShift (hΛ : 1 < Λ) {s : ℝ} (hs0 
 /-- **Proposition 6.2, (6.15) (erratum form), at every lattice centre** (`d = 2`): for `|e| = 1`,
 `r ≥ 1` and every `n ∈ ℤ²`, `‖S_e − (S_e ∗ Φ_r)(n)‖_{L̲²(B_r(n))} ≤ O_s(C log^{1/2}(1 + r))`.
 From `proposition_6_2_planar_oscillation` and the transport
-`osBound_fluxCorrector_ballOscillation_latticeShift` (the fill of the module docstring). -/
+`osBound_fluxCorrector_ballOscillation_latticeShift` (the filled gap of the module docstring). -/
 theorem proposition_6_2_planar_oscillation_latticeShift (K s : ℝ) (hK : 1 ≤ K) (hs : 0 < s)
     (hs₂ : s < 2) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 K), LawHypotheses P →
@@ -354,17 +355,15 @@ theorem ballOscillation_const_mul (x : Vec d) (r c : ℝ) (f : Vec d → ℝ) :
   rw [average, integral_const_mul, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
   rfl
 
-/-- **The corrector fields of `d = 2`** (card R1'b), indexed by the coordinate slopes `e_k`:
+/-- **The corrector fields of `d = 2`**, indexed by the coordinate slopes `e_k`:
 correctors `φ k`, gradients `Dφ k`, skew flux correctors `S k`, gradients `DS k` of their
 entries. The potentials are jointly measurable but not stationary; the gradient `Dφ k` is
 `ℤ²`-stationary. Almost surely the linear combinations form `CorrectorData a ā` (as in
 `StationaryCorrectorFields`). The bounds, at the exponent `s` (`2 + δ` for (3.87)):
 * (3.87) on the unit cell for `∇φ_{e_k}` (AKM (3.87));
-* (4.6) at `r = 2` and (6.15) at `r = 2` at every lattice centre `n` (AKM 8281-8284,
-  15600-15606; printed at the centre `0`, used at `n` through the stationarity of the gradients:
-  the fill of the module docstring);
-* (4.7) for `φ_{e_k}` and (6.16) for `S_{e_k}`, in the printed ranges (AKM 8285-8292,
-  15607-15609);
+* (4.6) at `r = 2` and (6.15) at `r = 2` at every lattice centre `n` (pp. 124, 250; printed at the centre `0`, used at `n` through the stationarity of the gradients:
+  the filled gap of the module docstring);
+* (4.7) for `φ_{e_k}` and (6.16) for `S_{e_k}`, in the printed ranges (pp. 124, 250);
 * one event on which the potentials are locally square integrable and every heat average at a
   lattice centre and a scale `r ≥ 1` exists. -/
 structure PlanarCorrectorFields (P : Measure (CoefficientField 2 Λ)) (δ s C : ℝ) where
@@ -406,10 +405,10 @@ structure PlanarCorrectorFields (P : Measure (CoefficientField 2 Λ)) (δ s C : 
         (∫ z, heatKernel x r z * S k a z i j) - ∫ z, heatKernel y R z * S k a z i j))
       s (C * Real.sqrt (Real.log (2 + (R + euclideanNorm (x - y)) / r)))
 
-/-- **The planar corrector fields for `Λ > 1`** (AKM 8281-8292, 15600-15609, (3.87)):
+/-- **The planar corrector fields for `Λ > 1`** (pp. 124, 250, (3.87)):
 `φ_{e_k}` is twice the jointly measurable potential (`exists_continuousPotentials`) of the
 linearized data at `e_k / 2`, `S_{e_k}` the skew part of a flux corrector of the coordinate
-corrector; (3.87) on the unit cell, (4.6) and (6.15) at the lattice centres (card R1'a), (4.7)
+corrector; (3.87) on the unit cell, (4.6) and (6.15) at the lattice centres, (4.7)
 and (6.16) from the inputs. -/
 theorem exists_planarCorrectorFields_of_one_lt (h47 : theorem_4_1_oscillation_sqrtLog_statement)
     (h616 : proposition_6_2_oscillation_sqrtLog_statement) (hΛ : 1 < Λ) :
@@ -452,7 +451,7 @@ theorem exists_planarCorrectorFields_of_one_lt (h47 : theorem_4_1_oscillation_sq
     (hψm k).const_mul 2
   obtain ⟨T⟩ : Nonempty (∀ i : Fin 2, FluxCorrector (H.corrector (unitVector i))) :=
     ⟨fun i => Classical.choice
-      (nonempty_fluxCorrector le_rfl hΛ hP (hunit i) (H.corrector (unitVector i)))⟩
+      (nonempty_fluxCorrector_printed le_rfl hΛ hP (hunit i) (H.corrector (unitVector i)))⟩
   obtain ⟨W, -, hWos, hWcell⟩ := h387 P hP
   have hφw : ∀ᵐ a ∂P, ∀ k : Fin 2, HasWeakGradient Set.univ (fun x => 2 * ψ k a x)
       ((H.corrector (unitVector k)).grad a) := by
@@ -643,7 +642,7 @@ theorem planarCorrectorFields_of_unit {P : Measure (CoefficientField 2 1)}
           simp [a.eq_one_of_unit_ellipticity x]) },
     fun _ _ => by simp, fun _ _ => by simp, fun _ _ => by simp, fun _ _ _ _ => by simp⟩
 
-/-- **Card R1'b**: from (4.7) with `log^{1/2}` and (6.16), for `Λ ≥ 1` there is `δ(Λ) > 0`
+/-- **The planar corrector fields**: from (4.7) with `log^{1/2}` and (6.16), for `Λ ≥ 1` there is `δ(Λ) > 0`
 (from (3.87)) and, for `s ∈ (0, 2)`, `C(s, Λ)` such that every law satisfying (0.10)-(0.11) has
 planar corrector fields. -/
 theorem exists_planarCorrectorFields (h47 : theorem_4_1_oscillation_sqrtLog_statement)

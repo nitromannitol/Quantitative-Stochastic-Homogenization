@@ -5,10 +5,10 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD5Fractional
 # Appendix D: the corrected estimate (D.25) of the proof of Proposition D.1 (`α ∉ ℕ`)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D. Statement only (batch st-d2u, re-batch (a)), no proof.
+Appendix D. Statement only, no proof.
 
-* `besselLift_statement`: the estimate (D.25) of the printed proof, Step 2 (AKM.txt 29967-29973),
-  in the form corrected by ERRATUM E-D.25 (lc-chk2): the inhomogeneous lift `(1 − Δ)^M F = u`
+* `besselLift_statement`: the estimate (D.25) of the printed proof, Step 2 (p. 495),
+  in the form corrected by ERRATUM E-D.25: the inhomogeneous lift `(1 − Δ)^M F = u`
   with the full norm `‖F‖_{W^{2M−α,p}(ℝ^d)}`. A named input.
 
 The printed (D.25) (`Δ^m f = u`, `f ∈ W^{2m−α,p}_loc`, the seminorm `[f]_{W^{2m−α,p}}` on the left)
@@ -22,10 +22,10 @@ noncomputable section
 
 namespace QSH
 
-/-- Open input (ERRATUM E-D.25, lc-chk2): the corrected (D.25); the lifting property of
+/-- Open input (ERRATUM E-D.25): the corrected (D.25); the lifting property of
 `W^{s,p} = B^s_{p,p}`, `s ∉ ℕ` (e.g. [128]).
 
-**(D.25), corrected** (AKM.txt 29967-29973, Proof of Proposition D.1 for `α ∉ ℕ`, Step 2): for
+**(D.25), corrected** (p. 495, Proof of Proposition D.1 for `α ∉ ℕ`, Step 2): for
 `p ∈ (1, ∞)`, `α = m + β ∈ (0, ∞) \ ℕ` (`m ∈ ℕ`, `β ∈ (0, 1)`), `k ∈ ℕ` with `k > α` and `M ∈ ℕ`
 (the book's `m`) with `k ≤ 2M < k + 2`, there is `C` such that every `u ∈ W^{-α,p}(ℝ^d)`, given as
 `u = ∑_{l ∈ S} ∂^l f_l` with `f_l ∈ L^p(ℝ^d)` and `‖u‖_{W^{-α,p}(ℝ^d)} < ∞`, is `(1 − Δ)^M F` for

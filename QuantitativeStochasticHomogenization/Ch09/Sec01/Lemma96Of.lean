@@ -7,46 +7,46 @@ import QuantitativeStochasticHomogenization.Ch04.Sec06.NegativeSobolevSquareFunc
 /-!
 # Lemma 9.6 from Theorem 8.20
 
-`lemma_9_6_of`: printed step proved, with the hypotheses Theorem 8.20, E.1, c62 continuity and the
+`lemma_9_6_of`: printed step proved, with the hypotheses Theorem 8.20, E.1, continuity and the
 heat kernel for Λ = 1, all proved in the library and supplied in `lemma_9_6`
-(`Ch09/Sec02/Theorem820Supplied.lean`). The proof follows AKM.txt 22045–22075.
+(`Ch09/Sec02/Theorem820Supplied.lean`). The proof follows p. 356.
 
 ## ROUTE TABLE
 
-Each row: book step (AKM.txt) — Lean — status.
+Each row: book step — Lean — status.
 
-* `θ := d(σ + 2)/4 ∈ (0, d)` and `Y_θ(y)` the field of Theorem 8.20 (22045–22048) — `θb`, the
+* `θ := d(σ + 2)/4 ∈ (0, d)` and `Y_θ(y)` the field of Theorem 8.20 — `θb`, the
   field `Y` of `theorem_8_20_statement` at the exponent `θb`, for the homogenization data with
   continuous potentials (`hcont`), the Green family of the data (`green`, `sliceGradX`), the
   semigroup property (`Lemma918Bridges.green_semigroup_integrable`) and the Nash–Aronson bound
   with the constant of Proposition E.1 (`Lemma918Bridges.green_gaussian_bound`) — as printed.
 * `|P(s, x, y) − P̄(s, x − y)| 1{Y_θ(y) ≤ √s} ≤ C s^{−δ(d−θ)} s^{−d/2} exp(−|x − y|²/(Cs))`
-  (22048–22053) — the second summand of (8.70) at `α = Λ⁻¹/2` (the clause `Y y a ≤ √s`) — as
-  printed, with a typo reading: AKM 22051 prints `δ(d−σ)`; Theorem 8.20 at the exponent `θ` gives
+  — the second summand of (8.70) at `α = Λ⁻¹/2` (the clause `Y y a ≤ √s`) — as
+  printed, with a typo reading: p. 356 prints `δ(d−σ)`; Theorem 8.20 at the exponent `θ` gives
   `δ(d−θ) = δ·d(2−σ)/4` (`σ` for `θ`).
 * `∫ u(t, y)(P − P̄) 1{Y_θ(y) ≤ √s} dy = O_σ(C s^{−δ(d−θ)} K t^{−1/2−d/4})` from (9.26) and
-  Lemma A.4 (22055–22058) — `osBound_integral_lemmaA4` applied to
+  Lemma A.4 — `osBound_integral_lemmaA4` applied to
   `y ↦ C s^{−δ(d−θ)} Γ(y) |u(t, y)|`, `Γ(y) = s^{−d/2} exp(−α|x − y|²/(4s))` — as printed
   (`δ(d−θ)` for the printed `δ(d−σ)`, the typo reading above).
 * `|P − P̄| 1{Y_θ(y) > √s} ≤ C (Y_θ(y)/√s)^{θ/σ} s^{−d/2} exp(−|x − y|²/(Cs))` by the
-  Nash–Aronson bound (E.7) and the Gaussian bound of `P̄` (22060–22066) — `|P| ≤ C_A Γ`
+  Nash–Aronson bound (E.7) and the Gaussian bound of `P̄` — `|P| ≤ C_A Γ`
   (`IsNashAronsonBounded`), `P̄ ≤ (4π)^{−d/2} Γ` (`Lemma917.homogenizedHeatKernel_le_gauss`),
   and `1{Y > √s} ≤ (Y/√s)^{θ/σ}` with `Y_θ = O_θ(C)` (`OsBound.indicator_le_of`, giving
   `O_σ(C^{θ/σ} s^{−θ/(2σ)})`) — as printed.
 * `s^{−θ/(2σ)} = s^{−d/4 − d(2−σ)/(8σ)}`, the deterministic half of (9.26) and Lemma A.4
-  (22066–22070) — `osBound_integral_lemmaA4` applied to `y ↦ K t^{−1/2} C Γ(y) 1{√s ≤ Y_θ(y)}`
+  — `osBound_integral_lemmaA4` applied to `y ↦ K t^{−1/2} C Γ(y) 1{√s ≤ Y_θ(y)}`
   — as printed.
-* the two halves summed (22070) — `aeOsBound_add_two_mul` — as printed. The exponent is
+* the two halves summed — `aeOsBound_add_two_mul` — as printed. The exponent is
   `δ_{9.6} := min(δ_{8.20} d/4, d/16)`: `δ_{8.20}(d − θ) = δ_{8.20} d(2 − σ)/4` for the good part
   and `d(2 − σ)/(8σ) ≥ d(2 − σ)/16` for the bad part.
 
-Not in the book (FILL): the measurability of `a ↦ ∫ u(t, y)(P(s, x, y) − P̄(s, x − y)) dy`, which
+Not in the book (filled gap): the measurability of `a ↦ ∫ u(t, y)(P(s, x, y) − P̄(s, x − y)) dy`, which
 `O_σ` requires: by the semigroup identity (Proposition E.1, `semigroupSolution_semigroup`) the
 first half is `u(t + s, x)`, measurable by `measurable_semigroupSolution_coefficient`; the second
 is measurable by the joint measurability of `(a, y) ↦ u(a, t, y)`. The "∀ x, a.s." deterministic
 bound of (9.26) becomes "a.s., for a.e. y" by the same joint measurability (`ae_ae_comm`).
 
-FILL (Theorem 8.20 is stated for `Λ > 1`): the case `Λ = 1`: every coefficient field is the
+Filled gap (Theorem 8.20 is stated for `Λ > 1`): the case `Λ = 1`: every coefficient field is the
 identity, `ā = Id`, and, by `heatKernelIsGreen_statement` and the uniqueness of the Green function,
 `P(s, x, y) = P̄(s, x − y)`, so the integrand is `0`.
 -/
@@ -60,7 +60,7 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **c62 deliverable, open**: for every law satisfying (0.10)–(0.11) with `d ≥ 2`, `Λ > 1` there
+/-- **Continuity of the corrector potentials, open**: for every law satisfying (0.10)–(0.11) with `d ≥ 2`, `Λ > 1` there
 are homogenization data whose corrector potentials are almost surely continuous (the hypothesis
 of Theorem 8.20 on `S`). -/
 def homogenizationDataContinuous_statement : Prop :=
@@ -276,8 +276,8 @@ theorem scale_le {d σ δ₈ δ θb ρ e q s t K C₀ Cg Cb Bb L M c2 : ℝ} (hd
 end Lemma96
 
 open Lemma96 in
-/-- **Lemma 9.6 from Theorem 8.20**, AKM.txt 22029–22042 and 22045–22075: printed step proved;
-hypotheses 8.20, E.1, c62 continuity, heat kernel Λ = 1 (all supplied in `lemma_9_6`). See the
+/-- **Lemma 9.6 from Theorem 8.20**, p. 356: printed step proved;
+hypotheses 8.20, E.1, continuity, heat kernel Λ = 1 (all supplied in `lemma_9_6`). See the
 ROUTE TABLE of the module docstring. -/
 theorem lemma_9_6_of (h820 : theorem_8_20_statement)
     (hE1 : ∀ d Λ, propositionE1_statement d Λ)

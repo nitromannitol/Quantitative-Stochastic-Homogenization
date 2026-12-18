@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.GlobalMeyersReverseHolder
 /-!
 # Section 8.2, (8.17): the Steklov inequality at almost every time, with the cutoff `ψ²`
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19162).
+Armstrong–Kuusi–Mourrat, Section 8.2, the global Meyers estimate (8.17) (p. 309).
 Filled gap: (8.17) is cited; the energy inequality up to the parabolic boundary is proved by
-Steklov averaging (RULING-8-2 item 7). This file is step 3 of the route in
+Steklov averaging. This file is step 3 of the route in
 `GlobalMeyersEnergy.lean`, at a fixed time.
 
 For a bounded `C¹` function `ψ` with bounded derivatives, the weight `χ = ψ(·, t)²` satisfies the
@@ -181,7 +181,7 @@ theorem setIntegral_flux_slice_eq_pdz {U : Set (Vec d)} (hU : MeasurableSet U) {
 /-- **The Steklov inequality at almost every time (step 3).** For `v ∈ H¹_par,⊔`, `∂ₜv = ∇·G`,
 `ψ` as in `parabolicDirichletZeroCutoffEnergy_statement`, and `h > 0`, for almost every
 `t ∈ (t₀, t₁)`: `(2h)⁻¹ ∫_U ψ(t)² (v(t)² - V(t - h)) ≤ -∑ᵢ ∫_U Φ_i(t) G^h_i(t)`.
-Filled gap (AKM 19150-19162; RULING-8-2 item 7). -/
+Filled gap (p. 309). -/
 theorem ae_steklov_slice_le_pdz {U : Set (Vec d)} {t₀ t₁ : ℝ} (hU : IsOpen U)
     (v : PDE.ParH1Function U (Ioo t₀ t₁)) {G : Vec d × ℝ → Vec d}
     (hG : ∀ i, MemLp (fun z => G z i) 2 (volume.restrict (U ×ˢ Ioo t₀ t₁)))

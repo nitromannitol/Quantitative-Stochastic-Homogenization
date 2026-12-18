@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch11.Sec04.BallHolder
 /-!
 # Theorem 8.20: (3.94) above the lattice scale, from (3.85) and the De Giorgi–Nash estimate
 
-Armstrong–Kuusi–Mourrat, Remark 3.19 (AKM.txt 7082-7115), used in the proof of Theorem 8.20
-(AKM 21119-21160) at every centre `y` above `X_{(σ+d)/2}(y)`.
+Armstrong–Kuusi–Mourrat, Remark 3.19 (p. 102), used in the proof of Theorem 8.20
+(pp. 340–341) at every centre `y` above `X_{(σ+d)/2}(y)`.
 
 The book reduces (3.94) to (3.95) by the interpolation inequality (3.96) (Exercise 3.20) and
 proves (3.95) by the De Giorgi–Nash estimate (3.2) for `w(x) = e·x + φ_e(x)`, which solves
@@ -29,8 +29,9 @@ proves (3.95) by the De Giorgi–Nash estimate (3.2) for `w(x) = e·x + φ_e(x)`
 * `theorem_8_20_of_lemmas_and_green_inputs`: Theorem 8.20 from Lemmas 8.22, 8.25 and the named
   inputs (8.52), (E.8) and (8.71).
 
-Inherited route: (3.85) comes from `exists_translated_corrector_bounds`, see
-`Theorem820CorrectorScale.lean`.
+Input: (3.85) comes from `exists_translated_corrector_bounds`, proved from the printed Lemma 3.17
+(`exists_corrector_bounds`); see `Theorem820CorrectorScale.lean`. Known inputs still on the
+high-contrast route: see the DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used downstream'.
 -/
 
 open MeasureTheory Set Filter

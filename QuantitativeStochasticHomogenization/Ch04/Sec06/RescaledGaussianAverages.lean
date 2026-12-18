@@ -27,6 +27,18 @@ namespace QSH
 
 variable {d : ℕ}
 
+/-- Joint measurability of the corrected flux minus a constant vector.
+Use the measurable scalar entries of the coefficient version. -/
+theorem measurable_correctorFlux_sub_const {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
+    {e : Vec d} (φ : Corrector P e) (b : Vec d) :
+    Measurable (fun p : CoefficientField d Λ × Vec d =>
+      (coefficientVersion p.1 p.2).mulVec (e + φ.grad p.1 p.2) - b) := by
+  refine Measurable.sub (measurable_pi_iff.mpr fun i => ?_) measurable_const
+  simp only [Matrix.mulVec, dotProduct]
+  refine Finset.measurable_sum _ fun j _ => Measurable.mul ?_ ?_
+  · exact measurable_coefficientVersionEntry i j
+  · exact (measurable_pi_apply j).comp (measurable_const.add φ.measurable_grad)
+
 theorem measurable_heatAverage_apply {Ω : Type*} [MeasurableSpace Ω] {F : Ω → Vec d → ℝ}
     (hFm : Measurable (Function.uncurry F)) (t : ℝ) (u : Vec d) :
     Measurable (fun a => heatAverage t (F a) u) := by
@@ -215,12 +227,8 @@ theorem negativeSobolevCorrector_of_flux_averagesAt {t : ℝ} (ht : 1 ≤ t) (ht
   set Fl : CoefficientField d Λ → Vec d → Vec d := fun a y =>
     (coefficientVersion a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e
     with hFldef
-  have hFlm : Measurable (fun p : CoefficientField d Λ × Vec d => Fl p.1 p.2) := by
-    have hmv : Continuous (fun q : Mat d × Vec d => q.1.mulVec q.2) :=
-      Continuous.matrix_mulVec continuous_fst continuous_snd
-    refine Measurable.sub ?_ measurable_const
-    exact hmv.measurable.comp (measurable_coefficientVersion.prodMk
-      (measurable_const.add (S.corrector e).measurable_grad))
+  have hFlm : Measurable (fun p : CoefficientField d Λ × Vec d => Fl p.1 p.2) :=
+    measurable_correctorFlux_sub_const (S.corrector e) (S.homogenized.mulVec e)
   have hFl : ∀ a : CoefficientField d Λ, ∀ᵐ y ∂(volume : Measure (Vec d)),
       Fl a y = (a y).mulVec (e + (S.corrector e).grad a y) - S.homogenized.mulVec e := fun a => by
     filter_upwards [ae_coefficientVersion_eq a] with y hy

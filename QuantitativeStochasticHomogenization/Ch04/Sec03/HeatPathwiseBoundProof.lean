@@ -24,9 +24,8 @@ holds with the explicit kernel `k(r, u, x) = (8Λ + 1) v⁻¹ (4πv)^{-d/2} e^{-
 the sharp kernel `u⁻¹(1 + ½ x·E⁻¹x)G_E(x)` has mass `(d + 1)/u` (`exists_heatPathwiseKernel`,
 `heatIdentityBound_succ_of_rate`).
 
-The per-law forms of (5.58) that this module proved were retired with the old route of
-Lemma 4.13 (DEVIATIONS RW-4.13). (5.58) and Theorem 4.6 (ii) are `J1Heat_sub_homogenizedJ1`
-and `uniformExpectationJ1_holds`, with constants chosen before the law.
+(5.58) and Theorem 4.6 (ii) are `J1Heat_sub_homogenizedJ1` and `uniformExpectationJ1_holds`, with
+constants chosen before the law.
 -/
 
 open MeasureTheory Filter Set

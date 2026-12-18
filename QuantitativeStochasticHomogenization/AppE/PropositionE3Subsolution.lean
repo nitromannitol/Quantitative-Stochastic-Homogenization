@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.ResidualRepresentative
 /-!
 # Proposition E.3: `M - k - 1_U (u - k)₊` is a weak supersolution on `B_r(c) × (T - r², T]`
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory. Near the lateral
 boundary that theory applies the weak Harnack inequality to `M - k - w`, `w = 1_U (u - k)₊`, on
 `B_r(c) × (T - r², T]`, where `ψ ≤ k`. `AppE/PropositionE3TruncationPar.lean` puts `w` and
@@ -26,7 +26,7 @@ with `F_ε(u - k)` and `φ χ_h`:
 * `prof_integral_nonpos`, `trunc_integral_nonpos`: the limits `h → 0`, then `ε → 0`.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are inputs of the weak Harnack
-inequality behind AKM.txt 30288–30289.
+inequality behind p. 501.
 -/
 
 open MeasureTheory Set Filter

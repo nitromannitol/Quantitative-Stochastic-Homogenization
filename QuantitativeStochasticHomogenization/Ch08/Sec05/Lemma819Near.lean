@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Slice
 /-!
 # Lemma 8.19, Step 3: (8.65) for the Green function and the `B_{r√s}(y)` branch of (8.60)
 
-Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19 (AKM.txt 20458-20537).
+Armstrong–Kuusi–Mourrat, Section 8.5, proof of Lemma 8.19 (pp. 330–331).
 
 * `green_slice_dy_sqrt`: the bound on `B_{√t}(z)` at time `t` (no scale) used by the third
   inequality of (8.65) in the case `√t ≤ R`, from (E.8), Lemma 8.2 and the exact time step on
@@ -166,7 +166,7 @@ theorem green_slice_sqrt_energy {C₂ K α α₁ ε : ℝ} (hd : 0 < d) (h82 : C
 end Green
 
 /-- **The bound on `B_{√t}(z)` at time `t`** used by the third inequality of (8.65) when
-`√t ≤ R` (AKM.txt 20511-20514): for every `x, z` and `t > 0`,
+`√t ≤ R` (p. 331): for every `x, z` and `t > 0`,
 `‖∇_y P(t, x, ·)‖_{L̲²(B_{√t}(z))} ≤ C t^{-d/2-1/2} exp(-α|x - z|²/(4t))`, with no scale.
 
 The printed route: (E.8) (`GreenGradientEnergyBound`) on the cylinders `Q_{√t/4}(t + δ, w)`, at the
@@ -269,11 +269,11 @@ theorem aemeasurable_greenDyP {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ �
     AEMeasurable (fun w => DyP t x w) volume :=
   aemeasurable_greenDyP_of_grad hR.2.1 x ht
 
-/-- **(8.65)** (AKM.txt 20488-20520) for the Green function, for every `q ∈ (0, 2]` (the print's
+/-- **(8.65)** (p. 331) for the Green function, for every `q ∈ (0, 2]` (the print's
 `q = p/(p-1) ∈ [1, 2]`; Lemma 8.22 uses `q = 1`), `t > 0`, `s ≥ X(y)²` and `R ≥ √s`:
 `‖∇_y P(t, x, ·)‖^q_{L̲^q(B_R(y))} ≤
   C t^{-q/2} t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz`.
-The three printed inequalities are `lemma819_eq865` (ROUTE DEVIATION (erratum 8.5-e) in
+The three printed inequalities are `lemma819_eq865` (departure from the printed proof (erratum 8.5-e) in
 `normalizedLqNorm_two_ball_min_le`), with (8.52) from `theorem_8_15_first_second` and the bound on
 `B_{√t}(z)` from (E.8) (`green_slice_dy_sqrt`). -/
 theorem lemma819_eq865_green_of_grad (d : ℕ) (Λ α α₁ K CL : ℝ) (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) (hα : 0 <
@@ -361,7 +361,7 @@ theorem rpow_mul_exp_eq_heatKernel {b t : ℝ} (hb : 0 < b) (ht : 0 < t) (v : Ve
         rw [h1, one_mul]
     _ = _ := by ring
 
-/-- **The semigroup step** of Step 3 (AKM.txt 20531-20535, "the semigroup property" of `Φ`):
+/-- **The semigroup step** of Step 3 (p. 331, "the semigroup property" of `Φ`):
 `∫ Φ(s/b, y - w) t^{-d/2} exp(-b|w - x|²/(4t)) dw = (t + s)^{-d/2} exp(-b|y - x|²/(4(t + s)))`. -/
 theorem lintegral_heatKernel_mul_gauss {b t s : ℝ} (hb : 0 < b) (ht : 0 < t) (hs : 0 < s)
     (x y : Vec d) :
@@ -404,7 +404,7 @@ theorem lintegral_heatKernel_mul_gauss {b t s : ℝ} (hb : 0 < b) (ht : 0 < t) (
           show s / b + t / b = (t + s) / b by ring,
           ← rpow_mul_exp_eq_heatKernel hb (by linarith)]
 
-/-- **(8.64) and the end of Step 3** (AKM.txt 20458-20537) for a general nonnegative `f` in place
+/-- **(8.64) and the end of Step 3** (pp. 330–331) for a general nonnegative `f` in place
 of `|∇_y P(t, x, ·)|`: if, for every `R ≥ √s`, with `q = p/(p - 1)`,
 `⨍_{B_R(y)} f^q ≤ M t^{-(q-1)d/2} ⨍_{B_R(y)} t^{-d/2} exp(-qα|z - x|²/(4t)) dz` (the form of
 (8.65)), then
@@ -623,7 +623,7 @@ theorem lintegral_heatKernel_mul_le_of_average_bound (hd : 1 ≤ d) {α β p : �
           Real.div_rpow hts.le ht.le, Real.rpow_neg ht.le]
         ring
 
-/-- **The `B_{r√s}(y)` branch of Lemma 8.19, (8.60)** (AKM.txt 20458-20537), for `p ∈ [2, ∞)`:
+/-- **The `B_{r√s}(y)` branch of Lemma 8.19, (8.60)** (pp. 330–331), for `p ∈ [2, ∞)`:
 for `t > 0`, `s ≥ X(y)²` and measurable `g`,
 `(Φ(s/β, ·) ∗ (|g| (|P(t, x, ·)| + t^{1/2} |∇_y P(t, x, ·)|)))(y)
   ≤ C ((t+s)/t)^{d/(2p)} (t + s)^{-d/2} exp(-α|x - y|²/(4(t + s))) T`

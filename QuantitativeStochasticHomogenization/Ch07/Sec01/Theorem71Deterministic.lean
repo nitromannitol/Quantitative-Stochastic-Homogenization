@@ -109,12 +109,12 @@ private theorem normalizedLqNorm_maximal_indicatorSqNorm_le {q : ℝ} (hq : 1 < 
 
 /-! ## (7.4) -/
 
-/-- ROUTE DEVIATION (erratum E-f): AKM 17209 prints `p ∈ [2, ∞)`; (7.4) at `p = 2` does not hold
+/-- Departure from the printed proof (erratum E-f): p. 276 prints `p ∈ [2, ∞)`; (7.4) at `p = 2` does not hold
 with a constant independent of the scale (the example `a = I`, `F = ε^{-d/2} 1_{B_ε} e_1` in
 CORRESPONDENCE.md, Section 7.1), and the proof goes through Lemma 7.6, which needs `p > 2`. Here
 `p ∈ (2, ∞)`.
 
-Difference of form (forced): the deterministic form of the approved statement, with a positive
+Difference of form (forced): the deterministic form of the statement, with a positive
 2-Lipschitz scale `ρ` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`) in place of
 the random scale `εX(·/ε)` and Theorem 3.3.
 
@@ -144,12 +144,12 @@ theorem theorem_7_1_maximal : theorem_7_1_maximal_statement := by
 
 /-! ## (7.5) -/
 
-/-- ROUTE DEVIATION (erratum E-g): (7.5) (AKM 17227-17234) is printed with the constant `C` on
+/-- Departure from the printed proof (erratum E-g): (7.5) (p. 276) is printed with the constant `C` on
 `‖∇u^ε‖²_{L̲²(B_1)}` and the random factor on the second term only; the Hölder display of the proof
-(AKM 17859-17865) puts the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` on the whole right side of (7.18),
+(p. 287) puts the factor `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` on the whole right side of (7.18),
 including `‖∇u^ε‖²`. Here the factor `Z = ‖(ρ/ε)^d‖_{L̲^m(B_{1/2})}` multiplies both terms.
 
-Difference of form (forced): the deterministic form of the approved statement, with a positive
+Difference of form (forced): the deterministic form of the statement, with a positive
 2-Lipschitz scale `ρ ≥ ε` above which the Lipschitz estimate holds (`LipschitzEstimateAbove`) in
 place of the random scale `εX(·/ε)` and Theorem 3.3.
 

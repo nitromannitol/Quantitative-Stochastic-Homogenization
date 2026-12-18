@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1Distribution
 # Appendix D: Proposition D.1 (`α ∉ ℕ`), the second inequality of (D.2)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D. Statement only (batch st-d2u), no proof.
+Appendix D. Statement only, no proof.
 
-`propositionD1_fractional_upper_statement`: the second inequality of (D.2) (AKM.txt 29099-29106),
+`propositionD1_fractional_upper_statement`: the second inequality of (D.2) (p. 481),
 for `p ∈ (1, ∞)` and `α = m + β ∉ ℕ`,
 `(∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(ℝ^d)})^p dt/t)^{1/p} ≤ C ‖u‖_{W^{-α,p}(ℝ^d)}`, on the class
 of `propositionD1_distribution` (the first inequality of (D.2)): `u = ∑_{l ∈ S} ∂^l f_l`,
@@ -21,8 +21,8 @@ noncomputable section
 
 namespace QSH
 
-/-- **Proposition D.1, the second inequality of (D.2)** (AKM.txt 29086-29106; proof, Step 2,
-AKM.txt 29967-29991): for `p ∈ (1, ∞)` and `α = m + β` with `m ∈ ℕ` and `β ∈ (0, 1)`, there is
+/-- **Proposition D.1, the second inequality of (D.2)** (p. 481; proof, Step 2,
+p. 495): for `p ∈ (1, ∞)` and `α = m + β` with `m ∈ ℕ` and `β ∈ (0, 1)`, there is
 `C(α, p, d)` such that, for every `u = ∑_{l ∈ S} ∂^l f_l ∈ W^{-α,p}(ℝ^d)` with `f_l ∈ L^p(ℝ^d)`
 (Remark B.6),
 `(∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(ℝ^d)})^p dt/t)^{1/p} ≤ C ‖u‖_{W^{-α,p}(ℝ^d)}`.

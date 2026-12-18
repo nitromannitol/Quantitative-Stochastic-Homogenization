@@ -13,8 +13,8 @@ Section 8.1, Lemma 8.1. For `u ∈ H¹_par(Q_{2r})` and `u* ∈ L²(I_{2r}; H⁻
   + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`.
 
 The printed (8.9) has no term in `‖u‖_{L²(Q_{2r})}` and fails for `u = 1`, `u* = 0`; its proof
-drops the terms `C r⁻² ∫_{Q_{2r}} u²` in the step "we get" (AKM 18923-18935). The proof here is the
-printed one with these terms kept: (8.8) by the test function `η_r² u` (AKM 18842-18902,
+drops the terms `C r⁻² ∫_{Q_{2r}} u²` in the step "we get" (p. 305). The proof here is the
+printed one with these terms kept: (8.8) by the test function `η_r² u` (pp. 304–305,
 `parabolicCaccioppoli_slice_le`), and (8.9) by the test function `η_r² u 1_{t<s}` at every `s`, the
 right-hand side of the weak formulation estimated from below "differently"
 (`parabolic_flux_lower_grad`, `parabolicCaccioppoli_identity_grad`), the supremum over `s` and the
@@ -54,7 +54,7 @@ theorem sqrt_mul_add_sq_le {K x y : ℝ} (hK : 0 ≤ K) (hx : 0 ≤ x) (hy : 0 �
 `s ∈ I_r`, `‖u(s, ·)‖_{L̲²(B_r)} ≤ C ‖u‖_{L̲²(Q_{2r})} + C r ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}`
 (the right side estimated as for (8.8), without the step "differently" of the book), together
 with (8.8) `‖∇u‖_{L̲²(Q_r)} ≤ C r⁻¹ ‖u‖_{L̲²(Q_{2r})} + C ‖u*‖_{L̲²(I_{2r}; H̲⁻¹(B_{2r}))}` by the
-book's proof (the test function `η_r² u`, AKM 18842-18902). -/
+book's proof (the test function `η_r² u`, pp. 304–305). -/
 theorem parabolicCaccioppoli_slice_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
     ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (r : ℝ), 0 < r →
       ∀ (u : PDE.ParH1Function (ball (0 : Vec d) (2 * r)) (Ioc (-(2 * r) ^ 2) 0))
@@ -197,7 +197,7 @@ theorem parabolicCaccioppoli_slice_le {Λ : ℝ} (hΛ : 1 ≤ Λ) (hd : 0 < d) :
       _ = Real.sqrt K * Real.sqrt m + Real.sqrt K * r * ν := by ring
 
 /-- The pointwise lower bound of the elliptic part in the proof of (8.9), the step "estimating
-the right-hand side of the weak formulation from below differently" (AKM 18904-18921): for
+the right-hand side of the weak formulation from below differently" (p. 305): for
 `|e|² ≤ (64/r)²`, `∇u · a∇(η²u) ≥ -131072 Λ² |∇u|² - η² u² / (32 r²)`, by the nonnegativity of
 `η² ∇u · a∇u`, `|a∇u| ≤ Λ |∇u|` and Young's inequality for `2ηu a∇u · ∇η`. -/
 theorem parabolic_flux_lower_grad {Λ : ℝ} {A : Mat d} (hA : PDE.IsEllipticMatrix 1 Λ A)
@@ -422,7 +422,7 @@ theorem parabolicCaccioppoli_identity_grad {Λ : ℝ} (hΛ : 1 ≤ Λ) (a : Coef
   rw [← hE', ← hB₂]
   linarith only [hid, hlow, hA, neg_le_abs B₂]
 
-/-- **The energy step of (8.9) at one time** (AKM 18904-18935, with the dropped terms restored,
+/-- **The energy step of (8.9) at one time** (p. 305, with the dropped terms restored,
 erratum 8.1-(8.9)). For a weak solution of `∂ₜu - ∇·(a∇u) = ∇·F` in `Q_{2r}` and
 `τ ∈ (-3r², 0]`, the
 test function `η_r² u 1_{t<τ}` (`parabolicCaccioppoli_identity_grad`: the elliptic part estimated
@@ -587,7 +587,7 @@ theorem setIntegral_prod_Ioc_le {U : Set (Vec d)} {a b : ℝ} (hab : a ≤ b)
         rw [setIntegral_const, smul_eq_mul, measureReal_def, Real.volume_Ioc,
           ENNReal.toReal_ofReal (by linarith)]
 
-/-- **The energy step of (8.9)** (AKM 18904-18936, with the dropped terms restored, erratum
+/-- **The energy step of (8.9)** (p. 305, with the dropped terms restored, erratum
 8.1-(8.9)). For a weak solution of `∂ₜu - ∇·(a∇u) = ∇·F` in `Q_{2r}`, every `s ∈ (-r², 0]` has
 `∫_{B_r} u(s)² ≤ C ∫_{Q_{2r}} |∇u|² + C r⁻² ∫_{Q_{2r}} u²
 + C |B_{2r}| ∫_{I_{2r}} ‖∇·F‖²_{H̲⁻¹(B_{2r})}` with `C(d, Λ)`. The test function `η_r² u 1_{t<τ}` at
@@ -742,11 +742,11 @@ theorem sqrt_mul_add_sq_three_le {K x y z : ℝ} (hK : 0 ≤ K) (hx : 0 ≤ x) (
         Real.sqrt_le_sqrt (by nlinarith [mul_nonneg hx hy, mul_nonneg hy hz, mul_nonneg hx hz])
     _ = x + y + z := Real.sqrt_sq (by linarith)
 
-/-- ROUTE DEVIATION (erratum 8.1-(8.9)): the printed (8.9),
+/-- Departure from the printed proof (erratum 8.1-(8.9)): the printed (8.9),
 `sup_{s ∈ I_r} ‖u(s, ·)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C ‖u*‖_{L²(I_{2r}; H⁻¹(B_{2r}))}`,
 fails for
-`u ≡ 1`, `u* = 0`; the step "we get" (AKM 18923-18935) drops the terms `C r⁻² ∫_{Q_{2r}} u²` of the
-estimate it repeats. With them restored (the printed steps 18904-18936 otherwise), (8.9) reads
+`u ≡ 1`, `u* = 0`; the step "we get" (p. 305) drops the terms `C r⁻² ∫_{Q_{2r}} u²` of the
+estimate it repeats. With them restored (the printed steps otherwise), (8.9) reads
 `sup_{s ∈ I_r} ‖u(s, ·)‖_{L²(B_r)} ≤ C ‖∇u‖_{L²(Q_{2r})} + C r⁻¹ ‖u‖_{L²(Q_{2r})} + C ‖u*‖`,
 which in
 normalized norms is the second conjunct below.

@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma93Step3Grad
 
 The localized kernel `P_r(t, x, y) = P̃_r(t, x, y) / ∫ P̃_r(t, x', y) dx'` and its `y`-gradient
 are `F(B_r(x)) ⊗ Borel`-measurable in `(a, y)` once `17(d + 1)ρ ⩽ r` (`ρ` the lattice scale of the
-construction): this is the measurability (9.10) of the localized Green function (AKM.txt
-21855-21858, "P_r(t, x, y) is F(B_r(x))-measurable"). The book treats the normalizer
+construction): this is the measurability (9.10) of the localized Green function ("P_r(t, x, y) is F(B_r(x))-measurable"). The book treats the normalizer
 `N(y) = ∫ P̃_r(t, x', y) dx'` as clear; here: `P_r(t, x, y) = 0` unless `y ∈ x + 12ρ□₀`, and for
 such `y` only the boxes `ρk + 12ρ□₀` with `|y − ρk|_∞ ⩽ 5ρ` contribute to `N(y)` and to `∇N(y)`;
 they lie in `B_r(x)`, so `N` and `∇N` are, on `x + 12ρ□₀`, integrals in `x'` of finite sums of
@@ -167,7 +166,7 @@ theorem preLocalizedGreenGrad_eq_zero (hΛ : 1 ≤ Λ)
     rw [h0, gradient_shiftedCutoff_eq_zero hρ h2, zero_smul, smul_zero, zero_add, smul_zero]
 
 /-- **(9.10) for the printed division**: for `17(d + 1)ρ ⩽ r`, `(a, y) ↦ P_ρ(t, x, y)` and
-`(a, y) ↦ ∇_yP_ρ(t, x, y)` are `F(B_r(x)) ⊗ Borel`-measurable (AKM.txt 21855-21858). -/
+`(a, y) ↦ ∇_yP_ρ(t, x, y)` are `F(B_r(x)) ⊗ Borel`-measurable (p. 353). -/
 theorem measurable_localizedGreen (hΛ : 1 ≤ Λ) {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
     {DyG : CoefficientField d Λ → ℝ → Vec d → Vec d → Vec d}
     (hG : Measurable (fun p : CoefficientField d Λ × ℝ × Vec d × Vec d =>
@@ -388,7 +387,7 @@ theorem measurableSet_ball_cube_l93 (mα : MeasurableSpace (CoefficientField d �
 
 /-- **(9.10), joint form with locality (repair G2), for the printed division**: for
 `17(d + 1)ρ ⩽ r` and `s > 0`, on `x' ∈ B_s(x)` the maps `(a, x', y) ↦ P_ρ(t, x', y)` and
-`(a, x', y) ↦ ∇_yP_ρ(t, x', y)` are `F(B_{s+r}(x)) ⊗ Borel`-measurable (AKM.txt 21855-21858): for
+`(a, x', y) ↦ ∇_yP_ρ(t, x', y)` are `F(B_{s+r}(x)) ⊗ Borel`-measurable (p. 353): for
 `y ∈ x' + 12ρ□₀` only the boxes inside `B_{s+r}(x)` of one fixed finite window contribute. -/
 theorem measurable_indicator_localizedGreen (hΛ : 1 ≤ Λ)
     {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}

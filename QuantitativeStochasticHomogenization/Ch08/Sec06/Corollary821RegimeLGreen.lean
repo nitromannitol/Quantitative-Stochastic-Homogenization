@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821RegimeLIdenti
 # Corollary 8.21, (8.75), regime L: `Ḡ` is smooth and `ā`-harmonic away from `0`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-(8.49) (AKM 19906-19920) and the proof of (8.75) for large radii (AKM 21418-21432). The print uses
+(8.49) (p. 322) and the proof of (8.75) for large radii (p. 345). The print uses
 without proof that `Ḡ` is smooth away from the pole and solves `∇ · ā∇Ḡ = 0` there (filled gap):
 
 * `regL_homogenizedEllipticGreen_eq_closedForm` (`d > 2`): `Ḡ(w) = (4π)^{-d/2} (det ā)^{-1/2}

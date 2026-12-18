@@ -8,7 +8,7 @@ import EllipticRegularity.Parabolic.Chain.Integral
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.2, the global Meyers estimate (8.17) for the constant symmetric matrix `ā`.
 
-Filled gap: the book cites [7, Proposition B.2] (AKM 19158-19163) and gives no proof. No printed
+Filled gap: the book cites [7, Proposition B.2] (p. 309) and gives no proof. No printed
 step is replaced. This file contains three local pieces of the standard proof (see
 `GlobalMeyers.lean` for the route):
 

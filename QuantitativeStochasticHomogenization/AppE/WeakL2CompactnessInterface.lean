@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.AppE.WeakL2Compactness
 # Weak limits of gradients on cylinders, and their identification (part 1 of the proof of
 `weakL2Compactness_statement`)
 
-Library FILL (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (AKM.txt
-30672–30676: "u_δ → u weakly in H¹par((ε², ∞) × Rd)").
+Filled gap (no book statement) for the limit `δ → 0` in the proof of Lemma E.8 (p. 508:
+"u_δ → u weakly in H¹par((ε², ∞) × Rd)").
 
 On a cylinder `C = B_R × [t₀, t₁]` (`0 < t₀`), with its open version `O = B_R × (t₀, t₁)`:
 
@@ -68,7 +68,7 @@ def WeakTendsto {X : Type*} [MeasurableSpace X] (μ : Measure X) (F : ℕ → X 
   ∀ ψ : X → Vec d, MemLp ψ 2 μ →
     Tendsto (fun k => ∫ z, dot (F k z) (ψ z) ∂μ) atTop (𝓝 (∫ z, dot (G z) (ψ z) ∂μ))
 
-/-- **Weak compactness in `L²(μ; ℝ^d)`.** Filled gap for AKM.txt 30672–30676: a sequence with
+/-- **Weak compactness in `L²(μ; ℝ^d)`.** Filled gap for p. 508: a sequence with
 `∫ |F k|² dμ ≤ M` has a subsequence converging weakly in `L²(μ; ℝ^d)` to some `G ∈ L²`. Proof:
 `exists_subseq_weakly_tendsto_L2` in `L²(μ; EuclideanSpace ℝ (Fin d))`. -/
 theorem exists_subseq_weakTendsto {X : Type*} [MeasurableSpace X] {μ : Measure X}
@@ -183,7 +183,7 @@ theorem slice_support {ζ : Vec d × ℝ → ℝ} (hζc : HasCompactSupport ζ) 
 
 /-! ### The space-time weak derivative of an `H¹_par` function -/
 
-/-- **`∫ v ∂ᵢζ = -∫ (∇v)ᵢ ζ` on a cylinder.** Filled gap for AKM.txt 30672–30676: for `v` in
+/-- **`∫ v ∂ᵢζ = -∫ (∇v)ᵢ ζ` on a cylinder.** Filled gap for p. 508: for `v` in
 `H¹_par(B_R × [t₀, t₁])` and `ζ` smooth with compact support in `B_R × (t₀, t₁)`, Fubini and the
 weak gradients of the slices `v(·, t)` (for a.e. `t`) give the space-time identity. -/
 theorem integral_mul_parSpaceGrad_eq {R t₀ t₁ : ℝ}
@@ -219,7 +219,7 @@ theorem integral_mul_parSpaceGrad_eq {R t₀ t₁ : ℝ}
 /-! ### Identification of the weak limit -/
 
 /-- **The weak limit of the gradients is the weak gradient of the limit.** Filled gap for
-AKM.txt 30672–30676: if, for `k` large, `w k` agrees a.e. on `C = B_R × [t₀, t₁]` (`0 < t₀`) with
+p. 508: if, for `k` large, `w k` agrees a.e. on `C = B_R × [t₀, t₁]` (`0 < t₀`) with
 some `v ∈ H¹_par(C)` whose gradient is `Dw k`, if `w k → u` uniformly on the compacts of
 `ℝ^d × (0, ∞)`, and if `Dw (φ k) ⇀ G` weakly in `L²(C)`, then `∫_C u ∂ᵢζ = -∫_C Gᵢ ζ` for every
 smooth `ζ` with compact support in `B_R × (t₀, t₁)`. -/
@@ -305,7 +305,7 @@ theorem integral_mul_parSpaceGrad_of_weakTendsto {R t₀ t₁ : ℝ} (ht₀ : 0 
 
 /-! ### Uniqueness -/
 
-/-- **Uniqueness of the weak gradient.** Filled gap for AKM.txt 30672–30676: two `L²` fields `G`,
+/-- **Uniqueness of the weak gradient.** Filled gap for p. 508: two `L²` fields `G`,
 `G'` on `C = B_R × [t₀, t₁]` with `∫_C u ∂ᵢζ = -∫_C Gᵢ ζ = -∫_C G'ᵢ ζ` for every smooth `ζ` with
 compact support in `O = B_R × (t₀, t₁)` agree a.e. in `O`. -/
 theorem ae_eq_of_integral_mul_parSpaceGrad {R t₀ t₁ : ℝ} {u : Vec d × ℝ → ℝ}

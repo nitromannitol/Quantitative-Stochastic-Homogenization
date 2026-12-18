@@ -14,7 +14,7 @@ import QuantitativeStochasticHomogenization.AppE.ReverseHolderImprovement
 /-!
 # Steps of the proof of Lemma E.5
 
-Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.5 (AKM.txt 30361-30418).
+Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.5 (pp. 503–504).
 
 * The Sobolev inequality used in the Hölder–Sobolev step, with the exponent
   `2_* = 2d/(d-2)` for `d > 2` and `2_* = 4` otherwise, for `H¹₀` functions on a ball `B_R`:
@@ -1878,10 +1878,10 @@ private theorem eLpNorm_muV_mono_exponent {r ε : ℝ} (hr : 0 < r) (hε : 0 < �
           exact ENNReal.rpow_le_one (muV_restrict_univ_le_one hr hε S) he
       _ = _ := mul_one _
 
-/-- **Lemma E.6 applied to `u`** (ROUTE DEVIATION, erratum E5-1): on `U = (9/10)V`
+/-- **Lemma E.6 applied to `u`** (departure from the printed proof, erratum E5-1): on `U = (9/10)V`
 with the family `S'(σ) = φ(σ)V`, `φ(σ) = 1/2 + (σ - 1/2)(4/5)`, so that `u ∈ L^{p(d)}(U)` by
-(E.16); the conclusion is on `φ(2/3)V = (19/30)V`. For `q = 2` the bound is immediate (FILL).
-FILL: Lemma E.6 bounds `‖u‖_{L^{p(d)}((19/30)V; μ)}`; the printed `L²` norm follows from
+(E.16); the conclusion is on `φ(2/3)V = (19/30)V`. For `q = 2` the bound is immediate.
+Filled gap: Lemma E.6 bounds `‖u‖_{L^{p(d)}((19/30)V; μ)}`; the printed `L²` norm follows from
 `‖·‖_{L²(μ)} ≤ ‖·‖_{L^{p(d)}(μ)}`, since `μ = |V|⁻¹dxdt` has mass `≤ 1` (`eLpNorm_muV_mono_exponent`). -/
 theorem E6_step (hd : 0 < d) (Λ : ℝ) {ε : ℝ} (hε : 0 < ε) {q : ℝ} (hq0 : 0 < q) (hq2 : q ≤ 2) :
     ∃ C6 : ℝ≥0, ∀ (a : CoefficientField d Λ) (r : ℝ), 0 < r →
@@ -1948,7 +1948,7 @@ theorem E6_step (hd : 0 < d) (Λ : ℝ) {ε : ℝ} (hε : 0 < ε) {q : ℝ} (hq0
     _ ≤ C6 * eLpNorm u.toFun (ENNReal.ofReal q) (muV r ε) :=
         mul_le_mul' le_rfl (eLpNorm_mono_measure _ Measure.restrict_le_self)
 
-/-! ### The case `d = 0` (FORM, forced) -/
+/-! ### The case `d = 0` (difference of form) -/
 
 theorem eq_zero_vec0 (x : Vec 0) : x = 0 := Subsingleton.elim x 0
 

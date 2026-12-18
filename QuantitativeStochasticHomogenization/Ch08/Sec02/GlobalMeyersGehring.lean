@@ -6,9 +6,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.InteriorReverseHolder
 # Section 8.2, (8.17): the global Gehring step
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19157).
+Section 8.2, the global Meyers estimate (8.17) (p. 309).
 
-Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (AKM 19159-19162:
+Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (p. 309:
 "quite close to that of the elliptic version presented in Appendix C (cf. Theorem C.7)"). No
 printed step is replaced. As in Theorem C.7, the reverse Hölder inequality for the zero extension
 of `|∇v|` on every cylinder (`parabolicBackwardReverseHolder`) is fed to Gehring's lemma with an
@@ -294,7 +294,7 @@ theorem setAverage_parabolicCylinderAt_le_centeredCylinder {h : Vec d × ℝ →
 from the reverse Hölder inequality on backward cylinders (in the form of
 `parabolicBackwardReverseHolder`): with `M = cylinderComparisonConstant d`,
 `⨍_{C_r} G_c ≤ M²θ ⨍_{C_{17r}} G_c + M³C_θ ((⨍_{C_{17r}} P_c)^{2/p} + ⨍_{C_{17r}} Φ_c)`.
-Filled gap: a step of (8.17), which the book cites (AKM 19150-19162); route of Theorem C.7. -/
+Filled gap: a step of (8.17), which the book cites (p. 309); route of Theorem C.7. -/
 theorem centeredReverseHolder_of_backward {U : Set (Vec d)} {t₀ t₁ c θ Cθ p : ℝ} (hc : c < t₁)
     (hθ : 0 ≤ θ) (hCθ : 0 ≤ Cθ) (hp : 1 ≤ p) {G P Φ : Vec d × ℝ → ℝ} (hG0 : ∀ z, 0 ≤ G z)
     (hP0 : ∀ z, 0 ≤ P z) (hΦ0 : ∀ z, 0 ≤ Φ z) (hGi : Integrable (cutZeroExt U t₀ c G))
@@ -409,7 +409,7 @@ constant and symmetric with `Id ≤ ā ≤ Λ Id`, and `v ∈ H¹_par,⊔(I × U
 `∂ₜv = ∇·(ā∇v + F)`, `F ∈ L²`. There are `δ > 0` and `C > 0`, depending only on `d, Λ, a`, with
 `∫_{U × I} |∇v|^{2+ε} ≤ C ∫_{U × I} |F|^{2+ε}` for every `ε ∈ (0, δ]`.
 
-Filled gap (AKM 19150-19162; the route of Theorem C.7): the reverse Hölder inequality on every
+Filled gap (p. 309; the route of Theorem C.7): the reverse Hölder inequality on every
 backward cylinder (`parabolicBackwardReverseHolder`) gives it on every centered cylinder for the
 extensions cut at `c < t₁` (`centeredReverseHolder_of_backward`), Gehring's lemma with an absorbed
 term (`parabolicGehring_of_absorb`, `L = 17`, `q = 2_*`) gives the bound on `U × (t₀, c]`, and

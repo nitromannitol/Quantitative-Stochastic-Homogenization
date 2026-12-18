@@ -3,10 +3,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.GrowthIterationHalfBall
 import QuantitativeStochasticHomogenization.Ch03.Sec03.GrowthIterationHigher
 
 /-!
-# (3.146)⁰: the flatness over the zero-trace polynomials `Ā_k⁰` (plan row H11.5)
+# (3.146)⁰: the flatness over the zero-trace polynomials `Ā_k⁰`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, AKM 7962-7966), ruling qa-358r G9d
-(lc-chk2, `coord-check-qa-358r`; CONFIRMED by lc-coord2): for zero boundary data the iteration of
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, p. 117): for zero boundary data the iteration of
 the proof of (3.48) on `H_e` runs with the flatness of (3.146) taken over
 `Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}`, on both sides.
 
@@ -14,16 +13,16 @@ the proof of (3.48) on `H_e` runs with the flatness of (3.146) taken over
   (`zeroTraceHarmonicPolys_le`), finite-dimensional (`finiteDimensional_zeroTraceHarmonicPolys`);
   the infimum `zeroTraceFlatness` over it is attained (`exists_eq_zeroTraceFlatness`), so the
   near-minimizer selection of the iteration stays in `Ā_k⁰`.
-* `lemma_3_37_zeroTrace`: (3.146)⁰, by Lemma 3.37's printed proof (AKM 7902-7916) with `p ∈ Ā_k⁰`,
+* `lemma_3_37_zeroTrace`: (3.146)⁰, by Lemma 3.37's printed proof (p. 116) with `p ∈ Ā_k⁰`,
   through `lemma335_real_trace` at `g = 0` (the frozen `lemma_3_35` is unchanged).
 * `H50_zeroTrace_halfSpace`: (3.146)⁰ above the random scale of Lemma 3.31 at `H_e`, in the shape of
   `equation_3_50` / `HalfSpace347.H50_halfSpace`.
 
-Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
-that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is
+Filled gap: Theorem 3.38 is left as Exercise 3.39 ('follows closely
+that of Theorem 3.8', p. 117); on H_e the iteration of the proof of (3.48) (p. 92) is
 run with the flatness of (3.146) taken over the zero-trace polynomials
 Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The printed proof of Lemma 3.35
-(AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
+(pp. 115–116) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
 vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
 infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in
 (3.146) do not decay at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1.
@@ -87,7 +86,7 @@ theorem zeroTraceFlatness_le {A : Mat d} {e : Vec d} {k : ℕ} (u : Vec d → �
 
 /-- **The minimizer over `Ā_k⁰`**: the infimum `zeroTraceFlatness` is attained (orthogonal
 projection in `L²(E_r)` onto the finite-dimensional `Ā_k⁰`), so the near-minimizer selection of
-the iteration can be taken in `Ā_k⁰` (ruling qa-358r G9d, condition 2). -/
+the iteration can be taken in `Ā_k⁰`. -/
 theorem exists_eq_zeroTraceFlatness (A : Mat d) (e : Vec d) (k : ℕ) {u : Vec d → ℝ} {r : ℝ}
     (hu : MemLp u 2 (volume.restrict (ball (0 : Vec d) r ∩ halfSpace e))) :
     ∃ p ∈ zeroTraceHarmonicPolys A e k,
@@ -139,7 +138,7 @@ private theorem eval_taylorPoly_zero (k : ℕ) (x : Vec (n + 1)) :
   rw [PDE.eval_taylorPoly]
   exact Finset.sum_eq_zero fun j _ => by simp
 
-/-- **One step of Lemma 3.37 on `Ā_m⁰`** (AKM 7906-7910 at `g = 0`): Lemma 3.35 at radius `ρ`
+/-- **One step of Lemma 3.37 on `Ā_m⁰`** (p. 116 at `g = 0`): Lemma 3.35 at radius `ρ`
 (`lemma335_real_trace` at `g = 0`, `k = 1`, `γ = 1`, Hölder bound `0`, data `0 − P`) applied to
 `w − P`, `P ∈ Ā_m⁰`, for an `ā`-harmonic `w` vanishing on `B_ρ ∩ ∂H_e`. The approximant `p` has the
 trace `T_1 0 − P = 0` on `∂H_e`, so `p ∈ Ā_m⁰`; the data term is `0`. -/
@@ -202,7 +201,7 @@ private theorem halfBall_step_zeroTrace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 �
 /-- **(3.146)⁰, real form** for `α > 0`: with the bound (3.145)⁰ as `‖u − w_r‖_{L̲²(E_{r/2})} ⩽ Q`
 for an `ā`-harmonic `w_r` vanishing on `B_{r/2} ∩ ∂H_e`,
 `inf_{Ā_m⁰} ‖u − p‖_{L̲²(E_{θr})} ⩽ ¼ θ^{m+1−α/2} inf_{Ā_m⁰} ‖u − p‖_{L̲²(E_r)} + C Q`.
-Lemma 3.37's printed proof (AKM 7902-7916) with `p ∈ Ā_m⁰`: the step `halfBall_step_zeroTrace` at
+Lemma 3.37's printed proof (p. 116) with `p ∈ Ā_m⁰`: the step `halfBall_step_zeroTrace` at
 radius `r/2` and `t = θr`, `θ = (4M)^{−2/α}` (`exists_theta_l337`), and the triangle inequality. -/
 theorem lemma337_zeroTrace_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α : ℝ} (hα : 0 < α)
     (hα1 : α ≤ 1) (m : ℕ) :
@@ -314,8 +313,8 @@ theorem lemma337_zeroTrace_real (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {
   rw [div_le_iff₀ ha] at hinf
   linarith
 
-/-- **(3.146)⁰**: Lemma 3.37 (AKM 7884-7916) for zero boundary data with the flatness over the
-zero-trace polynomials `Ā_m⁰` on BOTH sides (ruling qa-358r G9d, condition 1). For `α ∈ [0, 1]`
+/-- **(3.146)⁰**: Lemma 3.37 (p. 116) for zero boundary data with the flatness over the
+zero-trace polynomials `Ā_m⁰` on BOTH sides. For `α ∈ [0, 1]`
 there are `θ(α, m, d, Λ) ∈ (0, ½)` and `C(α, m, d, Λ)` such that, for `K ⩾ 1`, `r > 0`,
 `u ∈ L²(E_r)` and an `ā`-harmonic `w_r ∈ H¹(E_{r/2})` with `w_r = 0` on `B_{r/2} ∩ ∂H_e` and
 (3.145) at `g = 0`, `‖u − w_r‖_{L̲²(E_{r/2})} ⩽ K r^{−α} ‖u‖_{L̲²(E_r)}`,
@@ -329,11 +328,11 @@ Proof: Lemma 3.37's printed proof with `p ∈ Ā_m⁰`, Lemma 3.35 in the form `
 (`lemma337_zeroTrace_real`); for `α = 0` (print slip of `θ`, as in `lemma337_of_le`) `p = 0`,
 `θ = ¼`, `C = 4^{d/2}`.
 
-Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
-that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is
+Filled gap: Theorem 3.38 is left as Exercise 3.39 ('follows closely
+that of Theorem 3.8', p. 117); on H_e the iteration of the proof of (3.48) (p. 92) is
 run with the flatness of (3.146) taken over the zero-trace polynomials
 Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The printed proof of Lemma 3.35
-(AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
+(pp. 115–116) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
 vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
 infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in
 (3.146) do not decay at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1. -/
@@ -385,7 +384,7 @@ theorem lemma_3_37_zeroTrace (hd : 2 ≤ n + 1) {Λ : ℝ} (hΛ : 1 ≤ Λ) {α 
     exact (hreal A hA e he r hr u hu w W hw hdiv hvan _ hb).trans_eq (by ring)
 
 /-- **(3.146)⁰ above the random scale of Lemma 3.31 at `H_e`** (the shape of `equation_3_50` and
-`HalfSpace347.H50_halfSpace`, for the iteration of H12a/H12b): for `d ⩾ 2`, `Λ > 1`, `s ∈ (0, d)`
+`HalfSpace347.H50_halfSpace`, for the iteration of (3.48)): for `d ⩾ 2`, `Λ > 1`, `s ∈ (0, d)`
 and every `δ ∈ (0, δ₀]`, `δ₀ = min(α(d − s), 1)` (`α` of Lemma 3.31), there are
 `θ(δ, m, d, Λ) ∈ (0, ½)`, `C(s, δ, m, d, Λ)` and, for every unit `e`, a random scale `X ⩽ O_s(C)`
 such that for a.e. `a`, every `m`, every `r ⩾ X` and every `a`-harmonic `u ∈ H¹(E_r)` with `u = 0`
@@ -393,14 +392,14 @@ on `B_r ∩ ∂H_e`,
 `inf_{Ā_m⁰} ‖u − p‖_{L̲²(E_{θr})} ⩽ ¼ θ^{m+1−δ/2} inf_{Ā_m⁰} ‖u − p‖_{L̲²(E_r)}
  + C r^{−δ} ‖u‖_{L̲²(E_r)}`.
 Proof as `HalfSpace350.equation_3_50_halfSpace`: Lemma 3.31 at `H_e` at the radius `r` with the
-data `0` (`exists_approx`; filled gaps G1, G2) gives (3.145) at `g = 0` with
+data `0` (`exists_approx`) gives (3.145) at `g = 0` with
 `K = max(C_{3.31}, 1)`, and (3.146)⁰ (`lemma_3_37_zeroTrace`, `α = δ`) concludes.
 
-Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
-that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is
+Filled gap: Theorem 3.38 is left as Exercise 3.39 ('follows closely
+that of Theorem 3.8', p. 117); on H_e the iteration of the proof of (3.48) (p. 92) is
 run with the flatness of (3.146) taken over the zero-trace polynomials
 Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The printed proof of Lemma 3.35
-(AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
+(pp. 115–116) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
 vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
 infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in
 (3.146) do not decay at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1. -/

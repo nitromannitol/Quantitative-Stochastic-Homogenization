@@ -7,11 +7,12 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem46Localization
 import QuantitativeStochasticHomogenization.Ch07.Sec01.CoarsenedMaximal
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPotentialTranslation
 import QuantitativeStochasticHomogenization.Ch06.Sec01.Proposition62PlanarOscillation
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Lemma 9.19, Step 1: (9.99), the flux correctors on the balls `E_{t′,r}`, `d > 2`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23967-23996:
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, pp. 386–387:
 
 "Next, Proposition 6.2 for the flux correctors and Lemma A.4 yield, for t′ ⩽ t + s − 1,
 (∫_1^∞ r^{d+1} exp(−2(β − α) r²/4) ‖f(t′, ·, y)‖²_{L̲²(E_{t′,r})} dr)^{1/2}
@@ -20,7 +21,7 @@ where E_{t′,r} := B_{r√(t+s−t′)}(x) if t + s − t′ ⩽ t′, B_{r√t
 
 Here `f(t′, z, y) = Σ_{k,i,j} |S_{e_k,ij}(z) − (S_{e_k,ij})_{E_{t′}}|` (the flux correctors centred
 at their averages over `E_{t′} = E_{t′,1}`, `fluxAverage919`), with the weight of `Γ₂`
-(`greenTailLpNorm 2`, RULING c95e Q4), in the form of the hypothesis `h99` of `display_9_100` /
+(`greenTailLpNorm 2`), in the form of the hypothesis `h99` of `display_9_100` /
 `display_9_101`.
 
 The case `d > 2` (`Λ > 1`): Proposition 6.2 (`proposition_6_2_stationary`) gives the stationary flux
@@ -547,7 +548,7 @@ theorem one_le_tailScale {κ : ℝ} (hκ : 0 < κ) : 1 ≤ tailScale κ := by
   have : 0 < (κ / 8)⁻¹ := by positivity
   linarith
 
-/-- **(9.99) for `d > 2`** (AKM.txt 23967-23996), `Λ > 1`: "Proposition 6.2 for the flux correctors
+/-- **(9.99) for `d > 2`** (pp. 386–387), `Λ > 1`: "Proposition 6.2 for the flux correctors
 and Lemma A.4 yield" the bound `O_{2+δ}(C)` of the `Γ₂`-weighted tail of
 `f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{B_ρ(c)}|` on the balls `B_{rρ}(c)`, here at every
 exponent `σ ⩽ 2 < 2 + δ`, on every ball with `ρ ⩾ 1`. The flux correctors `S_{e_k}` are the
@@ -575,7 +576,7 @@ theorem display_9_99_three (hd : 3 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (
   intro P hP φ
   have : IsProbabilityMeasure P := hP.1
   have Sk : ∀ k : Fin d, FluxCorrector (φ k) := fun k =>
-    (nonempty_fluxCorrector (by omega) hΛ hP (euclideanNorm_unitVector k) (φ k)).some
+    (nonempty_fluxCorrector_printed (by omega) hΛ hP (euclideanNorm_unitVector k) (φ k)).some
   have HT := fun k : Fin d => H P hP (unitVector k) (euclideanNorm_unitVector k) (φ k) (Sk k)
   choose T _ hst hmean hint hW _ using HT
   refine ⟨T, fun κ hκ ρ c hρ => ?_⟩
@@ -1247,7 +1248,7 @@ theorem greenTailLpNorm_le_X99 {Λ : ℝ} {P : Measure (CoefficientField 2 Λ)}
         rw [hXint, ENNReal.ofReal_rpow_of_nonneg (integral_nonneg fun r => hX0 r)
           (by norm_num), Real.sqrt_eq_rpow]
 
-/-- **(9.99) for `d = 2`** (AKM.txt 23967-23996), `Λ > 1`: "Proposition 6.2 for the flux correctors
+/-- **(9.99) for `d = 2`** (pp. 386–387), `Λ > 1`: "Proposition 6.2 for the flux correctors
 and Lemma A.4 yield" the bound `O_σ(C log^{1/2}(1 + ρ))` of the `Γ₂`-weighted tail of
 `f = Σ_{k,i,j} |S_{e_k,ij} − (S_{e_k,ij})_{B_ρ(c)}|` on the balls `B_{rρ}(c)`, for every flux
 correctors `S_{e_k}` and `σ ∈ [1, 2)`. Proposition 6.2 in two dimensions is (6.15)

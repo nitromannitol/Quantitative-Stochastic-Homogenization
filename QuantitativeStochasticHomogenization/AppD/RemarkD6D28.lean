@@ -4,17 +4,17 @@ import QuantitativeStochasticHomogenization.AppD.FractionalHardyGT1
 /-!
 # Remark D.6, (D.28): `p = 2`, every `α > 0` with `α - ⌊α⌋ ≠ 1/2`
 
-Armstrong–Kuusi–Mourrat, Remark D.6 (AKM.txt 30074-30124), (D.28) (AKM.txt 30089-30094): "and,
+Armstrong–Kuusi–Mourrat, Remark D.6 (p. 497), (D.28) (p. 497): "and,
 finally, for `p = 2` and `α ∈ (0, ∞)`,
 `‖u‖_{H^{-α}(B₁)} ≤ C (∫_0^1 t^α ‖u ∗ Φ(t, ·)‖²_{L²(Ψ)} dt/t)^{1/2}`".
-The proof of the Remark (AKM.txt 30096-30124) is the proof of Proposition D.1 localized:
+The proof of the Remark (p. 497) is the proof of Proposition D.1 localized:
 * `α ∉ ℕ`: (D.27) at `p = q = 2` (`enorm_integral_mul_le_heatFlow_Lp`,
   AppD/RemarkD6Fractional.lean);
   the exponent `(α - ⌊α⌋) q = 2(α - ⌊α⌋)` is `≠ 1` exactly when `α - ⌊α⌋ ≠ 1/2` (STATEMENT ERRATUM
   D6-frac), and the zero extension bound for `2(α - ⌊α⌋) > 1` is the hypothesis
   `ZeroExtensionBoundGT1` of `remarkD6_D28_of_zeroExtension`, proved in
   AppD/FractionalHardyGT1.lean (`zeroExtensionBoundGT1`), whence `remarkD6_D28`;
-* `α = m ∈ ℕ`: Step 2 of Proposition D.1 for `α ∈ ℕ` (AKM.txt 29794-29913) at `p = 2`,
+* `α = m ∈ ℕ`: Step 2 of Proposition D.1 for `α ∈ ℕ` (pp. 492–494) at `p = 2`,
   with the steps
   of the `p > 2` proof of (D.26) (AppD/RemarkD6Local.lean), which use `p > 2` only to get
   `u ∈ L²(Ψ)` from `u ∈ L^p(Ψ)`; here `u ∈ L²(Ψ)` is the hypothesis
@@ -32,12 +32,11 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The pathwise bound for `α = m ∈ ℕ`, `p = 2`** (Proposition D.1, `α ∈ ℕ`, Step 2, AKM.txt
-29794-29913, localized as in Remark D.6, AKM.txt 30096-30124): for a test `ψ` in the unit ball of
+/-- **The pathwise bound for `α = m ∈ ℕ`, `p = 2`** (Proposition D.1, `α ∈ ℕ`, Step 2, localized as in Remark D.6, p. 497): for a test `ψ` in the unit ball of
 `H^m(B₁)` (the norm (B.1) on `B₁`),
 `|∫ F ψ| ≤ K ‖(∫_0^1 t^m |Φ(t) ∗ F|² dt/t)^{1/2}‖_{L²(Ψ)}`. The steps are those of
 `enorm_integral_mul_le_heatSquare_Lp` (AppD/RemarkD6Local.lean) at `p = q = 2`: the Taylor formula
-(D.21) of order `k = ⌊m/2⌋ + 1` (the print, AKM.txt 29806, takes `k − 1 ⩽ 2α < k`; any `k` with
+(D.21) of order `k = ⌊m/2⌋ + 1` (any `k` with
 `2k > α` works, since (D.3) is used for `∇^{2k}`, and the smallest is taken), the terms `j < k`
 (D.24) with the time `τ = 3/8`
 (`lintegral_expWeight_heatFlow_tau_le`, `lintegral_expWeight_heatFlow_half_le`),
@@ -187,7 +186,7 @@ theorem lintegral_expWeight_heatSquare_swap (m : ℕ) {F : Vec d → ℝ} (hFm :
         rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
         exact lintegral_congr fun x => by ring
 
-/-- **Remark D.6, (D.28)** (AKM.txt 30089-30094), from the zero extension bound for `βq > 1`: for
+/-- **Remark D.6, (D.28)** (p. 497), from the zero extension bound for `βq > 1`: for
 `α > 0` with `α - ⌊α⌋ ≠ 1/2`,
 `‖u‖_{H^{-α}(B₁)} ≤ C (∫_0^1 t^α ‖u ∗ Φ(t, ·)‖²_{L²(Ψ)} dt/t)^{1/2}`. For `α ∈ ℕ` the proof is
 `enorm_integral_mul_le_heatSquare_two` (no zero extension); for `α ∉ ℕ` it is (D.27) at `p = 2`,
@@ -267,7 +266,7 @@ theorem remarkD6_D28_of_zeroExtension (hZ : ZeroExtensionBoundGT1 d) :
     rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero, hint, ← Real.enorm_eq_ofReal_abs]
     exact hb u' hu'm hu' g.1 g.2.1 g.2.2
 
-/-- **Remark D.6, (D.28)** (AKM.txt 30089-30094, proof 30096-30124):
+/-- **Remark D.6, (D.28)** (p. 497):
 `remarkD6_D28_of_zeroExtension` with the zero extension bound `zeroExtensionBoundGT1`. -/
 theorem remarkD6_D28 : remarkD6_D28_statement d :=
   remarkD6_D28_of_zeroExtension (zeroExtensionBoundGT1 d)

@@ -4,19 +4,18 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma335HalfSpace
 import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 
 /-!
-# The steps of (3.48) on half balls, for zero data (plan row H12a, part 1)
+# The steps of (3.48) on half balls, for zero data
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, AKM 7962-7966), the proof of (3.48)
-(AKM 6545-6583) on the half balls `E_r = B_r ∩ H_e`, as Ch03/Sec03/Implication348.lean
-(ruling qa-358r G9d; the mark and the overview are in `Theorem338Implication348.lean`):
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, p. 117), the proof of (3.48)
+(p. 92) on the half balls `E_r = B_r ∩ H_e`, as Ch03/Sec03/Implication348.lean
+(the overview is in `Theorem338Implication348.lean`):
 * `zeroTraceGrowthSpace`: `A_k(H_e)` with zero trace, closed under differences and finite sums;
   `isSolutionHalfBall_zero_of_mem_zeroTraceHarmonicPolys`: `(ii)_k` preserves the trace, so for
   `p ∈ Ā_k⁰` the solution has trace `0`;
 * `scalarRms_growth_of_near_halfSpaceHarmonic`: the growth of `A_k(H_e)` (as
   `scalarRms_growth_of_near_harmonicPoly`);
 * `exists_correction_step_halfSpace`: one step, with the selection `p ∈ Ā_k⁰` (`Ā_k⁰` is a linear
-  subspace of `Ā_k` closed under the near-minimizer selection, `exists_eq_zeroTraceFlatness`;
-  ruling qa-358r G9d, condition 2);
+  subspace of `Ā_k` closed under the near-minimizer selection, `exists_eq_zeroTraceFlatness`);
 * `exists_correction_iteration_halfSpace`, `scalarRms_main_term_le_halfSpace`,
   `estimate_3_73_halfSpace`: the iteration along `θ^j R` and (3.73) on half balls.
 -/
@@ -133,7 +132,7 @@ theorem isSolutionHalfBall_zero_of_mem_zeroTraceHarmonicPolys {a : CoefficientFi
 /-! ## The growth of `A_k(H_e)` and the correction step -/
 
 /-- **The growth of an element of `A_k(H_e)` close to `Ā_k(H_e)`** (as
-`scalarRms_growth_of_near_harmonicPoly`, AKM 6592-6595): if `p ∈ Ā_k(H_e)` and
+`scalarRms_growth_of_near_harmonicPoly`, p. 93): if `p ∈ Ā_k(H_e)` and
 `‖φ − p‖_{L̲²(E_s)} ⩽ C s^{−δ} ‖p‖_{L̲²(E_s)}` for `s ⩾ r₀`, with `C r₀^{−δ} ⩽ ½`, then
 `‖φ‖_{L̲²(E_s)} ⩽ G (s/t)^k ‖φ‖_{L̲²(E_t)}` for `s ⩾ t ⩾ r₀`, by the growth (3.27) of `p` on half
 balls (`growth_halfSpaceHarmonicSpace`). With `(i)_k` this is the growth of every element of
@@ -193,7 +192,7 @@ and `(ii)_k`, with `r₀` large, a solution `v` in `E_r` with zero trace, `θ r 
 `φ ∈ A_k(H_e)` with zero trace and `‖v − φ‖_{L̲²(E_{θr})} ⩽ θ^{k+1−δ/2} ‖v‖_{L̲²(E_r)}`.
 The selection: `p ∈ Ā_k⁰` attains the flatness over `Ā_k⁰` at `θ r`
 (`exists_eq_zeroTraceFlatness`: `Ā_k⁰` is a linear subspace of `Ā_k`, finite-dimensional, so it
-is closed under the near-minimizer selection; ruling qa-358r G9d, condition 2), and `(ii)_k`
+is closed under the near-minimizer selection), and `(ii)_k`
 gives `φ` with the trace of `p`, which is `0`. -/
 theorem exists_correction_step_halfSpace {a : CoefficientField (n + 1) Λ} {A : Mat (n + 1)}
     {e : Vec (n + 1)} (he : euclideanNorm e = 1) (k : ℕ) {r₀ θ δ C₅₀ C₂ : ℝ}
@@ -379,7 +378,7 @@ theorem scalarRms_main_term_le_halfSpace {e : Vec (n + 1)} (he : euclideanNorm e
           (pow_mul_rpow_le_rpow hθ0 hT0 hγ0 k j hθjT) hU) hsq
     _ = _ := by ring
 
-/-- **(3.73) on half balls** (as `estimate_3_73`, AKM 6545-6583): under the assumptions of
+/-- **(3.73) on half balls** (as `estimate_3_73`, p. 92): under the assumptions of
 `implication_348_halfSpace`, for every `r ∈ [r₀, R]` some `φ ∈ A_k(H_e)` with zero trace has
 `‖u − φ‖_{L̲²(E_r)} ⩽ θ^{−d/2} θ^{−(k+1−δ/2)} (r/R)^{k+1−δ/2} ‖u‖_{L̲²(E_R)}`: the sum of the
 corrections of `exists_correction_step_halfSpace` along the radii `θ^j R` down to `r`. -/

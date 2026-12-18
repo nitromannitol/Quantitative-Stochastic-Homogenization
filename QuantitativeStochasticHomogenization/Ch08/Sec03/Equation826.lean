@@ -7,16 +7,16 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Mollifier
 # (8.26): the spatial averages of a parabolic solution against its space-time average
 
 Armstrong, Kuusi and Mourrat, *Quantitative Stochastic Homogenization and Large-Scale
-Regularity*, Section 8.3, proof of Remark 8.8, AKM 19533-19588:
+Regularity*, Section 8.3, proof of Remark 8.8, pp. 315–316:
 `R⁻² ∫_{−R²}^0 |(u(t, ·))_{B_R} − (u)_{Q_R}|² dt ⩽ C R² ‖∇u‖²_{L̲²(Q_R)}` (8.26).
 
 The print selects `ϕ ∈ C_c^∞(B_R)` with `∫_{B_R} ϕ = 1` and
-`‖∇ϕ‖_{L^∞} ⩽ C R^{−(d+1)}` (AKM 19540), proves (8.27) for it (AKM 19541-19561), takes the
+`‖∇ϕ‖_{L^∞} ⩽ C R^{−(d+1)}` (p. 315), proves (8.27) for it (p. 315), takes the
 solution `ψ` of the Neumann problem `−Δψ = |B_R|⁻¹ − ϕ` in `B_R`, `n · ∇ψ = 0` on `∂B_R`, with
-`‖∇ψ‖²_{L²(B_R)} ⩽ C R^{2−d}` (AKM 19564-19570), and writes, for every `t` (AKM 19570-19579),
+`‖∇ψ‖²_{L²(B_R)} ⩽ C R^{2−d}` (p. 316), and writes, for every `t` (p. 316),
 `R⁻² |(u(t))_{B_R} − ∫ ϕ u(t)|² = R⁻² |∫ ∇ψ · ∇u(t)|²`
 `⩽ C R^{−2} ‖∇ψ‖² ‖∇u(t)‖² ⩽ C ‖∇u(t)‖²_{L̲²}`;
-integration in `t` (AKM 19581-19586) and (8.27) give (8.26) (AKM 19588).
+integration in `t` (p. 316) and (8.27) give (8.26) (p. 316).
 
 * Step 1, the function `ϕ = ζ_{R/2}`, the rescaled standard mollifier
   (`equation826_bump`): smooth, supported in `B_R`, `∫ ϕ = 1` and `|∇ϕ| ≤ K₁ R^{−(d+1)}`; the
@@ -46,7 +46,7 @@ variable {d : ℕ}
 
 /-! ## Step 1: the function `ϕ` -/
 
-/-- **Step 1** (AKM 19540, "select `ϕ ∈ C_c^∞(B_R)` with `∫_{B_R} ϕ = 1` and
+/-- **Step 1** (p. 315, "select `ϕ ∈ C_c^∞(B_R)` with `∫_{B_R} ϕ = 1` and
 `‖∇ϕ‖_{L^∞(B_R)} ⩽ C R^{−(d+1)}`"): `ϕ = ζ_{R/2}`, with `|∇ϕ| ≤ K₁ R^{−(d+1)}`, `K₁` depending
 only on `d`. -/
 theorem equation826_bump :
@@ -94,7 +94,7 @@ theorem equation826_bump :
   · rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
     exact integral_scaledMollifier hR2
 
-/-- **Step 1, the bound of `ϕ` itself** (filled gap, AKM 19540 and 19564-19570: the print states
+/-- **Step 1, the bound of `ϕ` itself** (filled gap, pp. 315–316: the print states
 only `‖∇ϕ‖_{L^∞} ⩽ C R^{−(d+1)}` and `ϕ ∈ C_c^∞(B_R)`, while the Neumann estimate
 `‖∇ψ‖² ⩽ C R^{2−d}` uses `|ϕ| ⩽ C R^{−d}`). For `ϕ` differentiable, vanishing outside `B_R`, with
 `|∇ϕ| ≤ M`: `|ϕ(x)| ≤ 2 R M`. The derivative of `s ↦ ϕ(x + s e₁)` is `∂₁ϕ`, of size at most
@@ -171,7 +171,7 @@ private theorem measurableSet_ball_826 (R : ℝ) : MeasurableSet (ball (0 : Vec 
     exact MeasurableSet.empty
   · exact (isOpenBoundedConvexDomain_ball_neumann (0 : Vec d) hR).isOpen.measurableSet
 
-/-- **Step 2** (AKM 19570, the slices `u(t, ·)`): almost every time slice of `u ∈ H¹_par(Q_R)`
+/-- **Step 2** (p. 316, the slices `u(t, ·)`): almost every time slice of `u ∈ H¹_par(Q_R)`
 lies in `H¹(B_R)`, with weak gradient the slice of `∇u`. -/
 theorem ae_h1_slice {R : ℝ} (hR : 0 < R)
     (u : PDE.ParH1Function (ball (0 : Vec d) R) (Ioc (-(R ^ 2)) 0)) :
@@ -209,7 +209,7 @@ private theorem abs_dot_le_young (F w : Vec d) {l : ℝ} (hl : 0 ≤ l) :
         mul_le_mul_of_nonneg_left hsum (mul_nonneg zero_le_two hl)
     _ ≤ _ := hsum2
 
-/-- The Cauchy–Schwarz step of AKM 19574-19577, `|∫ ∇ψ · ∇v|² ⩽ ‖∇ψ‖² ‖∇v‖²`, in the form
+/-- The Cauchy–Schwarz step of p. 316, `|∫ ∇ψ · ∇v|² ⩽ ‖∇ψ‖² ‖∇v‖²`, in the form
 `(∫ G · w)² ≤ N ∫ |w|²` when `∫ |G|² ≤ N`. -/
 theorem sq_integral_dot_le {U : Set (Vec d)} {G w : Vec d → Vec d} {N : ℝ}
     (hG : MemLp G 2 (volume.restrict U)) (hw : MemLp w 2 (volume.restrict U))
@@ -262,7 +262,7 @@ theorem sq_integral_dot_le {U : Set (Vec d)} {G w : Vec d → Vec d} {N : ℝ}
           ring
       _ ≤ N * E := mul_le_mul_of_nonneg_left h' hN0
 
-/-- **Step 3** (AKM 19570-19579): for a Neumann solution `ψ` (gradient `G`) of
+/-- **Step 3** (p. 316): for a Neumann solution `ψ` (gradient `G`) of
 `−Δψ = |B_R|⁻¹ − ϕ` and every `v ∈ H¹(B_R)` with gradient `w`,
 `(⨍_{B_R} v − ∫_{B_R} ϕ v)² = (∫ ∇ψ · ∇v)² ≤ N ‖∇v‖²_{L²(B_R)}` when `‖∇ψ‖²_{L²(B_R)} ≤ N`. -/
 theorem sq_setAverage_sub_integral_le_of_neumann {R : ℝ} (hR : 0 < R) {ϕ : Vec d → ℝ}
@@ -301,7 +301,7 @@ theorem sq_setAverage_sub_integral_le_of_neumann {R : ℝ} (hR : 0 < R) {ϕ : Ve
 
 /-! ## Step 4: Fubini on `Q_R` -/
 
-/-- **Step 4** (Fubini on `Q_R = B_R × (−R², 0]`, AKM 19581-19586): for `f` integrable on `Q_R`,
+/-- **Step 4** (Fubini on `Q_R = B_R × (−R², 0]`, p. 316): for `f` integrable on `Q_R`,
 the slice integrals `t ↦ ∫_{B_R} f(x, t) dx` are integrable on `(−R², 0]` and
 `∫_{Q_R} f = ∫_{−R²}^0 ∫_{B_R} f(x, t) dx dt`. -/
 theorem integral_ball_prod_Ioc_eq {R : ℝ} {f : Vec d × ℝ → ℝ}
@@ -357,7 +357,7 @@ theorem equation826_setAverage_sq_sub_le {I : Set ℝ} (hI : volume I ≠ ⊤) {
     rw [e2, inv_mul_cancel₀ hpos.ne', one_mul]
     linarith [sq_nonneg (M - c)]
 
-/-- **Step 5** (filled gap, AKM 19581-19588, "Integration in `t` … Combining this with (8.27)"):
+/-- **Step 5** (filled gap, p. 316, "Integration in `t` … Combining this with (8.27)"):
 if `|A(t) − c|² ≤ 2 N E(t) + 2 B²` for almost every `t ∈ I` and `∫_I E = S`, then the time
 average of `|A − (A)_I|²` is at most `|I|⁻¹ 2 N S + 2 B²`. -/
 theorem equation826_variance_le {I : Set ℝ} (hI : volume I ≠ ⊤) (hI0 : 0 < volume.real I)
@@ -393,7 +393,7 @@ private theorem sq_sub_le_two_mul_add_826 {A b c X Y : ℝ} (h1 : (A - b) ^ 2 �
     (h2 : (b - c) ^ 2 ≤ Y) : (A - c) ^ 2 ≤ 2 * X + 2 * Y := by
   nlinarith [sq_nonneg (A - b - (b - c))]
 
-/-- **(8.26)**, AKM 19533-19588, with `C = 2 C_N |B_1| + 2 (C₂₇ K₁)²`, where `K₁` is the
+/-- **(8.26)**, pp. 315–316, with `C = 2 C_N |B_1| + 2 (C₂₇ K₁)²`, where `K₁` is the
 gradient constant of `ϕ = ζ_{R/2}` (Step 1), `C_N` the constant of the Neumann estimate for
 `|ϕ| ≤ 2 K₁ R^{−d}` and `C₂₇` that of (8.27). For almost every `t`, with `c = ∫ ϕ u(t₀)`,
 `t₀ = −R²/2`: `|(u(t))_{B_R} − c|² ≤ 2 C_N R^{2−d} ‖∇u(t)‖²_{L²(B_R)}`

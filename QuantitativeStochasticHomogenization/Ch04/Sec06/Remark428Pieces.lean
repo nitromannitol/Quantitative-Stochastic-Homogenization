@@ -8,19 +8,19 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticHeatGradientBou
 /-!
 # Remark 4.28, (4.169): the random bounds of the pieces `t ∈ (1, T)` and `t > T`
 
-Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (AKM.txt 12097–12180), in `d = 2`. With
+Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (pp. 188–189), in `d = 2`. With
 `g = f_r(x − ·) − Φ_{x,r}` (`Remark428.kernelDiff`, mass zero) and `F_t = φ ∗ Φ(t)`, the proof of
 (4.169) splits `∫ g φ = ∫ g (φ − F₁) + ∫ g (F₁ − F_T) + ∫ g F_T`. This file bounds the last two
 pieces in `O_s`.
 
-* The piece `t ∈ (1, T)` (AKM.txt 12118–12138, as printed): the heat-flow identity of
+* The piece `t ∈ (1, T)` (p. 189, as printed): the heat-flow identity of
   `Remark428Heat` writes `∫ g (F₁ − F_T) = ∫_1^T ∫ ∇g · (Φ(t) ∗ ∇φ) dt`; (4.2) at the scale `√t`
   bounds `|Φ(t) ∗ ∇φ|` by `O_s(C t^{-1/2})`, and Lemma A.4 in `(t, y)` gives
   `O_s(C ‖∇g‖_{L¹} ∫_1^T t^{-1/2} dt)` (`aeOsBound_pieceOne`).
 * The integrability hypotheses of the identity hold almost surely by Lemma A.4 in `y`, with the
   Gaussian averages of `|∇φ|` in `O_σ` (the unit-ball energies (3.87) of the correctors,
   `exists_absGradBound`), for the identity of `Remark428Heat` (filled gap E-4.28-f).
-* The piece `t > T` (AKM.txt 12140–12176, printed route), its deterministic inputs:
+* The piece `t > T` (p. 189, printed route), its deterministic inputs:
   the exercise estimate in its `L¹` form (erratum E-4.28-f), `‖Φ(τ) ∗ u‖_{L¹} ≤ 8 τ^{-1/2}
   ∫ |z − x||u|` for `∫ u = 0` (`lintegral_abs_heatSmooth_le`); `∇w(t) = w(t/2) ∗ ∇Φ(t/2)` paired
   with `∇φ`, `∫ u (∂ⱼΦ(t) ∗ ∂ⱼφ) = ∫ (Φ(t/2) ∗ u)(∂ⱼΦ(t/2) ∗ ∂ⱼφ)`
@@ -233,7 +233,7 @@ theorem ae_integrable_mul_heatSmooth_absGrad [IsProbabilityMeasure P] (φ : Corr
   simp only [hXdef]
   rw [heatSmooth_eq_integral_sub, hz]
 
-/-! ## The piece `t ∈ (1, T)` (AKM.txt 12118–12138) -/
+/-! ## The piece `t ∈ (1, T)` (p. 189) -/
 
 /-- `∫_{(1, T]} max(1, t)^{-1/2} dt = 2(√T − 1)`. -/
 theorem integral_Ioc_inv_sqrt {T : ℝ} (hT : 1 ≤ T) :
@@ -245,7 +245,7 @@ theorem integral_Ioc_inv_sqrt {T : ℝ} (hT : 1 ≤ T) :
     show (-(1 / 2 : ℝ) + 1) = 1 / 2 by norm_num, Real.one_rpow, ← Real.sqrt_eq_rpow]
   ring
 
-/-- **The piece `t ∈ (1, T)`** (AKM.txt 12118–12138, as printed). Let `1 < T`, `u ∈ L¹` with
+/-- **The piece `t ∈ (1, T)`** (p. 189, as printed). Let `1 < T`, `u ∈ L¹` with
 weak gradient `Du ∈ L¹`, (4.2) at every scale `≥ 1` (`GradBound`, `s ≥ 1`), and the almost sure
 integrabilities of the heat-flow identity on `[1, T]`. Then `u (F₁ − F_T)` is almost surely
 integrable and, for every `ρ > 0`,
@@ -402,7 +402,7 @@ theorem aeOsBound_pieceOne [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) (φ : Corre
   · rw [hθint]
     nlinarith [mul_nonneg hC₀.le hS]
 
-/-! ## The piece `t > T`: deterministic inputs (AKM.txt 12140–12176) -/
+/-! ## The piece `t > T`: deterministic inputs (p. 189) -/
 
 /-- `∫ |Φ(τ, y − z) − Φ(τ, y − x)| dy ≤ 8 |z − x| τ^{-1/2}` (`d = 2`): the segment `[x, z]`
 (`abs_sub_le_integral_segment`) and `|∇Φ(τ)| ≤ ∑ₖ |∂ₖΦ(τ)| ≤ 8 τ^{-1/2} Φ(2τ)`. -/
@@ -474,7 +474,7 @@ theorem lintegral_abs_heatKernel_sub_le {τ : ℝ} (hτ : 0 < τ) (z x : Vec 2) 
         rw [setLIntegral_const, Real.volume_Ioc, sub_zero, ENNReal.ofReal_one, mul_one,
           ← ENNReal.ofReal_mul (euclideanNorm_nonneg _)]
 
-/-- **The exercise estimate in its `L¹` form** (AKM.txt 12140–12145, erratum E-4.28-f): for
+/-- **The exercise estimate in its `L¹` form** (p. 189, erratum E-4.28-f): for
 `u ∈ L¹` with `∫ u = 0`, `‖Φ(τ) ∗ u‖_{L¹} ≤ 8 τ^{-1/2} ∫ |z − x| |u(z)| dz` (mass zero:
 `(Φ(τ) ∗ u)(y) = ∫ (Φ(τ, y − z) − Φ(τ, y − x)) u(z) dz`, then
 `lintegral_abs_heatKernel_sub_le`). -/
@@ -637,7 +637,7 @@ theorem heatGradConv_add_eq_integral {f : Vec 2 → ℝ} (hfm : AEStronglyMeasur
         simp only [hK]
         ring
 
-/-- **`∇w(t) = w(t/2) ∗ ∇Φ(t/2)`, paired with `∇φ`** (AKM.txt 12158–12162): for `u ∈ L¹` and
+/-- **`∇w(t) = w(t/2) ∗ ∇Φ(t/2)`, paired with `∇φ`** (p. 189): for `u ∈ L¹` and
 a potential with the heat calculus,
 `∫ u (∂ⱼΦ(t) ∗ ∂ⱼφ) = ∫ (Φ(t/2) ∗ u)(y) (∂ⱼΦ(t/2) ∗ ∂ⱼφ)(y) dy`, when `|u| (Φ(3t/2) ∗ |∂ⱼφ|)` is
 integrable (Fubini in `(z, y)` after `heatGradConv_add_eq_integral`). -/

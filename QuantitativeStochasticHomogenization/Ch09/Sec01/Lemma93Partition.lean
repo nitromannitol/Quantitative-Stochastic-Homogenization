@@ -5,7 +5,7 @@ import Mathlib.Analysis.Calculus.ContDiff.Operations
 /-!
 # Lemma 9.3, Step 3: the partition `ψ` and the cutoff `ζ`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 3 (AKM.txt 21838-21848): "We first select a
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.3, Step 3 (p. 353): "We first select a
 function `ψ ∈ C_c^∞(2r□₀)` such that `0 ⩽ ψ ⩽ 1`, `‖∇ψ‖_{L^∞(ℝ^d)} ⩽ Cr⁻¹` and
 `∑_{z ∈ rℤ^d} ψ(x − z) = 1` for all `x ∈ ℝ^d`. We can construct `ψ` by mollifying `1_{r□₀}`, for
 instance. We also select a smooth cutoff function `ζ ∈ C_c^∞(10r□₀)` such that `ζ ≡ 1` on `8r□₀`

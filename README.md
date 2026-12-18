@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/nitromannitol/Quantitative-Stochastic-Homogenization/actions/workflows/build.yml)
 
-A Lean 4 formalization, in progress, of the book
+A Lean 4 formalization of the book
 
 > Scott Armstrong, Tuomo Kuusi and Jean-Christophe Mourrat,
 > *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
@@ -12,7 +12,11 @@ A Lean 4 formalization, in progress, of the book
 
 On large scales, solutions of elliptic equations with random coefficients approach solutions of constant-coefficient equations.
 The book quantifies this approximation and uses it to prove regularity and estimates on the correctors.
-The Lean formalization is in progress. It has proved results in Chapters 1–8, 10 and 11 and in Appendices A–E. The [roadmap](ROADMAP.md) records each result by its number in the Springer edition.
+All 226 numbered results of the book, in Chapters 1–11 and Appendices A–E, are in Lean.
+The 205 theorems, propositions, lemmas and corollaries are proved and the 21 definitions are
+formalized. Fifty-two of these results are proved or defined in a corrected form; see
+[Corrections](#corrections). The library contains no `sorry` and uses only the standard axioms
+(see [Checking the proofs](#checking-the-proofs)).
 
 ## The book
 
@@ -40,25 +44,30 @@ parabolic equations, nonsymmetric coefficients and nonlinear equations.
 | Theorem 2.17 | `QSH.theorem_2_17` |
 | Proposition 3.2, harmonic approximation | `QSH.proposition_3_2` |
 | Theorem 3.3, quenched `C^{0,1}`-type estimate | `QSH.theorem_3_3` |
-| Theorem 3.8 (i)–(iii), every `k` | `QSH.theorem_3_8` |
+| Theorem 3.8, higher regularity theory (corrected) | `QSH.theorem_3_8_full` |
 | Lemma 3.16, existence of the correctors | `QSH.homogenizationDataExists` |
 | Proposition 3.21 | `QSH.uniformGaussianCorrectorRate` |
-| Theorem 4.1, (4.2) with `s = 1` | `QSH.averagedCorrectorGradient_holds` |
-| Theorem 4.6 (i) | `QSH.uniformAdditivityJ1_holds` |
-| Theorem 4.6 (iii) | `QSH.uniformFluctuationJ1_holds` |
+| Theorem 4.1, (4.2)–(4.4) (corrected) | `QSH.theorem_4_1_gradient`, `QSH.theorem_4_1_flux`, `QSH.theorem_4_1_energy` |
+| Theorem 4.6 (i)–(iv), the additive structure of `J₁` | `QSH.uniformAdditivityJ1_holds`, `QSH.uniformExpectationJ1_holds`, `QSH.uniformFluctuationJ1_holds`, `QSH.uniformLocalizationJ1Full_holds` |
 | Theorem 4.24, (4.126) with `p = 2` | `QSH.negativeSobolevCorrector_holds` |
 | Lemma 5.24 | `QSH.coarsenedCoefficientEstimates_holds` |
 | Lemma 5.29 (i) | `QSH.blockCLT_holds` |
+| Theorem 5.32, scaling limit of the corrector | `QSH.theorem_5_32` |
+| Theorem 6.4, quantitative two-scale expansion (corrected) | `QSH.theorem_6_4` |
+| Theorem 7.1, gradient `Lᵖ`-type estimates (corrected) | `QSH.theorem_7_1` |
 | Lemma 8.1, parabolic Caccioppoli inequality | `QSH.lemma_8_1` |
+| Theorem 8.20, homogenization of the parabolic Green function | `QSH.theorem_8_20` |
+| Theorem 9.1, optimal decay of the parabolic semigroup | `QSH.theorem_9_1` |
+| Theorem 9.12, optimal convergence of the parabolic Green function | `QSH.theorem_9_12` |
 | Proposition 10.3 | `QSH.GeneralCoefficientField.proposition_10_3` |
+| Theorem 11.13, quenched `C^{0,1}`-type estimate for nonlinear equations | `QSH.theorem_11_13` |
 | Theorem C.1, interior Meyers estimate | `QSH.theorem_C_1` |
 
 How to read the statements: a coefficient field is `QSH.CoefficientField d Λ`, and the standing
 assumptions on its law `P` are `QSH.LawHypotheses P`. The book writes `X ≤ O_s(θ)` for
-`E[exp((X/θ)ˢ)] ≤ 2` (Appendix A); in Lean this is `QSH.OsBound P X s θ`. Most statements fix
-`d ≥ 2` and `Λ > 1`, choose the constants, and then hold for every law that satisfies
-`LawHypotheses`, as the constants of the book depend only on `d`, `Λ` and the exponents. Every other
-numbered result is named in [`ROADMAP.md`](ROADMAP.md), with its module.
+`E[exp((X/θ)ˢ)] ≤ 2` (Appendix A); in Lean this is `QSH.OsBound P X s θ`. The constants in the
+stochastic estimates are chosen before the law. See the individual declarations for the
+dimension, the range of `Λ`, and the other parameters on which the constants depend.
 
 Seven statements are pinned for the formalization of the Einstein relation in
 [einstein-relation-lean](https://github.com/nitromannitol/einstein-relation-lean). Each is a
@@ -79,145 +88,40 @@ a separate module because the modules the proofs use import the pinned files.
 
 ## All numbered results
 
-[`ROADMAP.md`](ROADMAP.md) gives the status of each of the 226 numbered results, with its Lean
-declaration and module. By chapter:
+The [roadmap](ROADMAP.md) lists the hypotheses, the Lean declarations and the
+corrections for each numbered result. The count excludes remarks, exercises
+and intermediate displays.
 
-| Chapter | Title | Numbered results | Proved or defined | In progress |
-| --- | --- | --- | --- | --- |
-| 1 | Introduction and Qualitative Theory | 12 | 12 | 0 |
-| 2 | Convergence of the Subadditive Quantities | 12 | 12 | 0 |
-| 3 | Regularity on Large Scales | 23 | 22 | 1 |
-| 4 | Quantitative Description of First-Order Correctors | 25 | 19 | 5 |
-| 5 | Scaling Limits of First-Order Correctors | 19 | 13 | 2 |
-| 6 | Quantitative Two-Scale Expansions | 13 | 10 | 3 |
-| 7 | Calderón–Zygmund Gradient `Lᵖ` Estimates | 10 | 7 | 3 |
-| 8 | Estimates for Parabolic Problems | 19 | 3 | 5 |
-| 9 | Decay of the Parabolic Semigroup | 18 | 1 | 17 |
-| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 | 0 |
-| 11 | Nonlinear Equations | 12 | 12 | 0 |
-| A | The `O_s` Notation | 10 | 10 | 0 |
-| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 1 | 11 |
-| C | The Meyers `L^{2+δ}` Estimate | 9 | 9 | 0 |
-| D | Sobolev Norms and Heat Flow | 5 | 2 | 3 |
-| E | Parabolic Green Functions | 7 | 4 | 3 |
-| | **Total** | **226** | **153** | **53** |
+| Chapter | Topic | Numbered | Proved or defined |
+| --- | --- | ---: | ---: |
+| 1 | Introduction and Qualitative Theory | 12 | 12 |
+| 2 | Convergence of the Subadditive Quantities | 12 | 12 |
+| 3 | Regularity on Large Scales | 23 | 23 |
+| 4 | Quantitative Description of First-Order Correctors | 25 | 25 |
+| 5 | Scaling Limits of First-Order Correctors | 19 | 19 |
+| 6 | Quantitative Two-Scale Expansions | 13 | 13 |
+| 7 | Calderón–Zygmund Gradient L^p Estimates | 10 | 10 |
+| 8 | Estimates for Parabolic Problems | 19 | 19 |
+| 9 | Decay of the Parabolic Semigroup | 18 | 18 |
+| 10 | Linear Equations with Nonsymmetric Coefficients | 16 | 16 |
+| 11 | Nonlinear Equations | 12 | 12 |
+| A | The O_s Notation | 10 | 10 |
+| B | Function Spaces and Elliptic Equations on Lipschitz Domains | 16 | 16 |
+| C | The Meyers L^{2+δ} Estimate | 9 | 9 |
+| D | Sobolev Norms and Heat Flow | 5 | 5 |
+| E | Parabolic Green Functions | 7 | 7 |
+| | **Total** | **226** | **226** |
 
-**Proved.**
-
-- **Chapter 1.** The homogenized matrix (Definition 1.2), Lemma 1.1, Propositions 1.7, 1.8, 1.10 and
-  1.12 (the multiscale Poincaré inequality), Lemma 1.13, Corollary 1.14 and Proposition 1.15
-  with the corrected bound (1.53).
-- **Chapter 2.** The rate of convergence of the subadditive quantities (Theorem 2.4 and
-  Proposition 2.11), the weak convergence with a rate of the gradients and fluxes of the maximizers
-  (Theorem 2.17), and Lemmas 2.1, 2.2, 2.7, 2.12, 2.13, 2.15 and 2.16, with Definition 2.14.
-- **Chapter 3.** Harmonic approximation (Proposition 3.2), the large-scale `C^{0,1}`-type estimate
-  (Theorem 3.3), Lemmas 3.4 and 3.6, Definitions 3.14 and 3.15, the existence of correctors
-  (Lemma 3.16), Lemma 3.17 (with `X_s` a scale for (i)₁ of Theorem 3.8 that also dominates the scale of
-  Proposition 3.2), Proposition 3.21 and Lemma 3.23. Theorem 3.8, the higher regularity theory:
-  statements (i)–(iii) for every `k` with one exponent and one random scale, and the dimension
-  formula (3.42) (dimensions modulo a.e. equality; constants `C(s, k, d, Λ)`, erratum E-T38c-enlarge).
-- **Chapter 4.** Theorem 4.1 in the form (4.2) with `s = 1`, Proposition 4.3, Lemma 4.4, Definitions
-  4.2 and 4.7 to 4.9, Propositions 4.10 to 4.12, Lemmas 4.13, 4.19, 4.21 and 4.23, and Lemma 4.25
-  with the statement errata E-4.4-s, E-4.138-s and E-4.25-alpha (for `α ≤ d/2`, (4.138) for `s < 1`,
-  a variational form at `α = d`; for `α > d/2` the step (4.140) is wrong). Parts (i) and (iii) of
-  Theorem 4.6, its part (iv) in the form (5.85), and the estimate (4.126) of Theorem 4.24 with
-  `p = 2` and `s = 1` are proved.
-- **Chapter 5.** Scalar white noise on `L²` (Definition 5.1), the Cramér–Wold lemma (Lemma 5.2),
-  vector white noise and its existence (Definition 5.5), the gradient Gaussian free field
-  (Definition 5.8), Lemma 5.10, Lemma 5.16 (in the reading of Remark 5.17), Definition 5.23,
-  Lemma 5.24 for every `s ∈ (0, 2)`, Lemmas 5.27 to 5.30, and Lemma 5.36 in corrected form (with the
-  `L¹` weight `‖∇ψ‖_{L¹}`; the printed form is false).
-- **Chapter 6.** Lemma 6.1, the quantitative two-scale expansions without boundaries (Theorem 6.4,
-  with the factor `1 + X_{ε,p}`) and for the Dirichlet and Neumann problems (Theorems 6.11 and 6.15, in deterministic form), Lemma 6.7 (the weak gradient of the two-scale expansion, the
-  identity (6.27) and the bound (6.29)), Lemma 6.8, Lemma 6.9, Lemma 6.13 (the boundary layer test function) and
-  Lemma 6.14 (the `L^q` bound on the boundary layer, with the case of the trace theorem B.15 that it uses), and
-  Proposition 6.18 (the Dirichlet boundary layer estimate, in deterministic form).
-- **Chapter 7.** Theorem 7.1 (the interior Calderón–Zygmund gradient estimates (7.4)-(7.5) for `a(·/ε)` above the minimal scale
-  `εX(·/ε)` of Remark 3.13, in the stochastic form of the print with the random factor `O_{s/2}` on both terms of (7.5) and
-  `p > 2`, and in the deterministic forms; see CORRESPONDENCE.md), Proposition 7.3 (the interior
-  `W^{1,p}` estimate for coefficients close to a constant matrix), Lemma 7.6 (the coarsened maximal function of `|∇u|²`
-  above the minimal scale) Lemma 7.8 (the global Calderón–Zygmund lemma on a domain with the doubling condition (7.30)), Theorem 7.16, Proposition 7.17 and Lemma 7.18 (the `L^p`-type estimates for the two-scale expansion error on a bounded Lipschitz domain, for the two-scale expansion and for its boundary layer, in deterministic form).
-- **Chapters 8 and 10.** The parabolic Caccioppoli inequality (Lemma 8.1), Lemmas 8.2 and 8.9,
-  Definition 10.2, Proposition 10.3, Theorem 10.11, Lemmas 10.5, 10.7, 10.8 (on triadic cubes), 10.9, 10.10,
-  10.12, 10.13, 10.14, 10.16 and 10.17, Definition 10.15, Proposition 10.19 and Theorem 10.20.
-- **Chapter 11.** The Caccioppoli inequality for differences of solutions of the nonlinear
-  equation (Lemma 11.1), the basic properties of `μ` and `μ*` (Lemma 11.2, on bounded open
-  convex sets), the convergence of the subadditive quantities (Theorem 11.4, Lemmas 11.5
-  to 11.7 and Proposition 11.8), the weak convergence with a rate of the gradients and fluxes of
-  the minimizers of `μ` (Lemma 11.11), the regularity of the minimizers of the effective
-  Lagrangian (Lemma 11.12) and the quantitative homogenization of the Dirichlet problem
-  (Theorem 11.10), the harmonic approximation for the nonlinear equation (Proposition 11.14)
-  and the quenched `C^{0,1}`-type estimate (Theorem 11.13).
-- **Appendices.** All of Appendix A, the one-sided Lipschitz-domain charts (Definition B.1),
-  the interior Meyers results (Theorem C.1, Lemma C.2, Corollary C.3 and Lemmas C.4 to C.6),
-  the global Caccioppoli estimate (Lemma C.8), the global Meyers estimate on bounded Lipschitz
-  domains (Theorem C.7), its reverse Hölder form (Corollary C.9), and Lemmas D.3, D.4 and E.6.
-
-**Not proved.**
-
-- **Chapter 3.** Lemma 3.9, Corollary 3.10, Lemma 3.22 and all of Sections 3.5 (boundary regularity) and 3.6.
-  A scale for Lemma 3.17 shared with all orders of Theorem 3.8 remains open.
-- **Chapter 4.** Theorem 4.6 is in progress: parts (i)–(iii) are proved with constants chosen
-  before the law, and part (iv) except for `s ≤ 1` with `γ ≥ d`. Theorem 4.1 is in progress:
-  (4.2) and (4.3) are proved for every `s < 2`, (4.4) for `s < 1` (statement erratum E-4.4-s), (4.5)
-  for `d ≥ 3`, (4.6), and (4.7) with `log` in place of `log^{1/2}`; (4.7) with `log^{1/2}` is open.
-  Theorem 4.24 is in progress: (4.126) with `p = 2` is proved for every integer order, at every
-  `s < 2` above `d/2`, with `O_{2+δ}` below `d/2`, and with `|log ε|^{1/2}` at `d/2`. Lemma 4.22 is in
-  progress: it is proved when the construction exponent lies below the exponent of the fluctuation
-  estimate. Lemma 4.20 and Proposition 4.27 are not started; the book's
-  proof of Proposition 4.27 uses the wrong step (4.140).
-- **Chapter 5.** Proposition 5.14 is in progress: the corrected smooth-test form of (5.20) is proved
-  by the book's construction from the Haar coefficients, a joint law of scalar white noise and an
-  `O₂(C(d, α))` majorant for every smooth test supported in the unit ball with `‖f‖_{W^{α,1}} ≤ 1`;
-  the extension to `W^{α,1}` tests and to every ball (`W ∈ W^{-α,∞}_loc`) remains open.
-  Proposition 5.21 is in progress: vector white noise with the majorant (5.44) on smooth tests
-  (Exercise 5.20) and the projection `P_ā` on smooth compactly supported fields with (5.47) are
-  proved. Not yet
-  formalized: the central limit theorem for `J₁` (Proposition 5.25, Theorem 5.26) and the
-  convergence of the correctors to a Gaussian free field (Theorem 5.32).
-- **Chapters 6 to 11.** For `d ≥ 2` and `Λ > 1`, the normalized unit-ball gradient
-  bound (6.8) holds with one majorant per law. The Gaussian decay (6.9) holds for each
-  given heat-selected flux corrector at each center and radius `r ≥ 1`, for `0 < s < 2`.
-  Both vector Hessian estimates (6.11) hold for the actual smoothed centered flux
-  at every prescribed center and time `t ≥ 1`.
-  The row divergence (6.6) with the supplied homogenized matrix and the corrected weak
-  identity (6.10) hold for every fixed slope. The pointwise skew representative
-  preserves the heat-selected gradient. The simultaneous unit-slope bound (6.13) holds for the
-  selected family on an event where the common scale satisfies `X ≥ 1`. Each entry
-  gradient of a given heat-selected flux corrector is a stationary potential field.
-  For `d ≥ 3` and `Λ > 1`, the supplied unit-slope flux corrector has a stationary
-  representative with zero expected unit-cell mean and a tail exponent above two
-  for the unsquared `L²` norm of each entry on that cell, and it is the unique
-  lattice-stationary flux corrector with zero expected unit-cell mean.
-  For `d = 2`, the corrected (6.15) holds for every `Λ ≥ 1`: the unsquared
-  normalized `L²(B_r)` norm of the flux corrector minus its Gaussian average
-  at scale `r ≥ 1` is `O_s(C sqrt(log(1+r)))` for `0 < s < 2`.
-  For `d ≥ 2` at unit ellipticity, the supplied correctors satisfy (6.6), (6.8),
-  (6.9) and the corrected (6.10). The flux-Hessian vector in (6.11) vanishes
-  at unit ellipticity.
-  Lemma 6.1 is proved for every `Λ ≥ 1`. Proposition 6.2 and Lemma 7.2 remain in progress.
-  Chapter 9 has no proved result.
-  Chapter 8 has proved Lemmas 8.1, 8.2 and 8.9, and Lemma 8.11 for `k = 1`; Lemma 8.2 holds
-  for almost every time slice, through backward mollification in time.
-  For the identity coefficient, the weak caloric function on the unit cylinder has a continuous
-  heat-kernel representation on the inner cylinder, with spatial equality at the terminal time.
-  The representative is `C¹` and its first derivative is controlled by the unit-cylinder
-  `L¹` norm of the datum. On every cylinder `Q_r`, one affine function approximates it on
-  each `Q_s`, `s ≤ r/2`, with error `C (s/r)²` times the normalized `L²(Q_r)` norm.
-  For a constant symmetric matrix `1 ≤ A ≤ Λ` the same holds on `Q_s`, `s ≤ r/(2√Λ)`, by the
-  change of variables `A = M Mᵀ`. The affine improvement step on cylinders and the iteration
-  of Lemma 3.4 then give Lemma 8.11 for `k = 1` and Lemma 8.9.
-  Chapter 10 has all its results; Lemma 10.8 follows the book's periodic route; (10.42)–(10.43) of Lemma 10.10 hold as printed only
-  for `X* = 0`, resp. `X = 0`, and are proved in that form and in general.
-  Chapter 11 has all its sections.
-- **Lipschitz domains.** Lemma 1.16 and Theorems 1.17 and 2.18 are proved on bounded Lipschitz
-  domains; the remaining results of Appendices B and C are in progress.
+The [correspondence](CORRESPONDENCE.md) explains the mathematical scope of the declarations.
+[`DEVIATIONS.md`](DEVIATIONS.md) lists the places where a Lean proof departs from the printed
+proof. Page numbers in these files refer to the Springer edition.
 
 ## Corrections
 
-The Lean statements follow the Springer edition. [`CORRESPONDENCE.md`](CORRESPONDENCE.md) records
-every place where a Lean statement or proof departs from the book. The corrections include the
-following five statements.
+The Lean statements follow the Springer edition except in the 52 results marked as corrected
+in the roadmap. Some corrections replace a printed estimate that fails. Others restrict a
+parameter to the range that the proof covers, or let a constant depend on more parameters.
+[`CORRESPONDENCE.md`](CORRESPONDENCE.md) gives each correction and its reason. Examples:
 
 - **Proposition 1.11.** The proof bounds `Σ_{n ≤ m} 3^{n−m} 3^{−dn/4}` by `C 3^{−(d/4 ∧ 1)m}`, which
   fails for `d = 4`, where the sum is `(m + 1) 3^{−m}`. So (1.41) is proved as printed for `d ≠ 4`,
@@ -227,26 +131,33 @@ following five statements.
   A layered coefficient field under an admissible law gives a lower bound of order `3^{-3m/2}`
   for the left side when the printed right side is of order `3^{-2m}`. See the construction
   in [the correspondence](CORRESPONDENCE.md#section-14-lemma-116-and-proposition-115-ch01sec04-appbnegativesobolevtwolean).
+- **Lemma 3.31.** The boundary approximation requires the boundary value `u = g` and an
+  upper bound on the physical scale `εR` depending on the domain. The domain may be unbounded.
 - **Lemma 4.4, (4.15).** The left inequality holds with the factor `½`:
   `½ ‖∇v‖²_{L²(Ψ)} ≤ J₁(Ψ, p, q)`. For `a = 1` the printed form fails when `p ≠ q`.
 - **Proposition 5.14, (5.20).** The constant is `C(d, α)`. As `α` decreases to `d/2`, disjoint smooth
   tests of bounded Sobolev norm give a growing maximum of independent Gaussian evaluations.
   The construction and the dependence in (5.33) are recorded in [the correspondence](CORRESPONDENCE.md#section-52-proposition-514-ch05sec02existencelean).
+- **Proposition 5.21, (5.48).** The constant depends on `d` and `α` and
+  is uniform in the elliptic matrix. The proof compares Gaussian covariances.
+- **Lemma 5.36, (5.130).** The estimate includes the factor `‖∇ψ‖_{L¹}`.
+  The decay condition away from the origin alone gives no uniform bound on this weight.
 - **Lemma 7.2.** The book assumes (7.6) and (7.7) only for balls centred in `B_{1/2}`, but its proof
   uses them at balls whose centres need not lie there. `QSH.lemma_7_2` proves the conclusion on
   `B_{1/4}` under the printed hypotheses, and `QSH.lemma_7_2_ball` assumes them on every ball, the
   form that the proof of Proposition 7.3 supplies.
+- **Theorems 7.7 and 7.16.** The global maximal estimate in Theorem 7.7
+  requires `p > 2`. The formalization of Theorem 7.16 uses this range and
+  also proves the case `p = 2` for `0 < α < 1/2`. See
+  [`CORRESPONDENCE.md`](CORRESPONDENCE.md) for the endpoint `p = 2`.
+- **Proposition B.15.** The trace estimate covers `1/p < α ≤ 1`.
+  The order-one trace and its right inverse give the boundary data for
+  Proposition B.16 on bounded Lipschitz domains.
 
 ## Scope
 
-- **`Λ > 1`.** Most results assume `Λ > 1`; when `Λ = 1` the field is the identity.
-- **Different proofs.** The correctors and several estimates of Chapters 2 to 6 are obtained from
-  the homogenization theorem at a polynomial scale in high contrast of Armstrong, Kuusi and Loher
-  ([HighContrastHomogenization](https://github.com/scottnarmstrong/HighContrastHomogenization)),
-  not by the proofs of the book. For instance Theorem 2.4 is proved from the correctors, and
-  Proposition 2.11 from Theorem 2.4, the reverse of the book's order.
-- **Lemma 4.20** is replaced, in the proof of Lemma 4.21, by an estimate with compact tests
-  (`QSH.compactTestFiniteBall`) proved from the first-order and flux correctors.
+- **Ellipticity.** The book allows `Λ ≥ 1`. The seven pinned statements assume `Λ > 1`.
+  The roadmap names the declarations that also cover `Λ = 1`.
 - **Random scales.** Random scales are real valued, and statements hold for almost every coefficient
   field.
 - [`CORRESPONDENCE.md`](CORRESPONDENCE.md) records every departure from the book: a different proof,
@@ -262,9 +173,7 @@ following five statements.
   compile when a declaration of the library depends on an axiom other than `propext`,
   `Classical.choice` and `Quot.sound`.
 - **Continuous integration.** The **CI** workflow builds the library, rejects any warning, and runs
-  the checker of the pinned statements and the axiom audit. There is no comparator pair.
-
-`QuantitativeStochasticHomogenization/` contains 601 Lean files with about 141,000 lines.
+  the checker of the pinned statements and the axiom audit.
 
 ## Building
 
@@ -294,18 +203,19 @@ The dependencies are public repositories, pinned to exact revisions in
 ## Repository layout
 
 ```text
-QuantitativeStochasticHomogenization.lean   the root module, importing every module below
+QuantitativeStochasticHomogenization.lean   the root module, importing all proof modules transitively
 QuantitativeStochasticHomogenization/       namespace QSH
   Front/                 the chapters "Assumptions and Examples" and "Notation"
-  Ch01/ ... Ch11/        one directory per chapter, one module per section (Sec01..., Sec02..., ...)
+  Ch01/ ... Ch11/        the chapter statements and proofs
   Ch04/Opening.lean      the text of Chapter 4 before Section 4.1 (it states Theorem 4.1)
-  AppA/ ... AppE/        one module per appendix
+  AppA/ ... AppE/        the appendix statements and proofs
   Frozen/                the seven statements pinned for the formalization of the Einstein relation
   Meta/AxiomsAudit.lean  the axiom audit, compiled by `lake build`, not imported by the root
 scripts/                 the checker of the pinned statements and the warning checker
 ROADMAP.md               every numbered result of the book, with its status
 FROZEN.md                the pinned statements, with their hashes
-CORRESPONDENCE.md        where the Lean proofs depart from the book
+CORRESPONDENCE.md        the correspondence between Lean and the book
+DEVIATIONS.md            the departures from the printed proofs
 ```
 
 ## How this was built

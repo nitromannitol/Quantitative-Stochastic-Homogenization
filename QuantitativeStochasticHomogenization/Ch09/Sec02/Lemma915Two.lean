@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma915ThreeLe
 /-!
 # Lemma 9.15 in dimension `d = 2`, and Lemma 9.15
 
-Armstrong–Kuusi–Mourrat, Lemma 9.15 (AKM.txt 23271-23312): printed step proved; inputs open
-((9.70) via Lemma 9.14; (4.147) of Proposition 4.27, team A, for `d = 2`).
+Armstrong–Kuusi–Mourrat, Lemma 9.15 (pp. 375–376): printed step proved; inputs open
+((9.70) via Lemma 9.14; (4.147) of Proposition 4.27, for `d = 2`).
 
-## Route table, `d = 2` (AKM.txt 23305-23312)
+## Route table, `d = 2` (p. 376)
 
 * "On the other hand, in dimension `d = 2`, Theorem 4.1 and Remark 3.19 yield
   `∑_k |φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)| ⩽ O_σ(C log^{1/2}(2 + √t + |x − y|))`": in the form
@@ -14,10 +14,9 @@ Armstrong–Kuusi–Mourrat, Lemma 9.15 (AKM.txt 23271-23312): printed step prov
   write the step): the split of `Lemma915ThreeLe.lean`, with Remark 3.19 for the local term
   (`local_term`); the change of scale from `1` to `ρ = √t` by (4.148) for `ρ < 4`
   (`aeOsBound_abs_heatAverage_sub_log`, at most six steps) and, for `ρ ≥ 4`, from `1` to `2` by
-  (4.148) and from `2` to `ρ` by (4.147) (the input `h427`, team A's Proposition 4.27, approved
-  statement qa-269, at the centre `0` for the correctors of homogenization data); the change of
+  (4.148) and from `2` to `ρ` by (4.147) (the input `h427`, Proposition 4.27, at the centre `0` for the correctors of homogenization data); the change of
   centre by (4.133) and (4.2).
-* Filled gap (ruling lc-coord2 07:05Z, 10 Dec: (4.147) at a general centre is the stationarity
+* Filled gap ((4.147) at a general centre is the stationarity
   transfer): (4.147) at the centre `x` (`scale_two`) from the centre `0`: the difference of the two
   averages does not see the additive constant of the potential, so it is the same for every
   corrector of the slope (`ae_heatAverage_sub_eq_corrector`, `Corrector.ae_grad_eq`); at the
@@ -132,7 +131,7 @@ theorem euclideanNorm_sub_floorIndex_le (x : Vec d) :
     _ = d := by simp
 
 /-- **(4.147) at the centre `x`** (Filled gap, stationarity transfer, see the module docstring):
-from team A's (4.147) at the centre `0` (`h427`), for every corrector `ψ` of a slope in `B₁`,
+from (4.147) at the centre `0` (`h427`), for every corrector `ψ` of a slope in `B₁`,
 every `x ∈ ℝ²` and `2 ≤ r`, `2r ≤ R`:
 `|(ψ ∗ Φ_{x,r})(x) − (ψ ∗ Φ_{x,R})(x)| ≤ O_s(C(log^{1/2}(R/r) + 1))`. -/
 theorem scale_two {Λ : ℝ} (hΛ : 1 < Λ)
@@ -454,8 +453,8 @@ theorem lemma_9_15_two (h970 : estimate_9_70_statement) {Λ : ℝ} (hΛ : 1 < Λ
   intro P G DxG DyG φ hdata hφm hφc k x y t ht
   exact hb P hdata.law φ hφm hφc k x y t ht
 
-/-- **Lemma 9.15** (AKM.txt 23271-23312): printed step proved; inputs open ((9.70) via
-Lemma 9.14; (4.147) of Proposition 4.27, team A's approved statement qa-269, for `d = 2`), in the
+/-- **Lemma 9.15** (pp. 375–376): printed step proved; inputs open ((9.70) via
+Lemma 9.14; (4.147) of Proposition 4.27, for `d = 2`), in the
 form of `proposition_4_27_statement_l269` for every `Λ > 1`. -/
 theorem lemma_9_15_of (h970 : estimate_9_70_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →

@@ -7,21 +7,23 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenEllipticBridgeTwo
 /-!
 # Theorem 8.20 and Corollary 8.21
 
-Armstrong–Kuusi–Mourrat, Section 8.6, Theorem 8.20 (AKM.txt 21266-21300) and Corollary 8.21
-(AKM 21443-21445). Both are compositions of results already in the library:
+Armstrong–Kuusi–Mourrat, Section 8.6, Theorem 8.20 (p. 343) and Corollary 8.21
+(p. 345). Both are compositions of results already in the library:
 
 * `theorem_8_20`: `theorem_8_20_of_E1` (`Theorem820ScaleInputsProved.lean`) with Proposition E.1
   (`propositionE1_holds`, `AppE/PropositionE1Holds.lean`);
 * `nashHolderOscillationPar_two_of_pos` (every `Λ > 0`) and its case `nashHolderOscillationPar_two`
-  (`Λ > 1`): the oscillation `NashHolderOscillationPar` of every parabolic Green function in `d = 2`, from the interior Hölder gain b24 (`greenHolderGain_statement`,
+  (`Λ > 1`): the oscillation `NashHolderOscillationPar` of every parabolic Green function in `d = 2`, from the interior Hölder gain (`greenHolderGain_statement`,
   proved by `E8.greenHolderGain_of_E3` with Proposition E.3 on balls, `propositionE3_balls_holds`)
   through `nashHolderOscillationPar_of_holderGain` (`Ch08/Sec05/GreenEllipticBridgeTwo.lean`) at
   `α = (2Λ)⁻¹`;
 * `corollary_8_21`: `corollary_8_21_of_E1_holder` with the two results above.
 
-Inherited route: (3.85) and (6.13) come from `sublinearCorrectors`; for (6.13) this is the
-ROUTE DEVIATION (rework pending) recorded at `proposition_6_2_oscillation`. Corollary 8.21
-inherits the ROUTE DEVIATIONs of erratum 8.21-small (`corollary_8_21_of_gradientInputs`) and,
+Inputs: (3.85) comes from the printed Lemma 3.17 (`exists_corrector_bounds`); (6.13) from the
+printed route of Proposition 6.2 (`exists_fluxCorrector_oscillation_rate`). Known inputs of both
+still on the high-contrast route: see the DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used
+downstream'. Corollary 8.21
+inherits the departure from the printed proofs of erratum 8.21-small (`corollary_8_21_of_gradientInputs`) and,
 for `d = 2`, of erratum E3 (`corollary821GradientInputsTwo_of_holder`). This file adds no route
 change of its own.
 -/
@@ -29,13 +31,14 @@ change of its own.
 namespace QSH
 
 /-- **Theorem 8.20** (homogenization of the parabolic Green function): `theorem_8_20_of_E1` with
-Proposition E.1 (`propositionE1_holds`). Inherited route: the ROUTE DEVIATION (rework pending)
-of (6.13) at `proposition_6_2_oscillation`. -/
+Proposition E.1 (`propositionE1_holds`). (3.85) from the printed Lemma 3.17, (6.13) by the
+printed route of Proposition 6.2; known inputs still on the high-contrast route: see the
+DEVIATIONS row 'Lemma 3.17, (3.85)-(3.86) as used downstream'. -/
 theorem theorem_8_20 : theorem_8_20_statement :=
   theorem_8_20_of_E1 propositionE1_holds
 
 /-- **The parabolic Hölder oscillation of the Green function in `d = 2`, for every `Λ > 0`**
-(AKM 20222-20229): b24 (`greenHolderGain_statement 2 Λ`, from Proposition E.3 on balls,
+(p. 327): the interior Hölder gain (`greenHolderGain_statement 2 Λ`, from Proposition E.3 on balls,
 `propositionE3_balls_holds`) at `α = (2Λ)⁻¹ ∈ (0, Λ⁻¹)`, with exponent `γ`, gives
 `NashHolderOscillationPar P (γ/2) (max (C α) 0)` for every parabolic Green function `P`
 (`nashHolderOscillationPar_of_holderGain`). -/
@@ -59,7 +62,7 @@ theorem nashHolderOscillationPar_two :
       IsParabolicGreenFunction a P DxP DyP → NashHolderOscillationPar P γp Kp :=
   fun Λ hΛ => nashHolderOscillationPar_two_of_pos Λ (by linarith)
 
-/-- ROUTE DEVIATION (erratum 8.21-small, and erratum E3 for `d = 2`, inherited from
+/-- Departure from the printed proof (erratum 8.21-small, and erratum E3 for `d = 2`, inherited from
 `corollary_8_21_of_E1_holder`): **Corollary 8.21** (homogenization of the elliptic Green
 function): `corollary_8_21_of_E1_holder` with Proposition E.1 (`propositionE1_holds`) and
 `nashHolderOscillationPar_two`. -/

@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.AppE.GreenUniquenessSteps
 
 `parabolicGreenFunction_semigroup`: for a parabolic Green function `P` (`IsParabolicGreenFunction`,
 Appendix E), `t, s > 0` and all `x, z`, `P(t + s, x, z) = ∫ P(t, x, y) P(s, y, z) dy`. This is a
-LIBRARY theorem: the book uses it without proof (e.g. AKM.txt 9393, 15552, 23923, and (9.29),
-AKM.txt 22091-22100).
+LIBRARY theorem: the book uses it without proof (e.g. pp. 144, 249, 385, and (9.29),
+pp. 356–357).
 
 Proof (the duality of AppE/GreenUniquenessSteps.lean, step C of `green_eq_of_pos_dim`): for
 `0 < ε < t`, the column `P(·, ·, z)` on `[ε, s + ε]` (datum `P(ε, ·, z)`) and the column
@@ -153,7 +153,7 @@ section Semigroup
 variable {Λ : ℝ}
 
 /-- **The semigroup property of the parabolic Green function** (a library theorem; the book uses
-it without proof, e.g. AKM.txt 9393, 15552, 23923 and (9.29), AKM.txt 22091-22100): for `t, s > 0`,
+it without proof, e.g. pp. 144, 249, 385 and (9.29), pp. 356–357): for `t, s > 0`,
 `P(t + s, x, z) = ∫ P(t, x, y) P(s, y, z) dy`. -/
 theorem parabolicGreenFunction_semigroup (a : CoefficientField d Λ)
     {P : ℝ → Vec d → Vec d → ℝ} {DxP DyP : ℝ → Vec d → Vec d → Vec d}

@@ -82,8 +82,8 @@ theorem euclideanSq_meanGradient_succ_sub_le [NeZero d] (a : CoefficientField d 
   have hne := triadicCube_nonempty (d := d) (n + 1)
   have hUfin : volume U ≠ ⊤ := volume_triadicCube_ne_top d (n + 1)
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hUfin
-  obtain ⟨v, g, hv⟩ := exists_isDefectMaximizer a hUo hUb hUc hne p q
-  choose w h hw using fun k => exists_isDefectMaximizer a (isOpen_triadicSubcube n k)
+  obtain ⟨v, g, hv⟩ := exists_isDefectMaximizer_convex a hUo hUb hUc hne p q
+  choose w h hw using fun k => exists_isDefectMaximizer_convex a (isOpen_triadicSubcube n k)
     (isBounded_triadicSubcube n k) (convex_triadicSubcube n k) (triadicSubcube_nonempty n k) p q
   have hL := lemma_2_12 a hUb (isOpen_triadicSubcube n) (pairwise_disjoint_triadicSubcube n)
     (triadicSubcube_subset n) (volume_triadicCube_diff n) p q hv hw

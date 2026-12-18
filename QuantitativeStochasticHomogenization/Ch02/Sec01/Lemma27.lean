@@ -7,7 +7,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 2.1, Lemma 2.7, (2.25): there is `C(d, Λ) < ∞` such that, for every symmetric matrix `ā`
 with `Id ≤ ā ≤ Λ Id` and every `U`,
 `|a(U) - ā| + |a*(U) - ā| ≤ C sup_{p ∈ B₁} J(U, p, ā p)^{1/2}` (`lemma_2_7`), for the Frobenius
-norm and a bounded open convex nonempty `U` (see `lemma_2_1`).
+norm and a bounded Lipschitz domain `U` (see `lemma_2_1`).
 
 The proof follows the printed proof. By (2.12), for fixed `p` the function `q ↦ J(U, p, q)` is
 minimal at `q̂ = a*(U)p` and `J(U, p, q) = ½ p·(a(U) - a*(U))p + ½ (q - q̂)·a*⁻¹(U)(q - q̂)`
@@ -37,7 +37,7 @@ open BaseExponent
 /-- **The completed square** in `q`:
 `J(U, p, q) = ½ p·(a(U) - a*(U))p + ½ (q - a*(U)p)·a*⁻¹(U)(q - a*(U)p)`. -/
 theorem dualityDefect_eq_completedSquare [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (p q : Vec d) :
     dualityDefect a U p q = (1 / 2 : ℝ) * (dot p ((coarseMatrix a U).mulVec p) -
         dot p ((coarseDualMatrix a U).mulVec p)) +
@@ -46,8 +46,8 @@ theorem dualityDefect_eq_completedSquare [NeZero d] (a : CoefficientField d Λ) 
   set M := coarseDualInvMatrix a U
   set B := coarseDualMatrix a U
   have hMB : M.mulVec (B.mulVec p) = p :=
-    coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUo hUb hUc hne p
-  have hMt : M.transpose = M := coarseDualInvMatrix_transpose a hUo hUb hUc hne
+    coarseDualInvMatrix_mulVec_coarseDualMatrix_mulVec a hUL hUb p
+  have hMt : M.transpose = M := coarseDualInvMatrix_transpose a hUL hUb
   have h1 : dot (B.mulVec p) (M.mulVec q) = dot q p := by
     rw [dot_mulVec_comm_of_symm hMt, hMB]
   have h2 : dot (B.mulVec p) (M.mulVec (B.mulVec p)) = dot p (B.mulVec p) := by
@@ -58,17 +58,17 @@ theorem dualityDefect_eq_completedSquare [NeZero d] (a : CoefficientField d Λ) 
         dot (B.mulVec p) (M.mulVec (B.mulVec p)) := by
     simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
     ring
-  rw [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne, e, h1, h2, h3, dot_comm' q p]
+  rw [dualityDefect_eq_coarseMatrix a hUL hUb, e, h1, h2, h3, dot_comm' q p]
   ring
 
 /-- `p·(a(U) - a*(U))p ≤ 2 J(U, p, q)`. -/
 theorem dot_sub_mulVec_le_dualityDefect [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (p q : Vec d) :
     dot p ((coarseMatrix a U - coarseDualMatrix a U).mulVec p) ≤ 2 * dualityDefect a U p q := by
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
-  have hJ := dualityDefect_eq_completedSquare a hUo hUb hUc hne p q
-  have hq := inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne
+  have hJ := dualityDefect_eq_completedSquare a hUL hUb p q
+  have hq := inv_mul_le_dot_coarseDualInvMatrix a hUL hUb
     (q - (coarseDualMatrix a U).mulVec p)
   have hq0 : 0 ≤ Λ⁻¹ * euclideanSq (q - (coarseDualMatrix a U).mulVec p) :=
     mul_nonneg (inv_nonneg.mpr hΛ.le) (euclideanSq_nonneg _)
@@ -77,14 +77,14 @@ theorem dot_sub_mulVec_le_dualityDefect [NeZero d] (a : CoefficientField d Λ) {
 
 /-- `|q - a*(U)p|² ≤ 2Λ J(U, p, q)`. -/
 theorem euclideanSq_sub_le_dualityDefect [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (p q : Vec d) :
     euclideanSq (q - (coarseDualMatrix a U).mulVec p) ≤ 2 * Λ * dualityDefect a U p q := by
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
-  have hJ := dualityDefect_eq_completedSquare a hUo hUb hUc hne p q
-  have hq := inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne
+  have hJ := dualityDefect_eq_completedSquare a hUL hUb p q
+  have hq := inv_mul_le_dot_coarseDualInvMatrix a hUL hUb
     (q - (coarseDualMatrix a U).mulVec p)
-  have hd := coarseDualMatrix_le_coarseMatrix a hUo hUb hUc hne p
+  have hd := coarseDualMatrix_le_coarseMatrix a hUL hUb p
   have hL : Λ * (Λ⁻¹ * euclideanSq (q - (coarseDualMatrix a U).mulVec p)) =
       euclideanSq (q - (coarseDualMatrix a U).mulVec p) := by
     field_simp
@@ -112,14 +112,13 @@ theorem coarseMatrix_mulVec_inv_mulVec [NeZero d] (a : CoefficientField d Λ) {U
 /-- **The completed square in `p`**: `p ↦ J(U, p, q)` is minimal at `p̂ = a(U)⁻¹q`, and
 `J(U, p, q) = ½ (p - p̂)·a(U)(p - p̂) + ½ (q·a*⁻¹(U)q - q·a(U)⁻¹q)`, by (2.12). -/
 theorem dualityDefect_eq_completedSquare_left [NeZero d] (a : CoefficientField d Λ)
-    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-    (hne : U.Nonempty) (p q : Vec d) :
+    {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (p q : Vec d) :
     dualityDefect a U p q = (1 / 2 : ℝ) * dot (p - (coarseMatrix a U)⁻¹.mulVec q)
         ((coarseMatrix a U).mulVec (p - (coarseMatrix a U)⁻¹.mulVec q)) +
       (1 / 2 : ℝ) * (dot q ((coarseDualInvMatrix a U).mulVec q) -
         dot q ((coarseMatrix a U)⁻¹.mulVec q)) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   set A := coarseMatrix a U
   set N := A⁻¹
   have hAN : A.mulVec (N.mulVec q) = q := coarseMatrix_mulVec_inv_mulVec a hU0 hU q
@@ -134,17 +133,17 @@ theorem dualityDefect_eq_completedSquare_left [NeZero d] (a : CoefficientField d
         dot (N.mulVec q) (A.mulVec (N.mulVec q)) := by
     simp only [dot_eq_dotProduct, Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
     ring
-  rw [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne, e, h1, h2, h3]
+  rw [dualityDefect_eq_coarseMatrix a hUL hUb, e, h1, h2, h3]
   ring
 
 /-- `q·a(U)⁻¹q ≤ q·a*⁻¹(U)q`, from `a*(U) ≤ a(U)` (2.11): the minimum of `p ↦ J(U, p, q)` is
 nonnegative. -/
 theorem dot_inv_coarseMatrix_le [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (q : Vec d) :
     dot q ((coarseMatrix a U)⁻¹.mulVec q) ≤ dot q ((coarseDualInvMatrix a U).mulVec q) := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   set A := coarseMatrix a U
   set B := coarseDualMatrix a U
   set M := coarseDualInvMatrix a U
@@ -152,11 +151,11 @@ theorem dot_inv_coarseMatrix_le [NeZero d] (a : CoefficientField d Λ) {U : Set 
   set y := M.mulVec q
   have hAx : A.mulVec x = q := coarseMatrix_mulVec_inv_mulVec a hU0 hU q
   have hBM : B * M = 1 :=
-    Matrix.nonsing_inv_mul _ (isUnit_det_coarseDualInvMatrix a hUo hUb hUc hne)
+    Matrix.nonsing_inv_mul _ (isUnit_det_coarseDualInvMatrix a hUL hUb)
   have hBy : B.mulVec y = q := by rw [Matrix.mulVec_mulVec, hBM, Matrix.one_mulVec]
-  have hBt : B.transpose = B := coarseDualMatrix_transpose a hUo hUb hUc hne
-  have h0 := le_coarseDualMatrix a hUo hUb hUc hne (x - y)
-  have hxB := coarseDualMatrix_le_coarseMatrix a hUo hUb hUc hne x
+  have hBt : B.transpose = B := coarseDualMatrix_transpose a hUL hUb
+  have h0 := le_coarseDualMatrix a hUL hUb (x - y)
+  have hxB := coarseDualMatrix_le_coarseMatrix a hUL hUb x
   have hs : dot y (B.mulVec x) = dot x q := by rw [dot_mulVec_comm_of_symm hBt, hBy]
   have e : dot (x - y) (B.mulVec (x - y)) = dot x (B.mulVec x) - dot x (B.mulVec y) -
       dot y (B.mulVec x) + dot y (B.mulVec y) := by
@@ -171,14 +170,13 @@ theorem dot_inv_coarseMatrix_le [NeZero d] (a : CoefficientField d Λ) {U : Set 
 /-- `|a(U)p - q|² ≤ 2Λ J(U, p, q)`: the first term of the completed square in `p`, with
 `a(U) ≤ Λ`. -/
 theorem euclideanSq_coarseMatrix_sub_le_dualityDefect [NeZero d] (a : CoefficientField d Λ)
-    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-    (hne : U.Nonempty) (p q : Vec d) :
+    {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U) (p q : Vec d) :
     euclideanSq ((coarseMatrix a U).mulVec p - q) ≤ 2 * Λ * dualityDefect a U p q := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
-  have hJ := dualityDefect_eq_completedSquare_left a hUo hUb hUc hne p q
-  have hb := dot_inv_coarseMatrix_le a hUo hUb hUc hne q
+  have hJ := dualityDefect_eq_completedSquare_left a hUL hUb p q
+  have hb := dot_inv_coarseMatrix_le a hUL hUb q
   set A := coarseMatrix a U
   set x := p - A⁻¹.mulVec q
   have hAx : A.mulVec x = A.mulVec p - q := by
@@ -211,18 +209,18 @@ theorem euclideanSq_smul_eq (c : ℝ) (v : Vec d) : euclideanSq (c • v) = c ^ 
 
 /-- `J(U, p, A p) ≤ ½ Λ + ½ Λ²` for `p ∈ B₁` and a symmetric matrix `A` with `0 ≤ A ≤ Λ Id`. -/
 theorem dualityDefect_le_of_bounds [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     {A : Mat d} (hAt : A.transpose = A) (hA0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v))
     (hA : ∀ v : Vec d, dot v (A.mulVec v) ≤ Λ * euclideanSq v) {p : Vec d}
     (hp : p ∈ originBall d 1) :
     dualityDefect a U p (A.mulVec p) ≤ (1 / 2 : ℝ) * Λ + (1 / 2 : ℝ) * Λ ^ 2 := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
   have hp1 : euclideanSq p ≤ 1 := euclideanSq_le_one_of_mem_originBall hp
-  have hJ := dualityDefect_eq_coarseMatrix a hUo hUb hUc hne p (A.mulVec p)
+  have hJ := dualityDefect_eq_coarseMatrix a hUL hUb p (A.mulVec p)
   have h1 := (coarseMatrix_bounds a hU0 hU hΛ.le p).2
-  have h2 := dot_coarseDualInvMatrix_le a hUo hUb hUc hne (A.mulVec p)
+  have h2 := dot_coarseDualInvMatrix_le a hUL hUb (A.mulVec p)
   have h3 := euclideanSq_mulVec_le_of_dot_le hAt hA0 hA p
   have h4 := hA0 p
   have h5 := mul_le_mul_of_nonneg_left hp1 hΛ.le
@@ -234,20 +232,20 @@ theorem dualityDefect_le_of_bounds [NeZero d] (a : CoefficientField d Λ) {U : S
 `J(U, p, A p) ≤ δ²` for every `p ∈ B₁`, then `|a(U) - A| + |a*(U) - A| ≤ 3 d² √(32 Λ) δ`, for the
 Frobenius norm. This is the bound of the proof of Lemma 2.7, which uses no property of `A`. -/
 theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : CoefficientField d Λ)
-    {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-    (hne : U.Nonempty) (A : Mat d) {δ : ℝ} (hδ0 : 0 ≤ δ)
+    {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
+    (A : Mat d) {δ : ℝ} (hδ0 : 0 ≤ δ)
     (hδJ : ∀ p ∈ originBall d 1, dualityDefect a U p (A.mulVec p) ≤ δ ^ 2) :
     frobeniusNorm (coarseMatrix a U - A) + frobeniusNorm (coarseDualMatrix a U - A) ≤
       3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ) * δ := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
   -- the test vectors `¼ e_k`
   have hmem : ∀ k : Fin d, (1 / 4 : ℝ) • unitVector k ∈ originBall d 1 := fun k => by
     simpa using mem_originBall_quarter k k 0 (by simp)
   have hAB : ∀ k : Fin d,
       euclideanSq ((A - coarseDualMatrix a U).mulVec (unitVector k)) ≤ 32 * Λ * δ ^ 2 := fun k => by
-    have h := euclideanSq_sub_le_dualityDefect a hUo hUb hUc hne ((1 / 4 : ℝ) • unitVector k)
+    have h := euclideanSq_sub_le_dualityDefect a hUL hUb ((1 / 4 : ℝ) • unitVector k)
       (A.mulVec ((1 / 4 : ℝ) • unitVector k))
     have hδk := hδJ _ (hmem k)
     have hv : A.mulVec ((1 / 4 : ℝ) • unitVector k) -
@@ -273,7 +271,7 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
   -- the `a(U)` half: the completed square in `p`, with `q = A p`
   have hAĀ : ∀ k : Fin d,
       euclideanSq ((coarseMatrix a U - A).mulVec (unitVector k)) ≤ 32 * Λ * δ ^ 2 := fun k => by
-    have h := euclideanSq_coarseMatrix_sub_le_dualityDefect a hUo hUb hUc hne
+    have h := euclideanSq_coarseMatrix_sub_le_dualityDefect a hUL hUb
       ((1 / 4 : ℝ) • unitVector k) (A.mulVec ((1 / 4 : ℝ) • unitVector k))
     have hδk := hδJ _ (hmem k)
     have hv : (coarseMatrix a U).mulVec ((1 / 4 : ℝ) • unitVector k) -
@@ -302,20 +300,19 @@ theorem frobeniusNorm_sub_add_le_of_dualityDefect_le [NeZero d] (a : Coefficient
     _ = 3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ) * δ := by rw [hc]; ring
 
 /-- **Lemma 2.7.** There is `C(d, Λ) < ∞` such that, for every symmetric matrix `ā` with
-`Id ≤ ā ≤ Λ Id` and every bounded open convex nonempty `U ⊆ ℝ^d`,
+`Id ≤ ā ≤ Λ Id` and every bounded Lipschitz domain `U ⊆ ℝ^d`,
 `|a(U) - ā| + |a*(U) - ā| ≤ C sup_{p ∈ B₁} J(U, p, ā p)^{1/2}` (2.25), the supremum of a set bounded
 above, for the Frobenius norm. -/
 theorem lemma_2_7 [NeZero d] :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A →
       (∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ) ∧ dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
-      ∀ (a : CoefficientField d Λ) (U : Set (Vec d)), IsOpen U → Bornology.IsBounded U →
-        Convex ℝ U → U.Nonempty →
+      ∀ (a : CoefficientField d Λ) (U : Set (Vec d)), IsLipschitzDomain U → Bornology.IsBounded U →
         BddAbove ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) ∧
         frobeniusNorm (coarseMatrix a U - A) + frobeniusNorm (coarseDualMatrix a U - A) ≤
           C * sSup ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) := by
   refine ⟨3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ), by positivity,
-    fun A hAt hA a U hUo hUb hUc hne => ?_⟩
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+    fun A hAt hA a U hUL hUb => ?_⟩
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   have hA0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v) := fun v =>
     (euclideanSq_nonneg v).trans (hA v).1
   have hJ0 : ∀ p : Vec d, 0 ≤ dualityDefect a U p (A.mulVec p) := fun p => by
@@ -327,7 +324,7 @@ theorem lemma_2_7 [NeZero d] :
     refine ⟨Real.sqrt ((1 / 2 : ℝ) * Λ + (1 / 2 : ℝ) * Λ ^ 2), ?_⟩
     rintro _ ⟨p, hp, rfl⟩
     exact Real.sqrt_le_sqrt
-      (dualityDefect_le_of_bounds a hUo hUb hUc hne hAt hA0 (fun v => (hA v).2) hp)
+      (dualityDefect_le_of_bounds a hUL hUb hAt hA0 (fun v => (hA v).2) hp)
   refine ⟨hbdd, ?_⟩
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = sSup ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) ''
       originBall d 1) := ⟨_, rfl⟩
@@ -340,6 +337,54 @@ theorem lemma_2_7 [NeZero d] :
   have hδ0 : 0 ≤ δ := by
     rw [hδ]
     exact (Real.sqrt_nonneg _).trans (le_csSup hbdd ⟨0, zero_mem_originBall, rfl⟩)
-  exact frobeniusNorm_sub_add_le_of_dualityDefect_le a hUo hUb hUc hne A hδ0 hδJ
+  exact frobeniusNorm_sub_add_le_of_dualityDefect_le a hUL hUb A hδ0 hδJ
+
+/-! ## Bounded open convex nonempty sets
+
+The statements of this file for
+bounded open convex nonempty sets, which are bounded Lipschitz domains
+(`isLipschitzDomain_of_convex`). -/
+
+section Convex
+
+variable [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+  (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+include hUo hUb hUc hne
+
+theorem dualityDefect_eq_completedSquare_convex (p q : Vec d) :
+    dualityDefect a U p q = (1 / 2 : ℝ) * (dot p ((coarseMatrix a U).mulVec p) -
+        dot p ((coarseDualMatrix a U).mulVec p)) +
+      (1 / 2 : ℝ) * dot (q - (coarseDualMatrix a U).mulVec p)
+        ((coarseDualInvMatrix a U).mulVec (q - (coarseDualMatrix a U).mulVec p)) :=
+  dualityDefect_eq_completedSquare a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb p q
+
+theorem dualityDefect_le_of_bounds_convex
+    {A : Mat d} (hAt : A.transpose = A) (hA0 : ∀ v : Vec d, 0 ≤ dot v (A.mulVec v))
+    (hA : ∀ v : Vec d, dot v (A.mulVec v) ≤ Λ * euclideanSq v) {p : Vec d}
+    (hp : p ∈ originBall d 1) :
+    dualityDefect a U p (A.mulVec p) ≤ (1 / 2 : ℝ) * Λ + (1 / 2 : ℝ) * Λ ^ 2 :=
+  dualityDefect_le_of_bounds a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hAt hA0 hA hp
+
+theorem frobeniusNorm_sub_add_le_of_dualityDefect_le_convex (A : Mat d) {δ : ℝ} (hδ0 : 0 ≤ δ)
+    (hδJ : ∀ p ∈ originBall d 1, dualityDefect a U p (A.mulVec p) ≤ δ ^ 2) :
+    frobeniusNorm (coarseMatrix a U - A) + frobeniusNorm (coarseDualMatrix a U - A) ≤
+      3 * (d : ℝ) ^ 2 * Real.sqrt (32 * Λ) * δ :=
+  frobeniusNorm_sub_add_le_of_dualityDefect_le a (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb A
+    hδ0 hδJ
+
+end Convex
+
+/-- **Lemma 2.7** for bounded open convex nonempty sets (the convex case of `lemma_2_7`), with the same constant `C(d, Λ)`. -/
+theorem lemma_2_7_convex [NeZero d] :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A →
+      (∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (A.mulVec ξ) ∧ dot ξ (A.mulVec ξ) ≤ Λ * euclideanSq ξ) →
+      ∀ (a : CoefficientField d Λ) (U : Set (Vec d)), IsOpen U → Bornology.IsBounded U →
+        Convex ℝ U → U.Nonempty →
+        BddAbove ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) ∧
+        frobeniusNorm (coarseMatrix a U - A) + frobeniusNorm (coarseDualMatrix a U - A) ≤
+          C * sSup ((fun p => Real.sqrt (dualityDefect a U p (A.mulVec p))) '' originBall d 1) := by
+  obtain ⟨C, hC, h⟩ := lemma_2_7 (d := d) (Λ := Λ)
+  exact ⟨C, hC, fun A hAt hA a U hUo hUb hUc hne =>
+    h A hAt hA a U (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb⟩
 
 end QSH

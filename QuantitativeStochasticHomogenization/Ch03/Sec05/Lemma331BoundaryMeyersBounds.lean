@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.AveragesFromEnergy
 /-!
 # Lemma 3.31: the three bounds of the boundary Meyers estimate
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688). With
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112). With
 `e = u - g̃`, `E = G - ∇g̃` on `D = B_t ∩ U` and the cut-off solution `v = φ e`
 (`hasWeakDivergence_cutoff`), the right side of Theorem C.7 for `v` is bounded by:
 * `caccioppoli_step`: the Caccioppoli inequality (`caccioppoli_of_cutoff`) for `e`, which solves

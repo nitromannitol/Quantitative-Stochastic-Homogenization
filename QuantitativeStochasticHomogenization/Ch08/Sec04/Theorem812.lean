@@ -7,8 +7,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38IIIPrimeOne
 # Theorem 8.12 for every `k`: the induction
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815). The proof of Theorem 3.8 is an induction on
-`k` (AKM.txt 5991-6028): the case `k = 0` (Theorem 3.3, here Theorem 8.7), and for each `k` the
+replaced by parabolic cylinders (p. 320). The proof of Theorem 3.8 is an induction on
+`k` (p. 84): the case `k = 0` (Theorem 3.3, here Theorem 8.7), and for each `k` the
 implications (3.46)-(3.49). This file is that induction, above a random scale, for every `k`:
 * (3.46) `parabolicStatementII_succ`: `(i)_k`, `(ii)_k`, `(iii')_k` give `(ii)_{k+1}`;
 * (3.47) `parabolicStatementI_succ`: `(i)_k`, `(ii)_{k+1}` give `(i)_{k+1}`
@@ -65,7 +65,7 @@ def ParabolicIII (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
           scalarRms volume (parabolicCylinder d r) (fun z => u z - φ z) ≤
             C * (r / R) ^ (k + 1) * scalarRms volume (parabolicCylinder d R) u
 
-/-- **`(iii')_k`** of the proof of Theorem 3.8 (AKM.txt 5995-6002, (3.45)), with cylinders, above a
+/-- **`(iii')_k`** of the proof of Theorem 3.8 (p. 84, (3.45)), with cylinders, above a
 random scale, for every exponent `δ` below some `δ₁`. -/
 def ParabolicStatementIIIPrime (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
   ∃ δ₁ : ℝ, 0 < δ₁ ∧ δ₁ ≤ 1 / 2 ∧ ∀ δ : ℝ, 0 < δ → δ ≤ δ₁ → ∃ C CX : ℝ, 0 ≤ C ∧ 0 < CX ∧
@@ -78,12 +78,12 @@ def ParabolicStatementIIIPrime (d : ℕ) (Λ s : ℝ) (k : ℕ) : Prop :=
 
 /-! ## The inputs not proved in this file -/
 
-/-- **The case `k = 0`** (AKM.txt 5991-5993: Theorem 3.3, here Theorem 8.7, is the case `k = 0`):
+/-- **The case `k = 0`** (p. 84: Theorem 3.3, here Theorem 8.7, is the case `k = 0`):
 `(i)_0`, `(ii)_0` and `(iii')_0` above a random scale. -/
 def ParabolicBase (d : ℕ) (Λ s : ℝ) : Prop :=
   ParabolicI d Λ s 0 ∧ ParabolicII d Λ s 0 ∧ ParabolicStatementIIIPrime d Λ s 0
 
-/-- **The parabolic (3.50) above a random scale** (AKM.txt 6084-6090 with cylinders), in the form
+/-- **The parabolic (3.50) above a random scale** (pp. 85–86 with cylinders), in the form
 of the library's `equation_3_50`: for every `δ` below some `δ₀` there are `θ_k ∈ (0, ½)` and `C_k`
 with `E_k(θ_k r) ≤ ¼ θ_k^{k+1-δ/2} E_k(r) + C_k r^{-δ} ‖v‖_{L̲²(Q_r)}` for `v ∈ A(Q_r)`, `r ≥ X`,
 `E_k(r)` the flatness `caloricFlatness (homogenizedMatrix P) k v r`. -/
@@ -97,7 +97,7 @@ def ParabolicEquation350 (d : ℕ) (Λ s : ℝ) : Prop :=
           1 / 4 * θ k ^ ((k : ℝ) + 1 - δ / 2) * caloricFlatness (homogenizedMatrix P) k v r +
             C k * r ^ (-δ) * scalarRms volume (parabolicCylinder d r) v
 
-/-- **The parabolic (3.52) above a random scale** (AKM.txt 6054-6066 with cylinders), in the form
+/-- **The parabolic (3.52) above a random scale** (p. 85 with cylinders), in the form
 of the library's `equation_3_52` (the input `H52` of (3.46)): every `q ∈ Ā_k` has, on `Q_r`,
 `r ≥ X`, some `u ∈ A(Q_r)` with `‖u - q‖_{L̲²(Q_r)} ≤ C_k r^{-γ} ‖q‖_{L̲²(Q_r)}`. -/
 def ParabolicEquation352 (d : ℕ) (Λ s : ℝ) : Prop :=
@@ -109,10 +109,10 @@ def ParabolicEquation352 (d : ℕ) (Λ s : ℝ) : Prop :=
           scalarRms volume (parabolicCylinder d r) (fun z => u z - q z) ≤
             C k * r ^ (-γ) * scalarRms volume (parabolicCylinder d r) q
 
-/-- **The implication (3.46), deterministic** (AKM.txt 6051-6156 with cylinders), for one
+/-- **The implication (3.46), deterministic** (pp. 85–87 with cylinders), for one
 coefficient field: `(i)_{k-1}`, `(ii)_{k-1}`, `(iii')_{k-1}` (the printed exponent `k - δ/2`) and
 the parabolic (3.52) above a scale `r₀ ≥ H` give `(ii)_k` above `r₀`, with one exponent `δ ∈ (0,1)`.
-`H` holds the smallness conditions of the proof (as `C r₀^{-δ} ≤ ½`, AKM 6082). -/
+`H` holds the smallness conditions of the proof (as `C r₀^{-δ} ≤ ½`, p. 85). -/
 def CaloricImplication346 (d : ℕ) (Λ' : ℝ) (k : ℕ) : Prop :=
   ∀ δ C₅₂ C₁ C₂ C₃ : ℝ, 0 < δ → δ < 1 → 0 ≤ C₅₂ → 0 ≤ C₁ → 0 ≤ C₂ → 0 ≤ C₃ →
   ∃ C H : ℝ, 0 ≤ C ∧ 1 ≤ H ∧ ∀ {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
@@ -444,7 +444,7 @@ theorem parabolicStatementIII_of {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s
 
 /-! ## The induction -/
 
-/-- **`(i)_k`, `(ii)_k` and `(iii')_k` for every `k`**, by induction on `k` (AKM.txt 5991-6028):
+/-- **`(i)_k`, `(ii)_k` and `(iii')_k` for every `k`**, by induction on `k` (p. 84):
 the case `k = 0`, then (3.46), (3.47) and (3.48) for `k + 1`. -/
 theorem parabolic_statements_all {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs : 0 < s)
     (H0 : ParabolicBase d Λ s) (H50 : ParabolicEquation350 d Λ s)

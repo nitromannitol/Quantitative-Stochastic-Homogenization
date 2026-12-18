@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.HeatKernelConvolution
 # The Riemann sum of step 11 in the proof of Theorem 5.26
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.26 (AKM 14738-14744): "Using (5.123) again, we find that
+proof of Theorem 5.26 (p. 234): "Using (5.123) again, we find that
 `|r^{-(1-κ)d} Σ_{z ∈ r^κ ℤ^d} g²(z, r) - r^{-d} ∫_{ℝ^d} g²(·, r)| ≤ C r^{-2(η-κ)}`."
 
 With the mesh `a = r^κ` (so `r^{-(1-κ)d} = r^{-d} a^d`), the cells `□_{r^κ}(z)` are the cells
@@ -13,7 +13,7 @@ With the mesh `a = r^κ` (so `r^{-(1-κ)d} = r^{-d} a^d`), the cells `□_{r^κ}
 `abs_riemannSum_weight526_sub_le` gives
 `|a^d Σ_k g(a k)² - ∫ g²| ≤ C (a / √t) r^d ∫ f²`,
 that is `C r^{-(η-κ)} ‖f‖²_{L²}` after the normalization `r^{-d}`. This is what (5.123) gives; the
-printed exponent `2(η-κ)` is not needed, since only the limit is used (plan qa-147, step 11).
+printed exponent `2(η-κ)` is not needed, since only the limit is used.
 
 On each cell, by (5.123), `|g(z)² - g(y)²| ≤ |g(z) - g(y)| (2 |g(z)| + |g(y) - g(z)|)
 ≤ C (a/√t) G(z)²`, with `G(z) = ∫ |f(x/r)| Φ(4t, x - z) dx` and `|g(z)| ≤ 2^d G(z)`. The sum of
@@ -193,7 +193,7 @@ theorem stronglyMeasurable_weight526 {f : Vec d → ℝ} (hf : Measurable f) (r 
         (measurable_fst.sub measurable_snd))).stronglyMeasurable
   exact hF.integral_prod_left
 
-/-- **The Riemann sum of step 11** (AKM 14738-14744): for `|f| ≤ 1`, `f ∈ L²`, the mesh `a` with
+/-- **The Riemann sum of step 11** (p. 234): for `|f| ≤ 1`, `f ∈ L²`, the mesh `a` with
 `a² ≤ t` and `d a² ≤ t`: `Σ_k g(a k)²` converges, `g² ∈ L¹`, and
 `|a^d Σ_k g(a k)² - ∫ g²| ≤ L (2·2^d + L) e^{5d} (a / √t) r^d ∫ f²`,
 with `L = 3 e^{1/4} 2^d √d`. With `a = r^κ` and `t ≍ r^{2η}`, after the normalization `r^{-d}`

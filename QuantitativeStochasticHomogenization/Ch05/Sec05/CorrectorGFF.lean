@@ -9,9 +9,8 @@ Section 5.5, the definition of `V(·, e)` and (5.126), the limit object of Theor
 The book defines `V(·, e)` by `p · V(·, e) = ½ (W(·, p + e, ā p) − W(·, p − e, ā p))`, linear in
 `p` and in `e`, and `∇Ψ_e` by `−∇ · ā∇Ψ_e = ∇ · V(·, e)`, understood as in (5.12) and (5.49). For a
 vector white noise `W` with the covariance of the entries of `Q` ((5.75)-(5.76)),
-`V(G, e) = W(L_e G)` with `L_e = correctorNoiseMap ā e` (the approved definition), and, for `F`
-with Helmholtz projection `P_ā F = G`, `∫ F · ∇Ψ_e = −V(G, e)` ((5.49) and (5.141) with the sign
-of ruling R3, item 3). We prove:
+`V(G, e) = W(L_e G)` with `L_e = correctorNoiseMap ā e`, and, for `F`
+with Helmholtz projection `P_ā F = G`, `∫ F · ∇Ψ_e = −V(G, e)` ((5.49) and (5.141)). We prove:
 * `L_e u = ½ (c(u + e, ā u) − c(u − e, ā u))` with `c = quadCoeff`: the defining identity of `V`
   (`correctorNoiseMap_toLp`), and `L_e` is linear in `e` (`correctorNoiseMap_add`,
   `correctorNoiseMap_smul`);
@@ -30,7 +29,7 @@ namespace QSH
 variable {d : ℕ}
 
 /-- `V(G, e) = W(L_e G)` (Section 5.5, before (5.126)): `L_e` has the entries
-`½ (c(e_j + e, ā e_j) - c(e_j - e, ā e_j))` with `c = quadCoeff` (approved definition). -/
+`½ (c(e_j + e, ā e_j) - c(e_j - e, ā e_j))` with `c = quadCoeff`. -/
 def correctorNoiseMap (A : Mat d) (e : Vec d) :
     EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin ((d + d) * (d + d))) :=
   LinearMap.toContinuousLinearMap (Matrix.toEuclideanLin fun l j =>
@@ -115,7 +114,7 @@ theorem correctorNoiseMap_smul (A : Mat d) (c : ℝ) (e : Vec d) :
   ring
 
 /-- **The gradient GFF of (5.126) on `L²` fields**: for `G = P_ā F`, `∫ F · ∇Ψ_e = −V(G, e)`
-`= −W(L_e G)` ((5.49), (5.126); sign of ruling R3, item 3). -/
+`= −W(L_e G)` ((5.49), (5.126)). -/
 def correctorGFFPairing {Ω : Type*}
     (W : Lp (EuclideanSpace ℝ (Fin ((d + d) * (d + d)))) 2 (volume : Measure (Vec d)) → Ω → ℝ)
     (A : Mat d) (e : Vec d) (G : Lp (EuclideanSpace ℝ (Fin d)) 2 (volume : Measure (Vec d))) :

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.SolutionLimitCompact
 /-!
 # The implication (3.46) with the right-hand side of Lemma 3.9
 
-Armstrong–Kuusi–Mourrat, Lemma 3.9 (AKM.txt 6736-6744), whose proof is "almost identical to that
+Armstrong–Kuusi–Mourrat, Lemma 3.9 (p. 95), whose proof is "almost identical to that
 of (3.46)": for one coefficient field `a` and a homogeneous polynomial `q` of degree `k ≥ 1`, (3.52)
 with the right-hand side `-∇·(ā∇q)` above a scale `r₀`, `(iii')_{k-1}` and `(i)_{k-1}` give
 `u ∈ A_k[q]` with `‖u - q‖_{L̲²(B_R)} ≤ C R^{-δ} ‖q‖_{L̲²(B_R)}` for `R = 2^j r₀`

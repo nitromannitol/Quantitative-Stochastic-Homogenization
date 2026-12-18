@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.GlobalMeyersEnergyAssembl
 # Section 8.2, (8.17): the reverse Hölder inequality on every backward cylinder
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.2, the global Meyers estimate (8.17) (AKM 19150-19157).
+Section 8.2, the global Meyers estimate (8.17) (p. 309).
 
-Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (AKM 19159-19162).
+Filled gap: the book cites [7, Proposition B.2] for (8.17) and gives no proof (p. 309).
 No printed step is replaced. This file puts together the three cases of the reverse Hölder
 inequality for the zero extensions (`zeroExt`) of `∇v` and `F` outside `U × (t₀, t₁)`:
 
@@ -156,7 +156,7 @@ theorem volume_parabolicCylinderAt_ne_zero_brh (x : Vec d) (s : ℝ) {ρ : ℝ} 
 `(⨍_Q |G|₀)² ≤ 2Λ² (⨍_Q |∇v|₀^{2_*})^{2/2_*} + 2 ⨍_Q |F|₀²` on every `Q` with `0 < |Q| < ∞`:
 `|G| ≤ |Λ| |∇v| + |F|` (`euclideanNorm_mulVec_le_brh`) and Jensen's inequality
 (`sq_setAverage_le_rpow_brh`) with the exponents `2_*` and `2`.
-Filled gap: a step of (8.17), which the book cites (AKM 19150-19162); route of Theorem C.7. -/
+Filled gap: a step of (8.17), which the book cites (p. 309); route of Theorem C.7. -/
 theorem sq_setAverage_zeroExt_flux_le {U : Set (Vec d)} (hU : IsOpen U) {t₀ t₁ Λ : ℝ}
     {aBar : Mat d} (hsym : aBar.transpose = aBar)
     (hā : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (aBar.mulVec ξ) ∧
@@ -271,7 +271,7 @@ there is `ρ ∈ [2r, 4r]` with
 `⨍_{Q_ρ(x,s)} |∇v|₀² ≤ θ ⨍_{Q_{4ρ}(x,s)} |∇v|₀² +`
 `C_θ ((⨍_{Q_{4ρ}(x,s)} |∇v|₀^{2_*})^{2/2_*} + ⨍_{Q_{4ρ}(x,s)} |F|₀²)`.
 
-Filled gap (AKM 19150-19162): if `B_{8r}(x) ⊆ U`, the interior case
+Filled gap (p. 309): if `B_{8r}(x) ⊆ U`, the interior case
 (`parabolicInteriorReverseHolder`, when `t₀ < s - 64r²`) or the initial case
 (`parabolicInitialReverseHolder`) at `ρ = 2r`, with the flux term bounded by
 `sq_setAverage_zeroExt_flux_le`; otherwise the lateral case (`parabolicLateralReverseHolder`) at

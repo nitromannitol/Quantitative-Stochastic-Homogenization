@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE7Steps
 /-!
 # Tools for the assembly of Lemma E.7
 
-Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (AKM.txt 30482-30599): elementary facts
+Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (pp. 505–507): elementary facts
 used in steps (E.22)-(E.24):
 
 * lower bound `ψ² ≥ (t + δ²)^d` of the weight (E.21);
@@ -13,7 +13,7 @@ used in steps (E.22)-(E.24):
   `L²` bound into a bound of `eLpNorm`;
 * Lemma E.5 (`q = 1`) on the cylinder `(τ - ε(2ρ)², τ] × B_{2ρ}` for a solution in
   `[0, ∞) × B_R`, with an `L¹` bound on the slices (the first display of the proof of (E.24),
-  AKM.txt 30534-30540).
+  p. 506).
 -/
 
 open MeasureTheory Set Filter Function
@@ -182,7 +182,7 @@ theorem eLpNorm_le_of_integral_sq_le {α : Type*} [MeasurableSpace α] {μ : Mea
         Real.rpow_le_rpow h0 h (by norm_num)
     _ = B := by rw [show (2 : ℝ)⁻¹ = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow, Real.sqrt_sq hB]
 
-/-! ### Lemma E.5 on a cylinder of `[0, ∞) × B_R` (AKM.txt 30534-30540) -/
+/-! ### Lemma E.5 on a cylinder of `[0, ∞) × B_R` (p. 506) -/
 
 /-- **Lemma E.5 with `q = 1`** on `(τ - ε(2ρ)², τ] × B_{2ρ} ⊆ [0, ∞) × B_R`, with the slices
 bounded in `L¹(B_{2ρ})` by `M`: `∫_{B_ρ} u(·, τ)² ≤ K M² ρ^{-d}` (the first display of the proof of

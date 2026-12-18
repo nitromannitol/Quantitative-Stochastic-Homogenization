@@ -297,7 +297,7 @@ theorem one_le_meanAbsorptionFactor {θ : ℝ} (hθ : θ < 1) : 1 ≤ meanAbsorp
   rw [one_le_inv₀ (by linarith)]
   linarith [Real.sqrt_nonneg θ]
 
-/-- **The reabsorption of (7.38)**, as printed (AKM 18156-18186): if `w` vanishes outside `U` and
+/-- **The reabsorption of (7.38)**, as printed (p. 292): if `w` vanishes outside `U` and
 `|B ∩ U| ≤ θ |B|` with `θ < 1`, then `‖w‖_{L̲²(B)} ≤ (1 - θ^{1/2})⁻¹ ‖w - (w)_B‖_{L̲²(B)}`. The
 triangle inequality gives `‖w‖_{L̲²(B)} ≤ ‖w - (w)_B‖_{L̲²(B)} + |(w)_B|`; Hölder's inequality on
 `{w ≠ 0} ⊆ B ∩ U` gives `|(w)_B| ≤ (|B ∩ U|/|B|)^{1/2} ‖w‖_{L̲²(B)} ≤ θ^{1/2} ‖w‖_{L̲²(B)}`; the

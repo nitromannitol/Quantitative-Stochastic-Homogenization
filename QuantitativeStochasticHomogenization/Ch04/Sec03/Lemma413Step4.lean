@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma413Step4Energy
 /-!
 # Lemma 4.13, Step 4: (4.42), (4.43), (4.44)
 
-Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 4 (AKM 8944-8991): for `r ≥ r₀`,
+Armstrong–Kuusi–Mourrat, Section 4.3, proof of Lemma 4.13, Step 4 (pp. 137–138): for `r ≥ r₀`,
 `|a_{x,r} - ā| ≤ C r^{-α}` (4.42). With `φ_e = e + ∇φ_e`:
 
 * (4.43), Lemma 3.23 ((3.106), (3.107)): `|E ∫ Φ_{x,r} (a - ā) φ_e| ≤ C exp(-c r²)`; in the library
@@ -143,7 +143,7 @@ theorem pointwise_commutator_le_l413 (S : HomogenizationData P) (hΛ : 1 ≤ Λ)
     have hs : 0 ≤ Real.sqrt K * Za := mul_nonneg hsq.le hZ0
     linarith
 
-/-- **(4.44) at one direction** (AKM 8957-8982): `|E ∫ Φ_{z,r} (a - M) φ_e| ≤ C r^{-α}`, where
+/-- **(4.44) at one direction** (p. 137): `|E ∫ Φ_{z,r} (a - M) φ_e| ≤ C r^{-α}`, where
 `|M v| ≤ K₀ |v|` and (4.40) holds for `M` with the bound `Z = O_s(θ_Z)`. On `{𝒴 ≤ r}` the field
 `φ_e / √K` is in `A₁(z, r)` (by (3.86), `∫ Φ_{z,r} |φ_e|² ≤ K` above the scale of Lemma 3.17,
 `integral_heatKernel_mul_sq_correctedField_le_l413`), so the commutator is at most `√K Z`; on
@@ -243,18 +243,12 @@ theorem norm_expected_commutator_le_l413 [IsProbabilityMeasure P] (S : Homogeniz
         exact add_le_add (mul_le_mul_of_nonneg_left h1 hsq.le)
           (mul_le_mul_of_nonneg_left h2 (by linarith))
 
-/-- **Lemma 4.13, Step 4, (4.42)** (AKM 8944-8991): if (4.44) holds in every direction `eᵢ` with
-constant `κ`, then `|(a_{z,r} - ā) v| ≤ √d ((K₀ + 1) C_E + κ) r^{-α} |v|`, by the triangle
-inequality and the expectations of Lemma 3.23 ((4.43), (3.106), in the form
-`ExpectedAveragesEstimateAt` at the rate `r^{-d} ≤ r^{-α}`, `α ≤ d`).
-
-FORM (checked lc-chk3, qa-225e RQ2): (4.43) is Lemma 3.23 for the correctors; the library's
-`lemma_3_23` carries its own homogenization data (`∃ S`), so it is used in the form
-`ExpectedAveragesEstimateAt P S d C_E` at the `S` of `UniformGaussianInputs` (same periodization
-argument, polynomial error `r^{-d}` in place of `exp(-cr²)`); the print uses it only as
-`≤ C r^{-α}`, AKM 8978-8985. -/
-theorem lemma_4_13_step_4 (S : HomogenizationData P) {CE : ℝ} (hCE : 0 ≤ CE)
-    (hEA : ExpectedAveragesEstimateAt P S d CE) {α : ℝ} (hαd : α ≤ d) (z : Vec d) {r : ℝ}
+/-- **Lemma 4.13, Step 4, (4.42)** at the rate `r^{-β}`, `α ≤ β` (Proposition 4.11 extension,
+for `α > d`): difference of form, with `ExpectedAveragesEstimateAt P S β C_E`, `β = max(d, α)`; the print
+uses (4.43) only as `≤ C r^{-α}`, pp. 137–138. -/
+theorem lemma_4_13_step_4_rate (S : HomogenizationData P) {CE : ℝ} (hCE : 0 ≤ CE)
+    {β : ℝ} (hEA : ExpectedAveragesEstimateAt P S β CE) {α : ℝ} (hαd : α ≤ β)
+    (z : Vec d) {r : ℝ}
     (hr : 1 ≤ r) {M : Mat d} {K₀ κ : ℝ} (hK₀ : 0 ≤ K₀) (hκ : 0 ≤ κ)
     (hM : ∀ v : Vec d, euclideanNorm (M.mulVec v) ≤ K₀ * euclideanNorm v)
     (h44 : ∀ i : Fin d, euclideanNorm ((∫ a, fluxAverage S a z r (unitVector i) ∂P) -
@@ -263,7 +257,7 @@ theorem lemma_4_13_step_4 (S : HomogenizationData P) {CE : ℝ} (hCE : 0 ≤ CE)
     euclideanNorm ((M - S.homogenized).mulVec v) ≤
       Real.sqrt d * (((K₀ + 1) * CE + κ) * r ^ (-α)) * euclideanNorm v := by
   have hr0 : 0 < r := zero_lt_one.trans_le hr
-  have hρ : r ^ (-(d : ℝ)) ≤ r ^ (-α) :=
+  have hρ : r ^ (-β) ≤ r ^ (-α) :=
     Real.rpow_le_rpow_of_exponent_le hr (by linarith)
   have hδ : 0 ≤ ((K₀ + 1) * CE + κ) * r ^ (-α) :=
     mul_nonneg (add_nonneg (mul_nonneg (by linarith) hCE) hκ) (Real.rpow_nonneg hr0.le _)
@@ -278,5 +272,26 @@ theorem lemma_4_13_step_4 (S : HomogenizationData P) {CE : ℝ} (hCE : 0 ≤ CE)
   have := norm_mulVec_sub_le_of_expectations_l413 hK₀ hM hG' hF' (h44 i)
   calc _ ≤ (K₀ + 1) * (CE * r ^ (-α)) + κ * r ^ (-α) := this
     _ = ((K₀ + 1) * CE + κ) * r ^ (-α) := by ring
+
+/-- **Lemma 4.13, Step 4, (4.42)** (pp. 137–138): if (4.44) holds in every direction `eᵢ` with
+constant `κ`, then `|(a_{z,r} - ā) v| ≤ √d ((K₀ + 1) C_E + κ) r^{-α} |v|`, by the triangle
+inequality and the expectations of Lemma 3.23 ((4.43), (3.106), in the form
+`ExpectedAveragesEstimateAt` at the rate `r^{-d} ≤ r^{-α}`, `α ≤ d`).
+
+Difference of form: (4.43) is Lemma 3.23 for the correctors; the library's
+`lemma_3_23` carries its own homogenization data (`∃ S`), so it is used in the form
+`ExpectedAveragesEstimateAt P S d C_E` at the `S` of `UniformGaussianInputs` (same periodization
+argument, polynomial error `r^{-d}` in place of `exp(-cr²)`); the print uses it only as
+`≤ C r^{-α}`, pp. 137–138. -/
+theorem lemma_4_13_step_4 (S : HomogenizationData P) {CE : ℝ} (hCE : 0 ≤ CE)
+    (hEA : ExpectedAveragesEstimateAt P S d CE) {α : ℝ} (hαd : α ≤ d) (z : Vec d) {r : ℝ}
+    (hr : 1 ≤ r) {M : Mat d} {K₀ κ : ℝ} (hK₀ : 0 ≤ K₀) (hκ : 0 ≤ κ)
+    (hM : ∀ v : Vec d, euclideanNorm (M.mulVec v) ≤ K₀ * euclideanNorm v)
+    (h44 : ∀ i : Fin d, euclideanNorm ((∫ a, fluxAverage S a z r (unitVector i) ∂P) -
+      M.mulVec (∫ a, gradientAverage S a z r (unitVector i) ∂P)) ≤ κ * r ^ (-α))
+    (v : Vec d) :
+    euclideanNorm ((M - S.homogenized).mulVec v) ≤
+      Real.sqrt d * (((K₀ + 1) * CE + κ) * r ^ (-α)) * euclideanNorm v :=
+  lemma_4_13_step_4_rate S hCE hEA hαd z hr hK₀ hκ hM h44 v
 
 end QSH

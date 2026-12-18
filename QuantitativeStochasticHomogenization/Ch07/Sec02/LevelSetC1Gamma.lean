@@ -4,14 +4,13 @@ import QuantitativeStochasticHomogenization.AppB.DefinitionB1
 # Sublevel sets of `C^{1,γ}` functions as one-sided charts (proof of Lemma 7.15)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 7.2, proof of Lemma 7.15: the choice of the auxiliary set `Ũ` (AKM 18109-18113), which the
-book asserts without proof. This module is step (v) of the construction of `Ũ` (plan
-`plans/qsh-7-15-utilde.md`, §2.5 (v), row U7): near a point `x₀` with `H(x₀) = 0` and
+Section 7.2, proof of Lemma 7.15: the choice of the auxiliary set `Ũ` (p. 291), which the
+book asserts without proof. This module is a step of the construction of `Ũ`: near a point `x₀` with `H(x₀) = 0` and
 `∇H(x₀) ≠ 0`, the sublevel set `{H < 0}` of a `C^{1,γ}` function is, after an orthogonal change of
 variables, the region above the graph of a `C^{1,γ}` function, in the one-sided format of
 Definition B.1 (`IsCkAlphaDomain`, `IsCkAlphaOpenSet`).
 
-Filled gap (AKM 18109-18113; plan qsh-7-15-utilde §2.5 (v), ruling lc-coord 8 Dec): the print
+Filled gap (p. 291): the print
 selects `Ũ` without construction.
 
 * `exists_levelSet_chart_of_partial_neg`: if `∂_i F(z₀) < 0`, the implicit function theorem
@@ -19,7 +18,7 @@ selects `Ũ` without construction.
   `{F < 0} = {h(z') < z_i}` on a cylinder around `z₀`. Uniqueness of the zero on each vertical
   segment comes from the strict monotonicity of `F` along `e_i`; the derivative is
   `∇h = -(∂_i F)^{-1} ∇'F ∘ (id, h)`, Hölder continuous as a product and composition of Hölder
-  continuous functions, with `∂_i F` bounded away from `0` (plan §2.5 (v)).
+  continuous functions, with `∂_i F` bounded away from `0`.
 * `exists_levelSet_oneSidedChart`: the general case, with the orthogonal change of variables
   `Q = ±1` that makes the `i`-th partial derivative negative.
 * `isCkAlphaOpenSet_of_levelSets`: an open set which near every boundary point is the sublevel set
@@ -530,7 +529,7 @@ theorem exists_levelSet_chart_of_partial_neg {F : Vec d → ℝ} {O : Set (Vec d
 
 /-! ## The general case -/
 
-/-- **A `C^{1,γ}` sublevel set is a one-sided chart** (plan §2.5 (v)). Let `H` be `C^{1,γ}` on an
+/-- **A `C^{1,γ}` sublevel set is a one-sided chart**. Let `H` be `C^{1,γ}` on an
 open set `O` with `H(x₀) = 0` and `∇H(x₀) ≠ 0`, and let `U ∩ O = {H < 0} ∩ O`. Then `x₀` has the
 one-sided orthogonal chart of Definition B.1 for `U`, with a `C^{1,γ}` graph. The change of
 variables is `Q = ±1`, chosen so that `∂_i (H ∘ Q)(Q x₀) < 0` for a coordinate `i` with

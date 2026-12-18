@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoliBoundary
 # Lemma C.8, the estimate (C.18): the volume factor
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix C, Lemma C.8 and its proof (lines 29044-29047 of the text): "The proof of (C.18) is
+Appendix C, Lemma C.8 and its proof (p. 480): "The proof of (C.18) is
 similar to that of Lemma C.2. Note that we have control on the volume factor
 `|B_r(z) ∩ U|/|B_{r/2}(z) ∩ U|` by `κ_U < ∞` since `U` is Lipschitz."
 

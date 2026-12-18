@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.AppD.FractionalHardy
 /-!
 # The fractional Hardy inequality on `B₁` for `βq > 1`, part 1: the chain toward `∂B₁`
 
-FILL (library, D6-frac repair (i), card c52ii), for the zero extension bound behind
-"This allows us to localize in (D.22)" in the proof of Remark D.6 (AKM.txt 30096-30097); see
+Filled gap (D6-frac repair (i)), for the zero extension bound behind
+"This allows us to localize in (D.22)" in the proof of Remark D.6 (p. 497); see
 AppD/FractionalZeroExtension.lean. For `x ∈ B₁` with `δ = 1 - |x| ≤ 1/4` and `k ∈ ℕ` let
 `r_k = 2^{-k} δ` (`outerRadius`), `c_k = ((1 - r_k)/|x|) x` (`outerCenter`, so `c_0 = x`) and
 `Q_k(x) = B(c_k, r_k/4)` (`outerBall`). The balls `Q_k(x)` go to `∂B₁` along the ray of `x`;

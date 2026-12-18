@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma335Taylor
 /-!
 # Taylor remainders with a Hölder seminorm (step 35.1 of Lemma 3.35)
 
-The proof of Lemma 3.35 (AKM 7849-7853) uses `‖q − g‖_{L^∞(B_s ∩ ∂H_e)} ⩽ C s^{k+γ}[∇^k g]` for
-the degree-`k` Taylor polynomial of `g` at `0`, and the extension `Ext(g)` (AKM 7856-7860) needs
+The proof of Lemma 3.35 (p. 115) uses `‖q − g‖_{L^∞(B_s ∩ ∂H_e)} ⩽ C s^{k+γ}[∇^k g]` for
+the degree-`k` Taylor polynomial of `g` at `0`, and the extension `Ext(g)` (p. 115) needs
 the same for the first derivatives. For `g` of class `C^k` (`k ≥ 1`) and a point `p` whose segment
 `[0, p]` lies in a set `S` where `|∇^k g(x) − ∇^k g(y)| ≤ H |x − y|^γ` (Frobenius norm of the
 coordinate derivatives, as in `iteratedHolderSeminorm`):

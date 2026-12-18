@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.AppB.ExtensionH2C11
 /-!
 # Corollary 3.10: higher regularity, generalized (AKM, p. 96)
 
-**Book, verbatim (AKM.txt 6745-6777).** "Corollary 3.10 (Higher regularity theory, generalized)
+**Book, verbatim (pp. 95–96).** "Corollary 3.10 (Higher regularity theory, generalized)
 Fix s ∈ (0, d). There exist an exponent δ(s, d, Λ) ∈ (0, 1/2] and a random variable X_s satisfying
 the estimate X_s ⩽ O_s(C(s, d, Λ)) (3.77) such that the following statements hold, for every
 k ∈ N: (i)_k There exists C(k, d, Λ) < ∞ such that, for every u ∈ 𝒫_k, there exists p ∈ P_k such
@@ -22,14 +22,14 @@ for every r ∈ [X_s, R], ‖u − φ‖_{L̲²(B_r)} ⩽ C (r/R)^{k+1} ‖u‖_
 (3.79) In particular, P-almost surely, we have, for every k ∈ N and p ∈ P_k,
 dim(A_k[p]) = dim(A_k) = binom(d+k−1, k) + binom(d+k−2, k−1). (3.80)"
 
-Proof (6778-6781): "The corollary is immediate from Theorem 3.8 and Lemma 3.9. Indeed, we may use
+Proof: "The corollary is immediate from Theorem 3.8 and Lemma 3.9. Indeed, we may use
 the lemma and linearity to reduce the statement of the corollary to Theorem 3.8."
 
-**Readings** (statement batch qa-193).
+**Readings.**
 1. In (i)_k "u ∈ 𝒫_k" is the union `⋃_{p ∈ P_k} A_k[p]`; the coefficient of `∇p` is `ā`.
 2. One `δ` and one `X_s` for every `k`; the constants `C(k)` are chosen before the law.
 3. (ii)_k "satisfying (3.40)": with `u, p` of (ii)_k, (3.40) is (3.78); this is Lemma 3.9.
-4. ROUTE DEVIATION (erratum E-3.10-scale): (3.79) is stated with R^{j+2}‖∇^j f‖_{L^∞(B_R)}
+4. Departure from the printed proof (erratum E-3.10-scale): (3.79) is stated with R^{j+2}‖∇^j f‖_{L^∞(B_R)}
    (j < k) in place of the printed R^j (a factor R² is missing in the print: the f-bracket must
    be scaled like ‖u‖, since u(R·) solves an equation with right side R²f(R·)); the Hölder term
    R^{k−1+β}[∇^{k−1}f]_{C^{0,β}(B_R)} is omitted because ∇^{k−1}f ≡ 0 for f = −∇·(ā∇p),
@@ -1043,7 +1043,7 @@ theorem corollary_3_10_iii_of {a : CoefficientField d Λ} {A : Mat d} {k : ℕ}
 
 /-! ## Corollary 3.10 -/
 
-/-- ROUTE DEVIATION (erratum E-3.10-scale): (3.79) is stated with R^{j+2}‖∇^j f‖_{L^∞(B_R)}
+/-- Departure from the printed proof (erratum E-3.10-scale): (3.79) is stated with R^{j+2}‖∇^j f‖_{L^∞(B_R)}
 (j < k) in place of the printed R^j (a factor R² is missing in the print: the f-bracket must be
 scaled like ‖u‖, since u(R·) solves an equation with right side R²f(R·)); the Hölder term
 R^{k−1+β}[∇^{k−1}f]_{C^{0,β}(B_R)} is omitted because ∇^{k−1}f ≡ 0 for f = −∇·(ā∇p), p ∈ P_k.

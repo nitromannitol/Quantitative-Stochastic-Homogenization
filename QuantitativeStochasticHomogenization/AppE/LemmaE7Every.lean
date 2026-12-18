@@ -3,10 +3,10 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE7Late
 /-!
 # Lemma E.7 for `d ≥ 1`: from almost every `t` to every `t`, and (E.20)
 
-Armstrong–Kuusi–Mourrat, Appendix E, Lemma E.7 (AKM.txt 30457-30599).
+Armstrong–Kuusi–Mourrat, Appendix E, Lemma E.7 (pp. 504–507).
 
 (E.22) is proved for almost every `t` (`E22_ae`); the statement is for every `t > 0`.
-Filled gap: the passage to every `t` (the print does not distinguish; AKM.txt 30484-30491):
+Filled gap: the passage to every `t` (the print does not distinguish; p. 505):
 
 * the gradient term is monotone in `t`, so (E.22) at one `t' ∈ (t, 2t)` bounds it;
 * the slice term: with `t_n ↓ t` good times close enough to `t` that
@@ -110,7 +110,7 @@ def GoodTimes (Λ α δ M K : ℝ) (u : PDE.ParH1Function (ball (0 : Vec d) (1 /
           euclideanSq (u.grad z) * psiW d α δ z ^ 2) ≤
       K * M ^ 2 * (t + δ ^ 2) ^ ((d : ℝ) / 2)
 
-/-- **The slice term of (E.22) at every `t > 0`**. Filled gap (AKM.txt 30484-30491): from good
+/-- **The slice term of (E.22) at every `t > 0`**. Filled gap (p. 505): from good
 times `t_n ↓ t` by the weak continuity of `u` and the weak lower semicontinuity of the `L²` norm. -/
 theorem slice_every {α K : ℝ} (hα : 0 < α) (hK : 0 ≤ K) {δ M : ℝ} {a : CoefficientField d Λ}
     {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)} (h : Hyp Λ δ M a u)
@@ -327,7 +327,7 @@ theorem grad_every {α K : ℝ} (hK : 0 ≤ K) {δ M : ℝ} {a : CoefficientFiel
   exact (setIntegral_mono_set hI2 (Eventually.of_forall fun z =>
     mul_nonneg (euclideanSq_nonneg_mp _) (sq_nonneg _)) (Eventually.of_forall hsub)).trans hG
 
-/-- **Lemma E.7 for `d ≥ 1`** (AKM.txt 30457-30599), with `δ₀ = 1/2`: (E.20) from (E.22) at
+/-- **Lemma E.7 for `d ≥ 1`** (pp. 504–507), with `δ₀ = 1/2`: (E.20) from (E.22) at
 every `t` (`grad_every`, `slice_every`, which use `E22_ae`). -/
 theorem lemma_E_7_pos (hd : 0 < d) : lemmaE7_statement d Λ := by
   refine ⟨1 / 2, by norm_num, fun α hα => ?_⟩

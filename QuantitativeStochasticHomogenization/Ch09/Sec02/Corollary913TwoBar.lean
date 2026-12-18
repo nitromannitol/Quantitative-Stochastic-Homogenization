@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Corollary821Two
 /-!
 # Corollary 9.13 for `d = 2`: the integrand of `Ḡ` at the pole `y`
 
-Armstrong–Kuusi–Mourrat, (8.50), AKM.txt 19913–19917. In `corollary_9_13_statement`, `Ḡ(x − y)` is
+Armstrong–Kuusi–Mourrat, (8.50), p. 322. In `corollary_9_13_statement`, `Ḡ(x − y)` is
 `ellipticGreenOf` of `P̄(t, x' − y')` at `(x, y)`, so (8.50) normalizes it by the heat average at
 the pole `y`, `(P̄(t, · − y) ∗ Φ(1, ·))(0) = ∫ P̄(t, z − y) Φ(1, −z) dz`. Here:
 

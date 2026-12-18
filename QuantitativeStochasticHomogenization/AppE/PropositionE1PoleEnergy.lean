@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.AppB.DifferenceQuotientH1
 /-!
 # Proposition E.1, (E.9): Lemma E.4 for the pole difference quotients
 
-Step 2 of the proof of Proposition E.1 (AKM.txt 30800-30803): "`wᵢ := ∂_{x_i}P(·, x, ·)` still
+Step 2 of the proof of Proposition E.1 (p. 510): "`wᵢ := ∂_{x_i}P(·, x, ·)` still
 solves `(∂ₜ - ∇·a∇)wᵢ = 0`. Therefore, Lemma E.4 yields ...". With the pole at `x`
-(coord-check-E1-E9; `(s, z) ↦ P(s, x, z) = u_x(z, s)` is the column of pole `x`), the print
+(`(s, z) ↦ P(s, x, z) = u_x(z, s)` is the column of pole `x`), the print
 differentiates the equation in the pole without argument. Here the difference quotients
 `wᵢʰ(z, s) = (P(s, x + h eᵢ, z) - P(s, x, z))/h` solve exactly
 (`isHalfSpaceParabolicSolution_poleQuot`), Lemma E.4 is applied to them on the cylinders of
@@ -97,7 +97,7 @@ theorem measurable_green' (hE : ∀ y, E8Column β C a y (u y) (Du y)) :
   obtain ⟨C', α, hC, hα, hG⟩ := exists_gauss hE
   exact measurable_green (fun y => (hE y).isGreenColumn) hC hα hG
 
-/-- **The difference quotient in the pole is bounded by `∂_{x_i}P`** (AKM.txt 30801-30803, the
+/-- **The difference quotient in the pole is bounded by `∂_{x_i}P`** (p. 510, the
 difference quotients `wᵢʰ`): for `s > 0`, `z ∈ ℝ^d`, `|h| ≤ δ`,
 `∫_{B_ρ(x₀)} |wᵢʰ(z, s)|² dx ≤ ∫_{B_{ρ+δ}(x₀)} |∂_{x_i}P(s, x, z)|² dx`. -/
 theorem lintegral_differenceQuotient_green_le (hE : ∀ y, E8Column β C a y (u y) (Du y))
@@ -139,7 +139,7 @@ theorem lintegral_differenceQuotient_green_le (hE : ∀ y, E8Column β C a y (u 
   rw [hn]
   linarith
 
-/-- **Lemma E.4 for the difference quotients, integrated over the pole** (AKM.txt 30801-30803,
+/-- **Lemma E.4 for the difference quotients, integrated over the pole** (p. 510,
 Filled gap: the print differentiates the equation in the pole without argument; here Lemma E.4 is
 applied to the difference quotients `wᵢʰ`, which solve exactly, and the inequality is obtained
 integrated over the pole, the form used for (E.9)): for `ε > 0`, `σ' ∈ (0, 1)` there is `K` with,

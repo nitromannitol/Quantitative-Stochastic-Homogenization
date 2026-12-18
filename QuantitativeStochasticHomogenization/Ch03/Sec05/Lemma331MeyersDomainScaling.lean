@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppC.GlobalMeyers
 /-!
 # Lemma 3.31: Theorem C.7 on `B_t ∩ U`, uniform in `t`
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688), piece
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), piece
 `g4` of the boundary Meyers estimate (`BoundaryMeyersStatement`, ROUTE A).
 
 `theorem_C_7_of_boundaryDensity_uniform` fixes the radius `R` and the volume `v` before the domain.
@@ -209,17 +209,17 @@ end Lemma331MeyersDomain
 
 open Lemma331MeyersDomain
 
-/-- Filled gap (L331-unif): **Theorem C.7 on `B_t ∩ U`, uniform in `t`** (ROUTE A of the
-boundary Meyers estimate). For `d ≥ 2` there are `δ(d, Λ) > 0` and `C(d, Λ)` such that for every
-`C^{1,γ}` domain `U` with `0 ∈ ∂U` there is `T > 0` with: for `t ∈ (0, T]` and `D = B_t ∩ U`,
-(C.15) holds on `D` with these `δ, C`:
-`‖g‖_{L̲^s(D)} ≤ C (‖G‖_{L̲^s(D)} + ‖f + ∇·F‖_{W̲^{-1,s}(D)})`, `s = min(2 + δ, p)`, whenever
-`w ∈ W^{1,p}(D)` with gradient `G`, `u - w ∈ H¹₀(D)` with gradient `g - G`, and
-`-∇·(a g + F) = f`. -/
-theorem theorem_C_7_ball_inter_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
-    ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ {γ : NNReal} {U : Set (Vec d)},
-      IsCkAlphaDomain 1 γ U → (0 : Vec d) ∈ frontier U →
-      ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 < t → t ≤ T →
+/-- Filled gap (L331-unif): **Theorem C.7 on `B_t ∩ U` from the boundary density** (the
+scaling step of `theorem_C_7_ball_inter_uniform`). For `d ≥ 2` there are `δ(d, Λ) > 0` and
+`C(d, Λ)` such that for every open `U` and `T` with: `B_t ∩ U` has boundary density `(1/64)^d`
+up to the scale `2t` and `|B_{t/8}| ≤ |B_t ∩ U|` for `t ∈ (0, T]`, (C.15) holds on
+`D = B_t ∩ U` with these `δ, C` for `t ∈ (0, T]`. -/
+theorem theorem_C_7_ball_inter_of_density (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ {U : Set (Vec d)} {T : ℝ}, IsOpen U →
+      (∀ t : ℝ, 0 < t → t ≤ T →
+        HasBoundaryDensity (ball 0 t ∩ U) ((1 / 64 : ℝ) ^ d) (2 * t) ∧
+        volume.real (ball (0 : Vec d) (t / 8)) ≤ volume.real (ball 0 t ∩ U)) →
+      ∀ t : ℝ, 0 < t → t ≤ T →
       ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
         (u w : Vec d → ℝ) (g G : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
         IsW1p (ball 0 t ∩ U) (ENNReal.ofReal p) w G →
@@ -242,14 +242,13 @@ theorem theorem_C_7_ball_inter_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ
     change euclideanNorm ((0 : Vec d) - 0) < 1 / 8
     simp [euclideanNorm, euclideanSq, dot]
   obtain ⟨C, hC, hC7⟩ := h7 (R := 1) one_pos hv
-  refine ⟨δ, hδ, C, hC, fun {γ U} hU h0 => ?_⟩
-  obtain ⟨T, hT, hden⟩ := exists_hasBoundaryDensity_ball_inter hU h0
-  refine ⟨T, hT, fun t ht htT p hp a u w g G f F hw hu hf hF hfin hdiv => ?_⟩
+  refine ⟨δ, hδ, C, hC, fun {U T} hUo hden t ht htT p hp a u w g G f F hw hu hf hF hfin hdiv =>
+    ?_⟩
   obtain ⟨hD, hvol⟩ := hden t ht htT
   set D := ball (0 : Vec d) t ∩ U with hDdef
   set D' := {y : Vec d | t • y ∈ D} with hD'def
   have hDD : t • D' = D := smul_preimage_smul ht D
-  have hDo : IsOpen D := (isOpen_ball 0 t).inter hU.1
+  have hDo : IsOpen D := (isOpen_ball 0 t).inter hUo
   have hD'o : IsOpen D' := hDo.preimage (continuous_const_smul t)
   have hD'1 : D' ⊆ ball 0 1 := fun y hy => by
     have h1 : t • y ∈ ball (t • (0 : Vec d)) (t * 1) := by
@@ -321,5 +320,34 @@ theorem theorem_C_7_ball_inter_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ
   refine key.trans ?_
   gcongr
   exact negativeSobolevOneNorm_preimage_smul_le hd0 ht _ D f F
+
+/-- Filled gap (L331-unif): **Theorem C.7 on `B_t ∩ U`, uniform in `t`** (ROUTE A of the
+boundary Meyers estimate). For `d ≥ 2` there are `δ(d, Λ) > 0` and `C(d, Λ)` such that for every
+`C^{1,γ}` domain `U` with `0 ∈ ∂U` there is `T > 0` with: for `t ∈ (0, T]` and `D = B_t ∩ U`,
+(C.15) holds on `D` with these `δ, C`:
+`‖g‖_{L̲^s(D)} ≤ C (‖G‖_{L̲^s(D)} + ‖f + ∇·F‖_{W̲^{-1,s}(D)})`, `s = min(2 + δ, p)`, whenever
+`w ∈ W^{1,p}(D)` with gradient `G`, `u - w ∈ H¹₀(D)` with gradient `g - G`, and
+`-∇·(a g + F) = f`. -/
+theorem theorem_C_7_ball_inter_uniform (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) :
+    ∃ δ : ℝ, 0 < δ ∧ ∃ C : ℝ, 0 ≤ C ∧ ∀ {γ : NNReal} {U : Set (Vec d)},
+      IsCkAlphaDomain 1 γ U → (0 : Vec d) ∈ frontier U →
+      ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 < t → t ≤ T →
+      ∀ p : ℝ, 2 < p → ∀ (a : CoefficientField d Λ)
+        (u w : Vec d → ℝ) (g G : Vec d → Vec d) (f : Vec d → ℝ) (F : Vec d → Vec d),
+        IsW1p (ball 0 t ∩ U) (ENNReal.ofReal p) w G →
+        H01 (ball 0 t ∩ U) (fun x => u x - w x) (fun x => g x - G x) →
+        MemLp f 2 (volume.restrict (ball 0 t ∩ U)) →
+        (∀ i, MemLp (fun x => F x i) 2 (volume.restrict (ball 0 t ∩ U))) →
+        negativeSobolevOneNorm p (ball 0 t ∩ U) f F ≠ ⊤ →
+        HasWeakDivergence (ball 0 t ∩ U) (fun x => (a x).mulVec (g x) + F x) (fun x => -f x) →
+        PDE.eLpMeanNormOn (ball 0 t ∩ U) (ENNReal.ofReal (min (2 + δ) p))
+            (fun x => euclideanNorm (g x)) ≤
+          ENNReal.ofReal C * (PDE.eLpMeanNormOn (ball 0 t ∩ U) (ENNReal.ofReal (min (2 + δ) p))
+              (fun x => euclideanNorm (G x)) +
+            negativeSobolevOneNorm (min (2 + δ) p) (ball 0 t ∩ U) f F) := by
+  obtain ⟨δ, hδ, C, hC, h⟩ := theorem_C_7_ball_inter_of_density (d := d) hd hΛ
+  refine ⟨δ, hδ, C, hC, fun {γ U} hU h0 => ?_⟩
+  obtain ⟨T, hT, hden⟩ := exists_hasBoundaryDensity_ball_inter hU h0
+  exact ⟨T, hT, h hU.1 hden⟩
 
 end QSH

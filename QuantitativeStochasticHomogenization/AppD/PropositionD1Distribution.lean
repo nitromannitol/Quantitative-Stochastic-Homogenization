@@ -4,13 +4,13 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD1Fractional
 # Appendix D: Proposition D.1 (`α ∉ ℕ`, first inequality of (D.2)) on `W^{-α,p}(ℝ^d)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, Proposition D.1, (D.2) (AKM.txt 29086-29102): for `p ∈ (1, ∞)` and `α ∈ (0, ∞) \ ℕ`
+Appendix D, Proposition D.1, (D.2) (p. 481): for `p ∈ (1, ∞)` and `α ∈ (0, ∞) \ ℕ`
 there is `C(α, p, d)` such that for every `u ∈ W^{-α,p}(ℝ^d)`,
 `‖u‖_{W^{-α,p}(ℝ^d)} ≤ C (∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(ℝ^d)})^p dt/t)^{1/p}`.
 
 **The class.** As in the printed proof ("By Remark B.6, every distribution u ∈ W^{-α,p}(ℝ^d) can be
-expressed in the form u = ∑_{0⩽|β|⩽α} ∂^β f_β, with f_β ∈ L^p(ℝ^d)", AKM.txt 29764-29770, to which
-Step 1 for `α ∉ ℕ` refers, 29920), `u = ∑_{l ∈ S} ∂^l f_l` with a finite set `S` of lists of
+expressed in the form u = ∑_{0⩽|β|⩽α} ∂^β f_β, with f_β ∈ L^p(ℝ^d)", p. 492, to which
+Step 1 for `α ∉ ℕ` refers, p. 494), `u = ∑_{l ∈ S} ∂^l f_l` with a finite set `S` of lists of
 coordinates and `f_l ∈ L^p(ℝ^d)`. Its value at a test `g` is
 `⟨u, g⟩ = ∑_{l ∈ S} (-1)^{|l|} ∫ f_l ∂^l g` (`distribPairing`), its norm (B.4) is the supremum of
 `|⟨u, g⟩|` over `g ∈ C_c^∞(ℝ^d)` with `‖g‖_{W^{α,q}(ℝ^d)} ≤ 1` (`negativeFractionalSobolevNormDistrib`),
@@ -477,8 +477,8 @@ theorem distribPairing_eq_taylor {p : ℝ} (hp : 1 < p) {S : Finset (List (Fin d
 
 /-! ## Proposition D.1 -/
 
-/-- **Proposition D.1, the first inequality of (D.2)** (AKM.txt 29086-29102; proof, Step 1,
-AKM.txt 29916-29960): for `p ∈ (1, ∞)` and `α = m + β` with `m ∈ ℕ` and `β ∈ (0, 1)`, there is
+/-- **Proposition D.1, the first inequality of (D.2)** (p. 481; proof, Step 1,
+pp. 494–495): for `p ∈ (1, ∞)` and `α = m + β` with `m ∈ ℕ` and `β ∈ (0, 1)`, there is
 `C(α, p, d)` such that, for every `u = ∑_{l ∈ S} ∂^l f_l ∈ W^{-α,p}(ℝ^d)` with `f_l ∈ L^p(ℝ^d)`
 (Remark B.6),
 `‖u‖_{W^{-α,p}(ℝ^d)} ≤ C (∫_0^1 (t^{α/2} ‖u ∗ Φ(t, ·)‖_{L^p(ℝ^d)})^p dt/t)^{1/p}`. -/

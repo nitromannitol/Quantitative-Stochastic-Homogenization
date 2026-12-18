@@ -6,8 +6,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.GaussianTestExtension
 /-!
 # Lemma 3.22 for `ψ ∈ W^{k,p'}_loc`: the proof
 
-Armstrong–Kuusi–Mourrat, Lemma 3.22 (AKM 7207-7262) in the printed class `ψ ∈ W^{k,p'}_loc(ℝ^d)`,
-`lemma_3_22_sobolev : Lemma322SobolevStatement d`, by the printed proof, as main's `lemma_3_22`
+Armstrong–Kuusi–Mourrat, Lemma 3.22 (pp. 104–105) in the printed class `ψ ∈ W^{k,p'}_loc(ℝ^d)`,
+`lemma_3_22_sobolev : Lemma322SobolevStatement d`, by the printed proof, as `lemma_3_22`
 (the form with `ψ` smooth), whose assembly it shares (`Lemma322.ofReal_abs_integral_le_of_pieces`:
 the decomposition (3.105) and the sum over `m`). The ingredients for `ψ ∈ W^{k,p'}_loc`:
 
@@ -18,7 +18,7 @@ the decomposition (3.105) and the sum over `m`). The ingredients for `ψ ∈ W^{
 * the localization (Leibniz) bound
   `‖ψ χ‖_{W̲^{k,q}(B_τ)} ≤ C(d, k, M) Σ_l ‖ψ‖_{W̲^{k,q}(R_l)}` for `χ` living on `⋃ R_l ⊆ B₁`
   (`wkpNormRescaled_leibnizFamily_le`);
-* the shell `t = 1` of (3.104) from the shells `t > 1` (a fill, as in `lemma_3_22`);
+* the shell `t = 1` of (3.104) from the shells `t > 1` (a filled gap, as in `lemma_3_22`);
 * the pairing of one dyadic piece with `f` on `B_{tr}` (`ofReal_abs_integral_piece_le`), through
   the density step `ofReal_abs_average_le_of_wkpNormRescaled_le` (a filled gap).
 -/
@@ -234,7 +234,7 @@ private theorem list_sum_ne_top {α : Type*} (L : List α) {F : α → ℝ≥0�
     exact ENNReal.add_ne_top.2 ⟨hF a (by simp), ih fun b hb => hF b (by simp [hb])⟩
 
 /-- The constant of the localization lemma for the rescaled norm of Definition B.2: the terms of
-the Leibniz rule, with `|∂_b χ| ≤ M`. The constant of the same form for the smooth norm of main's
+the Leibniz rule, with `|∂_b χ| ≤ M`. The constant of the same form for the smooth norm of
 `lemma_3_22` is the private `locConst` (Lemma322.lean). -/
 def Wkp.leibnizConst (d k : ℕ) (M : ℝ) : ℝ≥0∞ :=
   ∑ j ∈ Finset.range (k + 1), ∑ w : Fin j → Fin d,
@@ -376,7 +376,7 @@ theorem wkpNormRescaled_leibnizFamily_le {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ 
 /-! ### The shell `t = 1` -/
 
 /-- The constant of the limit `t ↓ 1` for the rescaled norm of Definition B.2. The constant of the
-same form for the smooth norm of main's `lemma_3_22` is the private `limConst` (Lemma322.lean). -/
+same form for the smooth norm of `lemma_3_22` is the private `limConst` (Lemma322.lean). -/
 def Wkp.limConstW (d k : ℕ) : ℝ≥0∞ :=
   ∑ j ∈ Finset.range (k + 1), ∑ _w : Fin j → Fin d, limTerm d k j
 
@@ -385,7 +385,7 @@ theorem Wkp.limConstW_ne_top (hd : 1 ≤ d) (k : ℕ) : limConstW d k ≠ ⊤ :=
   ENNReal.sum_ne_top.2 fun j _ => ENNReal.sum_ne_top.2 fun _ _ => limTerm_ne_top hd k j
 
 /-- The shell `B₂ ∖ B₁` (`t = 1`) from the shells `t ∈ (1, 2]` (the hypothesis (3.104) has
-`t > 1`): a fill of the printed proof, by the limit `t ↓ 1`, as in `lemma_3_22`. -/
+`t > 1`): a filled gap of the printed proof, by the limit `t ↓ 1`, as in `lemma_3_22`. -/
 theorem wkpNormRescaled_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ≥0∞} (hq : 1 ≤ q)
     {g : List (Fin d) → Vec d → ℝ}
     (hg : ∀ l : List (Fin d), l.length ≤ k → AEStronglyMeasurable (g l) volume) {L : ℝ≥0∞}
@@ -407,7 +407,7 @@ theorem wkpNormRescaled_shell_one_le (hd : 1 ≤ d) {k : ℕ} {q : ℝ≥0∞} (
 
 /-! ### One dyadic piece: the pairing -/
 
-/-- Filled gap (AKM 7240-7245, 28341-28348): the print pairs `f ∈ W^{-k,p}` directly with the
+/-- Filled gap (pp. 104, 467): the print pairs `f ∈ W^{-k,p}` directly with the
 compactly supported `W^{k,p'}` piece `ψ(·/r) ζ(·/(cr))` (Remark B.5: `W^{-k,p}` is the dual of
 `W_0^{k,p'}` for `p > 1`; for `p = 1`, `C_c^∞` is not dense in `W^{k,∞}`); here the Lebesgue
 pairing is bounded through the mollifications of the piece
@@ -549,7 +549,7 @@ private theorem wkpNormRescaled_scaledFamily_of_eq (hd : 1 ≤ d) {a : ℝ} (ha 
 
 /-! ### The three kinds of dyadic pieces -/
 
-/-- The piece `m = 0`, `ψ η₀`, paired on `B_{tr}`, `t ∈ [1, 2)` (AKM 7236-7250). -/
+/-- The piece `m = 0`, `ψ η₀`, paired on `B_{tr}`, `t ∈ [1, 2)` (p. 104). -/
 private theorem piece_zero_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p) {ψ f : Vec d → ℝ}
     {g : List (Fin d) → Vec d → ℝ} (hψ : IsWkpLoc univ p.conjExponent k ψ g)
     (hf : ∀ R : ℝ, MemLp f p (volume.restrict (ball 0 R))) {r A Kη Mη : ℝ} (hr : 0 < r)
@@ -592,7 +592,7 @@ private theorem piece_zero_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1 
     (hasCompactSupport_of_sq cutoff0_eq_zero') tsupport_cutoff0_subset hf one_pos hr ht1
     (by positivity) hN
 
-/-- The piece `m = 1`, `ψ (η₁ - η₀)`, paired on `B_{tr}`, `t ∈ [2, 4)` (AKM 7236-7250). -/
+/-- The piece `m = 1`, `ψ (η₁ - η₀)`, paired on `B_{tr}`, `t ∈ [2, 4)` (p. 104). -/
 private theorem piece_one_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p) {ψ f : Vec d → ℝ}
     {g : List (Fin d) → Vec d → ℝ} (hψ : IsWkpLoc univ p.conjExponent k ψ g)
     (hf : ∀ R : ℝ, MemLp f p (volume.restrict (ball 0 R))) {r A Kχ Mχ Lc : ℝ} (hr : 0 < r)
@@ -673,7 +673,7 @@ private theorem piece_one_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1 �
     (by positivity) hN
 
 /-- The pieces `m = i + 2 ≥ 2`, `ψ (η_m - η_{m-1})`, paired on `B_{tr}`, `t ∈ [2^m, 2^{m+1})`
-(AKM 7236-7250). -/
+(p. 104). -/
 private theorem piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1 ≤ p) {β : ℝ}
     (hβ : 0 < β) {ψ f : Vec d → ℝ} {g : List (Fin d) → Vec d → ℝ}
     (hψ : IsWkpLoc univ p.conjExponent k ψ g)
@@ -773,10 +773,10 @@ private theorem piece_shell_le (hd : 1 ≤ d) {k : ℕ} {p : ℝ≥0∞} (hp : 1
 
 /-! ### Lemma 3.22 -/
 
-/-- ROUTE DEVIATION (erratum E-3.22-C): the printed C(d) (AKM 7207-7221) depends also on k and
+/-- Departure from the printed proof (erratum E-3.22-C): the printed C(d) (p. 104) depends also on k and
 beta (Leibniz step and dyadic sum); the constant is C(d,k,beta).
 
-**Lemma 3.22** (AKM 7207-7262) in the printed class `ψ ∈ W^{k,p'}_loc(ℝ^d)`, the approved
+**Lemma 3.22** (pp. 104–105) in the printed class `ψ ∈ W^{k,p'}_loc(ℝ^d)`, the
 statement `Lemma322SobolevStatement`. Following the printed proof, as `lemma_3_22` (`ψ` smooth):
 the decomposition (3.105) `ψ = ∑_{m ≥ 0} ψ (η_m - η_{m-1})`, each piece `m` paired against `f` in
 `B_{2^m r}` (`ofReal_abs_integral_piece_le`, a filled gap: the pairing of `f` with the compactly
@@ -784,7 +784,7 @@ supported `W^{k,p'}` piece, through its mollifications, with `f ∈ L^p_loc`) an
 and `‖η₀‖_{W^{k,∞}}` (Leibniz, `IsWkpLoc.isWkp_mul`, `wkpNormRescaled_leibnizFamily_le`), then the
 sum over `m`, written as an integral over `t ∈ [2^m, 2^{m+1})`
 (`Lemma322.ofReal_abs_integral_le_of_pieces`, shared with `lemma_3_22`). The shell `B₂ ∖ B₁`
-(`t = 1`, used by the pieces `m = 1, 2`) is a fill: it is obtained from the shells `t > 1` of
+(`t = 1`, used by the pieces `m = 1, 2`) is a filled gap: it is obtained from the shells `t > 1` of
 (3.104) by the limit `t ↓ 1` (`wkpNormRescaled_shell_one_le`). -/
 theorem lemma_3_22_sobolev (d : ℕ) : Lemma322SobolevStatement d := by
   intro hd k β hβ
@@ -835,7 +835,7 @@ theorem lemma_3_22_sobolev (d : ℕ) : Lemma322SobolevStatement d := by
       ENNReal.ofReal A := fun s hs => (hsh s hs).trans (ENNReal.ofReal_le_ofReal (by
         have := Real.rpow_le_one_of_one_le_of_nonpos hs.le (neg_nonpos.2 hγ)
         nlinarith))
-  -- the shell `t = 1`: a fill of the printed proof, by the limit `t ↓ 1`
+  -- the shell `t = 1`: a filled gap of the printed proof, by the limit `t ↓ 1`
   have hS1 : wkpNormRescaled (ball 0 (2 * 1) \ ball 0 1) q k g ≤
       ENNReal.ofReal Lc * ENNReal.ofReal A := by
     rw [← hlim]

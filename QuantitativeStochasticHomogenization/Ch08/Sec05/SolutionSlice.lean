@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Theorem815Mixed
 # Section 8.5: the slice bound for a general solution (step 2 of the proof of (8.53))
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5, AKM.txt 20136-20148: "Theorem 8.7 (see Remark 8.8) give us that ...
+Chapter 8, Section 8.5, pp. 325–326: "Theorem 8.7 (see Remark 8.8) give us that ...
 `‖∇_y ∂_{x_i}P(t, x, ·)‖_{L̲²(Q_r(s,y))}
 ⩽ C (t − s)^{−1/2} ‖∂_{x_i}P(t, x, ·)‖_{L̲²(Q_{½√(t−s)}(s,y))}`",
 for a general solution in place of `∂_{x_i}P`: `solutionSliceBound`, the proof of
@@ -22,7 +22,7 @@ general solution `v` in place of `P(·, ·, y)` and the `L²` norm of `v` on the
   (`integral_euclideanSq_le_of_tendsto_weakGradient`), with the weak continuity in time of
   `H¹_par` (`PDE.ParH1Function.weakCont`) in place of the continuity of `P`
   (`solution_slice_le_of_ae`);
-* ROUTE DEVIATION (erratum 8.5-c (ii)): radii `r' ∈ [√t/8, √t]` (`solution_slice_large`), which
+* Departure from the printed proof (erratum 8.5-c (ii)): radii `r' ∈ [√t/8, √t]` (`solution_slice_large`), which
   the printed display does not reach: `B_{r'}(y)` is covered by the lattice balls `B_{√t/8}(c_k)`
   that meet it, and on each Lemmas 8.2 and 8.1 are used at the centre `(t + δ, c_k)` with no
   constant subtracted.
@@ -355,7 +355,7 @@ theorem solution_slice_le_of_ae (hv : IsHalfSpaceParabolicSolution a v Dv)
 
 /-! ## Radii `r' ∈ [X(y), √t/8]`: the printed display -/
 
-/-- **Radii `r' ∈ [X(y), √t/8]`** (AKM 20136-20148, as `green_slice_small`): Lemma 8.2 at the
+/-- **Radii `r' ∈ [X(y), √t/8]`** (pp. 325–326, as `green_slice_small`): Lemma 8.2 at the
 centre `(t + δ, y)`, Lemma 8.1 for `v - c`, (8.24) from `4r'` to `√t/2`, and the cylinder
 `Q_{√t/2}(t + δ, y)` inside `B_{2√t}(y) × (t/2, (1+ε)t)`; the exact time `t` by
 `solution_slice_le_of_ae`. -/
@@ -523,8 +523,8 @@ theorem solution_ball_ae_large {C₁ C₂ ε : ℝ} (h81 : CentredLemma81 d Λ C
   have := inv_nonneg.2 (show (0 : ℝ) ≤ 2 * ρ by positivity)
   positivity
 
-/-- ROUTE DEVIATION (erratum 8.5-c (ii)): the printed display reaches only `r' ⩽ ½√(t − s)`
-(AKM 20136-20148), while (8.53) claims `r' ∈ [X(y), √t]`.
+/-- Departure from the printed proof (erratum 8.5-c (ii)): the printed display reaches only `r' ⩽ ½√(t − s)`
+(pp. 325–326), while (8.53) claims `r' ∈ [X(y), √t]`.
 
 **Radii `r' ∈ [√t/8, √t]`** (as `green_slice_large`): `B_{r'}(y)` is covered by the lattice
 balls `B_{√t/8}(c_k)` within `9√t/8` of `y`, on each of which `solution_ball_ae_large` holds; the
@@ -603,7 +603,7 @@ end Solution
 
 /-! ## `SolutionSliceBound` -/
 
-/-- **Step 2 of the proof of (8.53)** (AKM 20136-20148), the hypothesis `SolutionSliceBound` of
+/-- **Step 2 of the proof of (8.53)** (pp. 325–326), the hypothesis `SolutionSliceBound` of
 `theorem_8_15_mixed_of_parts`: Theorem 8.7 with Remark 8.8 for a solution in `(0, ∞) × ℝ^d`, at the
 exact time `t`, for `r' ∈ [X(y), √t]`, with the constant
 `4 C₁ C₂ (CL + 1) √(6·4^d) √((16d+1)^d)` (`C₁`, `C₂` of Lemmas 8.1 and 8.2). -/

@@ -4,10 +4,10 @@ import QuantitativeStochasticHomogenization.Ch05.Sec04.Theorem526Assembly
 # Theorem 5.26: (5.77) jointly for `J₁`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Theorem 5.26 (AKM 14520-14796).
+Theorem 5.26 (pp. 230–234).
 
 * The left sides of (5.77) and (5.78), `j1WeightedFluctuation` and `j1PointFluctuation`, as in the
-  approved statement (drafts/ch5-516-525-526-532-statements.lean:166-176).
+  statement.
 * (5.77) jointly for finitely many `(f_k, p_k, q_k)`, `f_k ∈ L¹ ∩ L^∞`, against the vector
   white noise of covariance `quadFormCovariance μ`
   (`tendstoInDistribution_j1WeightedFluctuation_526`), for
@@ -16,8 +16,8 @@ Theorem 5.26 (AKM 14520-14796).
   (`exists_bounded_rep_526`), the parameters of step 9 (c) (`exists_parameters_526`) and
   `tendstoInDistribution_version_whiteNoise_526`, then `J₁ = V` almost surely
   (`tendstoInDistribution_congr_ae_526`).
-* Step 12 ((5.78) from (5.77)), `tendstoInMeasure_j1PointFluctuation_sub_526`, by the approved
-  erratum E-5.26-S12 (ROUTE DEVIATION, see its docstring), in `O_s` bounds: (5.87)
+* Step 12 ((5.78) from (5.77)), `tendstoInMeasure_j1PointFluctuation_sub_526`, by the
+  erratum E-5.26-S12 (departure from the printed proof, see its docstring), in `O_s` bounds: (5.87)
   (`JointVersionAdditivity`) at the outer scale `√(r² + r^{2η})`, (5.87) for `J₁(Φ_{rz,r})` and
   `J₁(Φ_{rz,√(r²+r^{2η})})` at the inner scale `r^ζ` (`ζ` the intermediate exponent, as in the
   docstring of `tendstoInMeasure_j1PointFluctuation_sub_526`), Theorem 4.6 (iii) at `r^ζ` with
@@ -909,11 +909,11 @@ theorem j1Point_sub_j1Weighted_ae_eq_526 {P : Measure (CoefficientField d Λ)}
   rw [hcv, hpull, hJ _ _ hr, hE _ _ hr]
   ring
 
-/-- **(5.78) from (5.77), step 12 of Theorem 5.26** (AKM 14772-14791):
+/-- **(5.78) from (5.77), step 12 of Theorem 5.26** (p. 234):
 `r^{d/2} (J₁(Φ_{rz,r}, p, q) - E[·]) - r^{d/2} ∫ Φ(1, x - z) (J₁(Φ_{rx,r^η}, p, q) - E[·]) dx → 0`
 in probability, for `η ∈ (η', 1)` and every `p, q`.
 
-ROUTE DEVIATION (erratum E-5.26-S12): the print replaces Φ(r² − r^{2η}) by Φ(r²) with Theorem
+Departure from the printed proof (erratum E-5.26-S12): the print replaces Φ(r² − r^{2η}) by Φ(r²) with Theorem
 4.6(iii) at the scale r^η, which closes only for d ≤ 3; we apply (5.87) to both J₁(Φ_{rz,r}) and
 J₁(Φ_{rz,√(r²+r^{2η})}) at the scale r^{η'}, η' ∈ (max(η, 1 − 4(1−η)/d), 1), and Theorem 4.6(iii)
 at r^{η'}.
@@ -928,7 +928,7 @@ the heat-kernel bound `integral_abs_euclideanHeatKernel_sub_le_526`; the four bo
 the triangle inequality for `O_s` (`osBound_add`), the centring costs the mean of the sum
 (`abs_step12_le_526`, `osBound_step12_526`), and the error is `O_s(θ_r)` with `θ_r → 0`, hence
 tends to zero in probability (`tendstoInMeasure_of_osBound_526`). Here the intermediate exponent
-is `ζ = (max(η, 1 - 4(1-η)/d) + 1)/2` (written η' in the ROUTE DEVIATION sentence). The general
+is `ζ = (max(η, 1 - 4(1-η)/d) + 1)/2` (written η' in the statement of the erratum E-5.26-S12 above). The general
 `p, q` reduce to the unit ball by the quadratic dependence of the version `V` of `J₁`. -/
 theorem tendstoInMeasure_j1PointFluctuation_sub_526 (hd : 2 ≤ d) (hΛ : 1 < Λ)
     {P : Measure (CoefficientField d Λ)} (hP : LawHypotheses P) {η : ℝ}
@@ -1098,9 +1098,9 @@ theorem heatKernel_le_526 (z : Vec d) (r : ℝ) (x : Vec d) :
   have : 0 ≤ 4 * r ^ 2 := by positivity
   exact div_nonpos_of_nonpos_of_nonneg (by linarith) this
 
-/-- **Theorem 5.26** (AKM 13810-13835, proof 14520-14796): (5.77) and (5.78) jointly.
+/-- **Theorem 5.26** (pp. 219–220, 230–234): (5.77) and (5.78) jointly.
 Steps 1-11 are `tendstoInDistribution_j1WeightedFluctuation_526`, step 12 ((5.78) from (5.77)) is
-`tendstoInMeasure_j1PointFluctuation_sub_526` (ROUTE DEVIATION (erratum E-5.26-S12), see there),
+`tendstoInMeasure_j1PointFluctuation_sub_526` (departure from the printed proof, erratum E-5.26-S12, see there),
 and the joint law (Remark 5.4) is Slutsky's lemma
 (`tendstoInDistribution_of_tendstoInMeasure_sub`) applied to the vector of (5.77) for the weights
 `(f_k)_k` and `(Φ(1, · - z_l))_l`. -/

@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE7Tools
 /-!
 # Lemma E.7, step 1 for `t < cδ⁻²`: (E.24) and the right-hand side of (E.23)
 
-Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (AKM.txt 30521-30565).
+Armstrong–Kuusi–Mourrat, Appendix E, proof of Lemma E.7 (pp. 505–506).
 
 * `Hyp`: the hypotheses of Lemma E.7 on `u` (with `R = 1/δ`, `1 ≤ Λ`, `δ ≤ 1/2`), and their first
   consequences: `u(0, ·) ∈ L²(B_{1/δ})`, `∫ u(0, ·) ≤ M`, `∫ u(0, ·)² ≤ M²|B_δ|⁻¹`, (E.26) on the
@@ -26,7 +26,7 @@ open MaximumPrinciple
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- The hypotheses of Lemma E.7 (AKM.txt 30457-30470) on `u`, with `R = 1/δ`, together with
+/-- The hypotheses of Lemma E.7 (pp. 504–505) on `u`, with `R = 1/δ`, together with
 `1 ≤ Λ` and `δ ≤ 1/2`. -/
 structure Hyp (Λ δ M : ℝ) (a : CoefficientField d Λ)
     (u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)) : Prop where
@@ -133,7 +133,7 @@ theorem init_sq : ∫ x in ball (0 : Vec d) (1 / δ), u.toFun (x, 0) ^ 2 ≤
     _ = _ := by rw [mul_inv_cancel₀ hV.ne', mul_one, div_eq_mul_inv]
 
 /-- **(E.26) on `B_r`, at every time**: `u(s, ·) ≥ 0` (minimum principle) and
-`∫_{B_r} |u(s, ·)| ≤ M` for `r < 1/δ` (AKM.txt 30580-30599). -/
+`∫_{B_r} |u(s, ·)| ≤ M` for `r < 1/δ` (pp. 506–507). -/
 theorem slice_L1 {s : ℝ} (hs : 0 ≤ s) {r : ℝ} (hr : 0 < r) (hrR : r < 1 / δ) :
     ∫ x in ball (0 : Vec d) r, |u.toFun (x, s)| ≤ M := by
   have hR := h.R_pos
@@ -162,8 +162,8 @@ theorem slice_L1 {s : ℝ} (hs : 0 ≤ s) {r : ℝ} (hr : 0 < r) (hrR : r < 1 / 
   rw [h2]
   exact h1.trans h.init_L1
 
-/-- **(E.25)** (AKM.txt 30543-30548): `∫_{B_{1/δ}} u(s, ·)² ≤ ∫_{B_{1/δ}} u(0, ·)²` when
-`u(s, ·) ∈ L²(B_{1/δ})`; from `E25_ball` (Filled gap there, FORM forced by the library) on the
+/-- **(E.25)** (p. 506): `∫_{B_{1/δ}} u(s, ·)² ≤ ∫_{B_{1/δ}} u(0, ·)²` when
+`u(s, ·) ∈ L²(B_{1/δ})`; from `E25_ball` (a filled gap, with a difference of form) on the
 balls `B_r`, `r < 1/δ`. -/
 theorem slice_sq_le {s : ℝ} (hs : 0 ≤ s)
     (hL : MemLp (fun x => u.toFun (x, s)) 2 (volume.restrict (ball (0 : Vec d) (1 / δ)))) :
@@ -235,7 +235,7 @@ theorem Phi_le_full {C δ τ R : ℝ} (hC : 0 < C) (hσ : 0 < τ + δ ^ 2) {f : 
 
 /-! ### (E.24) times the weight of (E.23) -/
 
-/-- **(E.24) and the weight of (E.23)** (AKM.txt 30521-30551): for `τ ∈ (0, (16C)⁻¹δ⁻²)` with
+/-- **(E.24) and the weight of (E.23)** (pp. 505–506): for `τ ∈ (0, (16C)⁻¹δ⁻²)` with
 `u(τ, ·) ∈ L²`, `∫ u(τ, ·)² C(τ + δ²)^{d-1} 1{|x|² ≤ C(τ + δ²)} ≤ K M² (τ + δ²)^{d/2-1}`. For
 `τ ≤ δ²` by (E.25) and (E.19); for `τ > δ²` by Lemma E.5 on `((τ - δ²)/2, τ] × B_{2ρ}`,
 `ρ² = 2C(τ + δ²)`, and (E.26) (`m_t ≤ M`). -/
@@ -336,7 +336,7 @@ theorem spaceTime_le {R s t : ℝ} {F : Vec d × ℝ → ℝ}
   exact integral_mono_ae hF'.integral_prod_right hg hb
 
 /-- **The right-hand side of (E.23) on `(0, t]`, `t < (16C)⁻¹δ⁻²`**: `≤ K M² (2/d)(t + δ²)^{d/2}`
-(AKM.txt 30559-30564). -/
+(p. 506). -/
 theorem spaceTime_early (hd : 0 < d) {C₁ K : ℝ} (hC₁ : 0 < C₁) (hK : 0 ≤ K) {δ M : ℝ}
     {a : CoefficientField d Λ} {u : PDE.ParH1Function (ball (0 : Vec d) (1 / δ)) (Ici 0)}
     (h : Hyp Λ δ M a u)

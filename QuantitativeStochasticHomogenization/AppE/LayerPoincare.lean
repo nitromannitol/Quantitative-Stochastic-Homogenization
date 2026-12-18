@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.ConstantCoefficientGreenS
 # The Poincaré inequality in a boundary layer, for `H¹₀` of a bounded Lipschitz domain
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix E, proof of Proposition E.3 (AKM.txt 30267–30289): near the lateral boundary the De Giorgi
+Appendix E, proof of Proposition E.3 (p. 501): near the lateral boundary the De Giorgi
 argument tests the equation with functions that cross `∂U`, and the zero extension of an `H¹₀(U)`
 function is controlled in the layer `{dist(·, ∂U) < h}` by its gradient. Filled gap: the book uses
 this without proof.
@@ -32,7 +32,7 @@ The proof uses the exterior density of `U` at its boundary (`hasBoundaryDensity_
   ≤ K h² |B_R| ∫ |∇ũ|²`.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are an input of the De Giorgi–Nash–Moser
-theory behind AKM.txt 30288–30289.
+theory behind p. 501.
 -/
 
 open MeasureTheory Set Filter

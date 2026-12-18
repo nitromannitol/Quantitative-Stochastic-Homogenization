@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.Remark814
 /-!
 # Theorem 8.20: the random scale `Y_σ` and (8.76)
 
-Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (AKM.txt 21119-21137) and (8.76)
-(AKM.txt 20706-20715).
+Armstrong–Kuusi–Mourrat, Section 8.6, proof of Theorem 8.20 (pp. 340–341) and (8.76)
+(p. 334).
 
 "Fix `σ ∈ (0, d)` and `α ∈ (0, Λ⁻¹)`. Also take a parameter `θ ∈ (0, (d-σ)/(2σ) ∧ ½]` to be
 selected below, and define `Y_σ(y) := X_{(σ+d)/2}(y)^{1+θ}`. Observe that
@@ -21,8 +21,8 @@ The parameter `θ` of the print is named `κ` here, and the power of the scale i
 statements of Section 8.6 is the corrector exponent (the print's `β(d - σ)`); the `θ` of
 `theorem_8_20_statement` is the exposure exponent of `Y_σ`, here `p - 1`; the print's `θ` is `κ`.
 
-ROUTE DEVIATION (erratum 8.20-s): the print sets `Y_σ := X^{1+κ}` and uses "`√t ⩾ Y_σ(y)` implies
-`√s ⩾ X_{(σ+d)/2}(y)`" with `s = t^{1-κ}` (AKM 21125, 21146-21153); from `√t ⩾ X^{1+κ}` only
+Departure from the printed proof (erratum 8.20-s): the print sets `Y_σ := X^{1+κ}` and uses "`√t ⩾ Y_σ(y)` implies
+`√s ⩾ X_{(σ+d)/2}(y)`" with `s = t^{1-κ}` (p. 341); from `√t ⩾ X^{1+κ}` only
 `√s ⩾ X^{1-κ²}` follows. Ruled fix (a): `p = 1/(1 - κ)`, with `κ ⩽ (d - σ)/(4σ) ∧ ½`, so that
 `pσ ⩽ (1 + 2κ)σ ⩽ (σ + d)/2`; Step 1 is then verbatim. The exposure of the statement holds with
 `θ = p - 1 = κ/(1 - κ)`.
@@ -121,7 +121,7 @@ theorem one_le_theorem820Scale (hd : 1 ≤ d) {p : ℝ} (hp : 0 ≤ p) {Ω : Typ
     (hY : ∀ z, 1 ≤ Yl ω z) (y : Vec d) : 1 ≤ theorem820Scale p Yl y ω :=
   Real.one_le_rpow (one_le_latticeSupScale hd h hY y) hp
 
-/-- **`Y_σ = O_σ(C)`** (AKM 21128-21137). For `0 < σ ≤ σ' < d`, `C₀ > 0` and a power `p ≥ 1`
+/-- **`Y_σ = O_σ(C)`** (p. 341). For `0 < σ ≤ σ' < d`, `C₀ > 0` and a power `p ≥ 1`
 with `p σ ≤ σ'`, there is `C` such that, for every probability measure and every lattice family
 `Y(z) ≥ 1` with `Y(z) ≤ O_{(σ'+d)/2}(C₀)`, `Y_σ(y) = X_{σ'}(y)^p ≤ O_σ(C)` at every `y`: Remark 8.14
 gives `X_{σ'}(y) ≤ O_{σ'}(C₁)`, the power rule `X^p ≤ O_{σ'/p}(C₁^p)`, and `σ ≤ σ'/p`. -/
@@ -164,7 +164,7 @@ theorem gaussianDecay_neg (α t : ℝ) (w : Vec d) :
     simp only [euclideanSq, dot, Pi.neg_apply, neg_mul_neg]
   simp only [gaussianDecay, h]
 
-/-- **(8.76)** (AKM 20706-20715): if the bound `|P(t, x, y) - P̄(t, x - y)| ≤ c g(x - y)` of
+/-- **(8.76)** (p. 334): if the bound `|P(t, x, y) - P̄(t, x - y)| ≤ c g(x - y)` of
 (8.70) holds for every pair `x, y` with `√t ⩾ Y(y)`, then it holds when
 `√t ⩾ Y(x) ∧ Y(y)`, by the symmetry of `P` (E.3) and the evenness of `P̄(t, ·)` and `g`. -/
 theorem abs_sub_homogenizedHeatKernel_le_of_min_le {P : ℝ → Vec d → Vec d → ℝ} {A : Mat d}
@@ -182,7 +182,7 @@ theorem abs_sub_homogenizedHeatKernel_le_of_min_le {P : ℝ → Vec d → Vec d 
 
 /-! ## The reduction -/
 
-/-- **(8.70) above the scale `Y`** (Steps 1-2 of the proof of Theorem 8.20, AKM 21138-21265), for
+/-- **(8.70) above the scale `Y`** (Steps 1-2 of the proof of Theorem 8.20, pp. 341–343), for
 the realization `a`, the constant `c`, the exponent `δ(d - σ)` and `α`: for every `x, y` and
 `t > 0`, the heat averages of the correctors at `(t, y)` exist and, if `√t ⩾ Y(y)`,
 `|H(t, x, y) - P(t, x, y)| + |P(t, x, y) - P̄(t, x - y)| ≤ c t^{-δ(d-σ)} t^{-d/2}
@@ -198,7 +198,7 @@ def Theorem820PointwiseAbove {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
         |Pg a t x y - homogenizedHeatKernel (homogenizedMatrix Pr) t (x - y)| ≤
       c * t ^ (-δ * ((d : ℝ) - σ)) * gaussianDecay α t (x - y))
 
-/-- **(8.71) above the scale `Y`** (Step 3 of the proof of Theorem 8.20, AKM 21266-21300; plan
+/-- **(8.71) above the scale `Y`** (Step 3 of the proof of Theorem 8.20, p. 343; plan
 row G10, which uses Theorem 8.12), for the realization `a`: if `√t ⩾ Y(y)` and
 `r ∈ [Y(x), √t/2]`, then `‖∇_xP(t, ·, y) - ∇_xH(t, ·, y)‖_{L̲²(B_r(x))} ≤
 c t^{-δ(d-σ)} t^{-1/2} t^{-d/2} exp(-α|x - y|²/(4t))`. -/
@@ -218,7 +218,7 @@ def Theorem820GradientAbove {Λ : ℝ} {Pr : Measure (CoefficientField d Λ)}
 
 /-- **The inputs of Theorem 8.20** not proved in this module, in the order of the constants of
 `theorem_8_20_statement`: `δ(d, Λ)`; for `σ`, the power `p` of the scale (erratum 8.20-s:
-`p = 1/(1 - θ)` with `θ ⩽ (d - σ)/(4σ) ∧ ½`, the print's `θ`; AKM 21120-21127) and the
+`p = 1/(1 - θ)` with `θ ⩽ (d - σ)/(4σ) ∧ ½`, the print's `θ`; pp. 340–341) and the
 constant `C₀` of the lattice family; `C(α)` after the Nash–Aronson constants; then, for every law
 and family `P_a` as in the theorem, a lattice family `Y(z) ≥ 1` with
 `Y(z) ≤ O_{((σ+d)/2+d)/2}(C₀)` (the minimal scales of Lemma 3.17, Remark 3.19, Proposition 6.2 and

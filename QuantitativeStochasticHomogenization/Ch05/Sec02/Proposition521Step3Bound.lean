@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Step1Bound
 /-!
 # Proposition 5.21, Step 3: (5.56) and (5.51) as random bounds
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 3 (AKM 13456-13497): "it
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 3 (pp. 213–214): "it
 suffices to show
 `∫_0^1 t^{α/2-1} sup_x |(G_{2r} − G_r)(Φ(t, · - x))| dt ≤ O₂(C r^{-d/2} log^{1/2} r)`"
 (5.56), proved by the maximum over the mesh `t r^{-d/2} ℤ^d` (the first display after the Green
@@ -49,7 +49,7 @@ theorem annulusGradientFieldCLM_cutoffHeatTest {r : ℝ} (hr : 0 < r) (w : VecNo
       annulusGradientField hd hsym ha hr w (cutoffHeatVecTest t x j) :=
   annulusGradientFieldCLM_apply hd hsym ha hr w j _
 
-/-- **(5.56) as a random bound** (AKM 13456-13497): for a vector white noise `W` of covariance
+/-- **(5.56) as a random bound** (pp. 213–214): for a vector white noise `W` of covariance
 `Q`, `|Q| ≤ 1`, every `r ≥ 4` with the majorant `Y ≤ O₂(θ_Y)` of (5.55) on `B_{4r}`, and every
 direction `j`, the random factor of the endpoint duality bound for `(G_{2r} − G_r)(· e_j)`,
 `∫_0^1 t^{α/2-1} sup_x |(G_{2r} − G_r)(χΦ(t, · - x) e_j)| dt`
@@ -221,7 +221,7 @@ theorem exists_osBound_annulusGradientField_heatTimeIntegral (α : ℝ≥0) (hα
     refine add_le_add (h₁.trans (ENNReal.ofReal_le_ofReal (le_max_left _ _))) ?_
     exact hIω 1 h1 hB1
 
-/-- **(5.51)** (AKM 13366-13371, 13456-13460): for a vector white noise `W` of covariance `Q`,
+/-- **(5.51)** (pp. 212–213): for a vector white noise `W` of covariance `Q`,
 `|Q| ≤ 1`, every `r ≥ 4` with the majorant `Y ≤ O₂(θ_Y)` of (5.55) on `B_{4r}`, and every
 direction `j`, there is `R ≤ O₂(C r^{-d/2}(log^{1/2} r + θ_Y))`, `C = C(d, α, ā)`, such that almost
 surely `|(G_{2r} − G_r)(f e_j)| ≤ R ‖f‖_{W^{α,1}}` for every test `f` with bounded support. -/

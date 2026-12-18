@@ -4,13 +4,12 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.Lemma329to332Statements
 /-!
 # Lemma 3.29 for every radius, from the radii below the chart scale
 
-Armstrong–Kuusi–Mourrat, Lemma 3.29 (AKM 7437-7456). The printed proof (AKM 7509-7648) works in
+Armstrong–Kuusi–Mourrat, Lemma 3.29 (p. 108). The printed proof (pp. 109–111) works in
 the chart of `U` at `0`: "we can find `r₀` small enough so that the boundary of `U` is the graph
-`x_d = ψ(x′)`" (AKM 7511-7513), and Steps 3-4 take place in `E_r ⊂ B_{r₀}`. It gives (3.119) for
+`x_d = ψ(x′)`" (p. 109), and Steps 3-4 take place in `E_r ⊂ B_{r₀}`. It gives (3.119) for
 `R ⩽ R₀(U)`, while the statement (printed and frozen) has every `R > 0`, `C = C(γ, U, d, Λ)`.
 
-Filled gap (3.29, R beyond the chart scale; lc-chk2, coord-check-qa-272f, approved lc-coord
-07:48Z): the printed proof covers `R ⩽ c r₀`; `R > c r₀` by volume ratios and the `L²` Poincaré
+Filled gap (3.29, R beyond the chart scale): the printed proof covers `R ⩽ c r₀`; `R > c r₀` by volume ratios and the `L²` Poincaré
 bound on `U`, using that `U` is connected. With `R₁ ⩽ min(R₀, δ)` (`δ` the chart scale of
 `Lemma332.exists_chart_at_zero`) and `T = D + R₁` (`Ū ⊆ B_D`, so `B_T ∩ U = U`):
 
@@ -436,13 +435,22 @@ theorem regime4_data {U : Set (Vec d)} {CG : ℝ}
 /-- **Lemma 3.29 for every radius from the radii below `R₀`** (the frozen `lemma_3_29_statement`
 after `∃ C, 0 ⩽ C ∧`).
 
-Filled gap (3.29, R beyond the chart scale; coord-check-qa-272f, lc-coord 07:48Z): the printed
-proof covers `R ⩽ c r₀` (AKM 7511-7530); `R > c r₀` by volume ratios and the `L²` Poincaré bound
-on `U`, using that `U` is connected (regimes 2-4 of the module docstring). -/
-theorem lemma_3_29_of_upTo {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} (hd : 2 ≤ d) (hγ : 0 < γ)
-    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
-    {R₀ C₀ : ℝ} (hR₀ : 0 < R₀) (hC₀ : 0 ≤ C₀) (hsmall : UpTo d Λ γ U R₀ C₀) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+Filled gap (3.29, R beyond the chart scale): the printed
+proof covers `R ⩽ c r₀` (pp. 109–110); `R > c r₀` by volume ratios and the `L²` Poincaré bound
+on `U`, using that `U` is connected (regimes 2-4 of the module docstring). Uniform form: `C`
+depends on `U` only through `(R₀, C₀)`, the Lipschitz chart `(L, δ)` at `0`, `D` (`Ū ⊆ B_D`)
+and the Sobolev–Poincaré constant `Csp`, given before `U`. -/
+theorem lemma_3_29_of_upTo_uniform {Λ : ℝ} {γ : ℝ≥0} (hd : 2 ≤ d) (hγ : 0 < γ)
+    {L δ D Csp R₀ C₀ : ℝ} (hL : 0 ≤ L) (hδ : 0 < δ) (hD0 : 0 < D) (hCsp : 0 < Csp)
+    (hR₀ : 0 < R₀) (hC₀ : 0 ≤ C₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ U : Set (Vec d), IsOpen U → Bornology.IsBounded U →
+      (0 : Vec d) ∈ frontier U → LipschitzChartAt U L δ →
+      (∀ x ∈ closure U, euclideanNorm x < D) →
+      (∀ (u : Vec d → ℝ) (G : Vec d → Vec d), H1 U u G →
+        PDE.eLpMeanNormOn U (ENNReal.ofReal (PDE.sobolevConjugate d (2 * d / (d + 2))))
+            (fun x => u x - PDE.integralAverage U u) ≤
+          ENNReal.ofReal Csp * PDE.eLpMeanNormOn U 2 (fun x => euclideanNorm (G x))) →
+      UpTo d Λ γ U R₀ C₀ → ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
     ∀ R : ℝ, 0 < R → ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
     ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
       H1 (ball 0 R ∩ U) u G →
@@ -456,16 +464,12 @@ theorem lemma_3_29_of_upTo {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} (hd : 2 �
           ENNReal.ofReal (C * θ ^ (-(d : ℝ) / 2) * R ^ (γ : ℝ)) *
             (ENNReal.ofReal (scalarRms volume (ball 0 R ∩ U) (fun x => u x - g x)) +
               ENNReal.ofReal R * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g)) := by
-  have hUo : IsOpen U := hU.1
-  obtain ⟨δ, L, ν, hδ, hL, -, hcork, -⟩ := Lemma332.exists_chart_at_zero hU h0
-  obtain ⟨D, hD0, hD⟩ := Lemma332.exists_closure_subset_ball hUb
-  obtain ⟨CG, hCG0, hCG⟩ := Lemma332.exists_scalarRms_sub_zero_le hd hU hUb h0
+  obtain ⟨CG, hCG0, hCG⟩ := Lemma332.exists_scalarRms_sub_zero_le_uniform hd hL hδ hD0 hCsp
   set R₁ := min R₀ δ with hR₁def
   have hR₁ : 0 < R₁ := lt_min hR₀ hδ
   set T := D + R₁ with hTdef
   have hT : 0 < T := by positivity
   have hR₁T : R₁ ≤ T := by linarith
-  have hTU : ball (0 : Vec d) T ∩ U = U := Lemma332.ball_inter_eq_of_closure hD (by linarith)
   set K₁ := Real.sqrt ((T / R₁) ^ d * (2 * (L + 2)) ^ d) with hK₁
   set K₂ := Real.sqrt ((8 * T / R₁) ^ d * (2 * (L + 2)) ^ d) with hK₂
   have hK₁0 : 0 ≤ K₁ := Real.sqrt_nonneg _
@@ -480,7 +484,10 @@ theorem lemma_3_29_of_upTo {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} (hd : 2 �
   have ha₃ : 0 ≤ a₃ := by positivity
   have hb₄ : 0 ≤ b₄ := by positivity
   set C := 1 + C₀ + a₂ + b₂ + a₃ + b₄ with hCdef
-  refine ⟨C, by positivity, ?_⟩
+  refine ⟨C, by positivity, fun U hUo hUb h0 hLip hD hSP hsmall => ?_⟩
+  obtain ⟨ν, -, hcork, -⟩ := exists_chart_at_zero_of_lipschitzChartAt hUo h0 hL hδ hLip
+  have hTU : ball (0 : Vec d) T ∩ U = U := Lemma332.ball_inter_eq_of_closure hD (by linarith)
+  have hCG := hCG U hUo hUb h0 hLip hD hSP
   intro A hAs hA R hR g hg u G hu hdiv hbc θ hθ hθ8
   have hθ1 : θ ≤ 1 := by linarith
   set Hs := holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g) with hHsdef
@@ -565,6 +572,32 @@ theorem lemma_3_29_of_upTo {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} (hd : 2 �
       have h6 : 0 ≤ C * θ ^ 2 * excess U R u (g 0) := by positivity
       linarith
   exact ennreal_of_real hHs hreal (by positivity) hθ hR.le hE0 he0 hh
+
+/-- **Lemma 3.29 for every radius from the radii below `R₀`** (`lemma_3_29_of_upTo_uniform` with
+the numbers of `U`). -/
+theorem lemma_3_29_of_upTo {Λ : ℝ} {γ : ℝ≥0} {U : Set (Vec d)} (hd : 2 ≤ d) (hγ : 0 < γ)
+    (hU : IsCkAlphaDomain 1 γ U) (hUb : Bornology.IsBounded U) (h0 : (0 : Vec d) ∈ frontier U)
+    {R₀ C₀ : ℝ} (hR₀ : 0 < R₀) (hC₀ : 0 ≤ C₀) (hsmall : UpTo d Λ γ U R₀ C₀) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →
+    ∀ R : ℝ, 0 < R → ∀ g : Vec d → ℝ, ContDiff ℝ 1 g →
+    ∀ (u : Vec d → ℝ) (G : Vec d → Vec d),
+      H1 (ball 0 R ∩ U) u G →
+      HasWeakDivergence (ball 0 R ∩ U) (fun x => A.mulVec (G x)) (fun _ => 0) →
+      VanishesOnFrontierWithin (ball 0 R) U (fun x => u x - g x) (fun x => G x - gradient g x) →
+      ∀ θ : ℝ, 0 < θ → θ ≤ 1 / 8 →
+        ENNReal.ofReal (⨅ q : Vec d,
+            scalarRms volume (ball 0 (θ * R) ∩ U) (fun x => u x - (g 0 + dot q x))) ≤
+          ENNReal.ofReal (C * θ ^ 2 * ⨅ q : Vec d,
+            scalarRms volume (ball 0 R ∩ U) (fun x => u x - (g 0 + dot q x))) +
+          ENNReal.ofReal (C * θ ^ (-(d : ℝ) / 2) * R ^ (γ : ℝ)) *
+            (ENNReal.ofReal (scalarRms volume (ball 0 R ∩ U) (fun x => u x - g x)) +
+              ENNReal.ofReal R * holderSeminorm (γ : ℝ) (ball 0 R ∩ U) (gradient g)) := by
+  obtain ⟨L, -, -, δ, hL, -, -, hδ, -, hLip⟩ := exists_boundaryChartDataAt_zero hU h0
+  obtain ⟨D, hD0, hD⟩ := Lemma332.exists_closure_subset_ball hUb
+  obtain ⟨Csp, hCsp, hSP⟩ :=
+    Lemma332.exists_sobolevPoincare_two_star hd (isLipschitzDomain_of_isCkAlphaDomain_one hU) hUb
+  obtain ⟨C, hC, h⟩ := lemma_3_29_of_upTo_uniform (Λ := Λ) hd hγ hL hδ hD0 hCsp hR₀ hC₀
+  exact ⟨C, hC, h U hU.1 hUb h0 hLip hD hSP hsmall⟩
 
 end Lemma329
 

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec02.PartitionMeanGradient
 # The iteration in the proof of Proposition 2.11
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, proof of Proposition 2.11 (AKM 4594-4788). With `ā_n := ā_{□_n}` (Definition 2.14),
+Section 2.2, proof of Proposition 2.11 (pp. 58–61). With `ā_n := ā_{□_n}` (Definition 2.14),
 the quantities of the proof are
 * `E_n := sup_{p ∈ B₁} E[J(□_n, p, ā_n p)]` (`propIterE`, the quantity of (2.56));
 * `F_n := Σ_{i=1}^d E[J(□_n, e_i, ā_n e_i)]` (`propIterF`, (2.57));
@@ -98,7 +98,7 @@ theorem integral_dualityDefect_eq [NeZero d] {P : Measure (CoefficientField d Λ
   have e1 : (fun a : CoefficientField d Λ => (1 / 2 : ℝ) * dot p ((coarseMatrix a U).mulVec p)) =
       fun a => dualityDefect a U p q - g a := by
     funext a
-    rw [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne, hg]
+    rw [dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne, hg]
     ring
   have e2 : ∫ a, g a ∂P = (1 / 2 : ℝ) * dot q ((expectedDualInvMatrix P U).mulVec q) - dot p q := by
     rw [hg, integral_sub ((integrable_dot_coarseDualInvMatrix hΛ hUo hUb hUc hne q).const_mul _)
@@ -204,7 +204,7 @@ theorem dualityDefect_mulVec_parallelogram (a : CoefficientField d Λ) (hUo : Is
     (p q : Vec d) :
     dualityDefect a U (p + q) (A.mulVec (p + q)) + dualityDefect a U (p - q) (A.mulVec (p - q)) =
       2 * dualityDefect a U p (A.mulVec p) + 2 * dualityDefect a U q (A.mulVec q) := by
-  simp only [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne]
+  simp only [dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne]
   have hdot : ∀ x y : Vec d, dot x y = x ⬝ᵥ y := fun _ _ => rfl
   simp only [hdot, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add, add_dotProduct,
     dotProduct_sub, sub_dotProduct]
@@ -272,7 +272,7 @@ theorem sq_apply_le_euclideanSq' (p : Vec d) (i : Fin d) : p i ^ 2 ≤ euclidean
     (Finset.mem_univ i)
 
 /-- **(2.58)**: `c E_n ≤ F_n ≤ C E_n`, with `E_n ≤ 2^d F_n` and `F_n ≤ d E_n`. The book
-(AKM 4615-4617) calls the comparison clear; the constants come from the convexity of the
+(p. 59) calls the comparison clear; the constants come from the convexity of the
 nonnegative quadratic form `p ↦ E[J(□_n, p, ā_n p)]` (fill). -/
 theorem propIterE_le_and_propIterF_le [NeZero d] {P : Measure (CoefficientField d Λ)}
     [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) (n : ℕ) :
@@ -405,7 +405,7 @@ theorem integral_dualityDefect_succ_le [NeZero d] {P : Measure (CoefficientField
   have hD0 : ∀ a : CoefficientField d Λ, 0 ≤ ∑ z : Fin d → Fin 3, (1 / 3 ^ d : ℝ) *
       dualityDefect a (triadicSubcube n z) p q - dualityDefect a (triadicCube d (n + 1)) p q :=
     fun a => by
-      obtain ⟨_, _, hw⟩ := exists_isDefectMaximizer a (isOpen_triadicCube' (n + 1))
+      obtain ⟨_, _, hw⟩ := exists_isDefectMaximizer_convex a (isOpen_triadicCube' (n + 1))
         (isBounded_triadicCube (n + 1)) (convex_triadicCube (n + 1))
         (triadicCube_nonempty (n + 1)) p q
       exact (dualityDefect_triadicCube_le_holder a hΛ n p q hw).2.2.1
@@ -428,7 +428,7 @@ theorem dualityDefect_parallelogram_pair [NeZero d] (a : CoefficientField d Λ) 
     (p q p' q' : Vec d) :
     dualityDefect a U (p + p') (q + q') + dualityDefect a U (p - p') (q - q') =
       2 * dualityDefect a U p q + 2 * dualityDefect a U p' q' := by
-  simp only [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne]
+  simp only [dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne]
   have hdot : ∀ x y : Vec d, dot x y = x ⬝ᵥ y := fun _ _ => rfl
   simp only [hdot, Matrix.mulVec_add, Matrix.mulVec_sub, dotProduct_add, add_dotProduct,
     dotProduct_sub, sub_dotProduct]
@@ -487,7 +487,7 @@ theorem quadratic_le_two_pow_sum {f : Vec d → ℝ} (h0 : ∀ x, 0 ≤ f x)
   have h1 : w i ^ 2 ≤ 1 := (sq_apply_le_euclideanSq' w i).trans hw
   nlinarith [h0 (unitVector i)]
 
-/-- **(2.59)**: `F_n - F_{n+1} ≥ c τ_n`, with `c = 2^{-d}` (AKM 4621-4649). (2.46) on
+/-- **(2.59)**: `F_n - F_{n+1} ≥ c τ_n`, with `c = 2^{-d}` (p. 59). (2.46) on
 `□_{n+1}` gives (2.60) `F_{n+1} ≤ Σᵢ E[J(□_{n+1}, eᵢ, ā_n eᵢ)]`; the split `J = μ + μ* - p·q`
 gives `F_n - F_{n+1} ≥ Σᵢ (Δμ(eᵢ) + Δμ*(ā_n eᵢ))`, with `Δμ(p) = E[μ(□_n, p)] - E[μ(□_{n+1}, p)]`
 and `Δμ*(q) = E[μ*(□_n, q)] - E[μ*(□_{n+1}, q)]`. These are nonnegative quadratic forms (fill:
@@ -517,7 +517,7 @@ theorem additivityDefect_le_two_pow_mul_propIterF_sub [NeZero d]
   obtain ⟨dμs, hdμsdef⟩ : ∃ f : Vec d → ℝ, ∀ q, f q =
       ∫ a, dualEnergy a (triadicCube d n) q ∂P -
         ∫ a, dualEnergy a (triadicCube d (n + 1)) q ∂P := ⟨_, fun _ => rfl⟩
-  -- the split `J = μ + μ* - p·q` (AKM 4640)
+  -- the split `J = μ + μ* - p·q` (p. 59)
   have hsplit : ∀ p q, G p q = dμ p + dμs q := fun p q => by
     rw [hG, hdμdef, hdμsdef, integral_dualityDefect_eq_energies hΛ0 hUo hUb hUc hne p q,
       integral_dualityDefect_eq_energies hΛ0 hVo hVb hVc hVne p q]
@@ -550,7 +550,7 @@ theorem additivityDefect_le_two_pow_mul_propIterF_sub [NeZero d]
     rw [integral_dualityDefect_smul_smul hUo hUb hUc hne,
       integral_dualityDefect_smul_smul hVo hVb hVc hVne]
     ring
-  -- the bound of `sup_p (E μ_n - E μ_{n+1})` (AKM 4644, fill)
+  -- the bound of `sup_p (E μ_n - E μ_{n+1})` (p. 59, fill)
   have hbμ : ∀ p ∈ originBall d 1, dμ p ≤ 2 ^ d * ∑ i, dμ (unitVector i) := fun p hp =>
     quadratic_le_two_pow_sum (f := dμ) (fun x => by rw [hdμG]; exact hG0 _ _)
       (fun x y => by
@@ -597,7 +597,7 @@ theorem additivityDefect_le_two_pow_mul_propIterF_sub [NeZero d]
           have h := hGs t 0 (A.mulVec x)
           rwa [smul_zero] at h)
         hw1
-  -- `τ_n ≤ sup_p (E μ_n - E μ_{n+1}) + sup_q (E μ*_n - E μ*_{n+1})` (AKM 4644-4647)
+  -- `τ_n ≤ sup_p (E μ_n - E μ_{n+1}) + sup_q (E μ*_n - E μ*_{n+1})` (p. 59)
   have : Nonempty (originBall d 1) := ⟨⟨0, zero_mem_originBall⟩⟩
   have hb1 : BddAbove (Set.range fun p : originBall d 1 => dμ p) := by
     refine ⟨2 ^ d * ∑ i, dμ (unitVector i), ?_⟩

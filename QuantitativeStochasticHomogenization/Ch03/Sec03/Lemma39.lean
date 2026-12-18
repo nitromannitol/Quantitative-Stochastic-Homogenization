@@ -3,14 +3,14 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Implication348
 /-!
 # Lemma 3.9: the spaces `A[p]` and `A_k[p]`
 
-Armstrong–Kuusi–Mourrat, Section 3.3, p. 95 (AKM.txt 6703-6727): for a polynomial `p`, the
+Armstrong–Kuusi–Mourrat, Section 3.3, p. 95 (pp. 94–95): for a polynomial `p`, the
 solutions of `-∇·(a∇u) = -∇·(ā∇p)` in `U` form `A[p](U)`, and `A_k[p]` is the affine space of
 the global ones with `limsup_{r→∞} r^{-(k+1)} ‖u‖_{L̲²(B_r)} = 0`. In the equation the second
 coefficient is `ā` (the extraction drops the overbar; with `a` itself `A[p] = p + A`). Here it is
 a matrix `A` (in Lemma 3.9, `A = ā`).
 
 This file holds the definitions and the linear algebra used by the proof of Lemma 3.9, which is
-"almost identical to that of (3.46)" (AKM.txt 6742-6744): the difference of two elements of
+"almost identical to that of (3.46)" (p. 95): the difference of two elements of
 `A[p](B_R)` is in `A(B_R)`, and an element of `A(B_R)` added to an element of `A[p](B_R)` stays
 in `A[p](B_R)`; the same holds for `A_k[p]` and `A_k`.
 -/
@@ -24,7 +24,7 @@ namespace QSH
 variable {d : ℕ} {Λ : ℝ}
 
 /-- `u ∈ A[p](B_R)`: `u ∈ H¹(B_R)` solves `-∇·(a∇u) = -∇·(A∇p)` weakly in `B_R`
-(AKM.txt 6710-6714, with `A = ā`). -/
+(p. 95, with `A = ā`). -/
 def IsSourceSolutionBall (a : CoefficientField d Λ) (A : Mat d) (p : Vec d → ℝ) (R : ℝ)
     (u : Vec d → ℝ) : Prop :=
   MemLp u 2 (volume.restrict (ball 0 R)) ∧ ∃ g : Vec d → Vec d,
@@ -32,7 +32,7 @@ def IsSourceSolutionBall (a : CoefficientField d Λ) (A : Mat d) (p : Vec d → 
     HasWeakDivergence (ball 0 R) (fun x => (a x).mulVec (g x) - A.mulVec (gradient p x))
       (fun _ => 0)
 
-/-- `A_k[p]` (AKM.txt 6716-6722): the `u` in `A[p](B_R)` for every `R > 0` with
+/-- `A_k[p]` (p. 95): the `u` in `A[p](B_R)` for every `R > 0` with
 `r^{-(k+1)} ‖u‖_{L̲²(B_r)} → 0`. -/
 def solutionGrowthSpaceSource (a : CoefficientField d Λ) (A : Mat d) (k : ℕ) (p : Vec d → ℝ) :
     Set (Vec d → ℝ) :=

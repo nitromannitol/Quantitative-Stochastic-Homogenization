@@ -2,22 +2,21 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Oscillation
 import QuantitativeStochasticHomogenization.AppE.PropositionE3Balls
 
 /-!
-# Proposition E.3, card E3-7: the assembly
+# Proposition E.3: the assembly
 
-FILL (library; Proposition E.3 is stated at AKM.txt 30267-30287, and its proof, AKM.txt 30288,
-is "based on the parabolic De Giorgi–Nash–Moser theory", without details). Plan ref e3plan, card
-E3-7 (step 6, "Glue"):
+Library filled gap (Proposition E.3 is stated on p. 501, and its proof, p. 501,
+is "based on the parabolic De Giorgi–Nash–Moser theory", without details). It proves
 `propositionE3_statement` (with the ranges of errata E3-r and E3-gamma) from
 
-* the oscillation decay at interior and boundary points and the Hölder iteration (cards E3-5 and
-  E3-6, `essParabolicHolderSeminorm_le_of_truncationWeakHarnack`), which bound
+* the oscillation decay at interior and boundary points and the Hölder iteration
+  (`essParabolicHolderSeminorm_le_of_truncationWeakHarnack`), which bound
   `r^{γ∧β} [u]_{C^{0,γ∧β}_par(Q_r ∩ Ω)}` by `‖u‖_{L^∞(Q_{3r/2} ∩ Ω)}` and `r^β [ψ]_β`;
-* the local `L^∞` bound (card E3-4 applied to `(±u - k)₊` extended by zero, cards E3-2, E3-3), as
+* the local `L^∞` bound (the De Giorgi bound applied to `(±u - k)₊` extended by zero), as
   the named hypothesis `LocalLinftyBound`, and a covering of `Q_{3r/2} ∩ Ω` by the cylinders
   `Q_{r/4}(z)` with `Q_{r/2}(z) ⊆ Q_{2r}`, `z` in a countable dense set
   (`essSupNorm_le_of_localLinftyBound`), with the mean normalized on `Ω_{2r} = Q_{2r} ∩ Ω`.
 
-The inputs of the other cards are collected in the named hypothesis `PropositionE3Inputs`:
+The remaining inputs are collected in the named hypothesis `PropositionE3Inputs`:
 for each bounded Lipschitz domain `U` there are `η, C, C₂` such that for every interval
 `(t₀, t₁)` the exterior density holds for `Ω = U × (t₀, t₁)` and, for every solution as in E.3,
 the weak Harnack inequality for the truncations of `±u` and the local `L^∞` bound hold, up to the
@@ -41,10 +40,9 @@ variable {d : ℕ}
 def e3Diam (U : Set (Vec d)) : ℝ :=
   sSup ((fun p : Vec d × Vec d => euclideanNorm (p.1 - p.2)) '' (U ×ˢ U))
 
-/-- **The local `L^∞` bound** (input of card E3-4, the De Giorgi bound
+/-- **The local `L^∞` bound** (from the De Giorgi bound
 `ess sup_{Q_{ρ/2}} w ≤ C (⨍_{Q_ρ} w²)^{1/2}` for nonnegative subsolutions on full cylinders,
-applied to `w = (±u - k)₊` extended by zero off `Ω` with `k = sup_{Q_ρ(z) ∩ Ω} |ψ|`, cards E3-2
-and E3-3): for centers `z` with `z_t ≤ T` and radii `ρ ≤ ρ₀`, a.e. on `Q_{ρ/2}(z) ∩ Ω`,
+applied to `w = (±u - k)₊` extended by zero off `Ω` with `k = sup_{Q_ρ(z) ∩ Ω} |ψ|`): for centers `z` with `z_t ≤ T` and radii `ρ ≤ ρ₀`, a.e. on `Q_{ρ/2}(z) ∩ Ω`,
 `|u| ≤ C₂ ((|Q_ρ(z)|⁻¹ ∫_{Q_ρ(z) ∩ Ω} u²)^{1/2} + sup_{Q_ρ(z) ∩ Ω} |ψ|)`. -/
 def LocalLinftyBound (Ω : Set (Vec d × ℝ)) (u ψ : Vec d × ℝ → ℝ) (T ρ₀ C₂ : ℝ) : Prop :=
   ∀ z : Vec d × ℝ, z.2 ≤ T → ∀ ρ ∈ Ioc (0 : ℝ) ρ₀,
@@ -54,8 +52,8 @@ def LocalLinftyBound (Ω : Set (Vec d × ℝ)) (u ψ : Vec d × ℝ → ℝ) (T 
             volume.restrict (backwardCylinder z.1 z.2 ρ ∩ Ω)) +
           ⨆ w' ∈ backwardCylinder z.1 z.2 ρ ∩ Ω, ENNReal.ofReal |ψ w'|)
 
-/-- **The inputs of Proposition E.3** (cards E3-1 to E3-4 and the exterior density of AppC, as
-one named hypothesis; AKM.txt 30267-30287, proof 30288): for each bounded Lipschitz domain `U`
+/-- **The inputs of Proposition E.3** (the weak Harnack inequality, the local `L^∞` bound and the exterior density of AppC, as
+one named hypothesis; p. 501): for each bounded Lipschitz domain `U`
 there are `η ∈ (0, 1/2]`, `C ≥ 2` and `C₂ ≥ 0` such that, for every interval `(t₀, t₁)` and
 `Ω = U × (t₀, t₁)`, the exterior density `ExteriorDensity Ω t₁ (diam U) η` holds, and for every
 `β`, coefficient field `a` and `ψ, u` as in E.3 (`ψ ∈ C^{0,β}_par`, `u` a weak solution with
@@ -184,7 +182,7 @@ theorem eLpNorm_cylinder_le_spaceTimeMean {Ω : Set (Vec d × ℝ)} {x : Vec d} 
               ENNReal.rpow_le_rpow_of_exponent_le hc1 hhalf
           _ = c := ENNReal.rpow_one c
 
-/-- **The `L^∞` bound on `Q_{3r/2} ∩ Ω`** from the local bound (plan step 6): if
+/-- **The `L^∞` bound on `Q_{3r/2} ∩ Ω`** from the local bound: if
 `LocalLinftyBound Ω u ψ T ρ₀ C₂` holds with `t ≤ T` and `r/2 ≤ ρ₀`, then
 `‖u‖_{L^∞(Q_{3r/2}(x, t) ∩ Ω)} ≤ C₂ (4^{d+2} ‖u‖_{L̲²(Q_{2r} ∩ Ω)} + sup_{Q_{2r} ∩ Ω} |ψ|)`.
 The local bound is used on `Q_{r/2}(z)`, `z` in a countable dense set, with `Q_{r/2}(z) ⊆ Q_{2r}`;
@@ -273,11 +271,11 @@ private theorem parabolicHolderSeminorm_mono_e37 {β : ℝ} {V W : Set (Vec d ×
   exact iSup₂_le fun z hz => iSup₂_le fun w hw =>
     le_iSup₂_of_le z (h hz) (le_iSup₂_of_le w (h hw) le_rfl)
 
-/-- **Proposition E.3 from its inputs** (card E3-7; library FILL for AKM.txt 30267-30287, proof
-30288, with errata E3-r and E3-gamma): `PropositionE3Inputs d Λ` gives
+/-- **Proposition E.3 from its inputs** (library filled gap for p. 501, with errata
+E3-r and E3-gamma): `PropositionE3Inputs d Λ` gives
 `propositionE3_statement d Λ`, with `γ = decayExponent (1/(2C))` and
 `C(U) = (1 + C') C₂ 4^{d+2} + (1 + C') C₂ + C' max(1, diam U)`, where `C'` is the constant of
-the Hölder bound from the truncations (cards E3-5, E3-6). The sum
+the Hölder bound from the truncations. The sum
 `‖u‖_{L^∞(Q_r ∩ Ω)} + r^{γ∧β} [u]_{γ∧β}` is bounded by `(1 + C') ‖u‖_{L^∞(Q_{3r/2} ∩ Ω)}` plus
 `C' r^β [ψ]_β`, with `r^β ≤ max(1, diam U)`, and the `L^∞` norm on `Q_{3r/2} ∩ Ω` by the mean
 on `Q_{2r} ∩ Ω` and `sup |ψ|` (`essSupNorm_le_of_localLinftyBound`). -/

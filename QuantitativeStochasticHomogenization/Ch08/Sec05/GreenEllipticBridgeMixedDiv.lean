@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.HarmonicApproximationData
 # The weak divergence in the `DDG` clause of Theorem 8.16
 
 Armstrong–Kuusi–Mourrat, Section 8.5, (8.49) and the identification of the derivatives of `G` as time
-integrals of those of `P` (AKM.txt 20070, the pattern of (8.53)). Plan task M10 (part b), after
+integrals of those of `P` (p. 324, the pattern of (8.53)). Plan task M10 (part b), after
 `GreenEllipticBridgeMixed.lean`.
 
 For a.e. pole `x` and every `i`, `y ↦ ∂_{x_i} P(t, x, y)` solves `∂_t v = ∇·(a∇v)` in the half space

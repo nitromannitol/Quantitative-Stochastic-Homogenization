@@ -4,10 +4,10 @@ import PDEFoundation.Analysis.IteratedCoordDeriv
 import QuantitativeStochasticHomogenization.Ch03.Sec05.HalfBallNormal
 
 /-!
-# The Taylor polynomial at a boundary point (plan gap G5, Lemma 3.35)
+# The Taylor polynomial at a boundary point (Lemma 3.35)
 
-The last step of the proof of Lemma 3.35 (AKM 7878-7880) applies Lemma 3.30 to `v_r`, which vanishes
-on `B_r ∩ ∂H_e`, and takes the Taylor polynomial of `v_r` at the boundary point `0` (plan gap G5).
+The last step of the proof of Lemma 3.35 (pp. 115–116) applies Lemma 3.30 to `v_r`, which vanishes
+on `B_r ∩ ∂H_e`, and takes the Taylor polynomial of `v_r` at the boundary point `0`.
 Lemma 3.30 bounds the derivatives of `v_r` on the open half ball only. This module gives the
 Taylor polynomial at a point of the closure of a convex open set `U` from bounds on `U`:
 
@@ -156,7 +156,7 @@ private theorem polyDivGrad_multilinearPoly_eq_zero (A : Mat d) {m : ℕ}
     intro i j; ring
   simp only [e, ← Finset.mul_sum, hAB x, mul_zero]
 
-/-- **The Taylor polynomial at a boundary point** (plan gap G5). Let `U` be convex and open,
+/-- **The Taylor polynomial at a boundary point**. Let `U` be convex and open,
 `t y₀ ∈ U` for `t ∈ (0, 1]`, `v` smooth on `U` with `‖Dᵐ v‖ ≤ M m` on `U` for `m ≤ k + 1`. Then
 there is a polynomial `P` of degree at most `k` (the Taylor polynomial of `v` at `0 ∈ ∂U`, with the
 limits of the derivatives along `y₀/(n+1)`) with `|v(x) - P(x)| ≤ M_{k+1} ‖x‖^{k+1}/(k+1)!` on `U`,

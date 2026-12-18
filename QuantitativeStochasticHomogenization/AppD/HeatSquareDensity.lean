@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppD.PropositionD2Fractional
 # Appendix D: Proposition D.2 for `α ∈ ℕ`, the reduction to `α = 0` and the density step
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix D, proof of Proposition D.2 for `α ∈ ℕ` (AKM.txt 29323-29333): "We may assume without
+Appendix D, proof of Proposition D.2 for `α ∈ ℕ` (p. 485): "We may assume without
 loss of generality that `α = 0`. That is, it suffices to show that for every `k ∈ ℕ \ {0}`, there
 exists `C(k, q, d) < ∞` such that for every `f ∈ L^q(ℝ^d)`,
 `(∫_{ℝ^d} (∫_0^∞ t^k |∇^k(Φ(t, ·) ∗ f)(x)|² dt/t)^{q/2} dx)^{1/q} ≤ C ‖f‖_{L^q(ℝ^d)}` (D.8).

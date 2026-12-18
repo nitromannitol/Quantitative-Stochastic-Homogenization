@@ -139,7 +139,7 @@ theorem exists_measurable_defectApprox [NeZero d] {U : Set (Vec d)} (hUo : IsOpe
     fun a k v g hmax => ?_⟩
   obtain ⟨uN, gN, hdual⟩ := exists_isDualMaximizer a hUo hUb hUc hne q
   obtain ⟨uD, gD, hDir⟩ := exists_isDirichletMinimizer a hUb hU0 p
-  have hJ := (lemma_2_1 a hUo hUb hUc hne p q).2.2 uN gN uD gD hdual hDir
+  have hJ := (lemma_2_1_convex a hUo hUb hUc hne p q).2.2 uN gN uD gD hdual hDir
   have hae := hmax.ae_eq hUb hU0 hJ
   -- the dual part
   have hd1 := hdual.dualTrialEnergy_eq hU0 hU (hTG (N k a))

@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 # Section 6.2: the second bound (6.32) of Lemma 6.8: the centred cubes and the case `β = 1`
 
 Armstrong-Kuusi-Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 6, Section 6.2, proof of Lemma 6.8, second step (AKM 15935-15958).
+Chapter 6, Section 6.2, proof of Lemma 6.8, second step (p. 255).
 
 For `x ∈ U` the centred cube `Q_x = x + 3ε □₀` lies in `U + 3ε □₀` and contains the closed ball
 `B̄_ε(w)` for every `w` with `|w - x| < ε/2`. Since `∇ζ_ε` has integral zero,
@@ -228,7 +228,7 @@ theorem lintegral_eLpNorm_cube_rpow_le {U V : Set (Vec d)} (hU : MeasurableSet U
           (hf.mono_measure (Measure.restrict_mono (hUV x hx) le_rfl))
     _ ≤ _ := lintegral_setLIntegral_cube_le hU hV hs hUV (hf.enorm.pow_const _)
 
-/-- **The Fubini step for the seminorms** (AKM 15920-15925, 15948-15958):
+/-- **The Fubini step for the seminorms** (p. 255):
 `∫_U [g]^p_{W^{α,p}(x + s □₀)} dx ≤ s^d [g]^p_{W^{α,p}(V)}` if `x + s □₀ ⊆ V` for `x ∈ U`. For
 `0 < α < 1` as printed: `[g]^p_{W^{α,p}(x + s □₀)} ≤ (1 - α) ∫_{x + s □₀} ∫_V`, then Fubini. -/
 theorem lintegral_sobolevSeminorm_cube_rpow_le {U V : Set (Vec d)} (hU : MeasurableSet U)
@@ -345,7 +345,7 @@ theorem differentiableAt_mollifierConv_centred {U : Set (Vec d)} (hUb : Bornolog
   have h1 : ContDiffAt ℝ 1 (mollifierConv ε g) w := hcd.of_le (by exact_mod_cast le_top)
   exact h1.differentiableAt (by norm_num)
 
-/-- **The gradient of `ζ_ε ∗ g` near the centre of `Q_x = x + 3ε □₀`** (AKM 15937-15943): since
+/-- **The gradient of `ζ_ε ∗ g` near the centre of `Q_x = x + 3ε □₀`** (p. 255): since
 `∇ζ_ε` has integral zero, `∇(ζ_ε ∗ g) = (g - (g)_{Q_x}) ∗ ∇ζ_ε`, and for `x ∈ U`, `|w - x| < ε/2`,
 `|∇(ζ_ε ∗ g)(w)| ≤ C ε^{-d-1} |Q_x|^{1 - 1/p} ‖g - (g)_{Q_x}‖_{L^p(Q_x)}`. -/
 theorem exists_euclideanNorm_gradient_mollifierConv_le_centred :
@@ -377,7 +377,7 @@ theorem exists_euclideanNorm_gradient_mollifierConv_le_centred :
   rw [Real.enorm_eq_ofReal (show 0 ≤ euclideanNorm _ from Real.sqrt_nonneg _)] at h1
   exact h1.trans (mul_le_mul' le_rfl (lintegral_enorm_sub_le_of_cube hp hgQ _))
 
-/-- **The mean value inequality** (AKM 15937): if `F` is differentiable on the segment `[x, y]` and
+/-- **The mean value inequality** (p. 255): if `F` is differentiable on the segment `[x, y]` and
 `|∇F| ≤ M` there, then `|F(y) - F(x)| ≤ |y - x| M`. -/
 theorem abs_sub_le_of_euclideanNorm_gradient_le {F : Vec d → ℝ} {x y : Vec d} {M : ℝ}
     (hF : ∀ t ∈ Set.Icc (0 : ℝ) 1, DifferentiableAt ℝ F (x + t • (y - x)))
@@ -398,7 +398,7 @@ theorem abs_sub_le_of_euclideanNorm_gradient_le {F : Vec d → ℝ} {x y : Vec d
   have h := norm_image_sub_le_of_norm_deriv_le_segment_01' hd hb
   simpa [Real.norm_eq_abs] using h
 
-/-- **A near pair** (AKM 15936-15943): for `x ∈ U` and `|y - x| < ε/2`, by the mean value inequality
+/-- **A near pair** (p. 255): for `x ∈ U` and `|y - x| < ε/2`, by the mean value inequality
 along `[x, y] ⊆ B_{ε/2}(x)`,
 `|(ζ_ε ∗ g)(x) - (ζ_ε ∗ g)(y)| ≤ C ε^{-d-1} |y - x| |Q_x|^{1 - 1/p} ‖g - (g)_{Q_x}‖_{L^p(Q_x)}`. -/
 theorem exists_enorm_mollifierConv_sub_le_near :
@@ -455,7 +455,7 @@ theorem exists_enorm_mollifierConv_sub_le_near :
           ENNReal.ofReal_mul (mul_nonneg hK (show 0 ≤ euclideanNorm (y - x) from Real.sqrt_nonneg _)),
           ENNReal.ofReal_toReal hMt]
 
-/-- **A near pair, with the Poincaré inequality on the centred cube** (AKM 15937-15943): for `x ∈ U`
+/-- **A near pair, with the Poincaré inequality on the centred cube** (p. 255): for `x ∈ U`
 and `|y - x| < ε/2`,
 `|(ζ_ε ∗ g)(x) - (ζ_ε ∗ g)(y)| ≤ C ε^{α-1} |3ε □₀|^{-1/p} |y - x| [g]_{W^{α,p}(x + 3ε □₀)}`. -/
 theorem exists_enorm_mollifierConv_sub_le_seminorm {α : ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
@@ -507,7 +507,7 @@ theorem exists_enorm_mollifierConv_sub_le_seminorm {α : ℝ} {p : ℝ≥0∞} (
 
 /-! ## The case `β = 1` -/
 
-/-- **(6.32) for `β = 1`** ("the case `β = 1` is similar", AKM 15935): by the bound of
+/-- **(6.32) for `β = 1`** ("the case `β = 1` is similar", p. 255): by the bound of
 `∇(ζ_ε ∗ g) = (g - (g)_{Q_x}) ∗ ∇ζ_ε` at `x ∈ U`, the Poincaré inequality on `Q_x = x + 3ε □₀`
 and the Fubini step, `‖∇(ζ_ε ∗ g)‖_{L^p(U)} ≤ C ε^{α-1} [g]_{W^{α,p}(U + 3ε □₀)}`. -/
 theorem exists_eLpNorm_gradient_mollifierConv_le {α : ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hα0 : 0 ≤ α)

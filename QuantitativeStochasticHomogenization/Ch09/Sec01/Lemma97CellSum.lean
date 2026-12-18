@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma97Cells
 /-!
 # Lemma 9.7, Steps 2-3: Lemma A.12 on the cell pieces
 
-Armstrong–Kuusi–Mourrat, Lemma 9.7, Step 2, AKM.txt 22234-22339 (and Step 3, 22341-22360, which
+Armstrong–Kuusi–Mourrat, Lemma 9.7, Step 2, pp. 359–360 (and Step 3, pp. 360–361, which
 is the same argument for a difference of two localized kernels). For a random kernel `D` with the
 hypotheses `IsRandomCellKernel` (support radius and locality radius `ρ`, `L¹` bound `M`) and a test
 function `K ∈ H¹` with `∫ |∇K|² ≤ Γ`, the pairing `V = ∫ (∫ g(z)·D(y, z) dz) K(y) dy` satisfies
@@ -103,7 +103,7 @@ theorem IsRandomCellKernel.measurable_cellFlux (hk : IsRandomCellKernel P ρ M g
   rw [e]
   exact hm.stronglyMeasurable.integral_prod_right'.measurable
 
-/-- **The cell piece is almost surely local** (AKM.txt 22296-22298, "the measurability follows from
+/-- **The cell piece is almost surely local** (p. 360, "the measurability follows from
 (9.10) and the definition of w"): with `L = 4ρ`, the piece
 `∫ cellFlux_j (K - c)` is almost surely equal to an `F(Q_j)`-measurable random variable, `Q_j` the
 cube of side `2L` around `L j`. Each integrand `g(z)·D(y, z)` with `z` in the cell and `y` within
@@ -220,7 +220,7 @@ theorem measurable_fluxPairing {P : Measure (CoefficientField d Λ)}
     h1.stronglyMeasurable.integral_prod_right'.measurable.mul (hKm.comp measurable_snd)
   exact h2.stronglyMeasurable.integral_prod_right'.measurable
 
-/-- **Steps 2-3 of Lemma 9.7, the core** (AKM.txt 22234-22360): there is `C(d)` such that for a
+/-- **Steps 2-3 of Lemma 9.7, the core** (pp. 359–361): there is `C(d)` such that for a
 random kernel `D` with `IsRandomCellKernel P ρ M g D` (`ρ ≥ 1`, `M > 0`) and `K ∈ H¹` on every cube
 with `∫ |∇K|² ≤ Γ`,
 `|V - E[V]| ≤ O₂(C M ρ (ρ^d Γ)^{1/2})` for the pairing `V = ∫ (∫ g·D(y, ·)) K(y) dy`.

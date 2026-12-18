@@ -5,8 +5,8 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Annulus
 # Theorem 5.32: the equation `∇·ā∇h = ∇·F` for a field with Gaussian tails
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, the decomposition (5.139) with `F` replaced by `F_m` (AKM 15134-15137).
-Filled gap: (AKM 15134-15137) the arguments apply to `F_m` with Gaussian tails.
+proof of Theorem 5.32, the decomposition (5.139) with `F` replaced by `F_m` (p. 240).
+Filled gap: (p. 240) the arguments apply to `F_m` with Gaussian tails.
 
 For `F` with Gaussian tails, `u = u^ā_F` solves `∇·ā∇u = ∇·F` classically
 (`div_mulVec_gradient_constantCoefficientPotential_of_hasGaussianTail`): the cut-off fields

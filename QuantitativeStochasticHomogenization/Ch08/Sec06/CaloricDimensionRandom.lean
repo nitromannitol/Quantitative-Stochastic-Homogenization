@@ -15,8 +15,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricTaylorPolynomial
 /-!
 # (8.39), the random half: `dim A_k(Q_∞) = (d + k choose d)`
 
-Armstrong–Kuusi–Mourrat, Section 8.4, (8.39) (AKM.txt 19806-19809), whose proof is that of (3.42)
-of Theorem 3.8 with cylinders (AKM.txt 19811-19813, 6682-6703): "(i)_k and (ii)_k give us a
+Armstrong–Kuusi–Mourrat, Section 8.4, (8.39) (p. 320), whose proof is that of (3.42)
+of Theorem 3.8 with cylinders (pp. 94, 320): "(i)_k and (ii)_k give us a
 canonical isomorphism between the spaces `A_k/A_{k−1}` and `Ā_k/Ā_{k−1}`. Thus, for every `k ≥ 1`,
 `dim(A_k/A_{k−1}) = dim(Ā_k/Ā_{k−1})`", by induction on `k` from `A_0 = Ā_0`, the constants.
 The elliptic model is `Ch03/Sec03/Theorem38DimensionInduction.lean`.
@@ -40,7 +40,7 @@ elements of `A_k(Q_∞)` span it.
 
 ## `A_1(Q_∞)` and Theorem 8.20
 
-The description of `A_1(Q_∞)` used in Step 3 of the proof of Theorem 8.20 (AKM.txt 21294-21300,
+The description of `A_1(Q_∞)` used in Step 3 of the proof of Theorem 8.20 (p. 343,
 (8.93)), `CaloricA1Classification`, follows (`caloricA1Classification_of_8_3`): almost surely the
 `d + 1` functions `1, ℓ_{e_k} + φ_{e_k}` lie in `A_1(Q_∞)`
 (`correctedAffine_mem_caloricGrowthSpace`: a time-independent solution of the elliptic equation
@@ -785,8 +785,8 @@ theorem ae_caloricGrowthSpace_span_of_independent_of_8_3 (h83 : theorem_8_3_rand
 
 /-! ## `c + ℓ_ξ + φ_ξ` belongs to `A_1(Q_∞)`
 
-Filled gap: the print uses `c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)` in (8.93) (AKM 21294-21300) without proof
-(route audit ra220). A time-independent function whose slice solves the elliptic equation solves the
+Filled gap: the print uses `c + ℓ_ξ + φ_ξ ∈ A_1(Q_∞)` in (8.93) (p. 343) without proof.
+A time-independent function whose slice solves the elliptic equation solves the
 parabolic equation: the time term vanishes by the fundamental theorem of calculus on each line `{x}
 × I` (the test vanishes at both ends of `I`), the space term vanishes on each slice `U × {t}`, the
 slice of the test being `C¹` with compact support in `U`, hence in `H¹₀(U)` (`H01_of_contDiff_one`).
@@ -795,7 +795,7 @@ The growth `o(r²)` of `c + ℓ_ξ + φ_ξ` is the growth of the element of `A_1
 
 /-- **A time-independent solution of `∇·F = 0` solves `∂ₜu = ∇·F`**: if `u(x, t) = f(x)` on
 `U × (t₁, t₂]` with `f, F ∈ L²(U)` and `∇·F = 0` weakly in `U`, then `∂ₜu = ∇·F` weakly.
-Filled gap (not printed; used in (8.93), AKM 21294-21300). -/
+Filled gap (not printed; used in (8.93), p. 343). -/
 theorem isParabolicFluxSolution_of_time_independent {U : Set (Vec d)} (hU : IsOpen U)
     (hUf : volume U ≠ ⊤) {t₁ t₂ : ℝ} (u : PDE.ParH1Function U (Ioc t₁ t₂)) {f : Vec d → ℝ}
     {F : Vec d → Vec d} (hu : ∀ z, u.toFun z = f z.1) (hf : MemLp f 2 (volume.restrict U))
@@ -966,7 +966,7 @@ theorem isParabolicSolution_correctedAffineCylinderParH1 (S : HomogenizationData
 (`isParabolicSolution_correctedAffineCylinderParH1`), and `r⁻² ‖c + ℓ_ξ + φ_ξ‖_{L̲²(Q_r)}`, the
 same quantity on `B_r` (`scalarRms_prod_comp_fst`), tends to `0` by the growth of the element `w`
 of `A_1` of Section 3.3 with potential `ℓ_ξ + φ_ξ`. Filled gap (not printed; used in (8.93),
-AKM 21294-21300). -/
+p. 343). -/
 theorem correctedAffine_mem_caloricGrowthSpace (S : HomogenizationData Pr)
     (a : CoefficientField d Λ)
     (hloc : ∀ k : Fin d, ∀ R : ℝ, 0 < R →
@@ -1031,8 +1031,8 @@ theorem correctedAffine_zero (S : HomogenizationData Pr) (a : CoefficientField d
     (x : Vec d) : correctedAffine S a 0 x = 0 := by
   simp [correctedAffine, dot]
 
-/-- **`CaloricA1Classification` from Theorem 8.3 (random form)** (AKM 19806-19813, the proof of
-(8.39) "as in the proof of (3.42)", and 21294-21300): almost surely, the `d + 1` elements
+/-- **`CaloricA1Classification` from Theorem 8.3 (random form)** (p. 320, the proof of
+(8.39) "as in the proof of (3.42)"): almost surely, the `d + 1` elements
 `1, ℓ_{e_k} + φ_{e_k}` of `A_1(Q_∞)` (`correctedAffine_mem_caloricGrowthSpace`) are independent
 modulo almost-everywhere equality on `Q_∞` (a vanishing combination `c + ℓ_ξ + φ_ξ` has vanishing
 gradient `ξ + ∇φ_ξ`, so `ξ = 0`, `ae_eq_zero_of_correctedAffineGrad_ae_eq_zero`, and then

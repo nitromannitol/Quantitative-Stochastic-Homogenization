@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Lemma69
 # Section 7.3: Lemma 6.9 in `L^{p/2}` form, after a second mollification
 
 Armstrong-Kuusi-Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 7, Section 7.3, the step of the proofs of Proposition 7.17 (AKM 18355-18395) and
-Lemma 7.18 (AKM 18451-18487) that applies Lemma 6.9 "with `U = B_{2ε}(z)`" (resp. "with
+Chapter 7, Section 7.3, the step of the proofs of Proposition 7.17 (p. 295) and
+Lemma 7.18 (pp. 296–297) that applies Lemma 6.9 "with `U = B_{2ε}(z)`" (resp. "with
 `U = B_ε(z)`") at every centre `z`, then Hölder's inequality in `z` with the exponents `q` and
 `qp/(q-p)`, the corrector norm, and Jensen's inequality for the local norms of `∇u`.
 
@@ -20,22 +20,22 @@ print), a bounded open set `L`, `ε > 0` and functions `f`, `g`, with `r = (1/p 
 where `N_r(f) = (ε^d ∑_{z ∈ εℤ^d ∩ (L + ε □₀)} ‖f‖_{L̲²(z + 2ε □₀)}^r)^{1/r}` is the lattice norm of
 (6.23) and (6.46) (`latticeLqNorm`).
 
-The route is the print's, in the order of the proof of Proposition 7.17 (AKM 18355-18395):
+The route is the print's, in the order of the proof of Proposition 7.17 (p. 295):
 
-* Lemma 6.9 "with `U = B_{2ε}(z)`" at each centre `z` (18355-18364): the outer mollification at
+* Lemma 6.9 "with `U = B_{2ε}(z)`" at each centre `z`: the outer mollification at
   `z` is at most `C ε^{-d} ‖f H‖²_{L²(B_{κε}(z) ∩ L)}` (`enorm_mollifierConv_indicator_sq_le_ball`),
   and Lemma 6.9 (`lemma_6_9`, exponent `q`) on `U = B_{κε}(z) ∩ L` bounds this by
   `C ε^{-d} (N_{2q/(q-2)}(f; U) [g]_{U + 3ε □₀})²`;
 * Hölder's inequality in `L^{p/2}` over the centres with the exponents for `L^q × L^{qp/(q-p)}`
-  (18365-18379; `lintegral_rpow_mul_rpow_le_of_holder`);
-* the corrector norm (18380-18390): difference of form, see below
+  (`lintegral_rpow_mul_rpow_le_of_holder`);
+* the corrector norm: difference of form, see below
   (`latticeLqNorm_ball_inter_rpow_le`, `lintegral_localLatticeMajorant_eq`);
-* Jensen's inequality for the local norms of `∇u` (18391-18395): the integral over `z` of
+* Jensen's inequality for the local norms of `∇u`: the integral over `z` of
   `[g]^q` on the cubes around `z` is `C ε^d [g]^q_{W^{α,q}(L + 3ε □₀)}` (`lintegral_lintegral_cube_eq`,
   `exists_sobolevSeminorm_cube_majorant`).
 
 Difference of form (the corrector norm): the print measures the correctors by
-`‖‖S^ε + φ^ε‖_{L̲²(· + 3ε □₀)}‖_{L^{qp/(q-p)}(B_3)}` and bounds it by (6.25); the approved statements of
+`‖‖S^ε + φ^ε‖_{L̲²(· + 3ε □₀)}‖_{L^{qp/(q-p)}(B_3)}` and bounds it by (6.25); the statements of
 Proposition 7.17 and Lemma 7.18 measure them by the lattice norm `X_{ε,p'}` of (6.23), which forces the
 comparison of the integral over the centres of the local lattice norms of Lemma 6.9 with the lattice norm
 `N_r(f; L)` (each lattice cube is seen from a set of centres of measure `C(d, κ) ε^d`).

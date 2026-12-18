@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Mesh
 /-!
 # Proposition 5.21, Step 3: the test norms on the annulus with the radius explicit
 
-Armstrong–Kuusi–Mourrat, proof of Proposition 5.21, Step 3 (AKM 13456-13497). The increment
+Armstrong–Kuusi–Mourrat, proof of Proposition 5.21, Step 3 (pp. 213–214). The increment
 `(χ_{2r} − χ_r)∇(u_{x,t} − u_{y,t})` is measured in `W^{d,1}` on the annulus `r ≤ |z| ≤ 4r`,
 `r ≥ 4`, and the constant must not depend on `r`: the derivatives of order `k` are
 `O(r^{−(d+k)})` there and the volume is `O(r^d)`.
@@ -280,7 +280,7 @@ theorem exists_integral_abs_euclideanHeatKernel_sub_le :
     _ ≤ d * (C * t ^ (-(1 : ℝ) / 2)) * ‖v‖ := mul_le_mul_of_nonneg_right hDI (norm_nonneg _)
     _ = _ := by ring
 
-/-- **The `L¹` increment of the test** (AKM 13462-13470, the second inequality):
+/-- **The `L¹` increment of the test** (p. 214, the second inequality):
 `‖χ [Φ(t, · − y) − Φ(t, · − x)] e_j‖_{L¹} ≤ C t^{−1/2} |x − y|`. -/
 theorem exists_integral_euclideanNorm_cutoffHeatVecTest_sub_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 < t → ∀ (x y : Vec d) (j : Fin d),
@@ -321,7 +321,7 @@ variable {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
 include hd hsym ha
 
-/-- **The derivatives of `(χ_{2r} − χ_r) ∂ᵢu` on the annulus** (AKM 13462-13470 with the
+/-- **The derivatives of `(χ_{2r} − χ_r) ∂ᵢu` on the annulus** (p. 214 with the
 cutoff): for `F` supported in `B₂`, `u = u_F` and `r ≥ 4`, every coordinate derivative of order `m`
 of `(χ_{2r} − χ_r) ∂ᵢu` is at most `C r^{−d−m} ‖F‖₁`, `C = C(m, d, ā)`. -/
 theorem exists_abs_foldr_annulusGradient_le (m : ℕ) :
@@ -428,7 +428,7 @@ theorem exists_abs_foldr_annulusGradient_le (m : ℕ) :
     _ = (m.choose k : ℝ) * (2 * Cχ k) * ((d : ℝ) ^ (m - k) * G) * r ^ (-(d : ℝ) - m) * N := by
         rw [hpow]
 
-/-- **The `W^{d,1}` norm of the annulus increment** (AKM 13471-13476, "Combining this with
+/-- **The `W^{d,1}` norm of the annulus increment** (p. 214, "Combining this with
 (5.55)"): for a vector test `F` supported in the Euclidean ball `B̄₂` and `r ≥ 4`,
 `‖(χ_{2r} − χ_r) P_ā F‖_{W^{d,1}} ≤ C ‖F‖₁` with `C = C(d, ā)` independent of `r`; the test is
 supported in `{‖z‖ ≤ 4r}`. -/
@@ -519,7 +519,7 @@ theorem exists_vecSmoothSobolevOneNorm_annulus_le :
           ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
         ring_nf
 
-/-- **The annulus field** `W((χ_{2r} − χ_r) P_ā f) = ∇_{2r}(f) − ∇_r(f)` (AKM 13471-13476). -/
+/-- **The annulus field** `W((χ_{2r} − χ_r) P_ā f) = ∇_{2r}(f) − ∇_r(f)` (p. 214). -/
 def annulusGradientField {r : ℝ} (hr : 0 < r) (w : VecNoiseSample d) (f : Fin d → NoiseTest d) :
     ℝ :=
   cutoffGradientField hd hsym ha (mul_pos two_pos hr) w f - cutoffGradientField hd hsym ha hr w f
@@ -554,12 +554,12 @@ theorem exists_abs_annulusGradientField_le :
         mul_le_mul_of_nonneg_left h1 (le_max_right _ _)
     _ = _ := by ring
 
-/-- **The first display of AKM 13476-13480 ((5.57) with the mesh)**: with the mesh `δ ℤ^d`,
-`δ = t r^{−d/2}` (ruling R3 item 4), for `W`, `Y` as in (5.55), every
+/-- **The first display of p. 214 ((5.57) with the mesh)**: with the mesh `δ ℤ^d`,
+`δ = t r^{−d/2}`, for `W`, `Y` as in (5.55), every
 `t ∈ (0, 1]` and direction `j`, if the values on the mesh are bounded, then
 `|W((χ_{2r} − χ_r) P_ā(χ Φ(t, · − x) e_j))| ≤ sup_{mesh} |…| + C Y r^{−d/2}` for every `x`.
 
-Filled gap (ruling R3 item 4): the print replaces `sup_x` by the supremum over the mesh `tℤ^d`;
+Filled gap: the print replaces `sup_x` by the supremum over the mesh `tℤ^d`;
 the mesh `t r^{−d/2} ℤ^d` makes the error `O₂(C r^{−d/2} log^{1/2} r)` of (5.57). -/
 theorem exists_abs_annulusGradientField_cutoffHeat_le_mesh :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (w : VecNoiseSample d) (Y r : ℝ) (hr : 4 ≤ r),

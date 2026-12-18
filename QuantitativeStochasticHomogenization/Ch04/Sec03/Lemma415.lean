@@ -23,7 +23,7 @@ conclusion of Step 5. With `T = √(R² - r²)` and `X = smoothingDefect a z R r
 The error of (4.27) at `Φ_{z,R}` is `C R^{-μ}` above the minimal scale, at most `1/(4Λ)` for
 `R ≥ R₀`; for `R < R₀` the bound `X ≤ 1 ≤ R₀^{2α} r^{-2α}` is deterministic.
 
-* `lemma_4_15_of_aemeasurable`: Lemma 4.15 (the approved statement of `lemma_4_15`), with the
+* `lemma_4_15_of_aemeasurable`: Lemma 4.15 (the statement of `lemma_4_15`), with the
   almost sure measurability of `X` as a hypothesis.
 * `lemma_4_15`: Lemma 4.15, the measurability of `X` coming from `aemeasurable_smoothingDefect`.
 -/
@@ -36,12 +36,13 @@ namespace QSH
 
 variable {d : ℕ} {Λ : ℝ}
 
-/-- **Lemma 4.15**: under `Fluc(s, α)`, for every centre `z`, every `R` and `r ∈ [1, R/√2]`,
-`sup_{w ∈ A₁(Φ_{z,R})} inf_ξ ‖∇w ∗ Φ_r − ξ‖²_{L²(Φ_{z,√(R²−r²)})} ≤ O_{s/2}(C r^{-2α})` (4.47; the book prints
-`z = 0`). -/
-theorem lemma_4_15_of_aemeasurable (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
-    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
-    (hmeas : ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+/-- **Lemma 4.15** for `α < d/s` (Proposition 4.11 extension), given the measurability: only
+`sα < d` is used. -/
+theorem lemma_4_15_of_aemeasurable_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s)
+    (hs2 : s < 2)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF)
+    (hmeas : ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ (z : Vec d) (R r : ℝ),
+      1 ≤ r → r ≤ R / Real.sqrt 2 →
       AEMeasurable (fun a => smoothingDefect a z R r) P) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
@@ -50,11 +51,11 @@ theorem lemma_4_15_of_aemeasurable (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s �
   have hd0 : 0 < d := by omega
   have hdr : (0 : ℝ) < d := by exact_mod_cast hd0
   have hsα : 0 < s * α := mul_pos hs0 hα0
-  have hsαd : s * α < d := by nlinarith
+  have hsαd : s * α < d := (lt_div_iff₀' hs0).mp hαs
   -- the constants, chosen before the law
   obtain ⟨δ, μ, CY, hδ0, -, hμ0, hCY, hYex⟩ := exists_isMinimalScale hd hΛ hsα hsαd
   obtain ⟨θ, hθ0, hθ1, c, hc0, hchain⟩ := smoothingDefect_le_weightedAverage hd hΛ hCY.le hδ0
-  obtain ⟨C₁, -, h414⟩ := lemma_4_14 hd hΛ hs0 hs2 hα0 hα hCF
+  obtain ⟨C₁, -, h414⟩ := lemma_4_14_ext hd hΛ hs0 hα0 hαs hCF
   obtain ⟨q, hq⟩ : ∃ q : ℝ, q = Real.sqrt θ := ⟨_, rfl⟩
   have hq0 : 0 < q := hq ▸ Real.sqrt_pos.2 hθ0
   have hq1 : q < 1 := by
@@ -237,15 +238,27 @@ theorem lemma_4_15_of_aemeasurable (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s �
 /-- **Lemma 4.15**: under `Fluc(s, α)`, for every centre `z`, every `R` and `r ∈ [1, R/√2]`,
 `sup_{w ∈ A₁(Φ_{z,R})} inf_ξ ‖∇w ∗ Φ_r − ξ‖²_{L²(Φ_{z,√(R²−r²)})} ≤ O_{s/2}(C r^{-2α})` (4.47; the book prints
 `z = 0`). -/
-theorem lemma_4_15 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
-    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+theorem lemma_4_15_of_aemeasurable (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF)
+    (hmeas : ∀ P : Measure (CoefficientField d Λ), LawHypotheses P → ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+      AEMeasurable (fun a => smoothingDefect a z R r) P) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => smoothingDefect a z R r) (s / 2) (C * r ^ (-2 * α)) :=
+  lemma_4_15_of_aemeasurable_ext hd hΛ hs0 hs2 hα0 (lt_div_of_le_half_l411 (by omega) hs0 hs2 hα)
+      hCF hmeas
+
+/-- **Lemma 4.15** for `α < d/s` (Proposition 4.11 extension). -/
+theorem lemma_4_15_ext (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hαs : α < (d : ℝ) / s) (hCF : 0 < CF) :
     ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
       ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
         ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
           AEOsBound P (fun a => smoothingDefect a z R r) (s / 2) (C * r ^ (-2 * α)) := by
   obtain ⟨δ₁, μ₁, C₁, -, -, -, -, hex⟩ := exists_isMinimalScale hd hΛ one_pos
     (by exact_mod_cast (show 1 < d by omega))
-  refine lemma_4_15_of_aemeasurable hd hΛ hs0 hs2 hα0 hα hCF fun P hP z R r hr hrR => ?_
+  refine lemma_4_15_of_aemeasurable_ext hd hΛ hs0 hs2 hα0 hαs hCF fun P hP z R r hr hrR => ?_
   obtain ⟨S, -⟩ := hex P hP
   have hr0 : 0 < r := lt_of_lt_of_le one_pos hr
   have h2 : 1 < Real.sqrt 2 := by
@@ -257,6 +270,17 @@ theorem lemma_4_15 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0
   exact aemeasurable_smoothingDefect S
     (ae_gradientsOfA1AreCorrected_of_liouville firstOrderLiouville_printed hd hΛ hP S)
     (hasGaussianCorrectorEnergy_of_lawHypotheses hd hΛ hP S) z hr0 hrR'
+
+/-- **Lemma 4.15**: under `Fluc(s, α)`, for every centre `z`, every `R` and `r ∈ [1, R/√2]`,
+`sup_{w ∈ A₁(Φ_{z,R})} inf_ξ ‖∇w ∗ Φ_r − ξ‖²_{L²(Φ_{z,√(R²−r²)})} ≤ O_{s/2}(C r^{-2α})` (4.47; the book prints
+`z = 0`). -/
+theorem lemma_4_15 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {s α CF : ℝ} (hs0 : 0 < s) (hs2 : s < 2)
+    (hα0 : 0 < α) (hα : α ≤ (d : ℝ) / 2) (hCF : 0 < CF) :
+    ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
+      ∀ J, IsBoundedJointVersion P J → FlucEstimateAt P J s α CF →
+        ∀ (z : Vec d) (R r : ℝ), 1 ≤ r → r ≤ R / Real.sqrt 2 →
+          AEOsBound P (fun a => smoothingDefect a z R r) (s / 2) (C * r ^ (-2 * α)) :=
+  lemma_4_15_ext hd hΛ hs0 hs2 hα0 (lt_div_of_le_half_l411 (by omega) hs0 hs2 hα) hCF
 
 end QSH
 

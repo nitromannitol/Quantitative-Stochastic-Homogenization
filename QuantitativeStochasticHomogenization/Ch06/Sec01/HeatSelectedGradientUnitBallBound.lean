@@ -74,10 +74,10 @@ theorem exists_eLpNorm_heatSelectedGradient_unitBall_le (d : ℕ) :
   rw [heq]
   exact (eLpNorm_sub_le (by norm_num)).trans (add_le_add hfirst hsecond)
 
-/-- **Step 1 of Lemma 6.1 for a heat-selected gradient, from Gaussian moments** (AKM 15426-15440):
+/-- **Step 1 of Lemma 6.1 for a heat-selected gradient, from Gaussian moments** (pp. 246–247):
 `exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime` with the hypotheses it uses, namely
 measurable components with local L² bounds on `B₂` and Gaussian moments; no large-time decay. The
-deterministic small-time core (Step 2, AKM 15460-15548) is
+deterministic small-time core (Step 2, pp. 247–249) is
 `exists_eLpNorm_heatHessianWindow_le_add_largeTime`. -/
 theorem exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments (d : ℕ) :
     ∃ C₀ : ℝ, 0 ≤ C₀ ∧
@@ -129,7 +129,7 @@ theorem exists_eLpNorm_heatSelectedGradient_unitBall_le_largeTime_of_moments (d 
   rw [heq]
   exact (eLpNorm_sub_le (by norm_num)).trans (add_le_add hfirst hsecond)
 
-/-- **Step 1 of Lemma 6.1 for a heat-selected gradient** (AKM 15426-15440): every component of a
+/-- **Step 1 of Lemma 6.1 for a heat-selected gradient** (pp. 246–247): every component of a
 heat-selected gradient is bounded on `B₁` by the small-time bounds and the `L²(B₁)` norms of the
 time integrals over `t > 1` of `|∂_k∂ᵢΦ_t * g_j|` and `|∂_k∂ⱼΦ_t * g_i|`. The heat formula is split
 at `t = 1` only. -/

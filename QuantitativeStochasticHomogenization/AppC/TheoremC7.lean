@@ -91,8 +91,8 @@ finite `W^{-1,p}(U)` norm and every `u ∈ w + H¹₀(U)` with gradient `g` solv
 `u ∈ W^{1,(2+δ)∧p}(U)` and
 `‖∇u‖_{L̲^{(2+δ)∧p}(U)} ≤ C (‖∇w‖_{L̲^{(2+δ)∧p}(U)} + ‖h‖_{W̲^{-1,(2+δ)∧p}(U)})`.
 
-ROUTE DEVIATION (erratum E-1.62-delta0, approved 2026-12-10T03:54Z): (1.62) (AKM 3083-3086)
-cites this theorem for a Meyers exponent `δ₀(d, Λ)` independent of `U`; the theorem (AKM 29007)
+Departure from the printed proof (erratum E-1.62-delta0): (1.62) (p. 31)
+cites this theorem for a Meyers exponent `δ₀(d, Λ)` independent of `U`; the theorem (p. 479)
 and this statement give `δ(U, d, Λ)`, which Theorems 1.17 and 2.18 use with `β` chosen after
 `U`. -/
 theorem theorem_C_7 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ) {U : Set (Vec d)}

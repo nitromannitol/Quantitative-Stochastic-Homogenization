@@ -7,11 +7,11 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorGrowth
 /-!
 # Lemma 9.19, Step 1: the correctors and flux correctors against the Gaussian weight
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23766-23790. The weighted form
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383. The weighted form
 `abs_integral_le_9_87_of_weight` asks that `φ_{e_k}`, `∇φ_{e_k}` and the entries of the flux
 correctors `S_{e_k}` be square integrable against `ω(z) = exp(-β|z − y|²)` (`WeightedL2`).
 
-Filled gap (c95i):
+Filled gap:
 * a potential with the hypotheses of the heat calculus of Section 4.4 (`HeatCalculusData`, almost
   surely true for `φ_{e_k}` by `Corrector.ae_heatCalculusData` and for the entries of `S_{e_k}` by
   `FluxCorrector.ae_heatCalculusData`) is in `L²(Ψ_1)`, and `ω ≤ e^{|y| + 1/(4β)} Ψ_1`

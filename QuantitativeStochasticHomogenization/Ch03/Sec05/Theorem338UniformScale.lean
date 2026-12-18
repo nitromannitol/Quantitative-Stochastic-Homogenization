@@ -1,11 +1,11 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338Implication348Steps
 
 /-!
-# Theorem 3.38 with one scale: the per-field statements on `H_e` (plan row H14a)
+# Theorem 3.38 with one scale: the per-field statements on `H_e`
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (AKM 7962-7963: it "follows closely that of
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (p. 117: it "follows closely that of
 Theorem 3.8"), the pieces of the proof of Theorem 3.8 with one exponent and one random scale
-(AKM 5974-5988, model `theorem_3_8_uniform`, Ch03/Sec03/Theorem38UniformScale.lean) on the half
+(p. 83, model `theorem_3_8_uniform`, Ch03/Sec03/Theorem38UniformScale.lean) on the half
 balls `E_r = B_r ∩ H_e`, for one coefficient field above a deterministic radius `r₀`:
 
 * `SIh`, `SIIh`, `SIIIph`, `SIIIh`: `(i)_k`, `(ii)_k` (with the trace clause of the filled gap
@@ -17,13 +17,13 @@ balls `E_r = B_r ∩ H_e`, for one coefficient field above a deterministic radiu
 * `ii_succ_at_halfSpace`: (3.46) above `r₀`, the deterministic core of
   `statementII_succ_halfSpace` (as the model's `ii_succ_at`).
 * `enlarge_poly_halfSpace`, `enlarge_iii_halfSpace`: the enlargement of the constants below a
-  deterministic `H` (AKM 5984-5988), as the model's `enlarge_poly`, `enlarge_iii`; for `(iii)_k`
+  deterministic `H` (p. 83), as the model's `enlarge_poly`, `enlarge_iii`; for `(iii)_k`
   the data term of (3.149) is carried.
 
-ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
-H^{d/2} (AKM 5984-5988) is too small because the right-hand sides change scale too; the factors
+Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
+H^{d/2} (p. 83) is too small because the right-hand sides change scale too; the factors
 are H^{d/2+k} ((i), (ii)) and H^{d/2+k+1} ((iii)). The constants are `C(s, k, d, Λ)` through
-`H` (AKM 5987), while the statement prints `C(k, d, Λ)`.
+`H` (p. 83), while the statement prints `C(k, d, Λ)`.
 -/
 
 open MeasureTheory Filter Set Topology MvPolynomial
@@ -275,9 +275,9 @@ theorem ii_succ_at_halfSpace (hd : 2 ≤ n + 1) (hΛ : 1 ≤ Λ) (k : ℕ) {δ C
 
 /-! ## The enlargement below `H` -/
 
-/-- ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
-H^{d/2} (AKM 5984-5988) is too small because the right-hand sides change scale too; the factor
-is H^{d/2+k}, and the constants are `C(s, k, d, Λ)` through `H` (AKM 5987), while the statement
+/-- Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
+H^{d/2} (p. 83) is too small because the right-hand sides change scale too; the factor
+is H^{d/2+k}, and the constants are `C(s, k, d, Λ)` through `H` (p. 83), while the statement
 prints `C(k, d, Λ)`.
 
 **Enlarging the constant below `H`, for `(i)_k` and `(ii)_k` on half balls** (the model's
@@ -362,9 +362,9 @@ private theorem ennreal_iii_le {a₁ a₂ M U C C' t t' ρ : ℝ} {D : ENNReal} 
     _ ≤ _ := add_le_add (ENNReal.ofReal_le_ofReal h3)
         (mul_le_mul' (ENNReal.ofReal_le_ofReal h4) le_rfl)
 
-/-- ROUTE DEVIATION (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
-H^{d/2} (AKM 5984-5988) is too small because the right-hand sides change scale too; the factor
-is H^{d/2+k+1}, and the constants are `C(s, k, γ, d, Λ)` through `H` (AKM 5987), while the
+/-- Departure from the printed proof (erratum E-T38c-enlarge, extended to Theorem 3.38): the printed prefactor
+H^{d/2} (p. 83) is too small because the right-hand sides change scale too; the factor
+is H^{d/2+k+1}, and the constants are `C(s, k, γ, d, Λ)` through `H` (p. 83), while the
 statement prints `C(k, γ, d, Λ)`.
 
 **Enlarging the constant below `H`, for `(iii)_k` on half balls** (the model's `enlarge_iii`):

@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec02.Statements
 /-!
 # Theorem 4.24, (4.125), mollified, `p ∈ [2, ∞)`: the statements
 
-Armstrong–Kuusi–Mourrat, Theorem 4.24, AKM.txt 11059-11086 (verbatim, the lost `Λ` restored,
-layout of the display flattened):
+Armstrong–Kuusi–Mourrat, Theorem 4.24, p. 172:
 "Theorem 4.24 (Corrector estimates in W^{−α,p}) Fix s ∈ (0, 2), α ∈ (0, ∞) and p ∈ [2, ∞).
 There exist C(s, α, p, d, Λ) < ∞ and δ(α, d, Λ) > 0 such that, for every r ∈ [1, ∞), e ∈ B₁ and
 ε ∈ (0, 1/2],
@@ -15,60 +14,55 @@ There exist C(s, α, p, d, Λ) < ∞ and δ(α, d, Λ) > 0 such that, for every 
     ⩽ O_{2+δ}(C ε^α)               if α < d/2,
       O_s(C ε^{d/2} |log ε|^{1/2})  if α = d/2,
       O_s(C ε^{d/2})                if α > d/2.     (4.125)"
-`ζ_ε` is the standard mollifier of (0.22) (AKM 11058: "Recall that ζε is the standard mollifier
+`ζ_ε` is the standard mollifier of (0.22) (p. 172: "Recall that ζε is the standard mollifier
 defined in (0.22)").
 
 Reading choices (one per line):
-* R1. One def per regime, as the approved `p = 2` statements (`NegativeSobolevCorrectorBelow`,
-  `…Critical`, `…At`; `NegativeSobolevCorrectorFracBelow`, `…FracAbove` of qa-424f); the gradient
-  and flux terms in one sum, the energy term apart (R10).
-* R2. THE NORM: `W^{−α,p}(B₁)` is the norm (B.4) on `B₁`, `negativeSobolevNormBall α p`
+* One def per regime, as the `p = 2` statements (`NegativeSobolevCorrectorBelow`,
+  `…Critical`, `…At`; `NegativeSobolevCorrectorFracBelow`, `…FracAbove`); the gradient
+  and flux terms in one sum, the energy term apart (see the E-4.125-energy item below).
+* The norm: `W^{−α,p}(B₁)` is the norm (B.4) on `B₁`, `negativeSobolevNormBall α p`
   (AppD/RemarkD6Statements.lean, the left side of (D.26), (D.27), (D.28)), at EVERY order `α > 0`,
   integer or not: the normalized (0.29) (`negativeIntegerSobolevNorm`) exists only for `p = 2`
   (`integerSobolevTestNorm` is an `L²` norm). A vector field's norm is the sum of the norms of its
-  components, as in qa-424f and `vectorNegativeIntegerSobolevNorm`.
-* R3. The mollifier is the library's `ζ_ε = scaledMollifier ε` and `f ∗ ζ_ε = mollifierConv ε f`
+  components, as in `vectorNegativeIntegerSobolevNorm`.
+* The mollifier is the library's `ζ_ε = scaledMollifier ε` and `f ∗ ζ_ε = mollifierConv ε f`
   (Ch06/Sec02/Statements.lean, (0.22); the convolution of `mollifiedCorrector_expWeight_Lp_osBound`,
   (4.143)). The constants `āe` and `½e·āe` are subtracted after the convolution, as printed
   (`ζ_ε` has integral `1`, so inside or outside is the same).
-* R4. The energy density `½(e + ∇φ_e)·a(e + ∇φ_e) − ½e·āe` with `dot` and `ā = S.homogenized`, the
+* The energy density `½(e + ∇φ_e)·a(e + ∇φ_e) − ½e·āe` with `dot` and `ā = S.homogenized`, the
   form of `theorem_4_1_energy` ((4.4)), evaluated at `x/ε` before the convolution.
-* R5. `δ = δ(α, d, Λ)` is chosen before `p` (the print's `δ(α, d, Λ)` has no `p`); `C` after `p`
+* `δ = δ(α, d, Λ)` is chosen before `p` (the print's `δ(α, d, Λ)` has no `p`); `C` after `p`
   (and after `s` in the `O_s` regimes), all before the law.
-* R6. `α < d/2`: no `s` (the printed `C(s, …)` has no `s` in the `O_{2+δ}` line, as lc-chk read
-  qa-424f); `α = d/2`, `α > d/2`: every `s ∈ (0, 2)`.
-* R7. `α = d/2` is a real condition here (the critical regime exists at every `d` for `p > 2`:
-  `α = d/2` is excluded only by the `p = 2` D6-frac rule at odd `d`, see R9).
-* R8. `r ∈ [1, ∞)` does not enter (4.125) and is dropped; `e ∈ B₁` is `|e| < 1`; `ε ∈ (0, 1/2)`
-  with `ε < 1/2` (the convention of E7 and of the `p = 2` statements); `S : HomogenizationData P`
+* `α < d/2`: no `s` (the printed `C(s, …)` has no `s` in the `O_{2+δ}` line);
+  `α = d/2`, `α > d/2`: every `s ∈ (0, 2)`.
+* `α = d/2` is a real condition here (the critical regime exists at every `d` for `p > 2`:
+  `α = d/2` is excluded only by the `p = 2` D6-frac rule at odd `d`, see the D6-frac item below).
+* `r ∈ [1, ∞)` does not enter (4.125) and is dropped; `e ∈ B₁` is `|e| < 1`; `ε ∈ (0, 1/2)`
+  with `ε < 1/2` (the convention of the `p = 2` statements); `S : HomogenizationData P`
   after the law and before `e, ε`; `Z` measurable with an `OsBound` and an a.e. pathwise bound;
   `d ≥ 2`, `Λ > 1`, `LawHypotheses P`.
-* R9. The D6-frac exclusion `(α − ⌊α⌋) · (p / (p − 1)) ≠ 1` (ruling D6-frac, lc-coord
-  2026-12-09T04:00Z, for general `p`; DEVIATIONS row D6-frac): the excluded critical case stays
+* The D6-frac exclusion `(α − ⌊α⌋) · (p / (p − 1)) ≠ 1` (for general `p`; DEVIATIONS row D6-frac): the excluded critical case stays
   OPEN.
-  It is vacuous at integer `α` (`α − ⌊α⌋ = 0`), so no antecedent `α ∉ ℕ` (lc-chk2 qa-t424p Q3).
-* R10. STATEMENT ERRATUM (E-4.125-energy): The energy-density term of (4.125) is proved with
+  It is vacuous at integer `α` (`α − ⌊α⌋ = 0`), so no antecedent `α ∉ ℕ`.
+* STATEMENT ERRATUM (E-4.125-energy): The energy-density term of (4.125) is proved with
   `O_{1+δ}(Cε^α)` for α < d/2 and with s ∈ (0,1) for α ≥ d/2. The gradient and flux terms are as
   printed. The printed 'almost identical' argument does not give the printed exponents for this
   quadratic term. At (4.143), (3.87) and Young's inequality bound `|∇φ_e|²` only as `O_{1+δ/2}`.
   At (4.142), the energy bound is (4.4) of Theorem 4.1, proved only for s ∈ (0,1) (ERRATUM
-  E-4.4-s / E-4.138-s). Not shown false. (Ruling lc-coord2 2026-12-13 on lc-chk2's verdict;
-  DEVIATIONS row E-4.125-energy; cross-references E-4.4-s, E-4.138-s.) Form (lc-coord2): in each
+  E-4.4-s / E-4.138-s). Not shown false. (DEVIATIONS row E-4.125-energy; cross-references E-4.4-s, E-4.138-s.)
+  Form: in each
   regime def the gradient and flux terms (`mollifiedCorrectorGradFlux`) and the energy term
   (`mollifiedCorrectorEnergy`) are separate conjuncts, each with its own `OsBound`; one `δ` serves
   both in the `α < d/2` regime.
 
-Settled questions (rulings): Q1 energy density: E-4.125-energy (R10); Q2 fractional orders: the
-D6-frac exclusion (R9); Q3 split: separate conjuncts per regime (R10).
-
-Relation to the approved `p = 2` statements (implies / implied):
+Relation to the `p = 2` statements:
 * (4.125) at `p = 2` and (4.126) bound different quantities: (4.125) the MOLLIFIED fields on `B₁`,
   (4.126) the unmollified ones. Neither implies the other directly: from (4.126) to (4.125) the
   convolution with `ζ_ε` moves mass by `ε ≤ 1/2`, so it needs (4.126) on `B_{3/2}`, not on `B₁`,
   and (4.126) has no energy-density term; from (4.125) to (4.126) one cannot remove the mollifier.
 * At integer orders `α = m` and `p = 2`, the norms differ: (B.4) here, (0.29) in
-  `NegativeSobolevCorrectorAt/Below/Critical`; on `B₁` they agree up to `C(m, d)` (lc-chk
-  qa-424f §2).
+  `NegativeSobolevCorrectorAt/Below/Critical`; on `B₁` they agree up to `C(m, d)`.
 * At `p = 2`, `α ∉ ℕ`, the norm here is the one of `NegativeSobolevCorrectorFracBelow/Above`.
 -/
 
@@ -102,7 +96,7 @@ def mollifiedCorrectorEnergy {d : ℕ} {Λ : ℝ} {P : Measure (CoefficientField
       (1 / 2 : ℝ) * dot e (S.homogenized.mulVec e))
 
 /-- **(4.125), `α < d/2`**: the gradient and flux terms `O_{2+δ}(C ε^α)`; the energy term
-`O_{1+δ}(C ε^α)` (STATEMENT ERRATUM (E-4.125-energy): the energy-density term only, see R10 of the
+`O_{1+δ}(C ε^α)` (STATEMENT ERRATUM (E-4.125-energy): the energy-density term only, see the E-4.125-energy item of the
 module docstring). `δ = δ(α, d, Λ)` before `p`, `C(α, p, d, Λ)`, both before the law; the D6-frac
 exclusion `(α − ⌊α⌋)·(p/(p − 1)) ≠ 1` (DEVIATIONS row D6-frac; the excluded critical case stays
 OPEN). -/
@@ -119,7 +113,7 @@ def MollifiedNegativeSobolevCorrectorBelow : Prop :=
 
 /-- **(4.125), `α = d/2`**: the gradient and flux terms `O_s(C ε^{d/2} |log ε|^{1/2})` for every
 `s ∈ (0, 2)`; the energy term the same for `s ∈ (0, 1)` (STATEMENT
-ERRATUM (E-4.125-energy): the energy-density term only, see R10 of the module docstring).
+ERRATUM (E-4.125-energy): the energy-density term only, see the E-4.125-energy item of the module docstring).
 `C(s, p, d, Λ)` before the law; the D6-frac exclusion `(α − ⌊α⌋)·(p/(p − 1)) ≠ 1` (DEVIATIONS
 row D6-frac; the excluded critical case stays OPEN). -/
 def MollifiedNegativeSobolevCorrectorCritical : Prop :=
@@ -137,7 +131,7 @@ def MollifiedNegativeSobolevCorrectorCritical : Prop :=
 
 /-- **(4.125), `α > d/2`**: the gradient and flux terms `O_s(C ε^{d/2})` for every `s ∈ (0, 2)`;
 the energy term the same for `s ∈ (0, 1)` (STATEMENT
-ERRATUM (E-4.125-energy): the energy-density term only, see R10 of the module docstring).
+ERRATUM (E-4.125-energy): the energy-density term only, see the E-4.125-energy item of the module docstring).
 `C(s, α, p, d, Λ)` before the law; the D6-frac exclusion `(α − ⌊α⌋)·(p/(p − 1)) ≠ 1` (DEVIATIONS
 row D6-frac; the excluded critical case stays OPEN). -/
 def MollifiedNegativeSobolevCorrectorAbove : Prop :=

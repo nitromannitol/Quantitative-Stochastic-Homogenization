@@ -10,11 +10,12 @@ import QuantitativeStochasticHomogenization.AppD.HeatSmoothing
 import QuantitativeStochasticHomogenization.Ch05.Sec04.NegativeSobolevCorrectorAt
 import QuantitativeStochasticHomogenization.Ch06.Sec01.StochasticSeries
 import QuantitativeStochasticHomogenization.Ch06.Sec01.GaussianTestPairing
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Heat Hessian decay for the actual corrector flux
 
-Armstrong–Kuusi–Mourrat, Lemma 6.1, (6.11) (AKM 15426-15433): "According to Theorem 4.24, for
+Armstrong–Kuusi–Mourrat, Lemma 6.1, (6.11) (p. 246): "According to Theorem 4.24, for
 each `x ∈ ℝ^d`, `t > 0` and `i, j`, `|∫ g_{e,i}(y) ∇∂_{x_j}Φ(t, y − x) dy| ≤ O_s(C t^{−1−d/4}) ∧
 O_{2+δ}(C t^{−1−1/4})`". The print only cites Theorem 4.24; the steps from (4.126) to (6.11) are
 a filled gap, one for both branches, from a rate `O_q(C ε^β)` of (4.126) in the normalized
@@ -1057,7 +1058,7 @@ def NegativeSobolevCorrectorRate (d : ℕ) (K : ℝ) (m : ℕ) (q β C : ℝ) : 
           ENNReal.ofReal (Z a)
 
 /-- **(6.11) from (4.126) at a rate** for each scalar component of the centered flux and all times
-`t ≥ 1` (AKM 15426-15433, "According to Theorem 4.24"): if Theorem 4.24 gives the rate
+`t ≥ 1` (p. 246, "According to Theorem 4.24"): if Theorem 4.24 gives the rate
 `O_q(C ε^β)` in the normalized `H^{−m}(B_1)` norm (`NegativeSobolevCorrectorRate`), then
 `|∫ g_{e,k}(y) ∂_j∂_iΦ(t, x − y) dy| ≤ O_q(C t^{−1−β/2})`. Filled gap between (4.126) and (6.11),
 one mark for both branches of (6.11): the rescaling `ε = t^{−1/2}`, one lattice shift by
@@ -1156,7 +1157,7 @@ theorem exists_corrector_flux_heatHessian_bound_of_rate (d : ℕ) (hd : 2 ≤ d)
     Measure.quasiMeasurePreserving_smul volume hrT0.ne'
   have hmain : ∀ᵐ a ∂P, |heatHessianConv T i j (fun y => representativeFlux φ a y k) x| ≤
       T⁻¹ * ∑' n : ℕ, c₀ * (((n : ℝ) + 1) ^ 2)⁻¹ * max (Z n (τ a)) 0 := by
-    filter_upwards [ae_heatFormulaHypotheses_representativeFlux hd hK hP he φ,
+    filter_upwards [ae_heatFormulaHypotheses_representativeFlux_printed hd hK hP he φ,
       φ.ae_grad_eq hd hK.le hP (H₀.linearize.corrector e),
       ψ.ae_grad_eq hd hK.le hP (H₀.linearize.corrector e'), ψ.stationary k₀,
       ae_all_iff.mpr fun n => hτmp.quasiMeasurePreserving.ae (hZae n), hsumm]
@@ -1266,7 +1267,7 @@ theorem exists_corrector_flux_heatHessian_bound_of_rate (d : ℕ) (hd : 2 ≤ d)
   exact hfin
 
 /-- **The `O_s` branch of (6.11)** for each scalar component of the centered flux and all times
-`t ≥ 1` (AKM 15426-15433, "According to Theorem 4.24"):
+`t ≥ 1` (p. 246, "According to Theorem 4.24"):
 `|∫ g_{e,k}(y) ∂_j∂_iΦ(t, x − y) dy| ≤ O_s(C t^{−1−d/4})`. Theorem 4.24, (4.126) with
 `α = m = d > d/2` and `p = 2`, as printed (`negativeSobolevCorrectorAt_holds`), gives the rate
 `O_{max(1,s)}(C ε^{d/2})`; the filled gap between (4.126) and (6.11) is

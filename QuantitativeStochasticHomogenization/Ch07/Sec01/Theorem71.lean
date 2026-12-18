@@ -73,11 +73,11 @@ theorem normalizedLqNorm_rescaledScale_ne_top {X : Vec d → ℝ}
   · exact ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg hm.le ENNReal.ofReal_ne_top)
       (volume_ball_ne_top' 0 _)
 
-/-- ROUTE DEVIATION (erratum E-f): AKM 17209 prints `p ∈ [2, ∞)`; (7.4) at `p = 2` does not hold
+/-- Departure from the printed proof (erratum E-f): p. 276 prints `p ∈ [2, ∞)`; (7.4) at `p = 2` does not hold
 with a constant independent of `ε` (CORRESPONDENCE.md, Section 7.1), and Lemma 7.6 needs `p > 2`.
 Here `p ∈ (2, ∞)`.
 
-ROUTE DEVIATION (erratum E-g): (7.5) (AKM 17227-17234, proof 17859-17874) is printed with `C` on
+Departure from the printed proof (erratum E-g): (7.5) (pp. 276, 287) is printed with `C` on
 `‖∇u^ε‖²_{L̲²(B_1)}` and `Y_{ε,s} = O_s(C)` on the second term. The Hölder display puts the factor
 `‖X(·/ε)^d‖_{L̲^m(B_{1/2})}` on both terms, and `X ≤ O_{sd/2}(C)` gives `X^d ≤ O_{s/2}(C)` (Lemma A.4
 keeps the exponent), not `O_s(C)`. Here `Y_ε ≤ O_{s/2}(C)` multiplies both terms.

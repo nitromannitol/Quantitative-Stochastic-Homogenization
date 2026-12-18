@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.CauchyDirichletSlices
 # The Cauchy–Dirichlet problem on a domain with a source: the Lions pair and its weak identity
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, the existence for the Cauchy–Dirichlet problem (`cauchy_dirichlet_existence_statement`,
-plan row T7). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem in the
+Section 8.3, the existence for the Cauchy–Dirichlet problem (`cauchy_dirichlet_existence_statement`). Filled gap: no printed proof (the analogue of the elliptic Dirichlet problem in the
 proof of Theorem 3.3).
 
 The difference `z = f - u` solves `∂ₜz = ∇·(A∇z + H)` with zero lateral and initial data. This

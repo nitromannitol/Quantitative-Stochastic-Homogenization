@@ -32,7 +32,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec05.CubeDecomposition
 # Proposition 4.27: the commutator form of the dyadic terms
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27 (AKM 11642-12095), Steps 4-5 (AKM 11879-11949), in the metric of `ā`
+proof of Proposition 4.27 (pp. 181–188), Steps 4-5 (pp. 185–186), in the metric of `ā`
 of the gap erratum E-4.27-S6, item 4.
 
 The `k`-th term of (4.159) in the metric of `ā` is `Y = ∫ η^ā ā∇G^ā · ∇φ_e`. Its potential
@@ -46,7 +46,7 @@ The deterministic pieces are:
   `integrable_dot_mulVec_gradient_l267`);
 * the symmetry `(M v) · w = (M w) · v` (`dot_mulVec_comm_of_symm_l267`).
 
-Item 5 of the erratum is Step 5 (AKM 11900-11947) for `Ξ_e` in `d = 2`, with (4.2) and (4.3) of
+Item 5 of the erratum is Step 5 (pp. 185–186) for `Ξ_e` in `d = 2`, with (4.2) and (4.3) of
 Theorem 4.1 in place of (4.144) (`p427_step5_l267`): for `T ≥ 1` and `χ ∈ C_c^∞` supported in
 `B_ρ` with `|Δχ| ≤ M`, `|∫ Ξ_{e,j} χ − ∫ Ξ_{e,j} Φ(T) ∗ χ| ≤ O_σ(C M T^{1/2} |B_ρ|)`. Its pieces:
 * (4.161) paired with a field at a time `T` (`integral_mul_eq_heatSmooth_sub_l267`), and the
@@ -74,7 +74,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **The integral of a derivative of a test function vanishes** (fill): `∫ ∂_i ψ = 0` for
+/-- **The integral of a derivative of a test function vanishes** (filled gap): `∫ ∂_i ψ = 0` for
 `ψ ∈ C_c^∞`, by integration by parts against the constant `1`. -/
 theorem integral_coordinateDerivative_eq_zero_l267 {ψ : Vec d → ℝ}
     (hψ : IsSpatialTest Set.univ ψ) (i : Fin d) : ∫ x, coordinateDerivative i ψ x = 0 := by
@@ -150,14 +150,14 @@ theorem dot_mulVec_comm_of_symm_l267 {M : Mat d} (hM : M.transpose = M) (v w : V
 
 variable {Λ : ℝ}
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the commutator field `Ξ_e = (a − ā)(e + ∇φ_e)`, which
+/-- Departure from the printed proof (erratum E-4.27-S6): the commutator field `Ξ_e = (a − ā)(e + ∇φ_e)`, which
 Step 6 of the erratum localizes in place of the printed `∇φ_e`. New: the printed proof has no
 `Ξ_e`. -/
 def p427Xi {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
     (a : CoefficientField d Λ) (e x : Vec d) : Vec d :=
   a.field x *ᵥ (e + (S.corrector e).grad a x) - S.homogenized *ᵥ (e + (S.corrector e).grad a x)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: for a test function `ψ`, the corrector equation
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: for a test function `ψ`, the corrector equation
 tested with `ψ` (`∫ ∇ψ · a(e + ∇φ_e) = 0`) and `∫ ∇ψ · āe = 0` give
 `∫ ā∇φ_e · ∇ψ = −∫ Ξ_e · ∇ψ` almost surely. New: the printed proof does not use the corrector
 equation here. -/
@@ -197,7 +197,7 @@ theorem integral_homogenized_grad_dot_eq_neg_xi_l267 {P : Measure (CoefficientFi
   rw [e1, e2, integral_sub hA hB, integral_sub hFi hA, h0, hc]
   ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: `∇Ψ = η^ā ∇G^ā` as vectors. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: `∇Ψ = η^ā ∇G^ā` as vectors. -/
 theorem gradient_p427Psi_eq (Q : Mat d) {η : ℝ → ℝ} {a : ℝ} (ha : 0 < a)
     (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0) (b : ℝ) (x : Vec d) :
     gradient (p427Psi Q η b) x = p427Cutoff Q η x • gradient (p427Green Q) x := by
@@ -206,7 +206,7 @@ theorem gradient_p427Psi_eq (Q : Mat d) {η : ℝ → ℝ} {a : ℝ} (ha : 0 < a
     p427Cutoff Q η x * coordinateDerivative i (p427Green Q) x
   exact coordinateDerivative_p427Psi_eq Q ha hη h0 b i x
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 4: the commutator form of the `k`-th term of
+/-- Departure from the printed proof (erratum E-4.27-S6), item 4: the commutator form of the `k`-th term of
 (4.159) in the metric of `ā`, `Y = ∫ η^ā ā∇G^ā · ∇φ_e = −∫ ∇Ψ · Ξ_e` almost surely, for the
 potential `Ψ` of a smooth radial profile `η̂` vanishing on `(-∞, a₀)` and on `[b, ∞)`. -/
 theorem p427_term_eq_neg_integral_xi {P : Measure (CoefficientField d Λ)}
@@ -245,7 +245,7 @@ theorem heatKernelConvolution_eq_heatSmooth_l267 {t : ℝ} (ht : 0 < t) (K : Vec
   rw [show y - z - y = -z by abel, euclideanHeatKernel_neg_l267]
   ring
 
-/-- **(4.161) at a point, for a time `T`** (fill): `Φ(T) ∗ χ − χ = ∫_0^T Φ(t) ∗ Δχ dt` for
+/-- **(4.161) at a point, for a time `T`** (filled gap): `Φ(T) ∗ χ − χ = ∫_0^T Φ(t) ∗ Δχ dt` for
 `χ ∈ C_c^∞`. -/
 theorem heatSmooth_sub_eq_integral_l267 {χ : Vec d → ℝ} (hχ : ContDiff ℝ ∞ χ)
     (hcχ : HasCompactSupport χ) {T : ℝ} (hT : 0 < T) (y : Vec d) :
@@ -258,7 +258,7 @@ theorem heatSmooth_sub_eq_integral_l267 {χ : Vec d → ℝ} (hχ : ContDiff ℝ
   rw [heatKernelConvolution_eq_heatSmooth_l267 ht.1]
   rfl
 
-/-- **Uniform Gaussian decay of heat-smoothed functions supported in a cube** (fill): for
+/-- **Uniform Gaussian decay of heat-smoothed functions supported in a cube** (filled gap): for
 `0 < s ≤ T`, `|f| ≤ M` and `f = 0` outside the cube `‖z‖ ≤ ρ` (sup norm),
 `|Φ(s) ∗ f (x)| ≤ M 2^{d/2} exp(ρ²/(8T)) exp(−‖x‖²/(16T))`. -/
 theorem abs_heatSmooth_le_l267 {s T ρ : ℝ} (hs : 0 < s) (hsT : s ≤ T) {f : Vec d → ℝ} {M : ℝ}
@@ -339,7 +339,7 @@ theorem integrable_mul_heatSmooth_l267 {F : Vec d → ℝ} (hFm : AEStronglyMeas
     _ = _ := by ring
 
 /-- **(4.161) paired with a field, at a time `T`** (fill; the printed split of Step 5,
-AKM 11900-11916): for `χ ∈ C_c^∞` supported in `B_ρ` and `F` with `F exp(−‖x‖²/(16T))`
+p. 185): for `χ ∈ C_c^∞` supported in `B_ρ` and `F` with `F exp(−‖x‖²/(16T))`
 integrable, `∫ F χ = ∫ F Φ(T) ∗ χ − ∫_0^T ∫ F Φ(s) ∗ Δχ ds`. The pairing is exchanged with the
 time integral by Fubini's theorem. -/
 theorem integral_mul_eq_heatSmooth_sub_l267 {F : Vec d → ℝ} (hFm : AEStronglyMeasurable F volume)
@@ -469,7 +469,7 @@ theorem integral_mul_heatSmooth_comm_l267 {F : Vec d → ℝ} (hFm : AEStronglyM
 def p427StepIntegrand (F : Vec d → ℝ) (T M : ℝ) (p : ℝ × Vec d) : ℝ :=
   if p.1 ∈ Ioc (0 : ℝ) T then M * |heatSmooth p.1 F p.2| else 0
 
-/-- **The deterministic bound of Step 5** (fill, AKM 11932-11947 before Lemma A.4):
+/-- **The deterministic bound of Step 5** (fill, p. 186 before Lemma A.4):
 `|∫_0^T ∫ F (Φ(s) ∗ g)| ≤ ∫_{(0,T] × B_ρ} M |Φ(s) ∗ F (y)| dy ds`, for `|g| ≤ M` supported in
 the Euclidean ball `B_ρ`, when the right side is integrable. -/
 theorem abs_integral_time_le_l267 {F : Vec d → ℝ} (hFm : AEStronglyMeasurable F volume)
@@ -508,7 +508,7 @@ section XiAverages
 
 variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): `Ξ_e = (a(e + ∇φ_e) − āe) − ā∇φ_e`, the flux of (4.3)
+/-- Departure from the printed proof (erratum E-4.27-S6): `Ξ_e = (a(e + ∇φ_e) − āe) − ā∇φ_e`, the flux of (4.3)
 minus `ā` times the gradient of (4.2). -/
 theorem p427Xi_eq_flux_sub (S : HomogenizationData P) (a : CoefficientField d Λ) (e x : Vec d) :
     p427Xi S a e x = (a.field x *ᵥ (e + (S.corrector e).grad a x) - S.homogenized *ᵥ e) -
@@ -516,13 +516,13 @@ theorem p427Xi_eq_flux_sub (S : HomogenizationData P) (a : CoefficientField d Λ
   simp only [p427Xi, Matrix.mulVec_add]
   abel
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the jointly measurable version of `Ξ_e`, with the
+/-- Departure from the printed proof (erratum E-4.27-S6): the jointly measurable version of `Ξ_e`, with the
 version `coefficientVersion` of the coefficient field (as `fluxVersion` for Theorem 4.24). -/
 def p427XiVersion (S : HomogenizationData P) (a : CoefficientField d Λ) (e x : Vec d) : Vec d :=
   coefficientVersion a x *ᵥ (e + (S.corrector e).grad a x) -
     S.homogenized *ᵥ (e + (S.corrector e).grad a x)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the version of `Ξ_e` is jointly measurable. -/
+/-- Departure from the printed proof (erratum E-4.27-S6): the version of `Ξ_e` is jointly measurable. -/
 theorem measurable_p427XiVersion (S : HomogenizationData P) (e : Vec d) (j : Fin d) :
     Measurable (Function.uncurry fun a x => p427XiVersion S a e x j) := by
   have hG : Measurable fun p : CoefficientField d Λ × Vec d =>
@@ -533,14 +533,14 @@ theorem measurable_p427XiVersion (S : HomogenizationData P) (e : Vec d) (j : Fin
     (LinearMap.continuous_of_finiteDimensional (Matrix.mulVecLin S.homogenized)).measurable.comp hG
   exact (measurable_pi_apply j).comp (h1.sub h2)
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the version of `Ξ_e` agrees with `Ξ_e` almost
+/-- Departure from the printed proof (erratum E-4.27-S6): the version of `Ξ_e` agrees with `Ξ_e` almost
 everywhere in space, for every coefficient field. -/
 theorem ae_p427XiVersion_eq (S : HomogenizationData P) (a : CoefficientField d Λ) (e : Vec d) :
     ∀ᵐ x ∂(volume : Measure (Vec d)), p427XiVersion S a e x = p427Xi S a e x := by
   filter_upwards [ae_coefficientVersion_eq a] with x hx
   simp only [p427XiVersion, p427Xi, hx]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the heat averages of `Ξ_e` and of its version agree. -/
+/-- Departure from the printed proof (erratum E-4.27-S6): the heat averages of `Ξ_e` and of its version agree. -/
 theorem integral_heatKernel_mul_p427XiVersion (S : HomogenizationData P) (a : CoefficientField d Λ)
     (e y : Vec d) (r : ℝ) (j : Fin d) :
     ∫ x, heatKernel y r x * p427XiVersion S a e x j = ∫ x, heatKernel y r x * p427Xi S a e x j := by
@@ -548,7 +548,7 @@ theorem integral_heatKernel_mul_p427XiVersion (S : HomogenizationData P) (a : Co
   filter_upwards [ae_p427XiVersion_eq S a e] with x hx
   rw [hx]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the heat average of `Ξ_e` is measurable in the
+/-- Departure from the printed proof (erratum E-4.27-S6): the heat average of `Ξ_e` is measurable in the
 coefficient field. -/
 theorem measurable_integral_heatKernel_mul_p427Xi (S : HomogenizationData P) (e y : Vec d)
     (r : ℝ) (j : Fin d) :
@@ -561,7 +561,7 @@ theorem measurable_integral_heatKernel_mul_p427Xi (S : HomogenizationData P) (e 
   rw [e1]
   exact h
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: a heat average of a component of `Ξ_e` is at
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: a heat average of a component of `Ξ_e` is at
 most the heat average of the flux plus `Λ` times the heat average of the gradient, when
 `|ā v| ≤ Λ |v|`. -/
 theorem abs_integral_heatKernel_mul_p427Xi_le (S : HomogenizationData P)
@@ -601,8 +601,8 @@ theorem abs_integral_heatKernel_mul_p427Xi_le (S : HomogenizationData P)
 
 end XiAverages
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **the heat averages of `Ξ_e` at large times**,
-by (4.3) for the flux and (4.2) for the gradient (AKM 8249-8262, `r ≥ 1`):
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: **the heat averages of `Ξ_e` at large times**,
+by (4.3) for the flux and (4.2) for the gradient (p. 124, `r ≥ 1`):
 `|∫ Φ_{y,r} Ξ_{e,j}| ≤ O_σ(C r^{-d/2})`. -/
 theorem p427_xi_heat_large_l267 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ)
     (hσ2 : σ < 2) :
@@ -628,7 +628,7 @@ theorem p427_xi_heat_large_l267 (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) {σ : �
   filter_upwards [hgi, hfi] with a hga hfa
   exact abs_integral_heatKernel_mul_p427Xi_le S a e y r j hA hfa hga
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): `|Ξ_{e,j}| ≤ 2Λ |e + ∇φ_e|`, by the bounds on `a` and
+/-- Departure from the printed proof (erratum E-4.27-S6): `|Ξ_{e,j}| ≤ 2Λ |e + ∇φ_e|`, by the bounds on `a` and
 on `ā`. -/
 theorem abs_p427Xi_le_l267 {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) (a : CoefficientField d Λ) (e x : Vec d) (j : Fin d)
@@ -725,7 +725,7 @@ theorem integral_heatKernel_mul_norm_le_small_l267 {G : Vec 2 → Vec 2} (hG : M
   have h3 : q ^ 2 * w ^ 2 = q ^ 2 * (1 + E) := by rw [hw2]
   nlinarith [h3, sq_nonneg q]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **the heat averages of `Ξ_e` at small times**
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: **the heat averages of `Ξ_e` at small times**
 in `d = 2` (fill; the printed (4.162) integrates (4.2) down to `t = 0`, while Theorem 4.1 holds
 for `r ≥ 1` only): for `0 < s ≤ 1`, `|∫ Φ_{y,√s} Ξ_{e,j}| ≤ O_σ(C s^{-1/2})`, from
 `|Ξ_e| ≤ 2Λ |e + ∇φ_e|`, `integral_heatKernel_mul_norm_le_small_l267` and (4.4) at `r = 1`
@@ -826,7 +826,7 @@ theorem p427_xi_heat_small_l267 {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 <
       _ = _ := by ring
   exact hfin
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **the heat averages of `Ξ_e` at all times** in
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: **the heat averages of `Ξ_e` at all times** in
 `d = 2`: `|∫ Φ_{y,√s} Ξ_{e,j}| ≤ O_σ(C s^{-1/2})` for every `s > 0`, joining
 `p427_xi_heat_small_l267` (`s ≤ 1`) and `p427_xi_heat_large_l267` at `r = √s` (`s ≥ 1`). -/
 theorem p427_xi_heat_all_l267 {Λ : ℝ} (hΛ : 1 < Λ) {σ : ℝ} (hσ0 : 0 < σ) (hσ2 : σ < 2) :
@@ -963,7 +963,7 @@ theorem p427StepWeight_l267 {T : ℝ} (hT : 0 < T) (K ρ : ℝ) :
       smul_eq_mul, mul_one]
     ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): `∫ Ξ_{e,j} f = ∫ (version of Ξ_e)_j f`. -/
+/-- Departure from the printed proof (erratum E-4.27-S6): `∫ Ξ_{e,j} f = ∫ (version of Ξ_e)_j f`. -/
 theorem integral_p427Xi_mul_eq_l267 {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) (a : CoefficientField d Λ) (e : Vec d) (j : Fin d)
     (f : Vec d → ℝ) : ∫ x, p427Xi S a e x j * f x = ∫ x, p427XiVersion S a e x j * f x := by
@@ -971,13 +971,13 @@ theorem integral_p427Xi_mul_eq_l267 {Λ : ℝ} {P : Measure (CoefficientField d 
   filter_upwards [ae_p427XiVersion_eq S a e] with x hx
   rw [hx]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the version of `Ξ_{e,j}` as a function on pairs. -/
+/-- Departure from the printed proof (erratum E-4.27-S6): the version of `Ξ_{e,j}` as a function on pairs. -/
 theorem measurable_p427XiVersion_prod_l267 {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) (e : Vec d) (j : Fin d) :
     Measurable fun q : CoefficientField d Λ × Vec d => p427XiVersion S q.1 e q.2 j :=
   measurable_p427XiVersion S e j
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6): the quantity of Step 5 is measurable in the
+/-- Departure from the printed proof (erratum E-4.27-S6): the quantity of Step 5 is measurable in the
 coefficient field. -/
 theorem measurable_abs_integral_p427Xi_sub_l267 {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
     (S : HomogenizationData P) (e : Vec d) (j : Fin d) {χ : Vec d → ℝ} (hχm : Measurable χ)
@@ -1004,7 +1004,7 @@ theorem measurable_abs_integral_p427Xi_sub_l267 {Λ : ℝ} {P : Measure (Coeffic
   rw [e1]
   exact (h1.sub h2).abs
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: the time-space integrand of Step 5 for `Ξ_e`
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: the time-space integrand of Step 5 for `Ξ_e`
 is jointly measurable, nonnegative, and `O_σ(M C₀ s^{-1/2})` at each point `(s, y)`, when the
 heat averages of `Ξ_e` are `O_σ(C₀ s^{-1/2})`. -/
 theorem p427_step_X_l267 {Λ : ℝ} {P : Measure (CoefficientField d Λ)} [IsProbabilityMeasure P]
@@ -1059,7 +1059,7 @@ theorem p427_step_X_l267 {Λ : ℝ} {P : Measure (CoefficientField d Λ)} [IsPro
       rw [hX0p, hθ1]
       exact osBound_zero hσ0 one_pos
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5 (5b): almost surely, the version of `Ξ_{e,j}`
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5 (5b): almost surely, the version of `Ξ_{e,j}`
 times `exp(−‖x‖²/(16T))` is integrable (`T ≥ 1`), from the integrability part of (4.4) at
 `x = 0`, `r = (8T)^{1/2}` and `integrable_mul_exp_l267`. -/
 theorem ae_integrable_p427XiVersion_mul_exp_l267 {Λ : ℝ} (hΛ : 1 < Λ)
@@ -1099,8 +1099,8 @@ theorem ae_integrable_p427XiVersion_mul_exp_l267 {Λ : ℝ} (hΛ : 1 < Λ)
   filter_upwards [ae_p427XiVersion_eq S a e] with x hx
   rw [hx]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e`** in `d = 2` (AKM
-11900-11947, with (4.2) and (4.3) in place of (4.144)): for `T ≥ 1` and `χ ∈ C_c^∞` supported in
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e`** in `d = 2` (AKM
+pp. 185–186, with (4.2) and (4.3) in place of (4.144)): for `T ≥ 1` and `χ ∈ C_c^∞` supported in
 the Euclidean ball `B_ρ` with `|Δχ| ≤ M`,
 `|∫ Ξ_{e,j} χ − ∫ Ξ_{e,j} Φ(T) ∗ χ| ≤ O_σ(C M T^{1/2} |B_ρ|)`. The proof
 is (4.161) (`integral_mul_eq_heatSmooth_sub_l267`), the deterministic bound
@@ -1205,7 +1205,7 @@ private theorem euclideanNorm_smul_l369 (c : ℝ) (v : Vec d) :
   unfold euclideanNorm
   rw [euclideanSq_smul_l369, Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: the potential `Ψ` at scale `ρ` is the unit
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: the potential `Ψ` at scale `ρ` is the unit
 potential (`Q = 1`) composed with `x ↦ ρ⁻¹ Q⁻¹ x`: for the profile `η̂(v/ρ²)`,
 `Ψ_ρ(x) = |det Q|⁻¹ Ψ₁(ρ⁻¹Q⁻¹x)`. -/
 theorem p427Psi_scale_eq (Q : Mat d) (η : ℝ → ℝ) (b : ℝ) {ρ : ℝ} (hρ : 0 < ρ) (x : Vec d) :
@@ -1228,8 +1228,8 @@ private theorem p427MulVecCLM_smul_l369 (c : ℝ) (A : Mat d) :
   ext x
   simp [p427MulVecCLM_apply, Matrix.smul_mulVec]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5, the kernel bound of Step 5 for
-`χ = ∂_jΨ_ρ` (the printed `h_{k,j}` with (4.155), AKM 11926-11930, in the metric of `ā`):
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5, the kernel bound of Step 5 for
+`χ = ∂_jΨ_ρ` (the printed `h_{k,j}` with (4.155), p. 186, in the metric of `ā`):
 for a smooth profile `η̂` vanishing on `(-∞, a)` and on `[b, ∞)`, there is `C` with
 `|Δ ∂_jΨ_ρ| ≤ C ‖Q⁻¹‖³ ρ⁻³ / |det Q|` for every invertible `Q` and `ρ > 0`, where
 `Ψ_ρ = Ψ` of the profile `η̂(v/ρ²)` (fill: `Ψ_ρ` is a fixed test function composed with
@@ -1270,7 +1270,7 @@ theorem p427_abs_coordLaplacian_psi_le {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < 
           (h3.trans (mul_le_mul_of_nonneg_right hBx hP)) hD) (Nat.cast_nonneg d)
     _ = _ := by ring
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: `Ξ_e` of `S.doubleHalf` (the correctors
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: `Ξ_e` of `S.doubleHalf` (the correctors
 `2φ_{e/2}`) is `2 Ξ_{e/2}` of `S` (linearity of `Ξ_e` in `e`). -/
 theorem p427Xi_doubleHalf {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
     (a : CoefficientField d Λ) (e x : Vec d) :
@@ -1288,8 +1288,8 @@ theorem p427Xi_doubleHalf {P : Measure (CoefficientField d Λ)} (S : Homogenizat
 
 end Step5Kernel
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e` at `χ = ∂_jΨ_ρ` and
-`|e| ≤ 1`** in `d = 2` (AKM 11900-11947 with `h_{k,j} = ∂_jΨ_k`, gap §3 item 5): for `T ≥ 1`,
+/-- Departure from the printed proof (erratum E-4.27-S6), item 5: **Step 5 for `Ξ_e` at `χ = ∂_jΨ_ρ` and
+`|e| ≤ 1`** in `d = 2` (pp. 185–186 with `h_{k,j} = ∂_jΨ_k`, gap §3 item 5): for `T ≥ 1`,
 `|∫ Ξ_{e,i} ∂_jΨ_ρ − ∫ Ξ_{e,i} Φ(T) ∗ ∂_jΨ_ρ| ≤ O_σ(C T^{1/2} ρ⁻¹)`, the printed rate
 `T^{1/2}(r2^k)^{-1}` at `ρ = r2^k`. Here `Ψ_ρ` is `Ψ` of the profile `η̂(v/ρ²)`, `Q` is invertible
 with `|det Q| ≥ 1` and `|Q v| ≤ K|v|`, `‖Q⁻¹‖ ≤ K`, and the correctors are those of

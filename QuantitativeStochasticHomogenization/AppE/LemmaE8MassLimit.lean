@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Mass
 /-!
 # Appendix E: Lemma E.8, Step 4 — the mass (E.29) of the limit
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, AKM.txt 30716-30729 (see AppE/LemmaE8Mass.lean).
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 509 (see AppE/LemmaE8Mass.lean).
 
 * `limit_mass_cutoff`: the bound `|1 − ∫ ζ_R² u(t)| ⩽ massBound(t)/R` of `uDelta_mass_le` passes to
   the locally uniform limit `u` of the representatives of `u_δ`: for almost every `t` (the slices
@@ -200,7 +200,7 @@ theorem limit_mass_cutoff {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ�
   linarith [forall_of_ae_Ioi hφ hae ht]
 
 open MaximumPrinciple in
-/-- **(E.29) for the limit** (AKM.txt 30716-30729): `∫ u(t, x) dx = 1` for every `t > 0`.
+/-- **(E.29) for the limit** (p. 509): `∫ u(t, x) dx = 1` for every `t > 0`.
 Filled gap: the book's interchange of the limit `δ → 0` with the test at `R = 1/δ`; here `R` is
 fixed while `δ → 0` (`limit_mass_cutoff`), then `R → ∞`, and the flux is bounded by (E.35). -/
 theorem limit_mass {Λ γ₃ CE : ℝ} (hΛ : 1 ≤ Λ) (hγ₃ : 0 < γ₃)

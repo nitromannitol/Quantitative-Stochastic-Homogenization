@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.AppB.TheoremB9
 /-!
 # Lemma 8.22: the gradient bound (8.65) at the time `t - s`, and the lemma
 
-The proof of Lemma 8.22 (AKM 20734-20800) applies the Poincaré inequality on `B_{r√s}(y)` at the
+The proof of Lemma 8.22 (pp. 334–335) applies the Poincaré inequality on `B_{r√s}(y)` at the
 single time `τ = t - s` and then the third inequality of (8.65),
 `‖∇P(τ, ·, x)‖_{L̲¹(B_R(y))} ≤ C τ^{-1/2} ⨍_{B_R(y)} τ^{-d/2} exp(-α|w - x|²/(4τ)) dw`,
 for `R = r√s ≥ √s ≥ X(y)`. It is proved here with the case split of erratum 8.5-e:
@@ -17,12 +17,12 @@ for `R = r√s ≥ √s ≥ X(y)`. It is proved here with the case split of erra
 * `2R ≤ √τ`: (8.52) (`GreenGradientDecayAbove`) on the balls `B_{2R}(z)`, `z ∈ B_R(y)`, since
   `X(z) ≤ X(y) + R ≤ 2R`.
 * `√τ < 2R`: the slice bound on the balls `B_{√τ/4}(z)`, at every centre, without the scale.
-  ROUTE DEVIATION (erratum E-8.65-cite, approved citation erratum): the print justifies the slice
+  Departure from the printed proof (erratum E-8.65-cite): the print justifies the slice
   bound in (8.65) by Lemma E.4 integrated in time and (E.8), which give only cylinder norms; the
-  slice is obtained from Lemma 8.2 with (E.8) and the exact-time step M4 (erratum E-8.65-cite).
+  slice is obtained from Lemma 8.2 with (E.8) and the exact-time step (erratum E-8.65-cite).
   Lemma 8.2 is used at the centre `(τ + δ, z)` (`lemma_8_2_at`), (E.8) at time `τ + δ` and radius
-  `√τ/2 ≤ √(τ + δ)/2`, and M4 through `green_slice_le_of_ae_of_weakGradient`, the lemma shared with
-  the fill 8.5-c (i) of Theorem 8.15.
+  `√τ/2 ≤ √(τ + δ)/2`, and the exact-time step through `green_slice_le_of_ae_of_weakGradient`, the lemma shared with
+  the filled gap of Theorem 8.15.
 
 In both cases the balls of radius `ρ ≤ 2R` centred in `B_R(y)` are averaged over `B_R(y)`
 (`volume_ball_mul_lintegral_le`): `|B_ρ| ∫_{B_R(y)} f ≤ 4^d ∫_{B_R(y)} ∫_{B_ρ(z)} f`, which is the
@@ -280,14 +280,14 @@ theorem setAverage_euclideanNorm_le_of_ball_bound {g : Vec d → Vec d}
 /-- **The slice of `∇ₓP(τ, ·, x)` on `B_{√τ/4}(z)`, at every centre `z`, without the scale**:
 `‖∇ₓP(τ, ·, x)‖_{L̲²(B_{√τ/4}(z))} ≤ C τ^{-1/2} τ^{-d/2} exp(-α|z - x|²/(4τ))`.
 
-ROUTE DEVIATION (erratum E-8.65-cite, approved): the print justifies the slice bound in (8.65) by
+Departure from the printed proof (erratum E-8.65-cite): the print justifies the slice bound in (8.65) by
 Lemma E.4 integrated in time and (E.8), which give only cylinder norms; the slice is obtained from
-Lemma 8.2 with (E.8) and the exact-time step M4 (erratum E-8.65-cite).
+Lemma 8.2 with (E.8) and the exact-time step (erratum E-8.65-cite).
 Here: Lemma 8.2 at the centre `(τ + δ, z)`, radius `ρ = √τ/4` (`lemma_8_2_at`), for almost every
 time of `(τ, τ + δ)`, `δ = θτ ≤ ρ²`; (E.8) at time `τ + δ`, radius `2ρ ≤ √(τ + δ)/2` and exponent
 `α' = (α + Λ⁻¹)/2`, with `α(τ + δ) ≤ α'τ`; the time `τ` itself by
-`green_slice_le_of_ae_of_weakGradient` (M4 with the weak gradient of the continuous `P(τ, ·, x)`),
-the lemma shared with the fill 8.5-c (i). -/
+`green_slice_le_of_ae_of_weakGradient` (with the weak gradient of the continuous `P(τ, ·, x)`),
+the lemma shared with the filled gap of Theorem 8.15. -/
 theorem exists_green_slice_quarter_le (d : ℕ) (Λ : ℝ) {α : ℝ} (hα : 0 < α) (hαΛ : α < Λ⁻¹)
     (CE : ℝ → ℝ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -396,7 +396,7 @@ theorem exists_green_slice_quarter_le (d : ℕ) (Λ : ℝ) {α : ℝ} (hα : 0 <
     refine h1.trans ?_
     rw [hcyl, hm]
     exact mul_le_mul_of_nonneg_left hcylb hC₂.le
-  -- the exact time `τ` (M4)
+  -- the exact time `τ`
   have hU0 : volume (ball z ρ) ≠ 0 := (volume_ball_pos_of_pos z hρ0).ne'
   obtain ⟨hmem, hle⟩ := green_slice_le_of_ae_of_weakGradient hP x (fun τ' hτ' => hW τ' hτ' x) z
     (isOpen_ball z ρ) subset_rfl hU0 hτ hδ0 hm0 hae
@@ -476,7 +476,7 @@ theorem exists_gradientBound_865 (d : ℕ) (Λ : ℝ) {α : ℝ} (hα : 0 < α) 
 
 /-- **Lemma 8.22**, (8.78): for `X(y)² ≤ s` and `t ≥ 3s`,
 `|∫ P̄(s, z - y) P(t - s, x, z) dz - P(t, x, y)| ≤ C (s/t)^{1/2} t^{-d/2} exp(-α|x - y|²/(4t))`.
-The printed proof (AKM 20734-20800) from (8.65) is
+The printed proof (pp. 334–335) from (8.65) is
 `abs_greenInitialValueApprox_sub_green_le_of_gradientBound`; (8.65) at the time `t - s` on the
 balls `B_{r√s}(y)`, `r ≥ 1`, is `exists_gradientBound_865` (erratum 8.5-e for the case split,
 erratum E-8.65-cite for the slice). -/

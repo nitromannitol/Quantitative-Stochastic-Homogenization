@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1PoleLimit
 /-!
 # Proposition E.1, (E.9): from the identity on `(ℝ^d × ℝ) × ℝ^d` to the slices
 
-Filled gap for AKM.txt 30801-30803 (coord-check-c60fix-F1, condition 1, "a countable family of
+Filled gap for p. 510 ("a countable family of
 test functions in `z`, multiplied by test functions in `(x, s)`"). If
 `∫ f ∂ⱼφ(z) ψ(q) = -∫ Gⱼ φ(z) ψ(q)` on `(ℝ^d × ℝ) × ℝ^d` for all tests `φ` in `z` (support in
 a closed ball `K`) and `ψ` in `q = (x, s) ∈ U`, then for almost every `q ∈ U`, `G(q, ·)` is the
@@ -245,8 +245,7 @@ theorem ae_identity_of_forall_test {f : (Vec d × ℝ) × Vec d → ℝ}
   rw [integral_add hψA1 hψA2, k1, k2, hid ψ hψ hψc hψU]
   ring
 
-/-- **The slice weak gradients** (Filled gap for AKM.txt 30801-30803; coord-check-c60fix-F1,
-condition 1): if `∫ f ∂ⱼφ(z) ψ(q) = -∫ Gⱼ φ(z) ψ(q)` for all tests `φ` with support in
+/-- **The slice weak gradients** (Filled gap for p. 510): if `∫ f ∂ⱼφ(z) ψ(q) = -∫ Gⱼ φ(z) ψ(q)` for all tests `φ` with support in
 `B_ρ(c)` and `ψ` with support in `U`, then for almost every `q ∈ U`, `G(q, ·)` is the weak
 gradient of `f(q, ·)` in `B_{ρ'}(c)`, `ρ' < ρ`. -/
 theorem ae_hasWeakGradient_of_forall_test {f : (Vec d × ℝ) × Vec d → ℝ}

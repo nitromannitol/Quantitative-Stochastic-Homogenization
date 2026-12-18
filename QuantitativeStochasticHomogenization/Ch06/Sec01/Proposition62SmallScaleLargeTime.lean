@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec03.Lemma414Gradient
 /-!
 # Proposition 6.2, (6.13), small scales: Gaussian kernels and the part `t > 1`
 
-Tools for the small-scale term `Y₂` of (6.13) (AKM 15618-15620), used in
+Tools for the small-scale term `Y₂` of (6.13) (p. 250), used in
 `Ch06/Sec01/Proposition62SmallScale.lean`:
 - Cauchy–Schwarz in `[0, ∞]` and elementary bounds on squares of sums;
 - the semigroup property of the Gaussian kernels in `[0, ∞]` and the passage between Gaussian
@@ -22,8 +22,7 @@ Tools for the small-scale term `Y₂` of (6.13) (AKM 15618-15620), used in
   Gaussian energy at the scale `s` is at most `C (E + (C_f/μ)²)(1 + log s)²`
   (`lintegral_heat_mul_largeTimeMajorant_sq_le`).
 
-Part of the filled gap of (6.13), small scales (route (A) of fill (3), approved lc-coord2
-2026-12-12); see `Ch06/Sec01/Proposition62SmallScale.lean`.
+Part of the filled gap of (6.13), small scales; see `Ch06/Sec01/Proposition62SmallScale.lean`.
 -/
 
 open MeasureTheory Set Filter

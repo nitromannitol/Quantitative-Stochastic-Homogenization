@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.CaloricGrowthLiouville
 # (8.30) at every order on a cylinder `Q_ρ(x₀, t₀)`, for a constant matrix
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, (8.30) (AKM 19612-19619): for a constant symmetric matrix `1 ≤ A ≤ Λ`, an `A`-caloric
+Section 8.3, (8.30) (pp. 316–317): for a constant symmetric matrix `1 ≤ A ≤ Λ`, an `A`-caloric
 function has a smooth representative whose derivatives `∇ᵏ∂ₜˡ` are bounded on the half cylinder by
 `C R^{-(k+2l)}` times the normalized `L¹` norm. The book cites the classical estimates
 ([53, Sect. 2.3.3.c]).
@@ -29,7 +29,7 @@ the time direction to one of norm at most `ρ⁻²`, multiplies the bound by `ρ
 (`abs_iteratedFDeriv_comp_affine_le`). The full norm of `Dᵐ V` is bounded, so no symmetry of the
 iterated derivative is used.
 
-Filled gap (AKM 19612-19619): the book cites (8.30) from [53, Sect. 2.3.3.c]; the proof is the
+Filled gap (pp. 316–317): the book cites (8.30) from [53, Sect. 2.3.3.c]; the proof is the
 cited one (Evans, Theorems 8-9, heat equation) after the change of variables `A = M Mᵀ`.
 -/
 

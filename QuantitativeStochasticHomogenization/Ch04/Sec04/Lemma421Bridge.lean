@@ -17,13 +17,13 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma317
 # Lemma 4.22 from Lemma 4.21 as printed: the bridge to `FlucApproximationEstimates`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Lemma 4.22 and its proof (AKM 10491-10552): "the minimum over a perturbed subspace", (4.15),
+Lemma 4.22 and its proof (pp. 162–163): "the minimum over a perturbed subspace", (4.15),
 Lemma 4.21 ((4.91), proved as `lemma_4_21_printed`) and (4.104),
 `sup_{u ∈ A₁(Φ_r)} ∫_{Φ_r − Φ_r^δ} |∇u|² ≤ C ∧ O_s(exp(−c r^{2δ}))`, "an easy consequence of
 (3.86), (3.101) and (4.25)".
 
 * `approximation_of_distance491`: the two approximation properties of the proof ("we can thus
-  find `u ∈ A₁` and `w ∈ V_r^δ`", AKM 10512-10520), at the radius `2L + 1` of the library's
+  find `u ∈ A₁` and `w ∈ V_r^δ`", pp. 162–163), at the radius `2L + 1` of the library's
   perturbation lemma, from (4.91) by homogeneity.
   Filled gap: the norms of `L²(Φ_r^δ)` and of the library's rescaled tuples (the sup norm over the
   `d` components) are compared (`norm_le_norm_toLp_bridge`, `norm_toLp_le_bridge`), and the full
@@ -130,7 +130,7 @@ section Approximation
 
 variable {T r : ℝ}
 
-/-- **The approximation properties of the proof of Lemma 4.22 from (4.91)** (AKM 10512-10520, "we
+/-- **The approximation properties of the proof of Lemma 4.22 from (4.91)** (pp. 162–163, "we
 can thus find `u ∈ A₁` and `w ∈ V_r^δ`"): if the left side of (4.91) is at most `D`, the Gaussian
 energies of `A₁` are integrable and satisfy the outer/inner bound `κ` ((4.104)), then every
 `w ∈ A₁` of rescaled norm at most `ρ` is within `√(1+κ) √d ρ (D + τ)` of `V_r^δ`, and every
@@ -275,7 +275,7 @@ theorem compl_ball_zero_radius_bridge : (ball (0 : Vec d) 0)ᶜ = Set.univ := by
   have h : euclideanNorm (x - 0) < 0 := hx
   linarith [zero_le_euclideanNorm (x - 0)]
 
-/-- **Lemma 4.22 at the origin, deterministic** (AKM 10502-10548): on a realization where the
+/-- **Lemma 4.22 at the origin, deterministic** (pp. 162–163): on a realization where the
 gradients of `A₁` are the combinations of the corrected coordinates `e_i + ∇φ_{e_i}`, the
 correctors are small on `B_r` (so that their Gaussian Gram matrix inside `B_T` is at least
 `heatGramConstant d`), their Gaussian energies at scale `√2 r` are at most `E`, and the left side
@@ -360,7 +360,7 @@ end AtOrigin
 section Numeric
 
 /-- **The localization error from the bound of the perturbation lemma** (the last display of the
-proof of Lemma 4.22, AKM 10540-10548): with `η = √(1+κ) √d (2L+1)(D+τ)`, `κ ≤ c_κ G`,
+proof of Lemma 4.22, p. 163): with `η = √(1+κ) √d (2L+1)(D+τ)`, `κ ≤ c_κ G`,
 `G = 2^{d/2} e^{−T²/(8r²)} ≤ c_G τ`, the smaller of the deterministic bound and the bound of the
 perturbation lemma is at most `K (D + τ)`, `K` depending only on `d`, `Λ`, `c_κ`, `c_G`, `s₁`. -/
 theorem min_cap_localizationErrorBound_le {Λ : ℝ} (hΛ : 0 ≤ Λ) {p q : Vec d}
@@ -573,21 +573,9 @@ theorem exists_radius_bridge {δ μ L₁ C : ℝ} (hδ : 0 < δ) (hμ : 0 < μ) 
   gcongr
   exact hexp r hr0
 
-/-- **Lemma 4.22 at the origin** (AKM 10496-10548) for the laws of `FlucLaw s α C_F`: with the
-constants `σ, θ, C₀` of `lemma_4_21_printed`, for every constant `C_F` there is `C` such that for
-every law of the class, every localized family, every `r ≥ 2` and `|p|, |q| < 1`,
-`|J₁(Φ_r, p, q) − J₁^{(δ)}(0, r, p, q)| ≤ O_s(C r^{−γ})`.
-
-The proof is the printed one: (4.91) from `lemma_4_21_printed`, (4.104) from (3.86) (Lemma 3.17
-at the exponent `γs`) and (4.25) (`A₁` spanned by the corrected coordinates for `r ≥ X`) through
-the Gaussian energies of the corrected coordinates, and the perturbation lemma
-`LocalizationApproximationAtUniform.abs_sub_le`.
-Filled gap: the minimal scale `X` of Lemma 3.17 and a deterministic radius `R` (the smallness of
-the Gaussian mass outside `B_{r^{1+δ}}` and of the corrector oscillation (3.85)) give the event
-`{X ≤ r} ∩ {R ≤ r}`; off it the error is at most `localizationCap d Λ`, and
-`1_{r ≤ X} ≤ O_s((C/r)^γ)` ((4.24), `OsBound.indicator_le_of` at the exponent `γs`). -/
-theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ : 0 < δ) (hs : 0 < s)
-    (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2) (hγ : 0 < γ)
+/-- **Lemma 4.22 at the origin** for `α < d/s` (Proposition 4.11 extension) (`lemma_4_21_ext`). -/
+theorem lemma_4_22_origin_ext (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ : 0 < δ) (hs : 0 < s)
+    (hs2 : s < 2) (hα : 0 < α) (hαs : α < (d : ℝ) / s) (hγ : 0 < γ)
     (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
     ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
       ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
@@ -600,7 +588,7 @@ theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ 
   have hd0 : 0 < d := by omega
   have hdR : (0 : ℝ) < d := Nat.cast_pos.2 hd0
   obtain ⟨σ, θ, C₀, hσ, hσ2, hθ, hθ2, hC₀, h421⟩ :=
-    lemma_4_21_printed d hd Λ hΛ δ s α γ hδ hs hs2 hα hαd hγ hγ1 hγ2
+    lemma_4_21_ext d hd Λ hΛ δ s α γ hδ hs hs2 hα hαs hγ hγ1 hγ2
   refine ⟨σ, θ, C₀, hσ, hσ2, hθ, hθ2, hC₀, fun CF hCF => ?_⟩
   obtain ⟨C, hC, h421'⟩ := h421 CF hCF
   -- (3.85)-(3.86): Lemma 3.17 at the exponent `γs`
@@ -780,21 +768,42 @@ theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ 
       rw [e]
       linarith
 
+/-- **Lemma 4.22 at the origin** (pp. 162–163) for the laws of `FlucLaw s α C_F`: with the
+constants `σ, θ, C₀` of `lemma_4_21_printed`, for every constant `C_F` there is `C` such that for
+every law of the class, every localized family, every `r ≥ 2` and `|p|, |q| < 1`,
+`|J₁(Φ_r, p, q) − J₁^{(δ)}(0, r, p, q)| ≤ O_s(C r^{−γ})`.
+
+The proof is the printed one: (4.91) from `lemma_4_21_printed`, (4.104) from (3.86) (Lemma 3.17
+at the exponent `γs`) and (4.25) (`A₁` spanned by the corrected coordinates for `r ≥ X`) through
+the Gaussian energies of the corrected coordinates, and the perturbation lemma
+`LocalizationApproximationAtUniform.abs_sub_le`.
+Filled gap: the minimal scale `X` of Lemma 3.17 and a deterministic radius `R` (the smallness of
+the Gaussian mass outside `B_{r^{1+δ}}` and of the corrector oscillation (3.85)) give the event
+`{X ≤ r} ∩ {R ≤ r}`; off it the error is at most `localizationCap d Λ`, and
+`1_{r ≤ X} ≤ O_s((C/r)^γ)` ((4.24), `OsBound.indicator_le_of` at the exponent `γs`). -/
+theorem lemma_4_22_origin (hd : 2 ≤ d) (hΛ : 1 < Λ) {δ s α γ : ℝ} (hδ : 0 < δ) (hs : 0 < s)
+    (hs2 : s < 2) (hα : 0 < α) (hαd : α ≤ (d : ℝ) / 2) (hγ : 0 < γ)
+    (hγ1 : γ < α * (1 + δ) + δ) (hγ2 : γ < (d : ℝ) / s) :
+    ∃ σ θ C₀ : ℝ, 0 < σ ∧ σ ≤ 1 / 2 ∧ 0 < θ ∧ θ ≤ 1 / 2 ∧ 0 < C₀ ∧
+      ∀ CF : ℝ, 0 < CF → ∃ C : ℝ, 0 < C ∧
+        ∀ Q : Measure (CoefficientField d Λ), FlucLaw s α CF Q →
+        ∀ W : LocalizedFamily d Λ δ γ α σ θ C₀, ∀ (r : ℝ) (hr : 2 ≤ r) (p q : Vec d),
+          euclideanNorm p < 1 → euclideanNorm q < 1 →
+          ∃ Z : CoefficientField d Λ → ℝ, OsBound Q Z s (C * r ^ (-γ)) ∧
+            ∀ᵐ a ∂Q, |J1Heat a 0 r p q - localizedJ1 (W a 0 r hr) r p q| ≤ Z a :=
+  lemma_4_22_origin_ext hd hΛ hδ hs hs2 hα (lt_div_of_le_half_l411 (by omega) hs hs2 hαd) hγ hγ1 hγ2
+
 end Origin
 
 /-! ## Every centre: `FlucApproximationEstimates` -/
 
-/-- **Lemmas 4.21-4.22 on the classes `FlucLaw`, at every centre** (`FlucApproximationEstimates`):
-the conclusion of Lemma 4.22 (`|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{−γ})`, the
-second alternative of `LocalizationApproximationUniformOn`), from Lemma 4.22 at the origin
-(`lemma_4_22_origin`) for the translated law.
-Filled gap: the passage from the origin to the centre `z` by the translation `T_z` of the law
-(`flucLaw_map_translate`, `J1Heat_translate`, `localizedJ1_eq_translate`). -/
-theorem flucApproximationEstimates_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) :
-    FlucApproximationEstimates d Λ := by
-  intro δ s α γ hδ hs hs2 hα hαd hγ hγ1 hγ2
+/-- **Lemmas 4.21-4.22 on the classes `FlucLaw`, at every centre**, for `α < d/s` (Proposition 4.11
+extension). -/
+theorem flucApproximationEstimatesExt_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) :
+    FlucApproximationEstimatesExt d Λ := by
+  intro δ s α γ hδ hs hs2 hα hαs hγ hγ1 hγ2
   obtain ⟨σ, θ, C₀, hσ, hσ2, hθ, hθ2, hC₀, h0⟩ :=
-    lemma_4_22_origin hd hΛ hδ hs hs2 hα hαd hγ hγ1 hγ2
+    lemma_4_22_origin_ext hd hΛ hδ hs hs2 hα hαs hγ hγ1 hγ2
   refine ⟨σ, θ, C₀, hσ, hσ2, hθ, hθ2, hC₀, fun CF hCF => ?_⟩
   obtain ⟨C, hC, h0'⟩ := h0 CF hCF
   refine ⟨C, hC, fun P hP W z r hr p q hp hq => ?_⟩
@@ -808,5 +817,16 @@ theorem flucApproximationEstimates_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) :
   rw [add_zero] at e
   rw [localizedJ1_eq_translate hσ hC₀.le W a z r hr p q, ← e]
   exact ha
+
+/-- **Lemmas 4.21-4.22 on the classes `FlucLaw`, at every centre** (`FlucApproximationEstimates`):
+the conclusion of Lemma 4.22 (`|J₁(Φ_{z,r}, p, q) − J₁^{(δ)}(z, r, p, q)| ≤ O_s(C r^{−γ})`, the
+second alternative of `LocalizationApproximationUniformOn`), from Lemma 4.22 at the origin
+(`lemma_4_22_origin`) for the translated law.
+Filled gap: the passage from the origin to the centre `z` by the translation `T_z` of the law
+(`flucLaw_map_translate`, `J1Heat_translate`, `localizedJ1_eq_translate`). -/
+theorem flucApproximationEstimates_holds (hd : 2 ≤ d) (hΛ : 1 < Λ) :
+    FlucApproximationEstimates d Λ :=
+  fun δ s α γ hδ hs hs2 hα hαd hγ hγ1 hγ2 => flucApproximationEstimatesExt_holds hd hΛ δ s α γ hδ hs
+    hs2 hα (lt_div_of_le_half_l411 (by omega) hs hs2 hαd) hγ hγ1 hγ2
 
 end QSH

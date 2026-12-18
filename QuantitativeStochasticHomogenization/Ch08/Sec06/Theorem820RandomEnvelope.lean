@@ -4,17 +4,16 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820CorrectorScale
 /-!
 # Theorem 8.20: the random layer of (8.71) for all radii
 
-AKM Theorem 8.20 (lines 21119-21432 of the text), with Step 3 for all radii by the covering (A'')
-(ROUTE DEVIATION, errata 8.20-large and 8.20-E1, `Theorem820GradientLarge`). This file builds the
+AKM Theorem 8.20 (pp. 340–345), with Step 3 for all radii by the covering (A'')
+(departure from the printed proof, errata 8.20-large and 8.20-E1, `Theorem820GradientLarge`). This file builds the
 random scale of the statement and assembles `theorem_8_20_statement` from Lemmas 8.22, 8.25 and the
 named inputs `Theorem820ScaleInputs` (the lattice family of the minimal scales) and
 `Theorem820StepThreeInputs` (Lemmas 8.1, 8.2, the `C^{1,1}` estimate, the corrector gradients).
 
-ROUTE DEVIATION (erratum 8.20-large): the print's scale is `Y_σ = X_{(σ+d)/2}^{1+θ}` (AKM 21125).
-Step 3 for the radii up to `√t/2` (AKM 21428-21432: "the desired estimate follows from the
+Departure from the printed proof (erratum 8.20-large): the print's scale is `Y_σ = X_{(σ+d)/2}^{1+θ}` (p. 341).
+Step 3 for the radii up to `√t/2` (p. 345: "the desired estimate follows from the
 Caccioppoli inequality, (8.70) and Lemma 8.24") is replaced by the covering (A''), which needs the
-scale `max(E, √2 X^p)`, with the envelope `E = theorem820EnvelopeScale q Yl` (ruling lc-coord
-2026-12-10T12:44Z). The scale of the statement here is
+scale `max(E, √2 X^p)`, with the envelope `E = theorem820EnvelopeScale q Yl`. The scale of the statement here is
 `Y = max(max 1 X_c, (max 1 E)^{1/p})^p`, `X_c = latticeSupScale (2^{1/(2p)} Yl)`
 (`theorem820EnvelopeRandomScale`):
 * `Y ⩾ X^p` and `Y ⩾ max(E, √2 X^p)` where the suprema of Remark 8.14 are finite, since
@@ -22,11 +21,11 @@ scale `max(E, √2 X^p)`, with the envelope `E = theorem820EnvelopeScale q Yl` (
 * `Y ⩾ 1`, jointly measurable, continuous in `y`, and the exposure `Y^{1/p}` is 1-Lipschitz:
   `X_c` and `E` are 1-Lipschitz (Remark 8.14) and `u ↦ u^{1/p}` is 1-Lipschitz on `[1, ∞)`
   (Bernoulli, `abs_rpow_sub_rpow_le_of_one_le`); the exposure exponent of the statement is
-  `θ = p - 1`: the print's `1+θ` (in `Y_σ = X^{1+θ}`, AKM 21125) is `p`;
+  `θ = p - 1`: the print's `1+θ` (in `Y_σ = X^{1+θ}`, p. 341) is `p`;
 * `Y = O_σ`: `Y ⩽ max(X_c^p, E)` almost surely (`theorem820EnvelopeRandomScale_le`),
   `X_c^p = O_σ` by `osBound_theorem820Scale` and `E = O_σ` by `osBound_theorem820EnvelopeScale`.
 
-The exponents (erratum 8.20-E1, ruling coord-check-8.20-E1): `δ = β/(8(d + 2)²)` is chosen before
+The exponents (erratum 8.20-E1): `δ = β/(8(d + 2)²)` is chosen before
 `σ` (`β` of `Theorem820ScaleInputs`, depending on `d, Λ`); for `σ`, `δ' = 2δ = β/(4(d + 2)²)`,
 (8.70) is used at `(α, δ)` and at `(α₁, δ')`, Step 1's exponent of Step 3 is `θ = δ'(d - σ)`, so
 that `θ₃ = δ'(d - σ) ⩾ c(d, Λ)(d - σ)` with `c = δ'`, `q = 1/(1 - θ₃)`, and
@@ -342,7 +341,7 @@ theorem theorem820EnvelopeRandomScale_le (hd : 1 ≤ d) {p q : ℝ} (hp : 0 < p)
 
 /-! ## The named inputs of Step 3 and the assembly -/
 
-/-- **Named input: the tools of Step 3** (AKM 21266-21432): the centred Lemmas 8.1 and 8.2 with
+/-- **Named input: the tools of Step 3** (pp. 343–345): the centred Lemmas 8.1 and 8.2 with
 constants `C81, C82` depending on `d, Λ`; and, after the corrector exponent `θ`, the constant `K` of
 the corrector bounds and the constants `CG, CE` of (8.52) and (E.8), constants `C₁, L` such that for
 every law, homogenization data and lattice family `Yl ⩾ 1`, almost surely, where
@@ -364,7 +363,7 @@ def Theorem820StepThreeInputs : Prop :=
     (∀ k : Fin d, HasWeakGradient univ ((S.corrector (unitVector k)).potential a)
       ((S.corrector (unitVector k)).grad a))
 
-/-- **The exponents of the assembly** (errata 8.20-s and 8.20-E1; N1, N2 of the audit ra203): for
+/-- **The exponents of the assembly** (errata 8.20-s and 8.20-E1): for
 `β ∈ (0, 1/d]`, `σ ∈ (0, d)` and `δ' = β/(4(d + 2)²)`, with the corrector exponent `θc = β(d - σ)`,
 `κ = θc/(2(d + 2))` and Step 3's `θ = δ'(d - σ)`: `θc ⩽ 1`; the power `p = 1/(1 - κ)` of
 `exists_theorem820Power`; `δ'(d - σ) = κ/(2(d + 2))`; `θ₃ = θ`, so that `q = 1/(1 - θ) ⩾ 1` and,
@@ -441,7 +440,7 @@ theorem theorem820_envelope_exponents (hd : 2 ≤ d) {β σ δ' : ℝ} (hβ : 0 
   have hq1 : 1 ≤ q := by
     rw [hq, le_div_iff₀ (by linarith)]
     linarith
-  -- N2: `θ₃(σ + 3d) ⩽ d - σ`, hence `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`
+  -- `θ₃(σ + 3d) ⩽ d - σ`, hence `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`
   have hN2 : θ * (σ + 3 * d) ≤ (d : ℝ) - σ := by
     have h1 : θ * (4 * d) ≤ (d : ℝ) - σ := (le_div_iff₀ (by positivity)).1 hθd
     linarith [mul_le_mul_of_nonneg_left (show σ + 3 * d ≤ 4 * d by linarith) hθ0.le]
@@ -670,15 +669,15 @@ theorem theorem820_envelope_constant (h822 : lemma_8_22_statement)
     exact absurd (hsc.nonneg_const hd1 hY1 hbdd) hK
 
 /-- **Theorem 8.20 from Lemmas 8.22, 8.25 and the named inputs, with (8.71) for all radii**
-(AKM 21119-21432; ROUTE DEVIATION, errata 8.20-large and 8.20-E1; erratum 8.20-s for the power
-`p`). The constants (N1 of the audit ra203): `δ = β/(8(d + 2)²)` is chosen before `σ`; for `σ`,
+(pp. 340–345; departure from the printed proof, errata 8.20-large and 8.20-E1; erratum 8.20-s for the power
+`p`). The constants: `δ = β/(8(d + 2)²)` is chosen before `σ`; for `σ`,
 `δ' = β/(4(d + 2)²)`, Step 3's `θ₃ = δ'(d - σ) ⩾ c(d, Λ)(d - σ)` with `c = δ'`, `q = 1/(1 - θ₃)`,
 `p = 1/(1 - κ)`, `κ = β(d - σ)/(2(d + 2))`; the constant `C₀` of `O_σ` before `CA`; `C(α)` after
 `CA`, before the law: the constant of (8.70) at `α` plus the constant of
 `theorem820GradientAbove_of_envelope_uniform` at the Gaussian exponents chosen from `α`. The scale
 is `theorem820EnvelopeRandomScale p q Yl` (module docstring), with exposure exponent `p - 1`. (8.70)
 holds above `X^p ⩽ Y`, (8.71) above `max(E, √2 X^p) ⩽ Y`, and (8.76) follows from (8.70) by
-symmetry. The O_σ check uses `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`, from `θ₃(σ + 3d) ⩽ d - σ` (N2).
+symmetry. The O_σ check uses `q(σ + d)/2 ⩽ ((σ + d)/2 + d)/2`, from `θ₃(σ + 3d) ⩽ d - σ`.
 
 The Step 3 input is used only at the exponent `θ = β(d - σ) > 0` of `Theorem820ScaleInputs` and
 where the supremum of Remark 8.14 at the origin is finite (almost surely), so it is assumed in that

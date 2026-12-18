@@ -9,7 +9,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Remark88
 # Tools for the parabolic (3.48): the spaces `A(Q_R)` and `A_k(Q_∞)`
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815). This file collects the facts which the
+replaced by parabolic cylinders (p. 320). This file collects the facts which the
 transposed proof of (3.48) (`Implication348.lean`) uses, the parabolic copies of those of
 `Ch03/Sec03/Implication348.lean`:
 

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.KernelSmoothing
 /-!
 # Weak limits of gradients
 
-For the compactness step of the proof of Lemma 3.9 (AKM.txt 6127-6131): if `f_n → F` in `L²(U)`
+For the compactness step of the proof of Lemma 3.9 (p. 86): if `f_n → F` in `L²(U)`
 and the weak gradients `∇f_n` are bounded in `L²(U)`, then `F` has a weak gradient `G ∈ L²(U)` and
 `∇f_n ⇀ G` weakly in `L²(U)` (`exists_weakGradient_of_tendsto`). The weak limit is built by the
 Riesz representation from the limits of the pairings on the dense set of test functions

@@ -1,11 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationMeasurable
 
 /-!
-# The representation (9.3) of the corrector: lattice weights at scale `√T` (library, P4 piece E8a)
+# The representation (9.3) of the corrector: lattice weights at scale `√T` (library)
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595), in its restated
-form (b23r). By the route sketched in batches/b23r-chk2.md (c) (lc-team-c), the average
+`correctorRepresentation_9_3_statement` (named input, p. 348). The average
 "over the √T box": probability weights `p_k = ∏_i q(k_i)` on the lattice points
 `ζ_k ∈ [-M, M]^d`, `M = ⌈√T⌉`, with the discrete Gaussian
 `q(k) ∝ e^{-(k - M)²/T}`, such that the average of the unit-scale Gaussians `e^{-c|w - ζ_k|²}`

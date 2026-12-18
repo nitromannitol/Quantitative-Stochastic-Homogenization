@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.AppB.DefinitionB1
 E.7, E.8
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Appendix E (Parabolic Green Functions), AKM.txt 30118–30660.
+Appendix E (Parabolic Green Functions), pp. 497, 499–508.
 
 The coefficient field is a fixed `a : CoefficientField d Λ` (symmetric, `|ξ|² ≤ ξ·a(x)ξ ≤ Λ|ξ|²`,
 (0.6)), independent of time, as in the book. Space-time points are written `(x, t)`, space first,
@@ -23,7 +23,7 @@ Defined here:
 * `HasInitialDirac v y`: `v(0, ·) = δ_y`, as the limit `∫ v(t, x) φ(x) dx → φ(y)` as `t ↓ 0`;
 * `IsParabolicGreenFunction a P DxP DyP`: (E.1)–(E.4), with nonnegativity and continuity;
 * `parabolicDist`, `parabolicHolderSeminorm`, `parabolicHolderNorm`, `IsParabolicHolder`: the
-  parabolic `C^{0,β}_par` seminorm and norm of AKM.txt 30269–30284, for functions given pointwise;
+  parabolic `C^{0,β}_par` seminorm and norm of p. 501, for functions given pointwise;
   `essParabolicHolderSeminorm`, `essSupNorm`: the same for an a.e. class (the essential supremum
   over pairs), used for weak solutions;
 * the statements, as `Prop`s: `parabolicGreenFunction_unique_statement` (why "the" Green function
@@ -62,7 +62,7 @@ def HasInitialDirac (v : Vec d × ℝ → ℝ) (y : Vec d) : Prop :=
   ∀ φ : Vec d → ℝ, Continuous φ → HasCompactSupport φ →
     Tendsto (fun t => ∫ x, v (x, t) * φ x) (𝓝[>] 0) (𝓝 (φ y))
 
-/-- **`P` is the parabolic Green function of `a`**, AKM.txt 30134–30157:
+/-- **`P` is the parabolic Green function of `a`**, p. 499:
 
 "The parabolic Green function P : (0, ∞) × Rd × Rd → R is a nonnegative function that, for each
 t > 0 and x, y ∈ Rd , solves the equations (∂t − ∇ · a∇) P(·, ·, y) = 0 in (0, ∞) × Rd ,
@@ -101,7 +101,7 @@ structure IsParabolicGreenFunction {Λ : ℝ} (a : CoefficientField d Λ)
 
 /-- **The parabolic Green function is unique**: two functions satisfying (E.1)–(E.4), nonnegative
 and continuous on `(0, ∞) × ℝ^d × ℝ^d`, agree at every `t > 0`. Library statement, not a numbered result of
-the book: it is the meaning of the definite article in AKM.txt 30134–30135, "The parabolic Green function
+the book: it is the meaning of the definite article on p. 499, "The parabolic Green function
 P : (0, ∞) × Rd × Rd → R is a nonnegative function that, for each t > 0 and x, y ∈ Rd , solves the
 equations". It follows from the uniqueness of nonnegative weak solutions of the Cauchy problem in
 `(0, ∞) × ℝ^d` with a given initial trace (Aronson) and the continuity of both functions. -/
@@ -117,18 +117,18 @@ def parabolicGreenFunction_unique_statement (d : ℕ) (Λ : ℝ) : Prop :=
 def parabolicDist (z w : Vec d × ℝ) : ℝ :=
   euclideanNorm (z.1 - w.1) + Real.sqrt |z.2 - w.2|
 
-/-- **The parabolic `C^{0,β}_par` seminorm**, AKM.txt 30272–30276:
+/-- **The parabolic `C^{0,β}_par` seminorm**, p. 501:
 `[u]_{C^{0,β}_par(V)} = sup_{z, w ∈ V} |u(z) - u(w)| / (|x - y| + |t - s|^{1/2})^β`, for a function
 given at every point (the pairs `z = w` contribute `0`). -/
 def parabolicHolderSeminorm (β : ℝ) (V : Set (Vec d × ℝ)) (u : Vec d × ℝ → ℝ) : ℝ≥0∞ :=
   ⨆ z ∈ V, ⨆ w ∈ V, ENNReal.ofReal (|u z - u w| / parabolicDist z w ^ β)
 
-/-- **The norm of `C^{0,β}_par(V)`**, AKM.txt 30278–30282: `‖u‖_{L^∞(V)} + [u]_{C^{0,β}_par(V)}`,
+/-- **The norm of `C^{0,β}_par(V)`**, p. 501: `‖u‖_{L^∞(V)} + [u]_{C^{0,β}_par(V)}`,
 for a function given at every point (the supremum of `|u|` on `V`). -/
 def parabolicHolderNorm (β : ℝ) (V : Set (Vec d × ℝ)) (u : Vec d × ℝ → ℝ) : ℝ≥0∞ :=
   (⨆ z ∈ V, ENNReal.ofReal |u z|) + parabolicHolderSeminorm β V u
 
-/-- **`u ∈ C^{0,β}_par(V)`**, AKM.txt 30278–30282: `u` is continuous on `V` and
+/-- **`u ∈ C^{0,β}_par(V)`**, p. 501: `u` is continuous on `V` and
 `‖u‖_{L^∞(V)} + [u]_{C^{0,β}_par(V)} < ∞`. -/
 def IsParabolicHolder (β : ℝ) (V : Set (Vec d × ℝ)) (u : Vec d × ℝ → ℝ) : Prop :=
   ContinuousOn u V ∧ parabolicHolderNorm β V u < ∞
@@ -145,14 +145,14 @@ def essParabolicHolderSeminorm (β : ℝ) (V : Set (Vec d × ℝ)) (u : Vec d ×
       ENNReal.ofReal (|u p.1 - u p.2| / parabolicDist p.1 p.2 ^ β))
     ((volume.restrict V).prod (volume.restrict V))
 
-/-- The backward parabolic cylinder `Q_r(t, x) = (t - r², t) × B_r(x)` of AKM.txt 30199–30202,
+/-- The backward parabolic cylinder `Q_r(t, x) = (t - r², t) × B_r(x)` of p. 500,
 written space first. -/
 def backwardCylinder (x : Vec d) (t r : ℝ) : Set (Vec d × ℝ) :=
   ball x r ×ˢ Ioo (t - r ^ 2) t
 
 /-! ## Proposition E.1 -/
 
-/-- **Proposition E.1**, AKM.txt 30204–30258:
+/-- **Proposition E.1**, pp. 500–501:
 
 "Proposition E.1 There exists a continuous nonnegative function P : (0, ∞) × Rd × Rd → R such that
 P(·, ·, y) solves (E.1), P(·, x, ·) solves (E.2), and (E.3) and (E.4) are valid. Moreover, for each
@@ -206,7 +206,7 @@ def propositionE1_statement (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## Proposition E.3 -/
 
-/-- **Proposition E.3**, AKM.txt 30267–30287 (proof, AKM.txt 30288):
+/-- **Proposition E.3**, p. 501 (proof, p. 501):
 
 "Proposition E.3 There exist γ(d, Λ) > 0 and, for each bounded open connected interval I ⊆ R and
 Lipschitz domain U ⊆ Rd , a constant C(U, d, Λ) < ∞ such that the following holds. Let β ∈ (0, 1],
@@ -218,7 +218,7 @@ u = ψ on ∂⊔(I × U). (E.12) Then we have, for every (t, x) ∈ I × U and r
 `I = (t₀, t₁)`. The boundary condition on the parabolic boundary
 `∂⊔(I × U) = ([t₀, t₁] × ∂U) ∪ ({t₀} × U)` is `u - ψ ∈ H¹_par,⊔(I × U)`
 (`IsParabolicDirichletZero`). `U` is bounded: (8.2), to which the statement refers for `H¹_par`,
-defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (AKM.txt 18748–18754). The constant
+defines `H¹_par(I × U)` for a bounded Lipschitz domain `U` (p. 302). The constant
 is chosen after `U` and before the interval `I`, by its printed dependence `C(U, d, Λ)` (it does
 not depend on `I`), and before `β`. On the left, `u` is an a.e. class: its
 `L^∞` norm and Hölder seminorm are the essential ones (`essSupNorm`,
@@ -228,11 +228,11 @@ STATEMENT ERRATUM (erratum E3-r): the printed "for every (t, x) ∈ I × U and r
 `r`. Take `a = Id`, `u = ψ = x₁`: once `Q_r` and `Q_{2r}` contain `I × U` up to time `t`, the
 right side is constant in `r` and the left side grows like `r^{γ∧β}`. So `r` ranges over
 `(0, diam U ∧ |I|^{1/2}]`, with the Euclidean diameter `sup_{x, y ∈ U} |x - y|` and
-`|I| = t₁ - t₀`; `C(U, d, Λ)` is unchanged (approved by lc-coord, 2026-12-09).
+`|I| = t₁ - t₀`; `C(U, d, Λ)` is unchanged.
 
 STATEMENT ERRATUM (E3-gamma): the book's γ(d, Λ) is replaced by γ(U, d, Λ): in d ≥ 3 a uniform
 exponent fails for Lipschitz domains (thin-cone complement); balls keep a uniform γ
-(propositionE3_balls_statement); approved lc-coord2 2026-12-09T21:08Z. -/
+(propositionE3_balls_statement). -/
 def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
   ∀ U : Set (Vec d), IsLipschitzDomain U → Bornology.IsBounded U →
     ∃ γ : ℝ, 0 < γ ∧ ∃ C : ℝ, ∀ t₀ t₁ : ℝ, t₀ < t₁ → ∀ β ∈ Ioc (0 : ℝ) 1,
@@ -254,7 +254,7 @@ def propositionE3_statement (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## Lemma E.5 -/
 
-/-- **Lemma E.5**, AKM.txt 30352–30360:
+/-- **Lemma E.5**, p. 503:
 
 "Lemma E.5 For each q ∈ (0, 2] and ε > 0, there exists a constant C(q, ε, d, Λ) < ∞ such that the
 following holds. Let r > 0, V := (−εr², 0) × Br . and let u ∈ H¹par(V) satisfy (∂t − ∇ · a∇)u = 0
@@ -279,7 +279,7 @@ def lemmaE5_statement (d : ℕ) (Λ : ℝ) : Prop :=
 def greenWeight (d : ℕ) (α δ t : ℝ) (x : Vec d) : ℝ :=
   (t + δ ^ 2) ^ ((d : ℝ) / 2) * Real.exp (α * euclideanSq x / (4 * (t + δ ^ 2)))
 
-/-- **Lemma E.7**, AKM.txt 30457–30480:
+/-- **Lemma E.7**, pp. 504–505:
 
 "Lemma E.7 There exists a constant δ0(d, Λ) > 0, and, for each α ∈ (0, Λ⁻¹), a constant
 C(α, d, Λ) < ∞ such that the following holds for every δ ∈ (0, δ0]. Let u ∈ H¹par((0, ∞) × B1/δ)
@@ -312,7 +312,7 @@ def lemmaE7_statement (d : ℕ) (Λ : ℝ) : Prop :=
 
 /-! ## Lemma E.8 -/
 
-/-- **Lemma E.8**, AKM.txt 30603–30660:
+/-- **Lemma E.8**, pp. 507–508:
 
 "Lemma E.8 Fix y ∈ Rd and t > 0. There exist a nonnegative solution u of (∂t − ∇ · a∇) u = 0 in
 (0, ∞) × Rd , u = δy , (E.27) and there exists β(d, Λ) ∈ (0, 1) such that, for any ε > 0, we have
@@ -329,7 +329,7 @@ The `t > 0` fixed in the first sentence plays no role (the estimates hold for ev
 exponent `β(d, Λ)` and the constant, a function `C : ℝ → ℝ` of `α`, are chosen before `a` and `y`.
 `u` has spatial gradient `Du`, which is the weak gradient of `u(t, ·)` at every `t > 0` (needed for
 (E.31) to be a statement at every `t`). In (E.28), the two `H¹_par` memberships on unbounded sets are
-local, as (8.2) defines `H¹_par(I × U)` only for bounded `U` (AKM.txt 18748–18754): on every
+local, as (8.2) defines `H¹_par(I × U)` only for bounded `U` (p. 302): on every
 `B_R(y) × [t₀, t₁]` with `ε² < t₀ < t₁`, and on every `(B_R(y) \ B̄_ε(y)) × (0, t₁]`, with the closed
 Euclidean ball `B̄_ε(y)` (the sphere is a null set). (A global membership would fail for `d ≤ 2`:
 `‖Φ(t)‖²_{L²} = (8πt)^{-d/2}` is not integrable at `t = ∞`.) In (E.32) `f ∈ L¹(ℝ^d)` is as printed (the

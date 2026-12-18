@@ -16,7 +16,7 @@ For `d ≥ 2` and `Λ ≥ 1`, the printed (random) form at `(d, Λ)` follows fro
 `∀ d` statement follows (`proposition_6_18_random_of_stochastic_input`). `Y_{r,ε}` is `C` times
 the majorant of `dirichletLayerY` in which every layer norm is replaced by the bound of the input,
 with the layer norms of width `2r` and `X_ε` of Theorem 6.11: "The estimates (3.87), (4.5), (4.6)
-and (6.37) imply that `Y_{r,ε}` satisfies (6.63)" (AKM 16894-16895). (6.37) is the rate of `X_ε`,
+and (6.37) imply that `Y_{r,ε}` satisfies (6.63)" (p. 270). (6.37) is the rate of `X_ε`,
 from (6.25) and (6.44), and `R(ε)^{-(α ∧ 1/2)}` times it is `O(dirichletLayerRate)`.
 
 The namespace `QSH.Sec64Random` holds the calculus shared with `RandomFormsConvex.lean`
@@ -126,13 +126,11 @@ end OsCalculus
 theorem one_div_toReal_nonneg (p : ℝ≥0∞) : 0 ≤ 1 / p.toReal :=
   one_div_nonneg.2 ENNReal.toReal_nonneg
 
-/-- **The exponent of Lemma 6.14** in Step 1 of the proof of Lemma 6.13 (AKM 16402-16438):
-`1/p ∧ (α - σ)`, with `σ = α - 1/p` if `α > 1/p` (16402) and `β = 1/2 + α - 1/p - 3σ` otherwise
-(16425-16438), clamped at `0` (then `α - σ < α ≤ 1/p`); `ip = 1/p`.
+/-- **The exponent of Lemma 6.14** in Step 1 of the proof of Lemma 6.13 (p. 262):
+`1/p ∧ (α - σ)`, with `σ = α - 1/p` if `α > 1/p` and `β = 1/2 + α - 1/p - 3σ` otherwise, clamped at `0` (then `α - σ < α ≤ 1/p`); `ip = 1/p`.
 
-Difference of form (DEVIATIONS row "Lemma 6.13, Theorems 6.11, 6.15 (and, with R56, Propositions
-6.18, 6.19, Theorem 6.17), printed forms", lc-chk3 coord-check-wcR4-form.md (a)): "selecting
-`σ > 0` such that `β = 1/2 + α - 1/p - 3σ`" (AKM 16433-16436) can give `α - σ ≤ 0`, where (6.49)
+Difference of form (DEVIATIONS.md, row on the printed forms of Lemma 6.13 and Theorems 6.11, 6.15): "selecting
+`σ > 0` such that `β = 1/2 + α - 1/p - 3σ`" (p. 262) can give `α - σ ≤ 0`, where (6.49)
 is not "by Lemma 6.14"; the exponent is clamped at `0`, the trivial bound of the deterministic
 form, which is at least as good since `R(ε) ≤ 1`. -/
 def layerGamma (ip α β : ℝ) : ℝ :=
@@ -450,33 +448,36 @@ theorem layerYScale_pos {t Cp Cq K : ℝ} (hCp : 0 < Cp) (hCq : 0 < Cq) (hK : 0 
 open RandomRateCalculus in
 /-- **(6.63) for the majorant**: the majorant of `dirichletLayerY` is `O_t(C ρ)` when its
 coefficients are `O(ρ)`. -/
-theorem osBound_layerYMajorant {t δ ε ip α γ Cp Cq K ρ : ℝ} {X Y Yq : Ω → ℝ}
+theorem osBound_layerYMajorant_of_bulk {t δ ε ip α γ Cp Cq K ρ bulk : ℝ} {X Y Yq : Ω → ℝ}
     (ht : 0 < t) (htδ : t ≤ 2 + δ) (hε : 0 < ε) (hε2 : ε ≤ 1 / 2)
     (hX : OsBound P X t (Cp * correctorSizeFactor d ε)) (hY : OsBound P Y (2 + δ) Cp)
     (hYq : OsBound P Yq (2 + δ) Cq)
-    (h₁ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α ≤ K * ρ)
-    (h₂ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α * correctorSizeFactor d ε ≤ K * ρ)
+    (hbulk : 0 < bulk) (h₁ : bulk ≤ K * ρ)
+    (h₂ : bulk * correctorSizeFactor d ε ≤ K * ρ)
     (h₃ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffX d ε ip α γ *
       correctorSizeFactor d ε ≤ K * ρ)
     (h₄ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffY d ε ip γ ≤ K * ρ)
     (h₅ : 1 ≤ K * ρ) (h₆ : ε ^ min α (1 / 2 - ip) * correctorSizeFactor d ε ≤ K * ρ) :
-    OsBound P (fun ω => layerYMajorant d ε ip α γ (max (X ω) 0) (max (Y ω) 0) (max (Yq ω) 0))
+    OsBound P (fun ω => bulk + 1 +
+      (bulk + boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffX d ε ip α γ +
+        ε ^ min α (1 / 2 - ip)) * max (X ω) 0 +
+      boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffY d ε ip γ * max (Y ω) 0 +
+      max (Yq ω) 0)
       t (layerYScale t Cp Cq K * ρ) := by
   have hCp := hY.scale_pos
   have hCq := hYq.scale_pos
   have hRm := Real.rpow_pos_of_pos (boundaryLayerWidth_pos (d := d) hε hε2) (-min α (1 / 2))
-  have hεα := Real.rpow_pos_of_pos hε α
   have hεc := Real.rpow_pos_of_pos hε (min α (1 / 2 - ip))
   have hcX := layerCoeffX_pos (d := d) (t := ip) (α := α) (γ := γ) hε hε2
   have hcY := layerCoeffY_pos (d := d) (t := ip) (γ := γ) hε hε2
   have hκ : 0 < (2 * Real.exp 1 - 1) ^ t⁻¹ :=
     Real.rpow_pos_of_pos (by linarith [Real.add_one_le_exp (1 : ℝ)]) _
   -- the constant term
-  have T0 : OsBound P (fun _ => boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α + 1) t
+  have T0 : OsBound P (fun _ => bulk + 1) t
       (2 * K / Real.log 2 ^ t⁻¹ * ρ) :=
     osBound_const_rate ht (by positivity) (by linarith)
   -- the terms in `X`
-  have T1 : OsBound P (fun ω => (boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α +
+  have T1 : OsBound P (fun ω => (bulk +
       boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffX d ε ip α γ +
       ε ^ min α (1 / 2 - ip)) * max (X ω) 0) t (Cp * (3 * K) * ρ) := by
     refine osBound_coeff_posPart hX (by positivity) ?_
@@ -496,18 +497,29 @@ theorem osBound_layerYMajorant {t δ ε ip α γ Cp Cq K ρ : ℝ} {X Y Yq : Ω 
     have := mul_le_mul_of_nonneg_left h₅ (by positivity : 0 ≤ (2 * Real.exp 1 - 1) ^ t⁻¹ * Cq)
     linarith
   have hsum := osBound_add_rate (osBound_add_rate (osBound_add_rate T0 T1) T2) T3
-  have e : (fun ω => layerYMajorant d ε ip α γ (max (X ω) 0) (max (Y ω) 0) (max (Yq ω) 0)) =
-      fun ω => boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α + 1 +
-        (boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α +
-          boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffX d ε ip α γ +
-          ε ^ min α (1 / 2 - ip)) * max (X ω) 0 +
-        boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffY d ε ip γ * max (Y ω) 0 +
-        max (Yq ω) 0 := by
-    funext ω
-    unfold layerYMajorant dirichletTwoScaleMajorant
-    ring
-  rw [e]
   exact hsum.mono_scale (le_of_eq (by unfold layerYScale; ring))
+
+open RandomRateCalculus in
+/-- The existing form with its microscopic bulk coefficient. -/
+theorem osBound_layerYMajorant {t δ ε ip α γ Cp Cq K ρ : ℝ} {X Y Yq : Ω → ℝ}
+    (ht : 0 < t) (htδ : t ≤ 2 + δ) (hε : 0 < ε) (hε2 : ε ≤ 1 / 2)
+    (hX : OsBound P X t (Cp * correctorSizeFactor d ε)) (hY : OsBound P Y (2 + δ) Cp)
+    (hYq : OsBound P Yq (2 + δ) Cq)
+    (h₁ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α ≤ K * ρ)
+    (h₂ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * ε ^ α * correctorSizeFactor d ε ≤ K * ρ)
+    (h₃ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffX d ε ip α γ *
+      correctorSizeFactor d ε ≤ K * ρ)
+    (h₄ : boundaryLayerWidth d ε ^ (-min α (1 / 2)) * layerCoeffY d ε ip γ ≤ K * ρ)
+    (h₅ : 1 ≤ K * ρ) (h₆ : ε ^ min α (1 / 2 - ip) * correctorSizeFactor d ε ≤ K * ρ) :
+    OsBound P (fun ω => layerYMajorant d ε ip α γ (max (X ω) 0) (max (Y ω) 0) (max (Yq ω) 0))
+      t (layerYScale t Cp Cq K * ρ) := by
+  have h := osBound_layerYMajorant_of_bulk ht htδ hε hε2 hX hY hYq
+    (mul_pos (Real.rpow_pos_of_pos (boundaryLayerWidth_pos (d := d) hε hε2) _)
+      (Real.rpow_pos_of_pos hε α)) h₁ h₂ h₃ h₄ h₅ h₆
+  convert h using 1
+  funext ω
+  unfold layerYMajorant dirichletTwoScaleMajorant
+  ring
 
 end Assembly
 
@@ -521,19 +533,17 @@ variable {d : ℕ}
 
 /-- **Proposition 6.18**, the printed form (6.63)-(6.64) at `(d, Λ)`, from the deterministic form
 and the stochastic input: `Y_{r,ε}` is `C` times the majorant of `dirichletLayerY`, with the layer
-norms of width `2r` and the exponent `γ` of Lemma 6.13 run with `β = α ∧ 1/2` (AKM 16880-16895).
+norms of width `2r` and the exponent `γ` of Lemma 6.13 run with `β = α ∧ 1/2` (p. 270).
 
 The `β` of Lemma 6.13 behind (6.37) is taken as `α ∧ 1/2` (the print leaves it implicit; it is
 in (6.43) since `1/p < 1/2`).
 
-Difference of form (DEVIATIONS row "Lemma 6.13, Theorems 6.11, 6.15 (and, with R56, Propositions
-6.18, 6.19, Theorem 6.17), printed forms", coord-check-wcR4-form.md (a)): "The estimates (3.87),
-(4.5), (4.6) and (6.37) imply that `Y_{r,ε}` satisfies (6.63)" (AKM 16894-16895) uses (6.37)
-through Step 1 of Lemma 6.13 (AKM 16433-16436), whose exponent of Lemma 6.14 is clamped at `0`
+Difference of form (DEVIATIONS.md, row on the printed forms of Lemma 6.13 and Theorems 6.11, 6.15): "The estimates (3.87),
+(4.5), (4.6) and (6.37) imply that `Y_{r,ε}` satisfies (6.63)" (p. 270) uses (6.37)
+through Step 1 of Lemma 6.13 (p. 262), whose exponent of Lemma 6.14 is clamped at `0`
 (`layerGamma`).
 
-Difference of form (DEVIATIONS row "Sections 6.3, 6.4, printed forms", coord-check-wcR4-form.md
-(b)): the printed `Y_{r,ε}` (AKM 16888-16893) is a sum of norms; the input's real-valued
+Difference of form (DEVIATIONS.md, row "Sections 6.3, 6.4, printed forms"): the printed `Y_{r,ε}` (p. 270) is a sum of norms; the input's real-valued
 variables enter through `max (·) 0` (`OsBound.max_zero`). -/
 theorem proposition618RandomAt_of_section64StochasticInputAt {Λ : ℝ} (hd : 2 ≤ d) (hΛ : 1 ≤ Λ)
     (hin : section64StochasticInputAt d Λ) : proposition618RandomAt d Λ := by

@@ -24,21 +24,21 @@ The proof is the print's:
   (locally integrable) terms;
 * the first term: Young's inequality `‖ζ_ε ∗ h‖_{L^{p/2}} ≤ ‖h‖_{L^{p/2}}`
   (`eLpNorm_mollifierConv_le_eLpNorm`), then Lemma 6.8 with exponent `q` and the factor
-  `|L|^{1/p - 1/q}` (the reading `W^{α,q}` of the print's `W^{α,p}`, print slip E2 below);
+  `|L|^{1/p - 1/q}` (the reading `W^{α,q}` of the print's `W^{α,p}`, print slip below);
 * the second term: Lemma 6.9 "with `U = B_{2ε}(z)`" at every centre `z`, Hölder's inequality over the
   centres and Jensen's inequality for the local norms of `∇u`
   (`exists_eLpNorm_mollifierConv_indicator_sq_mul_gradient_le` with `κ = 2`), and the lattice norm of
   `f_k` is at most `(1 + d²Λ) X_{ε,p'}(L)`.
 
-Print slip (E2, AKM 18351-18354): the display "`‖ζ_ε ∗ ∇u − ∇u‖_{L^p(B_2)} ⩽ Cε^α‖∇u‖_{W^{α,p}(R^d)}`"
+Print slip (p. 295): the display "`‖ζ_ε ∗ ∇u − ∇u‖_{L^p(B_2)} ⩽ Cε^α‖∇u‖_{W^{α,p}(R^d)}`"
 has `W^{α,p}(ℝ^d)` for `W^{α,q}(ℝ^d)`; the proof concludes with `‖u‖_{W^{1+α,q}(ℝ^d)}`.
 
-Form (deterministic statement, AKM 18333-18337, 18380-18390, 18396-18397): (7.45) by Lemma 6.7 is not
+Form (deterministic statement, pp. 295–296): (7.45) by Lemma 6.7 is not
 used (`F^ε` of (6.28) is bounded directly), the corrector norm is kept as `X_{ε,p'}(L)` in place of its
 `O_s` bound (6.25), and the conclusion is `C ε^α (1 + X_{ε,p'})` in place of `Z`.
 
-Difference of form (AKM 18380-18390): the print measures the correctors by the continuous norm
-`‖‖S^ε + φ^ε‖_{L̲²(·+3ε□₀)}‖_{L^{qp/(q−p)}(B_3)}`; the approved statement measures them by the lattice norm
+Difference of form (p. 295): the print measures the correctors by the continuous norm
+`‖‖S^ε + φ^ε‖_{L̲²(·+3ε□₀)}‖_{L^{qp/(q−p)}(B_3)}`; the statement measures them by the lattice norm
 `X_{ε,p'}` of (6.23), which forces a comparison of the continuous and the lattice sums
 (`lintegral_localLatticeMajorant_eq`, `LocalTwoScaleBounds.lean`).
 -/
@@ -256,9 +256,9 @@ private theorem rpow_half_sq_add_sq_le (x y : ℝ≥0∞) : (x ^ 2 + y ^ 2) ^ (1
         norm_num
 
 /-- **Proposition 7.17** (7.44), deterministic form.
-Print slip E2: the first term by Lemma 6.8 with `W^{α,q}(ℝ^d)` for the printed `W^{α,p}(ℝ^d)`.
+Print slip: the first term by Lemma 6.8 with `W^{α,q}(ℝ^d)` for the printed `W^{α,p}(ℝ^d)`.
 
-Difference of form (lc-chk3, 8 Dec, ra24 F-a; AKM 18355-18379): the norm on `V` is passed to `ζ_ε∗(1_L ·)` on `ℝ^d`,
+Difference of form (p. 295): the norm on `V` is passed to `ζ_ε∗(1_L ·)` on `ℝ^d`,
 `L = V + B_1`, and Lemma 6.9 is applied on `B_{2ε}(z) ∩ L` at every centre; for `z ∈ V`, `ε ⩽ 1/2` this is the printed
 `U = B_{2ε}(z)`; the extra centres only enlarge the right side, as the print's `B_2 → B_3`. -/
 theorem proposition_7_17 : proposition_7_17_statement := by

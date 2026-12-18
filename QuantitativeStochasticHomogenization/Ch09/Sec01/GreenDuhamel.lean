@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.GreenDuhamelStatement
 /-!
 # The Duhamel identity (9.16) for the Green functions of two coefficient fields
 
-Proof of `greenDuhamel_statement` (batch b17, limit form; library FILL behind (9.16), AKM.txt
-21739-21748): `greenDuhamel`. For the parabolic Green functions `P` of `a` and `Q` of `b`, `t > 0`
+Proof of `greenDuhamel_statement` (limit form; library filled gap behind (9.16)): `greenDuhamel`. For the parabolic Green functions `P` of `a` and `Q` of `b`, `t > 0`
 and `x, y ∈ ℝ^d`, with the integrand `I(s, z) = ∇_z P(t − s, y, z) · (b(z) − a(z)) ∇_z Q(s, x, z)`
 (`greenDuhamelIntegrand`):
 
@@ -341,8 +340,8 @@ theorem duhamel_limit (hP : IsParabolicGreenFunction a P DxP DyP)
 
 end Limit
 
-/-- **The Duhamel identity (9.16) for two coefficient fields**, batch b17 in limit form (library
-FILL behind AKM.txt 21739-21748): `duhamel_limit`. -/
+/-- **The Duhamel identity (9.16) for two coefficient fields**, in limit form (library
+filled gap behind p. 351): `duhamel_limit`. -/
 theorem greenDuhamel (d : ℕ) (Λ : ℝ) : greenDuhamel_statement d Λ :=
   fun _ _ _ _ _ _ _ _ hP hQ _ ht x y => duhamel_limit hP hQ ht x y
 

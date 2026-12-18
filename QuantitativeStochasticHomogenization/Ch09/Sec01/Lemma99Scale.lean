@@ -1,25 +1,25 @@
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820CorrectorScale
 import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820Random
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Lemma 9.9: the scale `X_σ` of Lemma 3.17 and Proposition 6.2 at every centre
 
-Armstrong–Kuusi–Mourrat, Lemma 9.9 (AKM.txt 22427-22434): "`X_σ` the maximum of the two random
+Armstrong–Kuusi–Mourrat, Lemma 9.9 (p. 362): "`X_σ` the maximum of the two random
 variables of Lemma 3.17 and Proposition 6.2 … its stationary extension, see Remark 3.13", used in
 Step 1 at the centre `y` above `Y_σ(y) ≥ X_σ(y)`.
 
-Difference of form (ruling L99-Q, Q2, coord-check-L99-Q123): 'its stationary extension, see Remark
-3.13' (AKM 22430-22432) is taken in the book's lattice-supremum form of Remark 8.14 (AKM
-19935-19945); the library has no Remark 3.13 form of the (3.85) bound at every centre.
+Difference of form: 'its stationary extension, see Remark
+3.13' (p. 362) is taken in the book's lattice-supremum form of Remark 8.14; the library has no Remark 3.13 form of the (3.85) bound at every centre.
 
 * the lattice families of Lemma 3.17 and Proposition 6.2 at the points of `ℤ^d`
   (`exists_lattice_correctorL2Above`, `exists_lattice_fluxCorrectorL2Above`) at the exponent
   `(σ + d)/2`, and their maximum (`osBound_max`);
 * Remark 8.14 (`remark_8_14`): the lattice supremum is finite almost surely, which discharges the
-  almost sure hypothesis `BddAbove …` of the two lattice lemmas (condition 2 of Q2; in
+  almost sure hypothesis `BddAbove …` of the two lattice lemmas (in
   `exists_scale_X_sigma`, the `filter_upwards [hbdd, …]`), and `X_σ(y) ≤ O_σ(C)` by Remark 8.14's
-  argument (`osBound_theorem820Scale` at `p = 1`, condition 1 of Q2);
-* only the two lattice families (condition 3 of Q2): Theorem 8.20's variable enters through
+  argument (`osBound_theorem820Scale` at `p = 1`);
+* only the two lattice families: Theorem 8.20's variable enters through
   `Lemma99Of.scale`.
 
 Filled gap (not printed): the scale is `max 1 (latticeSupScale Y x)`, real and `≥ 1` for every
@@ -36,14 +36,14 @@ namespace Lemma99Scale
 
 variable {d : ℕ}
 
-/-- **The scale `X_σ` of Lemma 9.9** (AKM 22427-22434), for `1 < Λ`: there are `β, K > 0` such
+/-- **The scale `X_σ` of Lemma 9.9** (p. 362), for `1 < Λ`: there are `β, K > 0` such
 that, for `σ ∈ (0, d)`, there is `C` such that for every law and homogenization data `S` there
 is a random scale `X ≥ 1`, `X(y) ≤ O_σ(C)` at every `y`, and almost surely a `CorrectorData` with
 the potentials and gradients of `S` at the unit slopes for which (3.85) (Lemma 3.17) and (6.8)
 (Proposition 6.2) hold at every centre `y` above `X(y)`, with exponent `β(d − σ)`.
 
-Marked: difference of form: 'its stationary extension, see Remark 3.13' (AKM 22430-22432) is taken
-in the book's lattice-supremum form of Remark 8.14 (AKM 19935-19945); the library has no Remark 3.13
+Marked: difference of form: 'its stationary extension, see Remark 3.13' (p. 362) is taken
+in the book's lattice-supremum form of Remark 8.14 (pp. 322–323); the library has no Remark 3.13
 form of the (3.85) bound at every centre. The almost sure finiteness of the lattice supremum (Remark
 8.14, first point) discharges the hypothesis `BddAbove …` of the lattice lemmas. -/
 theorem exists_scale_X_sigma (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
@@ -91,7 +91,7 @@ theorem exists_scale_X_sigma (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
   have hunit (i : Fin d) : euclideanNorm (unitVector i) = 1 := by
     simp [euclideanNorm, euclideanSq, dot, unitVector, Pi.single_apply]
   let T : ∀ i : Fin d, FluxCorrector (S.corrector (unitVector i)) := fun i =>
-    Classical.choice (nonempty_fluxCorrector hd hΛ hP (hunit i) (S.corrector (unitVector i)))
+    Classical.choice (nonempty_fluxCorrector_printed hd hΛ hP (hunit i) (S.corrector (unitVector i)))
   obtain ⟨Y₂, hY₂1, hY₂os, hY₂ae⟩ := hFl' P hP S T
   set Y : CoefficientField d Λ → LatticeIndex d → ℝ := fun a z => max (Y₁ a z) (Y₂ a z) with hY
   have hY1 : ∀ a z, 1 ≤ Y a z := fun a z => (hY₁1 a z).trans (le_max_left _ _)
@@ -111,7 +111,7 @@ theorem exists_scale_X_sigma (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 < Λ) :
       exact hYos z
     filter_upwards [hbdd] with a h2
     rw [heq a h2 y, theorem820Scale, Real.rpow_one]
-  -- condition 2 of Q2: the hypothesis `BddAbove …` of the lattice lemmas, almost surely
+  -- the hypothesis `BddAbove …` of the lattice lemmas, almost surely
   filter_upwards [hbdd, hY₁ae, hY₂ae, ae_exists_correctorData_of_fluxCorrectors hd hΛ hP S T]
     with a hb ha1 ha2 hcd
   have h1le : ∀ z, Y₁ a z ≤ Y a z := fun z => le_max_left _ _

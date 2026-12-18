@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma910Step2Dyadic
 /-!
 # Lemma 9.10, Step 2: the powers of `t` and `s`
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22704-22810: with
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 366–368: with
 `r = M t^{(1+ε)/2}`, `ε = δ(2−σ)/d`, the cube sums are `O_σ(CKt^{−δ(2−σ)/2−1}s^{−1/2−d/4})`
 ("shrinking δ"). Real inequalities only.
 

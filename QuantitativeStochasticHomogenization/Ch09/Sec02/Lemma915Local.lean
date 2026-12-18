@@ -7,11 +7,11 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Statements
 /-!
 # Lemma 9.15: the identity for `K − Q` and the local term (Remark 3.19)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.15 (AKM.txt 23289-23312). This file has the first line
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.15 (p. 376). This file has the first line
 of the printed proof and the part of "Theorem 4.1 and Remark 3.19" that uses Remark 3.19.
 
 * `twoScaleFirstMoment_sub`: "`K(t, x, y) − Q(t, x, y) = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y))
-  ∂_{x_k}Q(t, x, y)`" (AKM.txt 23293-23296), the definition (9.59).
+  ∂_{x_k}Q(t, x, y)`" (p. 376), the definition (9.59).
 * `local_term`: Filled gap (the book only says "Theorem 4.1 and Remark 3.19"): the bound of
   `φ_{e_k}(x) − (φ_{e_k} ∗ Φ_{x,1})(x)` by `O_s(C)`, `s < d`. Remark 3.19 at the centre `x`
   (`remark_3_19_stationary`) bounds the oscillation of `φ_{e_k}` on `B_r(x)` by `C r` for
@@ -85,7 +85,7 @@ theorem aeOsBound_of_ae_eq_zero {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
 
 /-! ## The identity for `K − Q` -/
 
-/-- **The first line of the proof of Lemma 9.15** (AKM.txt 23293-23296), from the definition
+/-- **The first line of the proof of Lemma 9.15** (p. 376), from the definition
 (9.59) of `K`: `K − Q = ∑_k (φ_{e_k}(x) − (φ_{e_k} ∗ Φ(t, ·))(y)) ∂_{x_k}Q`. -/
 theorem twoScaleFirstMoment_sub (A : Mat d) (G : ℝ → Vec d → Vec d → ℝ) (φ : Fin d → Vec d → ℝ)
     (t : ℝ) (x y : Vec d) :

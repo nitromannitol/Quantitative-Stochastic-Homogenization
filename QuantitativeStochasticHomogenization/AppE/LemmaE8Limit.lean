@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Interfaces
 /-!
 # Appendix E: Lemma E.8, Step 1 — the limit `δ → 0`
 
-Armstrong–Kuusi–Mourrat, proof of Lemma E.8, AKM.txt 30672-30676: "This implies that there is a u
+Armstrong–Kuusi–Mourrat, proof of Lemma E.8, p. 508: "This implies that there is a u
 satisfying (E.28) such that u_δ converges uniformly to u away from (0, y) and, for any ε > 0,
 u_δ → u weakly in H¹_par((ε², ∞) × ℝ^d), and hence u, extended as zero in (−∞, 0) is a continuous
 weak solution outside of (0, y)."
@@ -39,7 +39,7 @@ theorem IsUDelta.mono {Λ α C C' δ : ℝ} {hδ : 0 < δ} {a : CoefficientField
   have : 0 ≤ (t + δ ^ 2) ^ ((d : ℝ) / 4) := Real.rpow_nonneg (by positivity) _
   nlinarith
 
-/-- **Step 1: the limit `δ → 0`** (AKM.txt 30672-30676), at the pole `0`, for `d ⩾ 1`. The
+/-- **Step 1: the limit `δ → 0`** (p. 508), at the pole `0`, for `d ⩾ 1`. The
 constants `C` (exponent `α`) and `C' α'` (every `α' ∈ (0, Λ⁻¹)`) of (E.35) do not depend on `a`. -/
 theorem uDelta_limit (hd : 1 ≤ d) {Λ γ₃ CE : ℝ}
     (hCD : cauchyDirichletBall_existence_statement d Λ) (hγ₃ : 0 < γ₃)

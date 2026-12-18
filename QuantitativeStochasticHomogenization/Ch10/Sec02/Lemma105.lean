@@ -22,28 +22,36 @@ The single-variable quantities are defined for fields of `Ω` of (0.6) (symmetri
 Symmetry of `a` almost everywhere on the domain `D` is expressed through a symmetric field `b` with
 `a = b` a.e. in `D`.
 
-The proof follows the printed one (AKM 24605-24645). For a symmetric matrix `M` the quadratic
+The proof follows the printed one (pp. 398–399). For a symmetric matrix `M` the quadratic
 form (10.7) splits as `A(p, q) = A(p, 0) + A(0, q)` with `A(p, 0) = ½ p·M p` and
 `A(0, q) = ½ q·M⁻¹ q`, so (10.15) splits into a Dirichlet part, which is `μ(U, p)`, and the Neumann
 part `inf_{h ∈ q + L²_sol,0(U)} ⨍_U ½ h·a⁻¹h` (10.18). The minimizer `h(·, U, q)` of the Neumann
-part (`exists_neumannPart_minimizer`, `Lemma105Neumann.lean`) has the first variation
-`∫_U g·a⁻¹h = 0` for `g ∈ L²_sol,0(U)`; by `L²_sol,0(U)^⊥ = ∇(H¹(U))`
-(`hodgeConverseCriterion_of_isOpenBoundedConvexDomain`), `h = a∇u` with `u ∈ H¹(U)`; since
+part (`exists_neumannPart_minimizer_of_isBounded`, `Lemma105Neumann.lean`) has the first
+variation `∫_U g·a⁻¹h = 0` for `g ∈ L²_sol,0(U)`; by `L²_sol,0(U)^⊥ = ∇(H¹(U))`
+(`IsL2HodgeSet.isL2PotOn_of_orthogonal`), `h = a∇u` with `u ∈ H¹(U)`; since
 `h ∈ q + L²_sol,0(U)`, `u` solves the Neumann problem (2.2), satisfies (2.16) at `p = 0` and is the
-maximizer of `μ*(U, q)`; (2.19) gives `μ*(U, q) = ⨍_U ½ ∇u·a∇u`, the value of the Neumann part
-(`doubleMu_eq_of_neZero`).
+maximizer of `μ*(U, q)` (`isDualMaximizer_of_setIntegral_dot_eq`, the calculation of Step 1 of
+the proof of Lemma 2.2); (2.19) gives `μ*(U, q) = ⨍_U ½ ∇u·a∇u`, the value of the Neumann part
+(`doubleMu_eq_of_isL2HodgeSet`).
 
 The second equality (Exercise 10.6; the book: "The proof of the second equality is similar",
-AKM 24645-24647) follows the mirror of the printed proof (`doubleMuStar_eq_of_neZero`). For a
-symmetric field, (10.16) splits into the Neumann part `sup_{∇u ∈ L²_pot(U)} ⨍_U (q·∇u - A(∇u, 0))`,
-which is `μ*(U, q)` by the definition (2.1) (`average_dot_sub_linearRepresentative_le_dualEnergy`,
-`exists_dual_attained`), and the Dirichlet part `sup_{g ∈ L²_sol(U)} ⨍_U (p·g - ½ g·a⁻¹g)`. Let `g`
-be its maximizer (`exists_dirichletPart_maximizer`, `Lemma105Dirichlet.lean`). Its first variation is
-`∫_U T·(a⁻¹g - p) = 0` for `T ∈ L²_sol(U)`, so `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))`
-(`isL2Pot0On_of_forall_isL2SolOn`) and `g = a(p + ∇v)` with `v ∈ H¹₀(U)`. Since `g ∈ L²_sol(U)`,
-`v` solves the Dirichlet problem (1.12), so it is the minimizer of `μ(U, p)`
+p. 399) follows the mirror of the printed proof (`doubleMuStar_eq_of_isL2HodgeSet`).
+For a symmetric field, (10.16) splits into the Neumann part
+`sup_{∇u ∈ L²_pot(U)} ⨍_U (q·∇u - A(∇u, 0))`, which is `μ*(U, q)` by the definition (2.1)
+(`average_dot_sub_linearRepresentative_le_dualEnergy`,
+`exists_dual_attained_of_isL2HodgeSet`), and the Dirichlet part
+`sup_{g ∈ L²_sol(U)} ⨍_U (p·g - ½ g·a⁻¹g)`. Let `g` be its maximizer
+(`exists_dirichletPart_maximizer_of_isBounded`, `Lemma105Dirichlet.lean`). Its first
+variation is `∫_U T·(a⁻¹g - p) = 0` for `T ∈ L²_sol(U)`, so `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))`
+(`isL2Pot0On_of_forall_isL2SolOn_of_isBounded`) and `g = a(p + ∇v)` with `v ∈ H¹₀(U)`. Since
+`g ∈ L²_sol(U)`, `v` solves the Dirichlet problem (1.12), so it is the minimizer of `μ(U, p)`
 (`isDirichletMinimizer_iff_solvesDirichletProblem`), and its first variation gives
 `⨍_U (p·g - ½ g·a⁻¹g) = μ(U, p)` (`average_dirichletPart_eq_of_isDirichletMinimizer`).
+
+The proofs are written on a set `U` with `IsL2HodgeSet U` (bounded, open, nonempty,
+`L²_sol,0(U)^⊥ ⊆ L²_pot(U)`; `HodgeSet.lean`), ending in `lemma_10_5_of_isL2HodgeSet`. The
+statements on a domain `D` of the coarse-graining library (`lemma_10_5`, `doubleMu_eq_of_neZero`,
+`doubleMuStar_eq_of_neZero`) are these, through `isL2HodgeSet_of_domain`.
 -/
 
 open MeasureTheory
@@ -386,6 +394,19 @@ theorem GeneralCoefficientField.exists_dirichlet_attained
     rw [linearRepresentative_zero_right_of_transpose_eq hs, hx]
   · exact a.average_dirichletPart_eq_of_isDirichletMinimizer b hU hab hD
 
+/-- The value of the first part of (10.16) at the gradient `G` of a maximizer of (2.1):
+`⨍_U (q·G - A(G, 0)) = μ*(U, q)`. -/
+theorem GeneralCoefficientField.average_dot_sub_linearRepresentative_eq_of_isDualMaximizer
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) {q : Vec d} {u : Vec d → ℝ}
+    {G : Vec d → Vec d} (hmax : IsDualMaximizer b U q u G) :
+    ⨍ x in U, (dot q (G x) - linearRepresentative (a x) (G x) 0) = dualEnergy b U q := by
+  rw [← hmax.2]
+  unfold dualTrialEnergy
+  refine average_congr ?_
+  filter_upwards [hab, ae_transpose_eq_of_ae_eq a b hab] with x hx hs
+  rw [linearRepresentative_zero_right_of_transpose_eq hs, hx]
+  ring
+
 /-- **Attainment in the first part of (10.16)**: the maximizer of (2.1) gives the field `G = ∇u` of
 `L²_pot(U)` with `⨍_U (q·G - A(G, 0)) = μ*(U, q)`. -/
 theorem GeneralCoefficientField.exists_dual_attained
@@ -394,13 +415,8 @@ theorem GeneralCoefficientField.exists_dual_attained
     ∃ G : Vec d → Vec d, IsL2PotOn U G ∧
       ⨍ x in U, (dot q (G x) - linearRepresentative (a x) (G x) 0) = dualEnergy b U q := by
   obtain ⟨u, G, hmax⟩ := exists_isDualMaximizer b hUo hUb hUc hne q
-  refine ⟨G, hmax.1.isL2PotOn, ?_⟩
-  rw [← hmax.2]
-  unfold dualTrialEnergy
-  refine average_congr ?_
-  filter_upwards [hab, ae_transpose_eq_of_ae_eq a b hab] with x hx hs
-  rw [linearRepresentative_zero_right_of_transpose_eq hs, hx]
-  ring
+  exact ⟨G, hmax.1.isL2PotOn,
+    a.average_dot_sub_linearRepresentative_eq_of_isDualMaximizer b hab hmax⟩
 
 end Splitting
 
@@ -410,98 +426,26 @@ namespace GeneralCoefficientField
 
 variable (a : GeneralCoefficientField d Λ) (b : CoefficientField d Λ) {U : Set (Vec d)}
 
-/-- The entries of `s(x)⁻¹`, the inverse of the symmetric part, are bounded by `1`: by polarization,
-`4 u·s⁻¹v = (u+v)·s⁻¹(u+v) - (u-v)·s⁻¹(u-v)` with `0 ≤ ξ·s⁻¹ξ ≤ |ξ|²`. -/
-theorem abs_inv_symmetricPart_apply_le (x : Vec d) (i j : Fin d) :
-    |(symmetricPart (a x))⁻¹ i j| ≤ 1 := by
-  set N := (symmetricPart (a x))⁻¹ with hN
-  have hNt : N.transpose = N := by
-    rw [hN, Matrix.transpose_nonsing_inv, symmetricPart_transpose]
-  have hlow : ∀ ξ : Vec d, 0 ≤ dot ξ (N.mulVec ξ) := fun ξ =>
-    (mul_nonneg (inv_nonneg.2 (le_trans zero_le_one (le_max_right _ _))) (euclideanSq_nonneg ξ)).trans
-      (a.dot_inv_symmetricPart_bounds x ξ).1
-  have hup : ∀ ξ : Vec d, dot ξ (N.mulVec ξ) ≤ euclideanSq ξ := fun ξ =>
-    (a.dot_inv_symmetricPart_bounds x ξ).2
-  set u : Vec d := unitVector i
-  set v : Vec d := unitVector j
-  have hs : dot u (N.mulVec v) = dot v (N.mulVec u) := by
-    change u ⬝ᵥ (N *ᵥ v) = v ⬝ᵥ (N *ᵥ u)
-    rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hNt, dotProduct_comm]
-  have he : dot u (N.mulVec v) = N i j := by
-    simp [u, v, dot, unitVector, Matrix.mulVec, dotProduct, Pi.single_apply]
-  have hu1 : euclideanSq u = 1 := by
-    simp [u, euclideanSq, dot, unitVector, Pi.single_apply]
-  have hv1 : euclideanSq v = 1 := by
-    simp [v, euclideanSq, dot, unitVector, Pi.single_apply]
-  have ep : dot (u + v) (N.mulVec (u + v)) =
-      dot u (N.mulVec u) + dot u (N.mulVec v) + dot v (N.mulVec u) + dot v (N.mulVec v) := by
-    change (u + v) ⬝ᵥ (N *ᵥ (u + v)) = u ⬝ᵥ (N *ᵥ u) + u ⬝ᵥ (N *ᵥ v) + v ⬝ᵥ (N *ᵥ u) +
-      v ⬝ᵥ (N *ᵥ v)
-    simp only [Matrix.mulVec_add, dotProduct_add, add_dotProduct]
-    ring
-  have em : dot (u - v) (N.mulVec (u - v)) =
-      dot u (N.mulVec u) - dot u (N.mulVec v) - dot v (N.mulVec u) + dot v (N.mulVec v) := by
-    change (u - v) ⬝ᵥ (N *ᵥ (u - v)) = u ⬝ᵥ (N *ᵥ u) - u ⬝ᵥ (N *ᵥ v) - v ⬝ᵥ (N *ᵥ u) +
-      v ⬝ᵥ (N *ᵥ v)
-    simp only [Matrix.mulVec_sub, dotProduct_sub, sub_dotProduct]
-    ring
-  have sp : euclideanSq (u + v) + euclideanSq (u - v) = 2 * euclideanSq u + 2 * euclideanSq v := by
-    change (u + v) ⬝ᵥ (u + v) + (u - v) ⬝ᵥ (u - v) = 2 * (u ⬝ᵥ u) + 2 * (v ⬝ᵥ v)
-    simp only [dotProduct_add, add_dotProduct, dotProduct_sub, sub_dotProduct]
-    ring
-  have h1 := hup (u + v)
-  have h2 := hlow (u - v)
-  have h3 := hlow (u + v)
-  have h4 := hup (u - v)
-  have n1 := euclideanSq_nonneg (u + v)
-  have n2 := euclideanSq_nonneg (u - v)
-  rw [← he, abs_le]
-  constructor <;> nlinarith
-
-/-- `s(x)⁻¹G ∈ L²(U)` for `G ∈ L²(U)`. -/
-theorem memLp_inv_symmetricPart_mulVec {U : Set (Vec d)} {G : Vec d → Vec d}
-    (hG : MemLp G 2 (volume.restrict U)) :
-    MemLp (fun x => (symmetricPart (a x))⁻¹.mulVec (G x)) 2 (volume.restrict U) := by
-  have hac : volume.restrict U ≪ volume := Measure.absolutelyContinuous_of_le Measure.restrict_le_self
-  refine memLp_pi_iff.2 fun i => ?_
-  have hmeas : AEStronglyMeasurable (fun x => (symmetricPart (a x))⁻¹.mulVec (G x) i)
-      (volume.restrict U) :=
-    (aemeasurable_pi_iff.1 (aestronglyMeasurable_mulVec_of_entries
-      (fun i j => a.aestronglyMeasurable_inv_symmetricPart_apply hac i j)
-        hG.aestronglyMeasurable).aemeasurable i).aestronglyMeasurable
-  have hg : MemLp (fun x => ∑ j, ‖G x j‖) 2 (volume.restrict U) :=
-    memLp_finsetSum Finset.univ fun j _ => (hG.eval j).norm
-  refine hg.of_le hmeas (Filter.Eventually.of_forall fun x => ?_)
-  have hn : 0 ≤ ∑ j, ‖G x j‖ := Finset.sum_nonneg fun j _ => norm_nonneg _
-  rw [Real.norm_of_nonneg hn, Real.norm_eq_abs]
-  simp only [Matrix.mulVec, dotProduct]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ => ?_)
-  rw [abs_mul, Real.norm_eq_abs]
-  exact mul_le_of_le_one_left (abs_nonneg _) (a.abs_inv_symmetricPart_apply_le x i j)
-
-/-- **The first equality of (10.17)** in positive dimension, by the printed proof (AKM 24605-24645):
-(10.18) splits `μ(U, p, q)` into a Dirichlet part, which is `μ(U, p)`, and the Neumann part
-`inf_{h ∈ q + L²_sol,0(U)} ⨍_U ½ h·a⁻¹h`. Let `h = h(·, U, q)` be its minimizer
-(`exists_neumannPart_minimizer`). Its first variation is `∫_U g·a⁻¹h = 0` for `g ∈ L²_sol,0(U)`, so
-`a⁻¹h ∈ L²_sol,0(U)^⊥ = ∇(H¹(U))` (`hodgeConverseCriterion_of_isOpenBoundedConvexDomain`) and
-`h = a∇u` with `u ∈ H¹(U)`. Since `h ∈ q + L²_sol,0(U)`, `u` solves the Neumann problem (2.2); it
-satisfies (2.16) at `p = 0`, so it is the maximizer of `μ*(U, q) = J(U, 0, q)`
-(`isDefectMaximizer_of_setIntegral_dot_eq`), and (2.19) gives `μ*(U, q) = ⨍_U ½ ∇u·a∇u`, the
-value of the Neumann part at `h`. -/
-theorem doubleMu_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Domain d)
-    (hab : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), a x = b x) (p q : Vec d) :
-    a.doubleMu D p q = dirichletEnergy b D p + dualEnergy b D q := by
-  set U : Set (Vec d) := (D : Set (Vec d)) with hUdef
-  have hUo : IsOpen U := D.isDomain.1
-  have hUb : Bornology.IsBounded U := D.isBoundedDomain.isBounded
-  have hUc : Convex ℝ U := D.isDomain.2.2
-  have hne : U.Nonempty := D.nonempty
-  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+/-- The Neumann step of the proof of Lemma 10.5 (pp. 398–399) on a set `U` with
+`IsL2HodgeSet U`. The minimizer `h = h(·, U, q)` of the Neumann part of (10.18)
+(`exists_neumannPart_minimizer_of_isBounded`) has the first variation `∫_U g·a⁻¹h = 0` for
+`g ∈ L²_sol,0(U)`, so `a⁻¹h ∈ L²_sol,0(U)^⊥ = ∇(H¹(U))` (`IsL2HodgeSet.isL2PotOn_of_orthogonal`)
+and `h = a∇u` with `u ∈ H¹(U)`; since `h ∈ q + L²_sol,0(U)`, `u` solves the Neumann problem (2.2). -/
+private theorem exists_neumann_of_isL2HodgeSet [NeZero d] (hUH : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (q : Vec d) :
+    ∃ (h : Vec d → Vec d) (u : Vec d → ℝ) (G : Vec d → Vec d),
+      IsL2Sol0On U (fun x => h x - q) ∧ H1 U u G ∧
+      (∀ T : Vec d → Vec d, IsL2Sol0On U T →
+        ∫ x in U, dot (T x) ((a x)⁻¹.mulVec (h x)) = 0) ∧
+      (∀ᵐ x ∂(volume.restrict U), h x = (b x).mulVec (G x)) ∧
+      ∀ (w : Vec d → ℝ) (G' : Vec d → Vec d), H1 U w G' →
+        ∫ x in U, dot (G' x) ((b x).mulVec (G x)) = ∫ x in U, dot q (G' x) := by
+  have hU : volume U ≠ ⊤ := hUH.isBounded.measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
   have hsym := ae_transpose_eq_of_ae_eq a b hab
   -- the minimizer `h(·, U, q)` of the Neumann part of (10.18)
-  obtain ⟨T₁, T₂, -, hT₂, hfv0⟩ := a.exists_neumannPart_minimizer D q
+  obtain ⟨T₁, T₂, -, hT₂, hfv0⟩ :=
+    a.exists_neumannPart_minimizer_of_isBounded hUH.isOpen hUH.isBounded hUH.nonempty q
   set h : Vec d → Vec d := fun x => q + T₂ x with hhdef
   have hhq : IsL2Sol0On U (fun x => h x - q) := by
     have e : (fun x => h x - q) = T₂ := funext fun x => by simp [hhdef]
@@ -516,6 +460,71 @@ theorem doubleMu_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Do
     refine integral_congr_ae ?_
     filter_upwards [hsym] with x hx
     exact (representativePairing_zero_left_of_transpose_eq hx _ _ _).symm
+  -- `a⁻¹h ∈ L²_sol,0(U)^⊥ = ∇(H¹(U))`, so `h = a∇u` with `u ∈ H¹(U)`
+  have hf2 : MemLp (fun x => (a x)⁻¹.mulVec (h x)) 2 (volume.restrict U) := by
+    refine (a.memLp_inv_symmetricPart_mulVec hh2).ae_eq ?_
+    filter_upwards [hsym] with x hx
+    simp only [symmetricPart_of_transpose_eq hx]
+  obtain ⟨u, G, hu, hfG⟩ := exists_h1_of_isL2PotOn hU (hUH.isL2PotOn_of_orthogonal _ hf2 hfv)
+  have hhG : ∀ᵐ x ∂(volume.restrict U), h x = (b x).mulVec (G x) := by
+    filter_upwards [hsym, hab, hfG] with x hx hxb hxG
+    have hdet : IsUnit (a x).det := by
+      have := a.isUnit_det_symmetricPart' x
+      rwa [symmetricPart_of_transpose_eq hx] at this
+    rw [← hxb, ← hxG]
+    simp only [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
+  -- `h ∈ q + L²_sol,0(U)`: `u` solves the Neumann problem (2.2)
+  have hneu : ∀ (w : Vec d → ℝ) (G' : Vec d → Vec d), H1 U w G' →
+      ∫ x in U, dot (G' x) ((b x).mulVec (G x)) = ∫ x in U, dot q (G' x) := by
+    intro w G' hw
+    have hG'2 : MemLp G' 2 (volume.restrict U) := hw.2.1
+    have h0 := setIntegral_dot_eq_zero_of_isL2Sol0On hhq hw
+    have e1 : ∫ x in U, dot (G' x) ((b x).mulVec (G x)) = ∫ x in U, dot (h x) (G' x) := by
+      refine integral_congr_ae ?_
+      filter_upwards [hhG] with x hx
+      rw [hx, dot_comm']
+    have e2 : (fun x => dot (h x - q) (G' x)) = fun x => dot (h x) (G' x) - dot q (G' x) :=
+      funext fun x => dot_sub_left_eq _ _ _
+    rw [e2, integral_sub (integrable_dot_of_memLp hh2 hG'2)
+      (integrable_dot_left_of_memLp hU hG'2 q)] at h0
+    rw [e1]
+    linarith
+  exact ⟨h, u, G, hhq, hu, hfv, hhG, hneu⟩
+
+/-- **Attainment in the first part of (10.16)** on a set `U` with `IsL2HodgeSet U`: the solution
+`u` of the Neumann problem (2.2) of `exists_neumann_of_isL2HodgeSet` is a maximizer of (2.1)
+(`isDualMaximizer_of_setIntegral_dot_eq`), and its gradient `G ∈ L²_pot(U)` gives
+`⨍_U (q·G - A(G, 0)) = μ*(U, q)`. -/
+theorem exists_dual_attained_of_isL2HodgeSet [NeZero d] (hUH : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (q : Vec d) :
+    ∃ G : Vec d → Vec d, IsL2PotOn U G ∧
+      ⨍ x in U, (dot q (G x) - linearRepresentative (a x) (G x) 0) = dualEnergy b U q := by
+  have hU : volume U ≠ ⊤ := hUH.isBounded.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUH.isOpen.measure_pos volume hUH.nonempty).ne'
+  obtain ⟨-, u, G, -, hu, -, -, hneu⟩ := a.exists_neumann_of_isL2HodgeSet b hUH hab q
+  have hmax := isDualMaximizer_of_setIntegral_dot_eq (a := b) hU0 hU hu hneu
+  exact ⟨G, hmax.1.isL2PotOn,
+    a.average_dot_sub_linearRepresentative_eq_of_isDualMaximizer b hab hmax⟩
+
+/-- **The first equality of (10.17)** in positive dimension, on a set `U` with `IsL2HodgeSet U`, by
+the printed proof (pp. 398–399): (10.18) splits `μ(U, p, q)` into a Dirichlet part, which is
+`μ(U, p)`, and the Neumann part `inf_{h ∈ q + L²_sol,0(U)} ⨍_U ½ h·a⁻¹h`. Let `h = h(·, U, q)` be
+its minimizer. Its first variation and `L²_sol,0(U)^⊥ = ∇(H¹(U))` give `h = a∇u` with `u ∈ H¹(U)`
+solving the Neumann problem (2.2) (`exists_neumann_of_isL2HodgeSet`). So `u` satisfies (2.16) at
+`p = 0`: it is the maximizer of `μ*(U, q) = J(U, 0, q)` (`isDualMaximizer_of_setIntegral_dot_eq`),
+and (2.19) gives `μ*(U, q) = ⨍_U ½ ∇u·a∇u`, the value of the Neumann part at `h`. -/
+theorem doubleMu_eq_of_isL2HodgeSet [NeZero d] (hUH : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (p q : Vec d) :
+    a.doubleMu U p q = dirichletEnergy b U p + dualEnergy b U q := by
+  have hUb : Bornology.IsBounded U := hUH.isBounded
+  have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
+  have hU0 : volume U ≠ 0 := (hUH.isOpen.measure_pos volume hUH.nonempty).ne'
+  have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
+  have hsym := ae_transpose_eq_of_ae_eq a b hab
+  -- the minimizer `h = h(·, U, q)` of the Neumann part of (10.18), its first variation
+  -- `∫_U g·a⁻¹h = 0` for `g ∈ L²_sol,0(U)`, and `h = a∇u` with `u` solving (2.2)
+  obtain ⟨h, u, G, hhq, hu, hfv, hhG, hneu⟩ := a.exists_neumann_of_isL2HodgeSet b hUH hab q
+  have hh2 : MemLp h 2 (volume.restrict U) := memLp_of_sub_const hhq.1
   -- `h` achieves the infimum of the Neumann part
   have hmin : ∀ h' : Vec d → Vec d, IsL2Sol0On U (fun x => h' x - q) →
       ⨍ x in U, linearRepresentative (a x) 0 (h x) ≤
@@ -563,54 +572,18 @@ theorem doubleMu_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Do
         simpa [dot] using this
     rw [setAverage_eq_inv_mul, setAverage_eq_inv_mul, hI, hfv _ hk, add_zero]
     exact mul_le_mul_of_nonneg_left (le_add_of_nonneg_right hnn) (inv_nonneg.2 measureReal_nonneg)
-  -- `a⁻¹h ∈ L²_sol,0(U)^⊥ = ∇(H¹(U))`, so `h = a∇u` with `u ∈ H¹(U)`
-  have hDom : _root_.Homogenization.IsOpenBoundedConvexDomain U := D.isDomain
-  have : IsFiniteMeasure (_root_.Homogenization.volumeMeasureOn U) :=
-    hDom.isFiniteMeasure_restrict_volume
-  have hf2 : MemLp (fun x => (a x)⁻¹.mulVec (h x)) 2 (volume.restrict U) := by
-    refine (a.memLp_inv_symmetricPart_mulVec hh2).ae_eq ?_
-    filter_upwards [hsym] with x hx
-    simp only [symmetricPart_of_transpose_eq hx]
-  have hpot : _root_.Homogenization.IsPotentialOn U (fun x => (a x)⁻¹.mulVec (h x)) :=
-    _root_.Homogenization.hodgeConverseCriterion_of_isOpenBoundedConvexDomain hDom hf2
-      fun {g} hg hgs => hfv g ⟨hg, hgs⟩
-  obtain ⟨u, G, hu, hfG⟩ := exists_h1_of_isL2PotOn hU
-    (_root_.Homogenization.Internal.Ch02.BookCh02.potentialFieldOn_of_isPotentialOn hpot)
   have hG2 : MemLp G 2 (volume.restrict U) := hu.2.1
-  have hhG : ∀ᵐ x ∂(volume.restrict U), h x = (b x).mulVec (G x) := by
-    filter_upwards [hsym, hab, hfG] with x hx hxb hxG
-    have hdet : IsUnit (a x).det := by
-      have := a.isUnit_det_symmetricPart' x
-      rwa [symmetricPart_of_transpose_eq hx] at this
-    rw [← hxb, ← hxG]
-    simp only [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
-  -- `h ∈ q + L²_sol,0(U)`: `u` solves the Neumann problem (2.2)
-  have hneu : ∀ (w : Vec d → ℝ) (G' : Vec d → Vec d), H1 U w G' →
-      ∫ x in U, dot (G' x) ((b x).mulVec (G x)) = ∫ x in U, dot q (G' x) := by
-    intro w G' hw
-    have hG'2 : MemLp G' 2 (volume.restrict U) := hw.2.1
-    have h0 := setIntegral_dot_eq_zero_of_isL2Sol0On hhq hw
-    have e1 : ∫ x in U, dot (G' x) ((b x).mulVec (G x)) = ∫ x in U, dot (h x) (G' x) := by
-      refine integral_congr_ae ?_
-      filter_upwards [hhG] with x hx
-      rw [hx, dot_comm']
-    have e2 : (fun x => dot (h x - q) (G' x)) = fun x => dot (h x) (G' x) - dot q (G' x) :=
-      funext fun x => dot_sub_left_eq _ _ _
-    rw [e2, integral_sub (integrable_dot_of_memLp hh2 hG'2)
-      (integrable_dot_left_of_memLp hU hG'2 q)] at h0
-    rw [e1]
-    linarith
   have hA : IsAHarmonic b U u G :=
     ⟨hu, hasWeakDivergence_of_setIntegral_dot_eq_zero b hU hG2 fun w g' hw => by
       rw [hneu w g' hw.h1, setIntegral_dot_eq_zero_of_H01 hU hw q]⟩
-  -- (2.16) at `p = 0`: `u` is the maximizer of `μ*(U, q) = J(U, 0, q)`
-  have hmax : IsDefectMaximizer b U 0 q u G :=
-    isDefectMaximizer_of_setIntegral_dot_eq hUo hUb hUc hne hA fun w G' hw => by
-      rw [hneu w G' hw.1]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-      simp [dot_zero_left']
-  -- (2.19): `μ*(U, q) = ⨍_U ½ ∇u·a∇u`
+  -- (2.16) at `p = 0`: `u` is the maximizer of `μ*(U, q) = J(U, 0, q)` (Step 1 of the proof of
+  -- Lemma 2.2: `isDualMaximizer_of_setIntegral_dot_eq`)
   have hΛ : 0 ≤ Λ := zero_le_one.trans (one_le_of_coefficientField b)
+  have hmax : IsDefectMaximizer b U 0 q u G := by
+    refine ⟨hA, ?_⟩
+    rw [defectTrialEnergy_zero_left, (isDualMaximizer_of_setIntegral_dot_eq (a := b) hU0 hU hu
+      hneu).2, dualityDefect_zero_left b hU0 hU hΛ q]
+  -- (2.19): `μ*(U, q) = ⨍_U ½ ∇u·a∇u`
   have hval : dualEnergy b U q = ⨍ x in U, (1 / 2 : ℝ) * dot (G x) ((b x).mulVec (G x)) := by
     rw [← dualityDefect_zero_left b hU0 hU hΛ q, hmax.dualityDefect_eq hUb hU0]
   -- this is the value of the Neumann part at `h`
@@ -644,6 +617,13 @@ theorem doubleMu_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Do
     rw [a.average_linearRepresentative_eq_add b hab hpg hh2, hgD1, hNval]
   exact le_antisymm (csInf_le ⟨_, hlow⟩ hmem) (le_csInf ⟨_, hmem⟩ hlow)
 
+/-- **The first equality of (10.17)** in positive dimension on a domain `D` of the coarse-graining
+library: `doubleMu_eq_of_isL2HodgeSet` at `isL2HodgeSet_of_domain D`. -/
+theorem doubleMu_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Domain d)
+    (hab : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), a x = b x) (p q : Vec d) :
+    a.doubleMu D p q = dirichletEnergy b D p + dualEnergy b D q :=
+  a.doubleMu_eq_of_isL2HodgeSet b (isL2HodgeSet_of_domain D) hab p q
+
 /-- **(10.17) in dimension `0`**: all the quantities vanish. -/
 theorem doubleMu_eq_of_dim_zero (a : GeneralCoefficientField 0 Λ) (b : CoefficientField 0 Λ)
     (U : Set (Vec 0)) (p q : Vec 0) :
@@ -675,6 +655,15 @@ theorem doubleMu_eq_of_dim_zero (a : GeneralCoefficientField 0 Λ) (b : Coeffici
       (le_csInf ⟨_, _, _, hP, hS, rfl⟩ (by rintro E ⟨-, -, -, -, rfl⟩; exact le_rfl))
   rw [h1, h2, h3, add_zero]
 
+/-- **The first equality of (10.17)** on a set `U` with `IsL2HodgeSet U`, in every dimension. -/
+theorem doubleMu_eq_add_of_isL2HodgeSet (hUH : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (p q : Vec d) :
+    a.doubleMu U p q = dirichletEnergy b U p + dualEnergy b U q := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · exact doubleMu_eq_of_dim_zero a b U p q
+  · have : NeZero d := ⟨hd.ne'⟩
+    exact a.doubleMu_eq_of_isL2HodgeSet b hUH hab p q
+
 /-- **The first equality of (10.17)**: if `a = b` a.e. in `D` for a symmetric field `b`, then
 `μ(D, p, q) = μ(D, p) + μ*(D, q)`. -/
 theorem doubleMu_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain d)
@@ -685,24 +674,24 @@ theorem doubleMu_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain d)
   · have : NeZero d := ⟨hd.ne'⟩
     exact a.doubleMu_eq_of_neZero b D hab p q
 
-/-- **The second equality of (10.17)** in positive dimension (Exercise 10.6), by the mirror of the
-printed proof of the first equality (AKM 24605-24647). For symmetric `a`, (10.16) splits into the
-Neumann part, which is `μ*(U, q)` by (2.1), and the Dirichlet part
+/-- **The second equality of (10.17)** in positive dimension (Exercise 10.6), on a set `U` with
+`IsL2HodgeSet U`, by the mirror of the printed proof of the first equality (pp. 398–399). For
+symmetric `a`, (10.16) splits into the Neumann part, which is `μ*(U, q)` by (2.1)
+(`exists_dual_attained_of_isL2HodgeSet`), and the Dirichlet part
 `sup_{g ∈ L²_sol(U)} ⨍_U (p·g - ½ g·a⁻¹g)`. Let `g` be its maximizer
-(`exists_dirichletPart_maximizer`). Its first variation is `∫_U T·(a⁻¹g - p) = 0` for
-`T ∈ L²_sol(U)`, so `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))` (`isL2Pot0On_of_forall_isL2SolOn`) and
-`g = a(p + ∇v)` with `v ∈ H¹₀(U)`. Since `g ∈ L²_sol(U)`, `v` solves the Dirichlet problem (1.12),
-so it is the minimizer of `μ(U, p)` (`isDirichletMinimizer_iff_solvesDirichletProblem`), and the
-first variation (1.12) gives `⨍_U (p·g - ½ g·a⁻¹g) = μ(U, p)`
-(`average_dirichletPart_eq_of_isDirichletMinimizer`), the value of the Dirichlet part at `g`. -/
-theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Domain d)
-    (hab : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), a x = b x) (p q : Vec d) :
-    a.doubleMuStar D q p = dirichletEnergy b D p + dualEnergy b D q := by
-  set U : Set (Vec d) := (D : Set (Vec d)) with hUdef
-  have hUo : IsOpen U := D.isDomain.1
-  have hUb : Bornology.IsBounded U := D.isBoundedDomain.isBounded
-  have hUc : Convex ℝ U := D.isDomain.2.2
-  have hne : U.Nonempty := D.nonempty
+(`exists_dirichletPart_maximizer_of_isBounded`). Its first variation is `∫_U T·(a⁻¹g - p) = 0` for
+`T ∈ L²_sol(U)`, so `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))`
+(`isL2Pot0On_of_forall_isL2SolOn_of_isBounded`) and `g = a(p + ∇v)` with `v ∈ H¹₀(U)`. Since
+`g ∈ L²_sol(U)`, `v` solves the Dirichlet problem (1.12), so it is the minimizer of `μ(U, p)`
+(`isDirichletMinimizer_iff_solvesDirichletProblem`), and the first variation (1.12) gives
+`⨍_U (p·g - ½ g·a⁻¹g) = μ(U, p)` (`average_dirichletPart_eq_of_isDirichletMinimizer`), the value
+of the Dirichlet part at `g`. -/
+theorem doubleMuStar_eq_of_isL2HodgeSet [NeZero d] (hUH : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (p q : Vec d) :
+    a.doubleMuStar U q p = dirichletEnergy b U p + dualEnergy b U q := by
+  have hUo : IsOpen U := hUH.isOpen
+  have hUb : Bornology.IsBounded U := hUH.isBounded
+  have hne : U.Nonempty := hUH.nonempty
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
   have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
   have : IsFiniteMeasure (volume.restrict U) := isFiniteMeasure_restrict.mpr hU
@@ -712,7 +701,7 @@ theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch0
     have := a.isUnit_det_symmetricPart' x
     rwa [symmetricPart_of_transpose_eq hx] at this
   -- the maximizer `g` of the Dirichlet part of (10.16)
-  obtain ⟨g, hg, hfv0⟩ := a.exists_dirichletPart_maximizer D p
+  obtain ⟨g, hg, hfv0⟩ := a.exists_dirichletPart_maximizer_of_isBounded hUo hUb hne p
   have hg2 : MemLp g 2 (volume.restrict U) := hg.1
   have hf2 : MemLp (fun x => (a x)⁻¹.mulVec (g x) - p) 2 (volume.restrict U) := by
     refine ((a.memLp_inv_symmetricPart_mulVec hg2).ae_eq ?_).sub (memLp_const p)
@@ -793,7 +782,7 @@ theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch0
     exact mul_le_mul_of_nonneg_left (sub_le_self _ hnn) (inv_nonneg.2 measureReal_nonneg)
   -- `a⁻¹g - p ∈ L²_sol(U)^⊥ = ∇(H¹₀(U))`, so `g = a(p + ∇v)` with `v ∈ H¹₀(U)`
   have hpot : IsL2Pot0On U (fun x => (a x)⁻¹.mulVec (g x) - p) :=
-    isL2Pot0On_of_forall_isL2SolOn D.isDomain hf2 hfv
+    isL2Pot0On_of_forall_isL2SolOn_of_isBounded hUb hf2 hfv
   obtain ⟨v, G, hv, hfG⟩ := exists_h01_of_isL2Pot0On hU hpot
   have hgG : ∀ᵐ x ∂(volume.restrict U), g x = (b x).mulVec (p + G x) := by
     filter_upwards [hab, hdet, hfG] with x hxb hd hxG
@@ -819,7 +808,7 @@ theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch0
     filter_upwards [hgG, hab] with x hx hxb
     rw [hx, hxb]
   -- the Neumann part is `μ*(U, q)` by (2.1)
-  obtain ⟨Gd, hGpot, hGN⟩ := a.exists_dual_attained b hUo hUb hUc hne hab q
+  obtain ⟨Gd, hGpot, hGN⟩ := a.exists_dual_attained_of_isL2HodgeSet b hUH hab q
   -- (10.16): the supremum is the sum of the two suprema
   unfold doubleMuStar
   have hup : ∀ E ∈ {E : ℝ | ∃ V g : Vec d → Vec d, IsL2PotOn U V ∧ IsL2SolOn U g ∧
@@ -836,6 +825,13 @@ theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch0
     rw [a.average_dual_integrand_eq_add b hU hab hGpot.1 hg2 q p, hGN, hval]
     ring
   exact le_antisymm (csSup_le ⟨_, hmem⟩ hup) (le_csSup ⟨_, hup⟩ hmem)
+
+/-- **The second equality of (10.17)** in positive dimension (Exercise 10.6) on a domain `D` of the
+coarse-graining library: `doubleMuStar_eq_of_isL2HodgeSet` at `isL2HodgeSet_of_domain D`. -/
+theorem doubleMuStar_eq_of_neZero [NeZero d] (D : _root_.Homogenization.Book.Ch02.Domain d)
+    (hab : ∀ᵐ x ∂(volume.restrict (D : Set (Vec d))), a x = b x) (p q : Vec d) :
+    a.doubleMuStar D q p = dirichletEnergy b D p + dualEnergy b D q :=
+  a.doubleMuStar_eq_of_isL2HodgeSet b (isL2HodgeSet_of_domain D) hab p q
 
 /-- **The second equality of (10.17) in dimension `0`**: all the quantities vanish. -/
 theorem doubleMuStar_eq_of_dim_zero (a : GeneralCoefficientField 0 Λ) (b : CoefficientField 0 Λ)
@@ -865,6 +861,16 @@ theorem doubleMuStar_eq_of_dim_zero (a : GeneralCoefficientField 0 Λ) (b : Coef
       (le_csInf ⟨_, _, _, hP0, hS0, rfl⟩ (by rintro E ⟨-, -, -, -, rfl⟩; exact le_rfl))
   rw [h1, h2]
 
+/-- **The second equality of (10.17)** (Exercise 10.6) on a set `U` with `IsL2HodgeSet U`, in every
+dimension. -/
+theorem doubleMuStar_eq_add_of_isL2HodgeSet (hUH : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (p q : Vec d) :
+    a.doubleMuStar U q p = dirichletEnergy b U p + dualEnergy b U q := by
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · exact doubleMuStar_eq_of_dim_zero a b U p q
+  · have : NeZero d := ⟨hd.ne'⟩
+    exact a.doubleMuStar_eq_of_isL2HodgeSet b hUH hab p q
+
 /-- **The second equality of (10.17)** (Exercise 10.6): if `a = b` a.e. in `D` for a symmetric
 field `b`, then `μ*(D, q, p) = μ(D, p) + μ*(D, q)`. -/
 theorem doubleMuStar_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain d)
@@ -876,6 +882,18 @@ theorem doubleMuStar_eq_add_of_ae_eq (D : _root_.Homogenization.Book.Ch02.Domain
     exact a.doubleMuStar_eq_of_neZero b D hab p q
 
 end GeneralCoefficientField
+
+/-- **Lemma 10.5** (AKM) on a set `U` with `IsL2HodgeSet U` (bounded, open, nonempty,
+`L²_sol,0(U)^⊥ ⊆ L²_pot(U)`): `μ(U, p, q) = μ(U, p) + μ*(U, q) = μ*(U, q, p)`, (10.17), for a field
+`a` of (10.2) equal a.e. in `U` to a symmetric field `b` of `Ω`. The first equality is (10.17) for
+`μ(U, p, q)` of (10.15) and the second one is Exercise 10.6, for `μ*(U, q, p)` of (10.16). -/
+theorem lemma_10_5_of_isL2HodgeSet (a : GeneralCoefficientField d Λ) (b : CoefficientField d Λ)
+    {U : Set (Vec d)} (hU : IsL2HodgeSet U)
+    (hab : ∀ᵐ x ∂(volume.restrict U), a x = b x) (p q : Vec d) :
+    a.doubleMu U p q = dirichletEnergy b U p + dualEnergy b U q ∧
+      a.doubleMuStar U q p = dirichletEnergy b U p + dualEnergy b U q :=
+  ⟨a.doubleMu_eq_add_of_isL2HodgeSet b hU hab p q,
+    a.doubleMuStar_eq_add_of_isL2HodgeSet b hU hab p q⟩
 
 /-- **Lemma 10.5** (AKM): `μ(U, p, q) = μ(U, p) + μ*(U, q) = μ*(U, q, p)`, (10.17), on a domain
 `D` of the coarse-graining library (a nonempty bounded open convex set), for a field `a` of (10.2)

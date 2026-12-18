@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
 /-!
 # Homogenization data with continuous, jointly measurable corrector potentials
 
-Library FILL (B1). Lemma 9.18 and the induction (9.73) take, as a plain hypothesis, the joint
+Library filled gap. Lemma 9.18 and the induction (9.73) take, as a plain hypothesis, the joint
 measurability of `(a, x) ↦ φ_{e_k}(a, x)`; Theorem 8.20 uses continuous corrector potentials.
 `Corrector` is frozen and its potential carries no measurability in `a`, so this file builds, from
 any homogenization data, data with the same homogenized matrix and the same corrector gradients

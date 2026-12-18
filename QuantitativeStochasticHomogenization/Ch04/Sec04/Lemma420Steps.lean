@@ -585,8 +585,8 @@ private theorem pow_mul_exp_neg_le {θ : ℝ} (hθ0 : 0 < θ) (hθ : θ ≤ 1 / 
         exact h2.trans hE
     _ = _ := by ring
 
-/-- ROUTE DEVIATION (erratum L420-4.82): AKM Section 4.4, proof of Lemma 4.20, (4.82) (AKM.txt
-lines 9997-10012) bounds `∫_{ℝ^d \ B_{r/θ}} Ψ_r (Φ_{σr} ∗ v)²` by `C ∫_{ℝ^d \ B_{r/θ}} Ψ_r v²`,
+/-- Departure from the printed proof (erratum L420-4.82): AKM Section 4.4, proof of Lemma 4.20, (4.82)
+bounds `∫_{ℝ^d \ B_{r/θ}} Ψ_r (Φ_{σr} ∗ v)²` by `C ∫_{ℝ^d \ B_{r/θ}} Ψ_r v²`,
 with the inner variable `z` restricted to `ℝ^d \ B_{r/θ}`. After the triangle and Hölder
 inequalities `z` ranges over all of `ℝ^d` (the heat average at `|y| ≥ r/θ` sees `v` on `B_{r/θ}`;
 `v = 1_{B_{r/(2θ)}}` makes the printed right side `0` and the left side positive). Replacement:

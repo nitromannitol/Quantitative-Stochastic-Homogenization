@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.Lemma421PrintedStep3
 # Lemma 4.21 by the printed route: Step 3, the objective of `ũ_j - v_j`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 4.4, proof of Lemma 4.21, Step 3 (AKM.txt 10365-10368): `I[w_j - ũ_j] ≤ C (S/T)^{2m} S²`
+Section 4.4, proof of Lemma 4.21, Step 3 (p. 160): `I[w_j - ũ_j] ≤ C (S/T)^{2m} S²`
 (`objective_le_of_estimate_4_100`) and (4.94) bound `I[ũ_j - v_j]` by the triangle inequality
 (`objective_sub_le_of_steps`). Conventions as in `Lemma421PrintedStep3`.
 -/
@@ -35,12 +35,12 @@ private theorem le_of_rpow_half_le {X : ℝ≥0∞} {y : ℝ} (hy : 0 ≤ y)
     Real.sq_sqrt hy] at h2
   exact h2
 
-/-- **Step 3 of the proof of Lemma 4.21, the objective of `ũ - v`** (AKM.txt 10365-10368): with
+/-- **Step 3 of the proof of Lemma 4.21, the objective of `ũ - v`** (p. 160): with
 (4.100) and the layer-cake chain, `I[w - ũ] ≤ C_a K² (S/T)^{2m} S²`; the triangle inequality with
 (4.94) bounds the localized objective of `ũ - v`; (4.93) of Step 1 for `ũ - v`, with remainder
 `E`, removes the localization:
 `⨍_{B_{S/θ}} |Φ_{σS} ∗ (ũ - v)|² ≤ 3 (B + C_a K² (S/T)^{2m} S² + c² E)`.
-FILL: the last passage is the print's own (4.93), elided before Lemma 4.20 (AKM.txt 10374). -/
+Filled gap: the last passage is the print's own (4.93), elided before Lemma 4.20 (p. 160). -/
 theorem objective_sub_le_of_steps {σ θ : ℝ} (hσ : 0 < σ) (hθ : 0 < θ) (hθ1 : θ ≤ 1) (m : ℕ) :
     ∃ Ca c : ℝ, 0 < Ca ∧ 0 < c ∧ ∀ (S T K B E : ℝ), 0 < S → S ≤ T → 0 ≤ B → 0 ≤ E →
       ∀ w u v : Vec d → ℝ, AEStronglyMeasurable w volume →

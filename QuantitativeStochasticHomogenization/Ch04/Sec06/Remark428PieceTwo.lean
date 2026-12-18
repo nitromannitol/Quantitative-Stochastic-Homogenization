@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Limit
 /-!
 # Remark 4.28, (4.169): the random part of the piece `t > T`
 
-Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (AKM.txt 12140–12176), in `d = 2`, printed
+Armstrong–Kuusi–Mourrat, Section 4.6, Remark 4.28 (p. 189), in `d = 2`, printed
 route: `∫ g F_T = −∫_T^∞ ∫ w(t/2, y) (∇Φ(t/2) ∗ ∇φ)(y) dy dt`, `w(t) = Φ(t) ∗ g`; the inner factor
 `O_s(C t⁻¹)` (`osBound_heatGradConv_half`), `‖w(t/2)‖_{L¹} ≤ C t^{-1/2}` (the exercise estimate in
 its `L¹` form, erratum E-4.28-f), Lemma A.4 in `(t, y)`
@@ -59,9 +59,9 @@ theorem measurable_heatGradConv_grad (φ : Corrector P e) (j : Fin 2) :
   exact ((hker.mul hG).stronglyMeasurable.integral_prod_right'
     (ν := (volume : Measure (Vec 2)))).measurable
 
-/-! ## The inner factor (AKM.txt 12160) -/
+/-! ## The inner factor (p. 189) -/
 
-/-- **The inner factor of AKM.txt 12160** at `t ≥ 4`: `|(∂ⱼΦ(t/2) ∗ ∂ⱼφ)(y)| ≤ O_s(16 C₀ t⁻¹)`.
+/-- **The inner factor of p. 189** at `t ≥ 4`: `|(∂ⱼΦ(t/2) ∗ ∂ⱼφ)(y)| ≤ O_s(16 C₀ t⁻¹)`.
 Through `∂ⱼΦ(t/2) = ∂ⱼΦ(t/4) ∗ Φ(t/4)` (`osBound_abs_heatGradConv_add`) and (4.2) at the scale
 `√(t/4) ≥ 1` (`GradBound`), with the Gaussian moments of `∂ⱼφ` (`hasGaussianMoments_grad`). -/
 theorem osBound_heatGradConv_half [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) (φ : Corrector P e)
@@ -246,7 +246,7 @@ theorem integrable_pieceTwoWeight {u : Vec 2 → ℝ} (hu : Integrable u) (hu0 :
   rw [integral_eq_lintegral_of_nonneg_ae (Eventually.of_forall hθ0) hθm.aestronglyMeasurable]
   exact ENNReal.toReal_le_of_le_ofReal (by positivity) hl
 
-/-- **The piece `t ∈ (T, T')` pathwise** (AKM.txt 12156–12162): the identity of `Remark428Heat`,
+/-- **The piece `t ∈ (T, T')` pathwise** (p. 189): the identity of `Remark428Heat`,
 `∫ ∂ⱼu (Φ(t) ∗ ∂ⱼφ) = −∫ u (∂ⱼΦ(t) ∗ ∂ⱼφ)` and `∇w(t) = w(t/2) ∗ ∇Φ(t/2)`
 (`integral_mul_heatGradConv_eq_half`) give
 
@@ -349,8 +349,8 @@ theorem abs_integral_mul_heatSmooth_sub_le_half {φ : Vec 2 → ℝ} {G : Vec 2 
 
 /-! ## The limit `T' → ∞` (filled gap) -/
 
-/-- **The limit `T' → ∞` of the identity.** Filled gap (E-4.28-f, qa-368f): the print integrates
-the identity up to `t = ∞` (AKM.txt 12108–12116 and 12156) without saying why `∫ u (φ ∗ Φ(T'))`
+/-- **The limit `T' → ∞` of the identity.** Filled gap (E-4.28-f): the print integrates
+the identity up to `t = ∞` (pp. 188–189) without saying why `∫ u (φ ∗ Φ(T'))`
 vanishes as `T' → ∞`. Along `T' = 4ⁿ T`: mass zero gives
 `∫ u (φ ∗ Φ(T')) = ∫ u(z) ((φ ∗ Φ(T'))(z) − (φ ∗ Φ(T'))(x)) dz`, (4.133)
 (`HeatCalculusData.abs_heatAverage_sub_le`) bounds it by `∫ |u(z)||z − x| S_n(z) dz` with the
@@ -545,9 +545,9 @@ theorem integrable_aemeasurable_integral_mul_heatSmooth [IsProbabilityMeasure P]
   exact ⟨hpath.mono fun a ha => ha.1, aemeasurable_of_tendsto_metrizable_ae'
     (fun n => (hKm n).aemeasurable) (hpath.mono fun a ha => ha.2)⟩
 
-/-! ## The piece `t > T` (AKM.txt 12140–12176) -/
+/-! ## The piece `t > T` (p. 189) -/
 
-/-- **The piece `t > T`** (AKM.txt 12140–12176, printed route). Let `T ≥ 4`, `u ∈ L¹` with
+/-- **The piece `t > T`** (p. 189, printed route). Let `T ≥ 4`, `u ∈ L¹` with
 `∫ u = 0`, `∫ |z − x||u| < ∞` and weak gradient `Du ∈ L¹`, (4.2) at every scale `≥ 1`
 (`GradBound`, `s ≥ 1`), and the almost sure integrabilities of the identity at the times `4ⁿT`.
 Then `u (φ ∗ Φ(T))` is almost surely integrable and
@@ -686,11 +686,11 @@ almost sure integrabilities come from `exists_absGradBound` and Lemma A.4
 (`ae_integrable_mul_heatSmooth_absGrad`), for the identity of `Remark428Heat` (filled gap
 E-4.28-f).
 
-Filled gap (E-4.28-f, qa-368c, lc-chk2): the inner factor ∫∇Φ(t/2, x − y)·∇φ_e(x) dx of AKM 12160
-is not justified in print; (4.2) holds only at scales ⩾ 1 (AKM 8250), and we bound the factor
+Filled gap (E-4.28-f): the inner factor ∫∇Φ(t/2, x − y)·∇φ_e(x) dx of p. 189
+is not justified in print; (4.2) holds only at scales ⩾ 1 (p. 124), and we bound the factor
 through ∇Φ(t/2) = ∇Φ(t/4) ∗ Φ(t/4) and (4.2) at scale √(t/4), valid for t ⩾ 4. The time integral
 is therefore split at T = max(r², 4) ∈ [r², 4r²] instead of r². The window (r², T), which is
-nonempty only for r < 2, is bounded by the printed step of the piece t < r² (AKM 12118-12138),
+nonempty only for r < 2, is bounded by the printed step of the piece t < r² (p. 189),
 with ∫_1^T t^{-1/2} dt ⩽ 2√T ⩽ 4r. -/
 theorem aeOsBound_kernelDiff_heatSmooth_one (hΛ : 1 < Λ) (hP : LawHypotheses P)
     (S : HomogenizationData P) (he : euclideanNorm e < 1) {s C₀ : ℝ} (hs : 1 ≤ s)

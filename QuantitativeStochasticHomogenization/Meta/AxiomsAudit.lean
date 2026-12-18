@@ -16,10 +16,11 @@ run_cmd do
   let env ← getEnv
   let allowed : List Name := [`propext, `Classical.choice, `Quot.sound]
   let root : Name := `QuantitativeStochasticHomogenization
+  let inScope := env.header.moduleNames.map (fun m => root.isPrefixOf m)
   let mut checked : Nat := 0
   for (name, _) in env.constants.map₁.toList do
     let some idx := env.getModuleIdxFor? name | continue
-    unless root.isPrefixOf env.header.moduleNames[idx.toNat]! do continue
+    unless inScope[idx.toNat]! do continue
     checked := checked + 1
     for ax in ← liftCoreM (collectAxioms name) do
       unless allowed.contains ax do

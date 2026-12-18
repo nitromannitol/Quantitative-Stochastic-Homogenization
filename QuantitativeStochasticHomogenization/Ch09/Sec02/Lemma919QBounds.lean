@@ -4,12 +4,12 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Growth
 /-!
 # Lemma 9.19, Step 1: Gaussian bounds of the derivatives of `Q` at one time
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23766-23790. The weighted form
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383. The weighted form
 `abs_integral_le_9_87_of_weight` (Lemma919FluxWeighted) asks for `|∂_kQ|, |∂_j∂_kQ| ≤ Mω` and a
 bounded `∇·(ā∇Q)`, with a weight `ω`; here `ω(z) = exp(-β|z − y|²)` (`gaussWeight`), at a fixed
 time `t′ > 0`, `Q(t′, ·, y)` of (9.57).
 
-Filled gap (c95i): the functions of the Gaussian class (`GaussClass`: a polynomial in `x` with
+Filled gap: the functions of the Gaussian class (`GaussClass`: a polynomial in `x` with
 smooth coefficients in `t`, times `P̄`) decay like a Gaussian at each fixed time
 (`GaussClass.decay`: `(1 + r)^N e^{-βr²} ≤ e^{N²/(4β)}` against half of the Gaussian of `P̄`), and
 `Q` and its derivatives are combinations of such functions with constant coefficients at a fixed

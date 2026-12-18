@@ -3,11 +3,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Corollary913TwoConst
 /-!
 # Corollary 9.13 from Theorem 9.12, the case `d = 2`, and the case split
 
-Armstrong–Kuusi–Mourrat, Corollary 9.13, AKM.txt 22937–22948, the case `d = 2` in the form of
+Armstrong–Kuusi–Mourrat, Corollary 9.13, p. 370, the case `d = 2` in the form of
 erratum C913-d2 (`corollary_9_13_statement`: `G(x, y) − Ḡ(x − y) + c(y)`, `c = greenConstant2`).
 
-Filled gap (Corollary 9.13, d = 2, in the form of erratum C913-d2; the book prints no proof, AKM
-22937-22938: "In view of (8.49) and (8.50), Theorem 9.12 implies"; FILL ROUTE check lc-chk2 c913t).
+Filled gap (Corollary 9.13, d = 2, in the form of erratum C913-d2; the book prints no proof beyond "In view of (8.49) and (8.50), Theorem 9.12 implies").
 With `h = P − P̄`, the integrands g and ḡ of (8.50) and `k = ((P − P̄)(t, ·, y) ∗ Φ(1, ·))(0)`, we
 have `g − ḡ + k = h`. h and k are a.s. integrable on (0, ∞): for small times by the Gaussian bound
 (E.7); for `t ⩾ 1` by Theorem 9.12 (9.51) and Lemma A.4. ḡ is integrable deterministically. Hence
@@ -18,8 +17,6 @@ a.s. `G(x, y) − Ḡ(x − y) + c(y) = ∫_0^∞ (P − P̄)(t, x, y) dt`, and 
 In the Lean, the small-time bound of k is the mass bound (E.4) (`green_heatAverage_le`,
 `homogenizedHeatKernel_heatAverage_pole_le`), and the logarithm inequality is used with a factor 2
 on its second term (`log_rpow_half_le`).
-
-(Route checked by lc-chk2, teams/C/batches/c913t-route.md, '## Verdict c913t'.)
 
 Pieces: `Corollary913TwoTime` (the time integral with `log^{1/2}(1 + t)`), `Corollary913TwoBar`
 (ḡ at the pole `y`), `Corollary913TwoConst` (k, and the identity). `corollary_9_13_of` gives
@@ -32,8 +29,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **The `d = 2` branch of Corollary 9.13** (9.52) in the form of erratum C913-d2, AKM.txt
-22939–22948 (the branch `else` of `corollary_9_13_statement`, stated for `d = 2`). -/
+/-- **The `d = 2` branch of Corollary 9.13** (9.52) in the form of erratum C913-d2 (the branch `else` of `corollary_9_13_statement`, stated for `d = 2`). -/
 def corollary_9_13_two_statement : Prop :=
   ∀ d : ℕ, d = 2 → ∀ Λ : ℝ, 1 ≤ Λ → ∀ σ ∈ Ioo (0 : ℝ) 2, ∃ C : ℝ,
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)

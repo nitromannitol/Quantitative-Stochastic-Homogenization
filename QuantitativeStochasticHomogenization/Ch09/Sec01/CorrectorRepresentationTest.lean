@@ -7,10 +7,10 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
 import QuantitativeStochasticHomogenization.Ch01.Sec04.FluxAverage
 
 /-!
-# The representation (9.3) of the corrector: testing the equations (library, piece P2 of card c80)
+# The representation (9.3) of the corrector: testing the equations
 
 Filled gap: the derivation of (9.3), which the book gives only formally, behind
-`correctorRepresentation_9_3_statement` (named input b23, AKM.txt 21580–21595).
+`correctorRepresentation_9_3_statement` (p. 348).
 The book obtains (9.3) "formally" from the Duhamel formula; the identity behind it pairs the
 equation of `P(·, y, ·)` with the corrector and the corrector equation with `P(t, y, ·)`. Neither
 function is smooth, so the pairings are made through `H¹₀`:

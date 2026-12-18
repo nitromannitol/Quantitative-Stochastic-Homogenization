@@ -16,7 +16,7 @@ namespace QSH
 
 /-- For every unit slope, a common stretched-exponential random variable controls
 all normalized unit-ball flux-corrector gradient components. Step 1 of Lemma 6.1 as printed
-(AKM 15426-15440): the times `t ≥ 1` are bounded through (6.11) and Lemma A.4
+(pp. 246–247): the times `t ≥ 1` are bounded through (6.11) and Lemma A.4
 (`exists_fluxCorrector_gradient_component_bound_largeTime`). -/
 theorem exists_fluxCorrector_gradient_unitBall_tail (d : ℕ) (hd : 2 ≤ d)
     (K : ℝ) (hK : 1 < K) :

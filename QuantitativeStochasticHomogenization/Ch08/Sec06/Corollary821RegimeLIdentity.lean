@@ -8,9 +8,9 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.EllipsoidSmoothTransfer
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 8.6, proof of (8.75) for large radii ("Caccioppoli, (8.70) and Lemma 8.24",
-AKM 21418-21432), in its elliptic form: the identity of Lemma 6.7 at `ε = 1` for an expansion
+p. 345), in its elliptic form: the identity of Lemma 6.7 at `ε = 1` for an expansion
 with a smooth macroscopic function `v` and frozen constants, the identity behind the elliptic
-Lemma 8.24 (AKM 20885-20960; the ball statements are in `Corollary821RegimeLBall.lean`):
+Lemma 8.24 (pp. 337–338; the ball statements are in `Corollary821RegimeLBall.lean`):
 
 `F̂ = v + ∑_k φ_k ∂_k v`, `∇F̂ = ∇v + ∑_k (∂_k v ∇φ_k + φ_k ∇∂_k v)`,
 `∇ · (a∇F̂ + 𝐅) = ∇ · (ā∇v)` weakly in `ℝ^d`, `𝐅_i = ∑_{j,k} ∂_j∂_k v (S_{k,ij} - a_{ij} φ_k)`,
@@ -29,7 +29,7 @@ place of the mollified `ζ_ε ∗ u`:
 * `regL_hasWeakDivergence_frozen`: the sum of the two.
 
 Filled gap: the book states Lemma 8.24 for the parabolic expansion and leaves the elliptic case of
-(8.75) to the reader (AKM 21443-21445).
+(8.75) to the reader (p. 345).
 -/
 
 open MeasureTheory

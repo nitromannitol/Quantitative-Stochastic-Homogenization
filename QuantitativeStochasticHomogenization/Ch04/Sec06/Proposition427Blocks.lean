@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Front.Notation
 /-!
 # Proposition 4.27, Step 6: the commutator average from `J₁` (block algebra)
 
-ROUTE DEVIATION (erratum E-4.27-S6): this file is item 6 of the replacement of Proposition 4.27,
-Step 6 (AKM (4.163)-(4.166)), approved with conditions N1, N2 and N4. It is not a step of the
+Departure from the printed proof (erratum E-4.27-S6): this file is part of the replacement of Proposition 4.27,
+Step 6 (AKM (4.163)-(4.166)). It is not a step of the
 printed proof. It is deterministic linear algebra.
 
 Notation, at a fixed center and scale with the heat kernel weight `Φ`:

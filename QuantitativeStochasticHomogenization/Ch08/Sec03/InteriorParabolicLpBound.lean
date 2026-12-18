@@ -8,11 +8,11 @@ import EllipticRegularity.Parabolic.LocalMax.SliceSobolev
 # An interior `L^{2+4/d}` bound for parabolic solutions
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.3, proof of Theorem 8.7 (AKM.txt 19589, the proof of Proposition 3.2 transposed). That
+Section 8.3, proof of Theorem 8.7 (p. 316, the proof of Proposition 3.2 transposed). That
 proof applies Theorem 8.3 to the data `f = u - (u)_{Q_R}`, whose `W^{1,2+δ}_par` norm contains the
 `L^{2+δ}` norm of `f` itself.
 
-**Filled gap.** The printed elliptic proof (AKM.txt 5434–5455) bounds only `∇u` in `L^{2+δ}`, by the
+**Filled gap.** The printed elliptic proof (p. 74) bounds only `∇u` in `L^{2+δ}`, by the
 interior Meyers estimate (3.14). The library's elliptic `proposition_3_2` bounds `f` by
 Sobolev–Poincaré. Here the parabolic counterpart is the parabolic Sobolev embedding: for a weak
 solution `u` of `∂ₜu - ∇·(a∇u) = 0` in `B_1 × I` with `(-1, 0] ⊆ I` and every constant `c`,
@@ -77,7 +77,7 @@ theorem vecNormSq_cutoffCompGrad_sub_le {U : Set (Vec d)} {I : Set ℝ}
     exact mul_le_mul_of_nonneg_left (hA w.1) hc
   linarith
 
-/-- Filled gap: (AKM.txt 5434–5455, 19589) **interior `L^{2+4/d}` bound**, the parabolic Sobolev
+/-- Filled gap: (pp. 74, 316) **interior `L^{2+4/d}` bound**, the parabolic Sobolev
 embedding in the proof of Theorem 8.7 (see the module docstring): for a weak solution of
 `∂ₜu - ∇·(a∇u) = 0` in `B_1 × I` with `(-1, 0] ⊆ I` and every constant `c`, `(u - c)²` is
 integrable on `Q_1` and `∫_{Q_{1/2}} |u - c|^{2(d+2)/d} ≤ C (∫_{Q_1} (u - c)²)^{(d+2)/d}` with

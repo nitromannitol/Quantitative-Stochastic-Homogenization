@@ -15,7 +15,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.CoordinateNormBound
 /-!
 # The boundary Caccioppoli inequality with Dirichlet data `g` (Remark 3.27)
 
-This is the standard fill behind (3.115)/(3.136) of Theorem 3.26: Remark 3.27 (AKM 7383-7392)
+This is the standard fill behind (3.115)/(3.136) of Theorem 3.26: Remark 3.27 (p. 107)
 "test the weak formulation of `u` with `(u - g)φ²`, where `φ` is a cut-off function in `B_{2r}`".
 For a solution `u ∈ H¹(B_R ∩ U)` of `-∇·(a∇u) = 0` with `u = g` on `B_R ∩ ∂U`
 (`VanishesOnFrontierWithin`), and a radius `ρ ≤ R` at which `B_ρ ∩ U` is star-shaped with respect

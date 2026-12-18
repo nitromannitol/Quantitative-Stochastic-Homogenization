@@ -7,21 +7,20 @@ import QuantitativeStochasticHomogenization.Ch05.Sec03.CoarseFluxDefectMeasurabi
 # Proposition 3.21 by the printed proof, third part: (3.101)–(3.103) and the proposition
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Proposition 3.21 and its proof (AKM 7163-7203).
+Proposition 3.21 and its proof (pp. 103–104).
 
 * `p321_heatKernel_pairing_le`: Lemma 3.22 with `β = 2d`, `k = 1`, `ψ = exp(−|x|²/4)` and the
-  computation of AKM 7189-7197, written for the mask `Φ_{c,r}`, `|c| ≤ r`: if
+  computation of pp. 103–104, written for the mask `Φ_{c,r}`, `|c| ≤ r`: if
   `‖f‖_{W̲^{-1,p}(B_{tr})} ≤ K (tr)^{1−γ}` for `t > 1`, then `|∫ Φ_{c,r} f| ≤ C K/(d + γ) r^{-γ}`;
   (3.104) is `p321Gauss_decay`, uniform in the centre `c/r`.
 * `p321_unit_bounds`: (3.101), (3.102), (3.103) for a unit direction `e`, from the three norms of
   (3.85): (3.101) and (3.102) at `p = 2` (the `Ĥ⁻¹` norms, componentwise), (3.103) at `p = 1` (the
-  `W^{-1,1}` norm). The printed (3.103) uses `p = 1` as here; the printed `k = 2` is not used
-  (ruling qa-228, item 2).
-* `p321_gaussianAverageBounds`: the bounds for every `ξ`, by `G(tξ) = t G(ξ)` (fill F2), with the
-  integrability of the three averages (fill I1: the energy of the corrector columns against every
+  `W^{-1,1}` norm). The printed (3.103) uses `p = 1` as here; the printed `k = 2` is not used.
+* `p321_gaussianAverageBounds`: the bounds for every `ξ`, by `G(tξ) = t G(ξ)` (filled gap), with the
+  integrability of the three averages (filled gap: the energy of the corrector columns against every
   mask, `ae_integrable_heatKernel_mul_euclideanSq_correctorColumn`).
 * `proposition_3_21_printed`: Proposition 3.21 with constants chosen before the law, at every centre
-  `z` (fills F3/F4: the bounds at `z` are transported from the lattice point nearest to `z` by
+  `z` (filled gaps: the bounds at `z` are transported from the lattice point nearest to `z` by
   stationarity, with the jointly measurable scale `max(X(T_k a), √d)`, as in Definition 4.5); the
   rate is the printed `δ = β(d − τ)` of (3.85) at `s = τ`, and `ā = S.homogenized`
   (`p321_homogenized_eq_homogenizedMatrix`).
@@ -44,7 +43,7 @@ private theorem p321_ball_volume_ne {ρ : ℝ} (hρ : 0 < ρ) :
 
 /-! ## Steps 1-2: Lemma 3.22 at the mask `Φ_{c,r}` -/
 
-/-- **Lemma 3.22 at the mask `Φ_{c,r}`, `|c| ≤ r`** (AKM 7186-7197): with `β = 2d`, `k = 1` and the
+/-- **Lemma 3.22 at the mask `Φ_{c,r}`, `|c| ≤ r`** (pp. 103–104): with `β = 2d`, `k = 1` and the
 Gaussian `ψ_b`, `b = c/r`, for which (3.104) holds with `A(d)` (`p321Gauss_decay`): if
 `‖f‖_{W̲^{-1,p}(B_{tr})} ≤ K (tr)^{1−γ}` for every `t > 1`, then
 `|∫ Φ_{c,r} f| ≤ C K/(d + γ) r^{-γ}`. -/
@@ -90,7 +89,7 @@ theorem p321_heatKernel_pairing_le (hd : 1 ≤ d) :
 
 /-! ## Steps 3-5: (3.101), (3.102), (3.103) for a unit direction -/
 
-/-- **(3.101)–(3.103) for one direction `e`** (AKM 7189-7203): if the three norms of (3.85) for
+/-- **(3.101)–(3.103) for one direction `e`** (pp. 103–104): if the three norms of (3.85) for
 `G − e`, `aG − Ae` and `½G·aG − ½e·Ae` on `B_{tr}` are at most `K (tr)^{1−γ}` for every `t > 1`,
 then at the mask `Φ_{c,r}`, `|c| ≤ r`, the averages of `G`, `aG` and `G·aG` are within
 `E = C K/(d + γ) r^{-γ}`, `E` and `2E` of `e`, `Ae` and `e·Ae`. (3.101) and (3.102) use Lemma 3.22
@@ -207,7 +206,7 @@ theorem p321_unit_bounds (hd : 1 ≤ d) :
     rw [← hdB]
     linarith
 
-/-! ## Fill F2: every `ξ`, and fill I1: the integrability of the averages -/
+/-! ## Every `ξ`, and the integrability of the averages -/
 
 theorem p321_correctedField_smul {P : Measure (CoefficientField d Λ)} (S : HomogenizationData P)
     (a : CoefficientField d Λ) (t : ℝ) (e x : Vec d) :
@@ -243,7 +242,7 @@ private theorem p321_exists_unit (hd : 1 ≤ d) (ξ : Vec d) :
     · rw [smul_smul, mul_inv_cancel₀ hpos.ne', one_smul]
 
 /-- **(3.101)–(3.103) for every `ξ`**, above the scale `R` of (3.85): if almost surely the energy
-of the corrector columns is integrable against every mask (fill I1) and the sum in (3.85) for
+of the corrector columns is integrable against every mask (filled gap) and the sum in (3.85) for
 `S.linearize` is at most `C r^{1−γ}` for `r ≥ R` and every unit `e`, then the bounds hold at every
 mask `Φ_{c,r}`, `r ≥ R`, `|c| ≤ r`, with error `C' C/(d + γ) r^{-γ}`. -/
 theorem p321_gaussianAverageBounds (hd : 1 ≤ d) :
@@ -271,7 +270,7 @@ theorem p321_gaussianAverageBounds (hd : 1 ≤ d) :
   have hint' : ∀ i : Fin d, Integrable (fun x => heatKernel c r x *
       euclideanSq (unitVector i + (S.corrector (unitVector i)).grad a x)) :=
     fun i => hint i c r hr
-  -- fill I1: the three integrabilities for every direction
+  -- the three integrabilities for every direction
   have hI : ∀ η : Vec d,
       Integrable (fun x => heatKernel c r x • correctedField S a η x) ∧
       Integrable (fun x => heatKernel c r x • (a x).mulVec (correctedField S a η x)) ∧
@@ -333,15 +332,15 @@ theorem p321_gaussianAverageBounds (hd : 1 ≤ d) :
 /-! ## Step 6: Proposition 3.21 -/
 
 /-- **Proposition 3.21 by the printed proof**, for `d ≥ 2` and `Λ > 1`, with constants chosen
-before the law (AKM 7163-7203): for `τ ∈ (0, d)`, Lemma 3.17 at `s = τ` gives (3.85) above the
+before the law (pp. 103–104): for `τ ∈ (0, d)`, Lemma 3.17 at `s = τ` gives (3.85) above the
 scale `X_τ ≤ O_τ(C)` with exponent `1 − β(d − τ)`; Lemma 3.22 with `β = 2d`, `k = 1` and the
 Gaussian `ψ`, for which (3.104) holds with `A(d)`, gives (3.101)–(3.103) at `Φ_{c,r}`, `|c| ≤ r`,
 `r ≥ X_τ`, with error `C r^{-δ}`, `δ = β(d − τ)`. At a centre `z`, the bounds are those at
 `z − k`, `k` the lattice point nearest to `z`, for the translated field `T_k a`, by stationarity,
-above the scale `max(X_τ(T_k a), √d)` (fills F3/F4).
+above the scale `max(X_τ(T_k a), √d)` (filled gaps).
 
 This form states the exponent of the proof, `μ(τ) = β(d − τ)` with `β > 0` the exponent constant
-of Lemma 3.17 (AKM 7163-7203); `proposition_3_21_printed` below is the same result with `μ` left
+of Lemma 3.17 (pp. 103–104); `proposition_3_21_printed` below is the same result with `μ` left
 existential. The bounds hold for every homogenization datum `S`: this form is
 `proposition_3_21_printed_rate_forall`, and `proposition_3_21_printed_rate` below takes the datum
 of `homogenizationDataExists`. -/
@@ -376,7 +375,7 @@ theorem proposition_3_21_printed_rate_forall (d : ℕ) (hd : 2 ≤ d) (Λ : ℝ)
     rw [hid]
     exact hD S a (homogenizedMatrix P) (X a) C γ hC.le hγ (one_pos.trans_le (hX1 a)) hia
       fun r hr e he => (ha.2.2.1 r hr e he).1
-  -- fills F3/F4: every centre, by stationarity
+  -- every centre, by stationarity
   have hTmp : ∀ k : LatticeIndex d, MeasurePreserving (translate (latticeShift k)) P P :=
     fun k => ⟨measurable_translateCoefficient _, hP.2.1 k⟩
   have hXm : Measurable X := hXos.1

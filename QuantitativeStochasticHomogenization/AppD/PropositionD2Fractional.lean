@@ -29,7 +29,7 @@ derivatives (`IsSobolevFamilyLp`), `α = m + β`, `β ∈ (0, 1)`. The proof is 
   by an integral in `s` (`tsum_le_lintegral_sigmaWeight`), Tonelli's theorem, the change of
   variables `r = s √t` (`lintegral_Ioi_inv_mul_comp_mul_sqrt`) and the integral in `r`
   (`lintegral_Ioi_ballAvg_le`).
-ROUTE DEVIATION (erratum D.2-frac): the annulus weights are `2^{k(d+1)} e^{-4^{k-2}}`, the weight
+Departure from the printed proof (erratum D.2-frac): the annulus weights are `2^{k(d+1)} e^{-4^{k-2}}`, the weight
 of the integral in `s` is `s^d e^{-s²/64}`, and Jensen's inequality takes the weights
 `2^{k(d+1+α)} e^{-4^{k-2}}`; with these the constant depends only on `k`, `α` and `d`, as printed.
 -/
@@ -488,7 +488,7 @@ private theorem sqrt_mul_abs_heatKernelDeriv_one_le {t : ℝ} (ht : 0 < t) (w : 
 
 /-- **The first display of the proof of (D.7)**, with the zero mean of `∇Φ(t, ·)`:
 `t^{1/2} |∇Φ(t, ·) ∗ v|(x) ≤ d ∫ (|x - y|²/(4t))^{1/2} Φ(t, x - y) |v(y) - v(x)| dy`
-(FILL: the Euclidean length of `∇Φ(t, ·) ∗ v` is bounded by the sum of its `d` components). -/
+(filled gap: the Euclidean length of `∇Φ(t, ·) ∗ v` is bounded by the sum of its `d` components). -/
 private theorem ofReal_sqrt_mul_sqrt_heatGradSq_one_le {t : ℝ} (ht : 0 < t) (v : Vec d → ℝ)
     (x : Vec d)
     (hv : ∀ w : Fin 1 → Fin d,
@@ -705,7 +705,7 @@ private theorem tsum_mul_rpow_le {q : ℝ} (hq : 1 < q) (b X : ℕ → ℝ≥0�
   simp only [lintegral_count] at h
   exact h
 
-/-- The Jensen weights `2^{k(d+1+α)} e^{-4^{k-2}}` (lc-chk's replacement, erratum D.2-frac (b)). -/
+/-- The Jensen weights `2^{k(d+1+α)} e^{-4^{k-2}}` (erratum D.2-frac (b)). -/
 private def jensenWeight (d k : ℕ) (β : ℝ) : ℝ :=
   annulusWeight d k * (2 : ℝ) ^ ((k : ℝ) * β)
 
@@ -1328,7 +1328,7 @@ private theorem lintegral_sigmaWeight_ne_top (hd : 1 ≤ d) :
 
 /-- **(D.7)** (Proposition D.2 for `α ∈ (0, 1)` and `k = 1`), with a constant `C(d)`, independent
 of `α` and `q` (erratum D.2-frac (b)), and the printed factor `((1 - α)α)^{-1}` of the integral in
-`r` (AKM.txt 29273-29277, `Cq/(α(1-α))`) outside the `q`-th power:
+`r` (p. 484, `Cq/(α(1-α))`) outside the `q`-th power:
 `∫_0^∞ t^{q(1-α)/2} ‖∇Φ(t, ·) ∗ v‖^q_{L^q} dt/t ≤ C^q ((1-α)α)^{-1} ∫∫ |v(x) - v(y)|^q / |x - y|^{d+αq}`. -/
 private theorem lintegral_heatGradSq_one_le_fractional :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ β : ℝ, 0 < β → β < 1 → ∀ q : ℝ, 1 < q →
@@ -1583,7 +1583,7 @@ private theorem measurable_heatGradSq_of_memLp {q : ℝ} (n : ℕ) {u : Vec d �
 
 /-- **The pointwise bound of the reduction**:
 `|∇^{n+1} Φ(t) ∗ u|(x) ≤ d^n ∫ (∑_j |∂_j Φ(t/2, x - y)|) |∇^n Φ(t/2) ∗ u|(y) dy`
-(FILL: the Euclidean lengths are bounded by the sums of the `d^{n+1}` components). -/
+(filled gap: the Euclidean lengths are bounded by the sums of the `d^{n+1}` components). -/
 private theorem ofReal_sqrt_heatGradSq_succ_le {q : ℝ} (hq : 1 ≤ q) {t : ℝ} (ht : 0 < t) (n : ℕ)
     {u : Vec d → ℝ} (hum : Measurable u) (hu : MemLp u (ENNReal.ofReal q) volume) (x : Vec d) :
     ENNReal.ofReal (Real.sqrt (heatGradSq (n + 1) t u x)) ≤
@@ -1950,7 +1950,7 @@ private theorem fractional_lt_one_uniform {α : ℝ} (hα : 0 < α) (hα1 : α <
 `C(k, α, q, d)` such that, for every `u ∈ L^q(ℝ^d)`,
 `(∫_0^∞ (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q} ≤ C [u]_{W^{α,q}(ℝ^d)}`;
 the constant is the one of `fractional_lt_one_uniform`, which does not depend on `q`.
-ROUTE DEVIATION (erratum D.2-frac): (D.7) is proved with the annulus weights
+Departure from the printed proof (erratum D.2-frac): (D.7) is proved with the annulus weights
 `2^{k(d+1)} e^{-4^{k-2}}`, the weight `s^d e^{-s²/64}` and the Jensen weights
 `2^{k(d+1+α)} e^{-4^{k-2}}` in place of the printed ones. -/
 theorem propositionD2_fractional_lt_one {α q : ℝ} (hα : 0 < α) (hα1 : α < 1) {k : ℕ}
@@ -2173,7 +2173,7 @@ there is `C(k, α, d)` such that, for every `q ∈ (1, ∞)` and every `u ∈ W^
 `(∫_0^∞ (t^{(k-α)/2} ‖∇^k Φ(t, ·) ∗ u‖_{L^q(ℝ^d)})^q dt/t)^{1/q} ≤ C [u]_{W^{α,q}(ℝ^d)}`.
 The proof is the book's: the reduction R1 from `k` to `m + 1` (`timeIntegral_le`), the reduction
 R2 to `∇^m u` (`timeIntegral_add_one_le`), and (D.7) (`lintegral_heatGradSq_one_le_fractional`).
-ROUTE DEVIATION (erratum D.2-frac): (D.7) is proved with the annulus weights
+Departure from the printed proof (erratum D.2-frac): (D.7) is proved with the annulus weights
 `2^{k(d+1)} e^{-4^{k-2}}`, the weight `s^d e^{-s²/64}` and the Jensen weights
 `2^{k(d+1+α)} e^{-4^{k-2}}` in place of the printed ones, so that `C` depends only on `k, α, d`. -/
 theorem propositionD2_fractional (m : ℕ) {β : ℝ} (hβ : 0 < β) (hβ1 : β < 1) {k : ℕ}

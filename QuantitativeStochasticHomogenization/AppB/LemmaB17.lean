@@ -12,9 +12,8 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.SpatialWeakProduct
 /-!
 # Lemma B.17 (interior `H²` estimate)
 
-Armstrong–Kuusi–Mourrat, Appendix B, Lemma B.17 (AKM.txt 28560-28571), statement
-`lemma_B_17_statement` (statement approved by lc-coord2 2026-12-13 on lc-chk's MATCH, qa-b17,
-NOTE 1 (a)), proof `lemma_B_17`.
+Armstrong–Kuusi–Mourrat, Appendix B, Lemma B.17 (p. 471), statement
+`lemma_B_17_statement`, proof `lemma_B_17`.
 
 The printed proof: "Since `∂_j u` satisfies the equation `-Δ∂_j u = ∂_j f`, the Caccioppoli estimate
 (Lemma C.2) gives the result." It is followed step by step:
@@ -49,7 +48,7 @@ variable {d : ℕ}
 `u ∈ H²_loc(B_1)` (`u ∈ H²(V)` for every `V` with `closure V ⊆ B_1`) and
 `‖u‖_{H²(B_{1/2})} ≤ C (‖u‖_{L²(B_1)} + ‖f‖_{L²(B_1)})`.
 
-AKM.txt 28560-28569: "There exists C(d) < ∞ such that if f ∈ L²(B_1) and u ∈ H¹(B_1) satisfy the
+p. 471: "There exists C(d) < ∞ such that if f ∈ L²(B_1) and u ∈ H¹(B_1) satisfy the
 Poisson equation −Δu = f in B_1, then u ∈ H²_loc(B_1) and
 ‖u‖_{H²(B_{1/2})} ⩽ C (‖u‖_{L²(B_1)} + ‖f‖_{L²(B_1)})."
 
@@ -58,8 +57,7 @@ Reading: `-Δu = f` is weak, `∇·∇u = -f` against `C^∞_c(B_1)` tests; `u �
 the `H²` norm is `w2pNorm` (within a factor `2` of (B.1)); `C` is chosen before `f`, `u`, `Du`.
 
 `2 ≤ d`: the printed Lemma B.17 carries no hypothesis on d (it also holds for d = 1); `2 ≤ d` is
-the library's standing convention, as in `proposition_B_18_statement` (lc-chk qa-b17 NOTE 1,
-option (a)). -/
+the library's standing convention, as in `proposition_B_18_statement`. -/
 def lemma_B_17_statement : Prop :=
   ∀ (d : ℕ), 2 ≤ d → ∃ C : ℝ, 0 ≤ C ∧
     ∀ (f u : Vec d → ℝ) (Du : Vec d → Vec d), MemLp f 2 (volume.restrict (ball 0 1)) →
@@ -73,7 +71,7 @@ def lemma_B_17_statement : Prop :=
 
 /-! ### The differentiated equation -/
 
-/-- **The differentiated equation** (AKM 28570): if `∇·∇u = -f` weakly in `V` and `∂_j u` has the
+/-- **The differentiated equation** (p. 471): if `∇·∇u = -f` weakly in `V` and `∂_j u` has the
 weak gradient `G` in `V`, then `-Δ(∂_j u) = ∂_j f`, i.e. `∇·(G + f e_j) = 0` weakly in `V`. -/
 theorem hasWeakDivergence_coord_of_laplacian {V : Set (Vec d)} {u f : Vec d → ℝ}
     {Du G : Vec d → Vec d} {j : Fin d} (hu : HasWeakGradient V u Du)
@@ -442,7 +440,7 @@ private theorem b17_id_hyps (W : Set (Vec d)) :
   ⟨fun _ _ ξ => by simp [euclideanSq], fun _ _ ξ => by simp,
     fun _ _ _ _ ξ => by simp [euclideanNorm, euclideanSq, dot]⟩
 
-/-- **The printed step: Lemma C.2 for `∂_j u`** (AKM 28570-28571). With `∂_j u ∈ H¹(B_{3/4})` from
+/-- **The printed step: Lemma C.2 for `∂_j u`** (p. 471). With `∂_j u ∈ H¹(B_{3/4})` from
 the interior `H²` lemma (filled gap (Lemma B.17): the print presupposes it), `-Δ∂_j u = ∂_j f`
 (`hasWeakDivergence_coord_of_laplacian`) and Lemma C.2 with the right side `∂_j f = ∇·(f e_j)`,
 `‖∇·(f e_j)‖_{H̲^{-1}} ≤ ‖f‖_{L̲²}` (Remark B.6), on the balls `B_{1/4}(z) ⊆ B_{3/4}` of a finite
@@ -557,7 +555,7 @@ private theorem b17_eLpNorm_le {U W : Set (Vec d)} {g u f : Vec d → ℝ} {M : 
         calc √(A + F) ≤ √((√A + √F) ^ 2) := Real.sqrt_le_sqrt hAF
           _ = √A + √F := Real.sqrt_sq (by positivity)
 
-/-- **Lemma B.17 (interior `H²` estimate)**, (B.12), by the printed proof (AKM 28570-28571):
+/-- **Lemma B.17 (interior `H²` estimate)**, (B.12), by the printed proof (p. 471):
 `-Δ∂_j u = ∂_j f` and Lemma C.2 for `∂_j u` bound the second derivatives on `B_{1/2}`
 (`b17_hess_bound`), and Lemma C.2 for `u` bounds `‖∇u‖_{L²(B_{3/4})}` (`b17_grad_bound`, filled
 gap). `u ∈ H²(V)` for `V ⋐ B_1` is the interior `H²` lemma

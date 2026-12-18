@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Of
 /-!
 # Proposition E.3
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289, statement 30267–30287,
-proof 30288–30289, with errata E3-r and E3-gamma). Filled gap: the book proves E.3 in one sentence
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501, with errata E3-r and E3-gamma). Filled gap: the book proves E.3 in one sentence
 by the parabolic De Giorgi–Nash–Moser theory. `propositionE3_of` (AppE/PropositionE3Of.lean)
 derives E.3 from the named hypothesis `PropositionE3Inputs`; here the inputs are proved:
 
@@ -21,7 +20,7 @@ derives E.3 from the named hypothesis `PropositionE3Inputs`; here the inputs are
 For `d = 0` the radii `0 < ρ ≤ diam U = 0` are empty (`e3Diam_dim_zero`); for `d ≥ 1` and
 `Λ < 1` there is no coefficient field.
 
-CORRESPONDENCE: Proposition E.3 (AKM.txt 30267–30289) is `propositionE3_holds`.
+CORRESPONDENCE: Proposition E.3 (p. 501) is `propositionE3_holds`.
 -/
 
 open MeasureTheory Set
@@ -84,7 +83,7 @@ theorem propositionE3Inputs_holds (d : ℕ) (Λ : ℝ) : PropositionE3Inputs d �
       ⟨exteriorDensity_of_isLipschitzDomain hUL hb t₀ t₁ _, fun β _ a =>
         absurd (one_le_of_coefficientField a) hΛ⟩⟩
 
-/-- **Proposition E.3** (AKM.txt 30267–30289, with errata E3-r and E3-gamma):
+/-- **Proposition E.3** (p. 501, with errata E3-r and E3-gamma):
 `propositionE3_of` applied to `propositionE3Inputs_holds`. -/
 theorem propositionE3_holds (d : ℕ) (Λ : ℝ) : propositionE3_statement d Λ :=
   propositionE3_of d Λ (propositionE3Inputs_holds d Λ)

@@ -1,16 +1,16 @@
 import QuantitativeStochasticHomogenization.Ch09.Sec02.Statements
 
 /-!
-# The Duhamel identity of Section 9.2: (9.74) and (9.84) (statement draft, batch b20)
+# The Duhamel identity of Section 9.2: (9.74) and (9.84)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 9.2. Two uses of the same integration by parts:
 
-* (9.74), AKM.txt 23340–23353, used as (9.103) in the proof of (9.73) (AKM.txt 24111–24122):
+* (9.74), pp. 376–377, used as (9.103) in the proof of (9.73) (p. 388):
   "The proof of (9.73) is based on the Duhamel formula. For every s, t ∈ (0, ∞) and x, y ∈ Rd, we
   write (P − K)(t + s, x, y) = ∫_{Rd} (P − K)(t, z, y) P(s, x, z) dz
   − ∫_t^{t+s} ∫_{Rd} (∂t − ∇z · a∇z) K(t′, z, y) P(t + s − t′, x, z) dz dt′. (9.74)"
-* (9.84), AKM.txt 23676–23693, in the proof of Lemma 9.19, for the modification
+* (9.84), p. 382, in the proof of Lemma 9.19, for the modification
   `K̃ = τK + (1 − τ)K̄` of (9.83): "If K̃ satisfies (9.83), then by an integration by parts—passing
   the parabolic operator from K̃ to P and using that P is a solution—we find that
   ∫_t^{t+s} ∫_{Rd} (∂t − ∇z · a∇z) K̃(t′, z) P(t + s − t′, x, z) dz dt′
@@ -22,7 +22,7 @@ Section 9.2. Two uses of the same integration by parts:
 `τ`) are in the class. `duhamel_9_74_statement` is the case `W = K` written as (9.74), with the
 integrand of `lemma_9_19_statement` character for character.
 
-No proof here (statement card c93).
+No proof here.
 -/
 
 open MeasureTheory Set Filter
@@ -74,8 +74,8 @@ structure IsTwoScaleCoefficients (t₀ t₁ : ℝ) (A A' : ℝ → Vec d → ℝ
       ∀ k, |B k t' z| + euclideanNorm (gradient (B k t') z) + |B' k t' z| ≤
         M * (1 + euclideanNorm z) ^ N
 
-/-- **The Duhamel identity for the two-scale class**, (9.84), AKM.txt 23676–23693 (and (9.74),
-AKM.txt 23340–23353, for `W = K`):
+/-- **The Duhamel identity for the two-scale class**, (9.84), p. 382 (and (9.74),
+pp. 376–377, for `W = K`):
 
 "by an integration by parts—passing the parabolic operator from K̃ to P and using that P is a
 solution—we find that ∫_t^{t+s} ∫_{Rd} (∂t − ∇z · a∇z) K̃(t′, z) P(t + s − t′, x, z) dz dt′
@@ -93,7 +93,7 @@ time integrand is interval integrable on `[t, t + s]`, so neither Bochner integr
 Hypotheses:
 * `∀ᵐ a ∂P`: the corrector equations hold `P`-a.s. (`Corrector.harmonic`, `weak_gradient`);
   `A`, `B` may depend on `a` (they are quantified after `a`).
-* FILL: the potentials are continuous (as in `lemma_9_15_statement`, ruling L915-cont): `W` is
+* Filled gap: the potentials are continuous (as in `lemma_9_15_statement`): `W` is
   evaluated at the point `x`, the limit of `∫ W(t′, z) P(t + s − t′, x, z) dz` as `t′ → t + s`. -/
 def duhamelTwoScale_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
@@ -123,7 +123,7 @@ def duhamelTwoScale_statement : Prop :=
             twoScaleClass A B (fun k => (φ k).potential a) (t + s) x -
               ∫ z, twoScaleClass A B (fun k => (φ k).potential a) t z * G a s x z
 
-/-- **The Duhamel formula (9.74)**, AKM.txt 23340–23353 (used as (9.103), AKM.txt 24111–24122):
+/-- **The Duhamel formula (9.74)**, pp. 376–377 (used as (9.103), p. 388):
 
 "The proof of (9.73) is based on the Duhamel formula. For every s, t ∈ (0, ∞) and x, y ∈ Rd, we
 write (P − K)(t + s, x, y) = ∫_{Rd} (P − K)(t, z, y) P(s, x, z) dz
@@ -131,10 +131,10 @@ write (P − K)(t + s, x, y) = ∫_{Rd} (P − K)(t, z, y) P(s, x, z) dz
 
 The space integral of `(∂t − ∇z · a∇z)K` is in the weak form of `lemma_9_19_statement` ((9.84)), whose
 integrand is repeated here character for character. The time integral over `(t, t + s)` is part of
-the conclusion (`IntervalIntegrable`), so the Bochner integral is not a junk `0`. FILL: the potentials
-are continuous (ruling L915-cont), because (9.74) is evaluated at the point `x`, where `K(t + s, x, y)`
+the conclusion (`IntervalIntegrable`), so the Bochner integral is not a junk `0`. Filled gap: the potentials
+are continuous, because (9.74) is evaluated at the point `x`, where `K(t + s, x, y)`
 contains `φ_{e_k}(x)`. The case `W = K` of `duhamelTwoScale_statement` together with the semigroup
-property `P(t + s, x, y) = ∫ P(t, z, y) P(s, x, z) dz` (text of b20-draft §2). -/
+property `P(t + s, x, y) = ∫ P(t, z, y) P(s, x, z) dz`. -/
 def duhamel_9_74_statement : Prop :=
   ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ →
     ∀ (P : Measure (CoefficientField d Λ)) (G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ)

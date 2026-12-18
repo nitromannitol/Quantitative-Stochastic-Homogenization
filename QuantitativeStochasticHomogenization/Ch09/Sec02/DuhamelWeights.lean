@@ -3,11 +3,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.CorrectorRepresentationIn
 import QuantitativeStochasticHomogenization.Ch09.Sec02.DuhamelStatement
 
 /-!
-# The Duhamel identity b20: weighted bounds (piece D1 of card c80p)
+# The Duhamel identity for the two-scale class: weighted bounds
 
-Filled gap: the proof of the Duhamel identity for the two-scale class, named input b20
-(`duhamelTwoScale_statement`), behind (9.74) (AKM.txt 23340–23353) and (9.84) (AKM.txt
-23676–23693). The book states (9.74) and (9.84) without proof ("by an integration by parts —
+Filled gap: the proof of the Duhamel identity for the two-scale class, named input
+(`duhamelTwoScale_statement`), behind (9.74) (pp. 376–377) and (9.84). The book states (9.74) and (9.84) without proof ("by an integration by parts —
 passing the parabolic operator from K̃ to P and using that P is a solution").
 
 This file gives the Gaussian-weighted `L²` bounds of the Green gradient `∇_zP(t, x, z)` that the
@@ -63,7 +62,7 @@ section Green
 
 variable {Λ : ℝ}
 
-/-- **The Gaussian-weighted `L²` bound of the Green gradient** (from (9.9), AKM.txt 21667–21675,
+/-- **The Gaussian-weighted `L²` bound of the Green gradient** (from (9.9), p. 350,
 `exists_greenGradient_ball_bound`): there are `β, C > 0` depending on `d, Λ` such that for every
 `t > 0` and `x`, `∫ e^{β|z - x|²/t} |∇_zP(t, x, z)|² dz ≤ C t^{-d/2-1}`. -/
 theorem exists_lintegral_gaussWeight_gradY_le (hE1 : propositionE1_statement d Λ) (hΛ : 1 ≤ Λ) :

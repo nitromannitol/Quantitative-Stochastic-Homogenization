@@ -11,6 +11,7 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorSkewRepresen
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitEllipticity
 import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorUnitHomogenized
 import QuantitativeStochasticHomogenization.Ch03.Sec04.Lemma316Corrector
+import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrectorPrinted
 
 /-!
 # Section 6.2: the stochastic input of Theorem 6.4
@@ -136,7 +137,7 @@ private theorem ae_nonempty_correctorData_of_one_lt (hd : 2 ≤ d) (hΛ : 1 < Λ
     simp [euclideanNorm, euclideanSq, dot, unitVector, Pi.single_apply]
   obtain ⟨T⟩ : Nonempty (∀ i : Fin d, FluxCorrector (H.corrector (unitVector i))) :=
     ⟨fun i => Classical.choice
-      (nonempty_fluxCorrector hd hΛ hP (hunit i) (H.corrector (unitVector i)))⟩
+      (nonempty_fluxCorrector_printed hd hΛ hP (hunit i) (H.corrector (unitVector i)))⟩
   have hdiv : ∀ᵐ a ∂P, ∀ i j : Fin d,
       HasWeakDivergence Set.univ (fun x k => (T i).skew.potential a x j k)
         (fun x => ((a x).mulVec (unitVector i + (H.corrector (unitVector i)).grad a x)) j -

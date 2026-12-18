@@ -7,17 +7,19 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17Ext
 /-!
 # Statements of Lemmas 3.29, 3.31, 3.32 (proof of Theorem 3.26)
 
-Consistent with the approved `theorem_3_26_statement` (qa-272, with `Bornology.IsBounded U`,
-E-3.26-bounded) and the approved `lemma_3_30` (qa-257: constant `A` with
+Consistent with `theorem_3_26_statement` (with `Bornology.IsBounded U`,
+E-3.26-bounded) and `lemma_3_30` (constant `A` with
 `HomogenizedMatrixBounds A Λ`, boundary data through the zero extension).
-Common conventions (as in `theorem_3_26_statement`): `U` a bounded `IsCkAlphaDomain 1 γ U` with
-`0 ∈ frontier U`; `u ∈ H¹(B ∩ U)` with its gradient (`H1`); the equation as `HasWeakDivergence`;
-`u = g on B ∩ ∂U` as `VanishesOnFrontierWithin B U (u - g) (G - ∇g)`; `g : ℝ^d → ℝ` of class `C¹`
+Common conventions (as in `theorem_3_26_statement`): `U` an `IsCkAlphaDomain 1 γ U` with
+`0 ∈ frontier U`; Lemma 3.31: any `C^{1,γ}` domain (erratum E-3.31-bc); Lemmas 3.29, 3.32
+and Theorem 3.26: bounded (E-3.26-bounded); `u ∈ H¹(B ∩ U)` with its gradient (`H1`); the
+equation as `HasWeakDivergence`; `u = g on B ∩ ∂U` as
+`VanishesOnFrontierWithin B U (u - g) (G - ∇g)`; `g : ℝ^d → ℝ` of class `C¹`
 (an extension of the boundary data); `L̲²` norms are `scalarRms`; the `g`-seminorms are
 `ℝ≥0∞`-valued (`holderSeminorm`, the sup of `|∇g|`), so the inequalities are in `ℝ≥0∞`.
-Errata (approved 23:36Z): E1 = E-3.29-gnorm, E2 = E-3.31-bc; E3 readings only.
+Errata: E-3.29-gnorm and E-3.31-bc.
 
-## Lemma 3.29 (AKM 7437-7456)
+## Lemma 3.29 (p. 108)
   "Lemma 3.29 Let γ ∈ (0, 1] and R > 0. Suppose that U is a C^{1,γ}-domain with 0 ∈ ∂U and
    g ∈ C^{1,γ}(∂B_R ∩ U). Let u solve
      −∇·(a∇u) = 0 in B_R ∩ U, u = g on B_R ∩ ∂U.                                          (3.118)
@@ -40,7 +42,7 @@ Reading choices:
    θ ∈ (0, 1/8].
 5. Scope: the factor `Cθ^{−d/2} R^γ` multiplies the bracket `(‖u − g‖ + R[∇g])` only.
 
-## Lemma 3.31 (AKM 7650-7671)
+## Lemma 3.31 (pp. 111–112)
   "Lemma 3.31 (Harmonic approximation, boundary version) Fix s ∈ (0, d). Suppose γ ∈ (0, 1]
    and U is a C^{1,γ} domain with 0 ∈ ∂U. There exist constants α(d, Λ) > 0,
    C(s, γ, U, d, Λ) < ∞, and a random variable X_s : Ω → [1, ∞] satisfying
@@ -64,7 +66,7 @@ Reading choices:
 5. `‖∇g‖_{L^∞(B_{εR}∩∂U)}` as printed: the sup of `|∇g|` over `B_{εR} ∩ frontier U`.
 6. Scope: `C R^{−α(d−s)}` multiplies the whole bracket.
 
-## Lemma 3.32 (AKM 7690-7711)
+## Lemma 3.32 (p. 112)
   "Lemma 3.32 Fix α ∈ (0, 1], K ⩾ 1 and X ⩾ 1. Suppose that γ > 0 and U is a C^{1,γ} domain
    with 0 ∈ ∂U. Also fix g ∈ C^{1,γ}(U). Let ε ∈ (0, 1), R ⩾ 2εX and u ∈ L²(B_R) have the
    property that, for every r ∈ [Xε, R/2], there exists w ∈ H¹(B_r) which is a weak solution of
@@ -99,7 +101,7 @@ namespace QSH
 
 /-- **Lemma 3.29** (3.119).
 
-ROUTE DEVIATION (erratum E-3.29-gnorm, approved 2026-12-09T23:36Z): the print takes the norms of
+Departure from the printed proof (erratum E-3.29-gnorm): the print takes the norms of
 `g` on `∂B_R ∩ U`; (3.119) fails there, so they are taken on `B_R ∩ U`, as in (3.114). -/
 def lemma_3_29_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 2 ≤ d → 1 ≤ Λ → 0 < γ → γ ≤ 1 →
@@ -121,16 +123,16 @@ def lemma_3_29_statement : Prop :=
 
 /-- **Lemma 3.31** (3.134)-(3.136).
 
-ROUTE DEVIATION (erratum E-3.31-bc, approved 2026-12-09T23:36Z): the print omits the hypothesis
+Departure from the printed proof (erratum E-3.31-bc): the print omits the hypothesis
 `u = g on B_{εR} ∩ ∂U`, which (3.136) and its Caccioppoli step use; it is added.
 
-ROUTE DEVIATION (erratum E3-31-large, approved 2026-12-10T03:07Z): the print allows every `εR`;
+Departure from the printed proof (erratum E3-31-large): the print allows every `εR`;
 for `U` with disconnected boundary (3.136) fails as `εR → ∞`, so a scale `T(U) > 0` is chosen
 with `C` and the conclusion is stated for `εR ≤ T`. -/
 def lemma_3_31_statement : Prop :=
   ∀ (d : ℕ) (Λ : ℝ), 2 ≤ d → 1 < Λ → ∃ α : ℝ, 0 < α ∧
   ∀ (s : ℝ) (γ : ℝ≥0) (U : Set (Vec d)), 0 < s → s < d → 0 < γ → γ ≤ 1 →
-    IsCkAlphaDomain 1 γ U → Bornology.IsBounded U → (0 : Vec d) ∈ frontier U →
+    IsCkAlphaDomain 1 γ U → (0 : Vec d) ∈ frontier U →
   ∃ C T : ℝ, 0 < C ∧ 0 < T ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →
     ∃ X : CoefficientField d Λ → ℝ, OsBound P X s C ∧ (∀ a, 1 ≤ X a) ∧ ∀ᵐ a ∂P,
       ∀ ε : ℝ, 0 < ε → ε < 1 → ∀ R : ℝ, X a ≤ R → ε * R ≤ T →
@@ -156,10 +158,10 @@ def lemma_3_31_statement : Prop :=
 
 /-- **Lemma 3.32** (3.137)-(3.139).
 
-ROUTE DEVIATION (erratum E-3.29-gnorm, approved 2026-12-09T23:36Z): the seminorms of `∇g` in
+Departure from the printed proof (erratum E-3.29-gnorm): the seminorms of `∇g` in
 (3.139) are taken on `B_R ∩ U`, as in (3.114), not on `∂B_R ∩ U`.
 
-ROUTE DEVIATION (erratum E3-32-ball, approved 2026-12-10T03:10Z): the print asks for `w_r` on
+Departure from the printed proof (erratum E3-32-ball): the print asks for `w_r` on
 `B_r ∩ U`, but Lemma 3.31 gives it on `B_{r/2} ∩ U` only; (3.137) is asked on `B_{r/2} ∩ U`, which
 is all the proof uses. -/
 def lemma_3_32_statement : Prop :=

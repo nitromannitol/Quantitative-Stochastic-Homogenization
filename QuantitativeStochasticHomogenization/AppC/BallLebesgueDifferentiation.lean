@@ -14,8 +14,7 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 
 The first lines of the proof of `ae_tendsto_ballAverage_abs_sub` follow the proof of
 `PDE.CampanatoProof.ae_tendsto_integralAverage_euclideanBall` in EllipticRegularityLean
-(https://github.com/scottnarmstrong/EllipticRegularityLean), commit
-1e29da02bcc6e3c2359a5b8e0559e76d02ec4002, file
+(https://github.com/scottnarmstrong/EllipticRegularityLean), file
 `PDEFoundation/FunctionalInequalities/Campanato/Differentiation.lean`.
 Changes: the statement is the convergence to `0` of the averages of `|f - f(x)|` on `ball x ρ`
 (Lebesgue points) in place of the convergence of the averages of `f`, and the comparison of the

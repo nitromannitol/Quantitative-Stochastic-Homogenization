@@ -10,7 +10,7 @@ there is `C(k, p, d)` such that, for every ball `B_r(z)` and `v ∈ W^{k,p}(B_r(
 if `v ∈ W^{k,p}_0(B_r(z))`, and `‖v‖_{L^∞(ℝ^d)} ≤ C ‖v‖_{W^{k,p}(ℝ^d)}` for `v ∈ W^{k,p}(ℝ^d)`
 (B.9). The case `k = 1` is `theorem_B_10_one`.
 
-The book prints no proof (AKM 28266, "They can be found in [96]"). The proof here is by induction
+The book prints no proof (p. 465, "They can be found in [96]"). The proof here is by induction
 on `k`. Call `p` a Morrey exponent if `d < p`, or `d = p = 1`. For a Morrey exponent every
 `f ∈ W^{1,p}(B_r)` satisfies `‖f - (f)_{B_r}‖_{L^∞(B_r)} ≤ C r ‖∇f‖_{L̲^p(B_r)}`
 (`exists_morrey_average`; for `d = p = 1` this is the fundamental theorem of calculus on a line,
@@ -1059,7 +1059,7 @@ theorem eLpNorm_top_le_wkpNorm_univ (hd : 0 < d) (k : ℕ) (hk : 1 ≤ k) (p : �
 /-- **Theorem B.10** (Morrey's inequality), every `k ≥ 1`, `p ∈ (d/k, ∞]`: (B.8) on balls
 `B_r(z)`, its zero-boundary form, and (B.9).
 
-Filled gap (AKM 28266, cited from [96]): induction on `k` from `theorem_B_10_one`. For a Morrey
+Filled gap (p. 465, cited from [96]): induction on `k` from `theorem_B_10_one`. For a Morrey
 exponent (`d < p`, or `d = p = 1`, where Morrey's inequality is the fundamental theorem of calculus
 on a line) the derivatives of order `k - 1`, corrected by the polynomial whose derivatives of
 order `k - 1` are their averages, are bounded in `L^∞`; otherwise the exponent is lowered to

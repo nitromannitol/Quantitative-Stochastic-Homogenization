@@ -4,8 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.LemmaE8Interfaces
 /-!
 # Lemma E.8 for `d = 0`
 
-Armstrong–Kuusi–Mourrat, Appendix E, Lemma E.8 (statement AKM.txt 30603–30660, proof
-30655–30750), in the separate case `d = 0`: the print works in `ℝ^d`, `d ≥ 1`, where ellipticity
+Armstrong–Kuusi–Mourrat, Appendix E, Lemma E.8 (statement pp. 507–508), in the separate case `d = 0`: the print works in `ℝ^d`, `d ≥ 1`, where ellipticity
 forces `Λ ≥ 1` (the library route `lemma_E_8_pos` takes `0 < d`, `1 ⩽ Λ`); at `d = 0` every `Λ`
 is allowed. Here `ℝ^0` is a single point carrying the unit Dirac mass,
 so the solution of (E.27) is the constant `u = 1` with `∇u = 0`: the equation reduces to
@@ -114,8 +113,7 @@ end E8Zero
 
 open E8Zero
 
-/-- **Lemma E.8 for `d = 0`** (statement AKM.txt 30603–30660, proof 30655–30750). FORM (forced,
-ruling E8-d0): the print works in `ℝ^d`, `d ≥ 1`, where ellipticity forces `Λ ≥ 1` (the library
+/-- **Lemma E.8 for `d = 0`** (statement pp. 507–509). Difference of form (forced): the print works in `ℝ^d`, `d ≥ 1`, where ellipticity forces `Λ ≥ 1` (the library
 route `lemma_E_8_pos` takes `0 < d`, `1 ⩽ Λ`); at `d = 0` every `Λ` is allowed. It is the
 separate case of `ℝ^0`, a single point with the unit Dirac mass.
 Filled gap: the solution of (E.27) is `u = 1`, `∇u = 0`, a weak solution on every cylinder

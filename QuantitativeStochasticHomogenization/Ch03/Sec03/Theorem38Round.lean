@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.LatticeRound
 /-!
 # Remark 3.13: the stationary extension of the scale; Theorem 3.8 `(i)₁`, `(ii)₁` at every centre
 
-ROUTE DEVIATION (erratum E-3.13-lattice): AKM Remark 3.13 (3.84 and the next paragraph) takes the
+Departure from the printed proof (erratum E-3.13-lattice): AKM Remark 3.13 (3.84 and the next paragraph) takes the
 infimum over y ∈ ℝ^d; X̃_s must be F-measurable ((3.77), (0.12)) and a B×F-measurable stationary
 field (Definition 3.14), and an infimum over uncountably many y of X_s(T_y a) has no printed
 measurability ('find y' also presumes attainment); the infimum is over y ∈ ℤ^d (countable,
@@ -142,7 +142,7 @@ theorem scalarRms_ball_le_of_nearby_centre (k : ℕ) : ∃ K : ℝ, 0 ≤ K ∧ 
 
 /-! ## The stationary extension of a scale (Remark 3.13) -/
 
-/-- ROUTE DEVIATION (erratum E-3.13-lattice): AKM Remark 3.13 (3.84 and the next paragraph) takes
+/-- Departure from the printed proof (erratum E-3.13-lattice): AKM Remark 3.13 (3.84 and the next paragraph) takes
 the infimum over y ∈ ℝ^d; X̃_s must be F-measurable ((3.77), (0.12)) and a B×F-measurable
 stationary field (Definition 3.14), and an infimum over uncountably many y of X_s(T_y a) has no
 printed measurability ('find y' also presumes attainment); the infimum is over y ∈ ℤ^d

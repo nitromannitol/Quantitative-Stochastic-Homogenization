@@ -7,17 +7,16 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE1Holds
 /-!
 # Lemma 9.19: the assembly
 
-Armstrong–Kuusi–Mourrat, Lemma 9.19, AKM.txt 23644-24101: (9.82) from (9.84)-(9.85) (AKM.txt
-23676-23729), Step 1 ((9.86), AKM.txt 23730-24037), Step 2 ((9.102), AKM.txt 24038-24099) and
-Step 3: "Combining (9.85), (9.86) and (9.102) yields (9.82)" (AKM.txt 24101), for `s ≥ 2`; for
+Armstrong–Kuusi–Mourrat, Lemma 9.19, pp. 381–388: (9.82) from (9.84)-(9.85), Step 1 ((9.86), pp. 382–387), Step 2 ((9.102), pp. 387–388) and
+Step 3: "Combining (9.85), (9.86) and (9.102) yields (9.82)" (p. 388), for `s ≥ 2`; for
 `s ∈ [1, 2)` by erratum L919-tau (`lemma_9_19_short`).
 
 * `lemma_9_19_of`: `lemma_9_19_statement` from the named inputs Lemma 9.14 (`lemma_9_14_statement`),
-  b20 (`duhamelTwoScale_statement`), b25 (`greenConvolution_8_19`), b26
-  (`greenConvolution_8_19_noScale`), (4.147) for `d = 2` (`h427`) and Proposition E.1.
-* `lemma_9_19_of_inputs`: the same with b25, b26 and Proposition E.1 discharged
+  `duhamelTwoScale_statement`, `greenConvolution_8_19`,
+  `greenConvolution_8_19_noScale`, (4.147) for `d = 2` (`h427`) and Proposition E.1.
+* `lemma_9_19_of_inputs`: the same with `greenConvolution_8_19`, `greenConvolution_8_19_noScale` and Proposition E.1 discharged
   (`greenConvolution_8_19_of`, `greenConvolution_8_19_noScale_of`, `propositionE1_holds`); open
-  inputs: Lemma 9.14, b20 and (4.147) for `d = 2`.
+  inputs: Lemma 9.14, `duhamelTwoScale_statement` and (4.147) for `d = 2`.
 -/
 
 open MeasureTheory Set Filter
@@ -29,24 +28,25 @@ namespace QSH
 
 namespace Lemma919
 
-/-- **Lemma 9.19**, (9.82), AKM.txt 23644-24101, from the named inputs Lemma 9.14, b20 (the Duhamel
-formula for the two-scale class), b25 and b26 ((8.60) with and without the scale), (4.147) for
+/-- **Lemma 9.19**, (9.82), pp. 381–388, from the named inputs Lemma 9.14, `duhamelTwoScale_statement`
+(the Duhamel formula for the two-scale class), `greenConvolution_8_19` and
+`greenConvolution_8_19_noScale` ((8.60) with and without the scale), (4.147) for
 `d = 2` and Proposition E.1. Step 3 as printed for `s ≥ 2`: (9.85) (`display_9_85`), (9.86)
-(`step1_9_86`) and (9.102) (`display_9_102`), the `O`-bounds added at `max σ 1` and lowered to `σ`
-(RULING c95h Q2), `log^{1/2}(1 + t) ≤ log^{1/2}(1 + t + s)` and `(t + s)^{−1/2} ≤ t^{−1/2}`; for
+(`step1_9_86`) and (9.102) (`display_9_102`), the `O`-bounds added at `max σ 1` and lowered to `σ`,
+`log^{1/2}(1 + t) ≤ log^{1/2}(1 + t + s)` and `(t + s)^{−1/2} ≤ t^{−1/2}`; for
 `s ∈ [1, 2)`, `lemma_9_19_short`. One constant: the maximum of the two branches. The correctors are
 replaced by correctors with continuous, jointly measurable potentials (`exists_continuous_transfer`,
-FILL c95g).
+filled gap).
 
 It rests on these route deviations and filled gaps (DEVIATIONS.md, CORRESPONDENCE.md):
-* erratum L919-S2 (Step 2: the near/far split of the first pointwise display, `B̄` FILL F1, the
-  `x − y` print slip F2) in `display_9_102`;
+* erratum L919-S2 (Step 2: the near/far split of the first pointwise display, `B̄` filled gap, the
+  `x − y` print slip) in `display_9_102`;
 * erratum L919-tau (the cut-off `τ` for `s ∈ [1, 2)`) in `lemma_9_19_short`;
 * erratum E-9.92-m ((9.92), (9.97)) in Step 1;
-* the Filled gaps of Step 1: (9.87) for `K` (L919-RQ2), the measurability of the integrand and
-  Lemma A.4 in time (RULING c95-A4t), the weight of FILLED GAP b26 and its time integrals
+* the Filled gaps of Step 1: (9.87) for `K`, the measurability of the integrand and
+  Lemma A.4 in time, the weight of `greenConvolution_8_19_noScale` and its time integrals
   (`Lemma919TimeWeights.lean`), (9.99) from Proposition 6.2 (`Lemma919Display99.lean`);
-* the Filled gaps of the setup: `∫ a∇K̄ · ∇zP = 0` and the representative transfer (c95g). -/
+* the Filled gaps of the setup: `∫ a∇K̄ · ∇zP = 0` and the representative transfer. -/
 theorem lemma_9_19_of (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_statement)
     (hb25 : greenConvolution_8_19) (hb26 : greenConvolution_8_19_noScale)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
@@ -200,8 +200,8 @@ theorem lemma_9_19_of (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_stat
     exact (hC3 P G DxG DyG φ hG x y t ht s hts (lt_of_not_ge hs2)).mono_scale
       (hfin C3 (le_max_left _ _))
 
-/-- **Lemma 9.19** from the open inputs Lemma 9.14, b20 and (4.147) for `d = 2`: `lemma_9_19_of`
-with b25 (`greenConvolution_8_19_of`), b26 (`greenConvolution_8_19_noScale_of`) and Proposition E.1
+/-- **Lemma 9.19** from the open inputs Lemma 9.14, `duhamelTwoScale_statement` and (4.147) for `d = 2`: `lemma_9_19_of`
+with `greenConvolution_8_19_of`, `greenConvolution_8_19_noScale_of` and Proposition E.1
 (`propositionE1_holds`) supplied. -/
 theorem lemma_9_19_of_inputs (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →

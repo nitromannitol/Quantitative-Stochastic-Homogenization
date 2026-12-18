@@ -9,20 +9,19 @@ is not enough to integrate `∇ₓP` in time against a weight. Here the gain `t^
 oscillation of `P` on parabolic cylinders of a fixed radius:
 
 * `NashHolderOscillationPar P γ K`: `|P(s, x, y) - P(s', x', y)| ≤ K (r²/t)^γ t^{-d/2}` for
-  `(x, s), (x', s') ∈ Q_r(t, x₀)` (`backwardCylinder`) and `4r² ≤ t`. It follows from team C's
-  `greenHolderGain_statement` (b24, the interior part of Proposition E.3 with (E.7)/(8.47)) and the
-  symmetry (E.3), with `γ = γ₀/2` (`nashHolderOscillationPar_of_holderGain`; ruling lc-coord
-  10 Dec 2026 09:32Z, check coord-check-q30m10e).
+  `(x, s), (x', s') ∈ Q_r(t, x₀)` (`backwardCylinder`) and `4r² ≤ t`. It follows from
+  `greenHolderGain_statement` (the interior part of Proposition E.3 with (E.7)/(8.47)) and the
+  symmetry (E.3), with `γ = γ₀/2` (`nashHolderOscillationPar_of_holderGain`).
 * Lemma 8.2 at the centre `(t + δ, x₀)` on `B_ρ(x₀)`, then Lemma 8.1 on `Q_{2ρ}(t + δ, x₀)` for
   `P - P(t + δ - ρ², x₀, y)`, then the oscillation on `Q_{4ρ}(t + δ, x₀)`: for almost every time of
   `(t, t + δ)`, `‖∇ₓP‖_{L̲²(B_ρ(x₀))} ≲ ρ⁻¹ (ρ²/t)^γ t^{-d/2}` (`green_ball_ae_holder`), and at the
-  exact time `t` by M4 (`green_slice_holder`).
+  exact time `t` (`green_slice_holder`).
 * `GreenGradientTimeSq` for `d ≥ 2` (`greenGradientTimeSq_of_holder`), with the weight
   `t^{1/2} + t^{1+γ}`.
 
-Filled gap: the print does not form `∫_0^∞ ∇ₓP dt` for `d = 2` (AKM.txt 20217-20275 works with the
+Filled gap: the print does not form `∫_0^∞ ∇ₓP dt` for `d = 2` (p. 327 works with the
 oscillation of `G`); this time bound is the input of the step "G is a solution with gradient DG"
-in `d = 2` (ruling lc-coord 10 Dec 2026 09:24Z, option (1)).
+in `d = 2`.
 -/
 
 open MeasureTheory Set Filter
@@ -36,7 +35,7 @@ variable {d : ℕ}
 
 /-- **The oscillation of `P(·, ·, y)` on the backward cylinder `Q_r(t, x₀)`**:
 `|P(s, x, y) - P(s', x', y)| ≤ K (r²/t)^γ t^{-d/2}` for `(x, s), (x', s') ∈ Q_r(t, x₀)` and
-`4r² ≤ t`. It follows from team C's `greenHolderGain_statement` (b24, the interior part of
+`4r² ≤ t`. It follows from `greenHolderGain_statement` (the interior part of
 Proposition E.3 with (E.7)/(8.47)) and the symmetry (E.3), with `γ = γ₀/2`
 (`nashHolderOscillationPar_of_holderGain`). The spatial `NashHolderOscillation` is its case
 `s = s'`. -/
@@ -50,9 +49,9 @@ section Green
 variable {Λ : ℝ} {a : CoefficientField d Λ} {P : ℝ → Vec d → Vec d → ℝ}
   {DxP DyP : ℝ → Vec d → Vec d → Vec d} {DDP : ℝ → Vec d → Vec d → Mat d}
 
-/-- **`NashHolderOscillationPar` from b24 and the symmetry (E.3)**: the conclusion of team C's
-`greenHolderGain_statement` (b24) for one Green function `P` and one `α ≥ 0`, with exponent `γ₀`
-and constant `C`, gives `NashHolderOscillationPar P (γ₀/2) (max C 0)`: b24 at the centre
+/-- **`NashHolderOscillationPar` from `greenHolderGain_statement` and the symmetry (E.3)**: the
+conclusion of `greenHolderGain_statement` for one Green function `P` and one `α ≥ 0`, with exponent `γ₀`
+and constant `C`, gives `NashHolderOscillationPar P (γ₀/2) (max C 0)`: it is applied at the centre
 `(t, x₀)`, radius `ρ = r ≤ √t/2`, for `P(·, y, ·) = P(·, ·, y)`, with the Gaussian factor `≤ 1`
 and `(r/√t)^{γ₀} = (r²/t)^{γ₀/2}`. -/
 theorem nashHolderOscillationPar_of_holderGain (hP : IsParabolicGreenFunction a P DxP DyP)
@@ -166,7 +165,7 @@ private theorem mem_ball_self_two (y : Vec d) {r : ℝ} (hr : 0 < r) : y ∈ bal
 /-- **The gradient on `B_ρ(x₀)` for almost every time of `(t, t + δ)`**, `δ ≤ ρ²`, `64ρ² ≤ t`:
 Lemma 8.2 at the centre `(t + δ, x₀)` with radius `ρ`, Lemma 8.1 at the same centre with radius
 `2ρ` for `P - P(t + δ - ρ², x₀, y)`, and the oscillation of `P` on `Q_{4ρ}(t + δ, x₀)`.
-The ruling's Caccioppoli step on `B × (t/2, t)` is taken here on cylinders of the fixed radius
+The Caccioppoli step on `B × (t/2, t)` is taken here on cylinders of the fixed radius
 `4ρ` (`ρ = 1` in `greenGradientTimeSq_of_holder`, `t ⩾ 64`): both give
 `‖∇ₓP‖ ≲ ρ⁻¹ (ρ²/t)^γ t^{-d/2}`, so the same decay `t^{-γ-d/2}` in time. -/
 theorem green_ball_ae_holder {C₁ C₂ γ K : ℝ} (h81 : CentredLemma81 d Λ C₁) (hC₁ : 0 ≤ C₁)
@@ -462,7 +461,7 @@ the slice integral `∫_A |∂_iP(t)|²` is at most `|A'| L² t^{-d-1} e^{-α₁
 and `|A'| L₂² t^{-2γ-d}` for `t > 64` (`lintegral_greenDxP_sq_poleAnnulus_le_holder`), and
 `ω_γ(t) t^{-2γ-d}` is integrable at `∞` for `d ≥ 2`.
 
-Filled gap (ruling lc-coord 10 Dec 2026 09:24Z, option (1)): the input of the step "G is a
+Filled gap: the input of the step "G is a
 solution with gradient DG" in `d = 2`, which the print does not write. Only the weak gradients
 of the slices `P(t, ·, y)` are used. -/
 theorem greenGradientTimeSq_of_holder_of_weakGradient (hd : 2 ≤ d) (hΛ : 1 ≤ Λ) {K α₁ γ KH : ℝ}

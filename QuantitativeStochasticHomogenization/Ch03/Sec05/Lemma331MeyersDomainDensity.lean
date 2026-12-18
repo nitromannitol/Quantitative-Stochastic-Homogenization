@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.AppC.GlobalCaccioppoliLemma
 /-!
 # Lemma 3.31: boundary density of `B_t ∩ U`, uniform in `t`
 
-Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (AKM 7650-7688), piece
+Filled gap (L331-unif), Armstrong–Kuusi–Mourrat Section 3.5, Lemma 3.31 (pp. 111–112), piece
 `g4` of the boundary Meyers estimate (`BoundaryMeyersStatement`, ROUTE A: the domain of
 Theorem C.7 is `D_t = B_t ∩ U` itself).
 
@@ -144,21 +144,21 @@ open Lemma331MeyersDomain
 
 variable {d : ℕ}
 
-/-- Filled gap (L331-unif): **boundary density of `B_t ∩ U`, uniform in `t`.** For a `C^{1,γ}`
-domain `U` with `0 ∈ ∂U` there is `T > 0` such that for every `t ∈ (0, T]`, `B_t ∩ U` has
-boundary density `(1/64)^d` up to the scale `2t` (at the sphere points, the `∂U` points and the
-corner points `∂B_t ∩ ∂U`), and `|B_{t/8}| ≤ |B_t ∩ U|`. -/
-theorem exists_hasBoundaryDensity_ball_inter {U : Set (Vec d)} {γ : NNReal}
-    (hU : IsCkAlphaDomain 1 γ U) (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 < t → t ≤ T →
-      HasBoundaryDensity (ball 0 t ∩ U) ((1 / 64 : ℝ) ^ d) (2 * t) ∧
+/-- Filled gap (L331-unif): **boundary density of `B_t ∩ U` from the two star shapes.** If
+`B_t ∩ U` and `B_t \ U` are star-shaped with respect to balls of radius `t/8` (as given by
+`exists_starShaped_ball_inter` and `exists_starShaped_ball_diff`), then `B_t ∩ U` has boundary
+density `(1/64)^d` up to the scale `2t` and `|B_{t/8}| ≤ |B_t ∩ U|`. -/
+theorem hasBoundaryDensity_ball_inter_of_starShaped {U : Set (Vec d)} (hUo : IsOpen U) {t : ℝ}
+    (ht : 0 < t)
+    (hin : ∃ p : Vec d, ball p (t / 8) ⊆ ball 0 t ∩ U ∧
+      ∀ y ∈ ball 0 t ∩ U, ∀ w ∈ ball p (t / 8), segment ℝ w y ⊆ ball 0 t ∩ U)
+    (hout : ∃ p : Vec d, ball p (t / 8) ⊆ ball 0 t \ U ∧
+      ∀ y ∈ ball 0 t \ U, ∀ w ∈ ball p (t / 8), segment ℝ w y ⊆ ball 0 t \ U) :
+    HasBoundaryDensity (ball 0 t ∩ U) ((1 / 64 : ℝ) ^ d) (2 * t) ∧
       volume.real (ball (0 : Vec d) (t / 8)) ≤ volume.real (ball 0 t ∩ U) := by
-  obtain ⟨ρ₁, hρ₁, hin⟩ := exists_starShaped_ball_inter hU h0
-  obtain ⟨ρ₂, hρ₂, hout⟩ := exists_starShaped_ball_diff hU h0
-  refine ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun t ht htT => ?_⟩
-  obtain ⟨p, hp, hseg⟩ := hin t ht (htT.trans (min_le_left _ _))
-  obtain ⟨p', hp', hseg'⟩ := hout t ht (htT.trans (min_le_right _ _))
-  have hDo : IsOpen (ball (0 : Vec d) t ∩ U) := (isOpen_ball_md 0 t).inter hU.1
+  obtain ⟨p, hp, hseg⟩ := hin
+  obtain ⟨p', hp', hseg'⟩ := hout
+  have hDo : IsOpen (ball (0 : Vec d) t ∩ U) := (isOpen_ball_md 0 t).inter hUo
   refine ⟨fun z hz r hr hrt => ⟨?_, ?_⟩, ?_⟩
   · exact density_of_starShaped ht inter_subset_left hp hseg (frontier_subset_closure hz) hr hrt
   · have hzD : z ∉ ball (0 : Vec d) t ∩ U := fun h => (hDo.frontier_eq ▸ hz).2 h
@@ -182,5 +182,20 @@ theorem exists_hasBoundaryDensity_ball_inter {U : Set (Vec d)} {γ : NNReal}
     rw [e2, ← e1]
     exact measureReal_mono hp (ne_top_of_le_ne_top (volume_ball_ne_top' 0 t)
       (measure_mono inter_subset_left))
+
+/-- Filled gap (L331-unif): **boundary density of `B_t ∩ U`, uniform in `t`.** For a `C^{1,γ}`
+domain `U` with `0 ∈ ∂U` there is `T > 0` such that for every `t ∈ (0, T]`, `B_t ∩ U` has
+boundary density `(1/64)^d` up to the scale `2t` (at the sphere points, the `∂U` points and the
+corner points `∂B_t ∩ ∂U`), and `|B_{t/8}| ≤ |B_t ∩ U|`. -/
+theorem exists_hasBoundaryDensity_ball_inter {U : Set (Vec d)} {γ : NNReal}
+    (hU : IsCkAlphaDomain 1 γ U) (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 < t → t ≤ T →
+      HasBoundaryDensity (ball 0 t ∩ U) ((1 / 64 : ℝ) ^ d) (2 * t) ∧
+      volume.real (ball (0 : Vec d) (t / 8)) ≤ volume.real (ball 0 t ∩ U) := by
+  obtain ⟨ρ₁, hρ₁, hin⟩ := exists_starShaped_ball_inter hU h0
+  obtain ⟨ρ₂, hρ₂, hout⟩ := exists_starShaped_ball_diff hU h0
+  exact ⟨min ρ₁ ρ₂, lt_min hρ₁ hρ₂, fun t ht htT =>
+    hasBoundaryDensity_ball_inter_of_starShaped hU.1 ht (hin t ht (htT.trans (min_le_left _ _)))
+      (hout t ht (htT.trans (min_le_right _ _)))⟩
 
 end QSH

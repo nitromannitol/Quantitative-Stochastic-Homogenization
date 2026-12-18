@@ -10,14 +10,14 @@ import QuantitativeStochasticHomogenization.AppC.GehringLevelSet
 # Theorem 8.20: the Step 3 inputs that the library proves
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Theorem 8.20, Step 3 (AKM 21290-21432). The assembly `theorem_8_20_of_envelope_inputs_pos` takes
+Theorem 8.20, Step 3 (pp. 343–345). The assembly `theorem_8_20_of_envelope_inputs_pos` takes
 the Step 3 tools as an input: Lemmas 8.1 and 8.2 at a centre, the `C^{1,1}` estimate of
 Theorem 8.12 above `X` at every centre (`CaloricC11At`), a bound on `‖∇φ_{e_k}‖_{L̲²(B_r(x))}` for
 `r ⩾ X(x)` and the weak gradients of the correctors. All but the `C^{1,1}` estimate are proved:
 
 * Lemmas 8.1 and 8.2 at a centre: `lemma_8_1_at`, `lemma_8_2_at`;
 * the weak gradients: `Corrector.weak_gradient`;
-* the gradient bound (AKM 21428-21432: "the desired estimate follows from the Caccioppoli
+* the gradient bound (p. 345: "the desired estimate follows from the Caccioppoli
   inequality"): Caccioppoli for `ℓ_e + φ_e` (`vectorRms_corrector_grad_le`) on `B_{2r}(x)`, with
   the oscillation bound (3.85) `‖φ_e - (φ_e)_{B_{2r}(x)}‖_{L̲²(B_{2r}(x))} ⩽ K(2r)^{1-θ} ⩽ 2Kr` of
   `Theorem820ScaleAt` for `2r ⩾ X ⩾ 1`: `‖∇φ_{e_k}‖_{L̲²(B_r(x))} ⩽ 1 + C(2 + 2 max(K, 0))`
@@ -44,7 +44,7 @@ variable {d : ℕ}
 theorem sum_abs_unitVector (k : Fin d) : ∑ i, |(unitVector k : Vec d) i| = 1 := by
   simp [unitVector, Pi.single_apply, apply_ite]
 
-/-- **The gradient of a corrector above the scale** (AKM 21428-21432, the Caccioppoli inequality):
+/-- **The gradient of a corrector above the scale** (p. 345, the Caccioppoli inequality):
 for a corrector `φ` (weak gradient `Dφ ∈ L²_loc`, `-∇·a(e + Dφ) = 0`) with the oscillation bound
 `‖φ - (φ)_{B_ρ(x)}‖_{L̲²(B_ρ(x))} ⩽ K ρ^{1-θ}` for `ρ ⩾ X`, `X ⩾ 1` and `θ ⩾ 0`: for `r ⩾ X`,
 `‖Dφ‖_{L̲²(B_r(x))} ⩽ |e| + C(2 ∑_i |e_i| + 2 max(K, 0))`, `C = caccioppoliRmsConstant d Λ`
@@ -129,7 +129,7 @@ theorem ae_theorem820StepThree_corrector {Λ : ℝ} (hd : 1 ≤ d) (hΛ : 1 ≤ 
   rw [euclideanNorm_unitVector_eq_one, sum_abs_unitVector]
   ring
 
-/-- **Theorem 8.20 from `Theorem820ScaleInputs` and the `C^{1,1}` estimate** (AKM 21119-21432;
+/-- **Theorem 8.20 from `Theorem820ScaleInputs` and the `C^{1,1}` estimate** (pp. 340–345;
 the route and the errata 8.20-large, 8.20-E1, 8.20-s of `theorem_8_20_of_envelope_inputs_pos`):
 the other Step 3 inputs are proved: Lemmas 8.1 and 8.2 at a centre (`lemma_8_1_at`,
 `lemma_8_2_at`), the corrector gradients (`ae_theorem820StepThree_corrector`, with

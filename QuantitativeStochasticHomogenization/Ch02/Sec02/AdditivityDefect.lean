@@ -62,9 +62,9 @@ theorem dualityDefect_le_of_mem_originBall [NeZero d] (a : CoefficientField d Λ
   · have := dot_le_dirichletEnergy_add_dualEnergy a hUb hU0 p q
     unfold dualityDefect
     linarith
-  · have hJ := dualityDefect_eq_coarseMatrix a hUo hUb hUc hne p q
+  · have hJ := dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne p q
     have h1 := (coarseMatrix_bounds a hU0 hU hΛ p).2
-    have h2 := dot_coarseDualInvMatrix_le a hUo hUb hUc hne q
+    have h2 := dot_coarseDualInvMatrix_le_convex a hUo hUb hUc hne q
     have hp1 := euclideanSq_le_one_of_mem_originBall hp
     have hq1 := euclideanSq_le_one_of_mem_originBall hq
     have hpq : -dot p q ≤ 1 := by
@@ -146,7 +146,7 @@ theorem sub_le_additivityDefect [NeZero d] {P : Measure (CoefficientField d Λ)}
 theorem dualityDefect_zero_zero [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
     (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) :
     dualityDefect a U 0 0 = 0 := by
-  rw [dualityDefect_eq_coarseMatrix a hUo hUb hUc hne]
+  rw [dualityDefect_eq_coarseMatrix_convex a hUo hUb hUc hne]
   simp [dot]
 
 theorem additivityDefect_nonneg [NeZero d] {P : Measure (CoefficientField d Λ)}

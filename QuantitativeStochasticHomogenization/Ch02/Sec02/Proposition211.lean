@@ -9,7 +9,7 @@ Section 2.2, Proposition 2.11, (2.29): for `d ≥ 2` there are `α(d, Λ) ∈ (0
 such that, for every law satisfying (0.10)–(0.11) and every `n ∈ ℕ`,
 `sup_{p ∈ B₁} E[J(□_n, p, ā p)] ≤ C 3^{-nα}` (`proposition_2_11`).
 
-The proof is the printed one (AKM 4594-4788), in the modules `Proposition211Iteration` to
+The proof is the printed one (pp. 58–61), in the modules `Proposition211Iteration` to
 `Proposition211Iteration5`: the quantities `E_n`, `F_n` with `ā_n` (2.56)-(2.58), (2.59), the
 contraction (2.61) from Lemma 2.16, the iteration, (2.44), (2.63), Lemma 2.7 and the comparison
 with Definition 1.2 (`propIter_estimate_2_29`).
@@ -69,7 +69,7 @@ theorem dualityDefect_homogenizedMatrix_le [NeZero d] {P : Measure (CoefficientF
     unfold dualityDefect
     linarith
   refine ⟨h0, ?_⟩
-  have hJ := dualityDefect_eq_completedSquare a hUo hUb hUc hne p (A.mulVec p)
+  have hJ := dualityDefect_eq_completedSquare_convex a hUo hUb hUc hne p (A.mulVec p)
   have hp1 := euclideanSq_le_one_of_mem_originBall hp
   have hp0 := euclideanSq_nonneg p
   have e1 : dot p (M.mulVec p) - dot p (N.mulVec p) =
@@ -78,7 +78,7 @@ theorem dualityDefect_homogenizedMatrix_le [NeZero d] {P : Measure (CoefficientF
     ring
   have h1 := abs_dot_mulVec_le_frobeniusNorm (M - A) p
   have h2 := abs_dot_mulVec_le_frobeniusNorm (N - A) p
-  have h3 := dot_coarseDualInvMatrix_le a hUo hUb hUc hne (A.mulVec p - N.mulVec p)
+  have h3 := dot_coarseDualInvMatrix_le_convex a hUo hUb hUc hne (A.mulVec p - N.mulVec p)
   have e2 : euclideanSq (A.mulVec p - N.mulVec p) = euclideanSq ((N - A).mulVec p) := by
     simp only [euclideanSq, dot, Matrix.sub_mulVec, Pi.sub_apply]
     exact Finset.sum_congr rfl fun i _ => by ring

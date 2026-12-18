@@ -6,10 +6,10 @@ import QuantitativeStochasticHomogenization.Ch05.Sec05.Theorem532ZeroMean
 # Proposition 4.27, Step 6 of the gap erratum: (4.163^ā)
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 4.27 (AKM 11642-12095), `d = 2`, Step 6 (AKM 11950-12030), replaced by the
-gap erratum E-4.27-S6 (drafts qa-244, §3 items 8-9; conditions N1, N2, N4).
+proof of Proposition 4.27 (pp. 181–188), `d = 2`, Step 6 (pp. 186–187), replaced by the
+gap erratum E-4.27-S6 (items 8-9).
 
-ROUTE DEVIATION (erratum E-4.27-S6): the printed Step 6 compares `S_k` with
+Departure from the printed proof (erratum E-4.27-S6): the printed Step 6 compares `S_k` with
 `∫ η_k ∇G · ∇φ_e` through (4.165) = (4.140), which fails. The replacement compares
 `S_k = −∫ ∇Ψ_k · S(T_k, ·)e` with the commutator form `−∫ ∇Ψ_k · Ξ_e` of the `k`-th term
 (item 4), through Step 5 for `Ξ_e` (item 5) and the localized commutator average `S(T, x)` of
@@ -39,8 +39,13 @@ Defined and proved here:
   `δ₅ = (δ/2)/(1+δ)` (`p427_step6_sk`), and the same for the `k`-th term
   `Y_k = ∫ η_k ā∇G^ā · ∇φ_e` itself (`p427_step6_sk_term`, by `p427_term_eq_neg_integral_xi`).
 
-Step 7's sum of the `S_k` is in `Proposition427Step7.lean`. Open: the bound of `Σ E S_k` in
-Step 7 and the assembly of the proposition.
+Step 7's sum of the `S_k` is in `Proposition427Step7.lean`; the assembly is in
+`Proposition427.lean`.
+
+Filled gap: for `r < 4` the printed Step 6 at `k = 1` applies (4.160) and (4.165) at
+`T₁ = (r/4)^{2/(1+ε)} < 1`, outside `T ⩾ 1`. Here `S₁` is not formed, for every `r`:
+`Y₁ = O_s(C)` by (4.154^ā) for `G` (`p427_step2_term`, `ρ = 2r`) enters the `O_s(C)` of (4.167),
+and Steps 6-7 run over `k ∈ {2, …, k*}` (`T_k ⩾ 1` there).
 -/
 
 open MeasureTheory Matrix
@@ -52,7 +57,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 8, last two points (gap §3 item 8): for
+/-- Departure from the printed proof (erratum E-4.27-S6), item 8, last two points (gap §3 item 8): for
 `1 ≤ s < 2` there are `δ > 0` with `1 + 2δ ≤ 2/s`, `C` and the localized energies `J₁^{(δ)}`
 such that for every law, every `x` and `T ≥ 1`, `S(T, x)` at `ā` (`p427LocalS`) is
 `F(B_{T^{(1+δ)/2}}(x))`-measurable and the commutator average `𝕏 = Φ(T) ∗ Ξ(x)` of the
@@ -107,7 +112,7 @@ theorem p427_step6_pointwise {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s)
 
 /-! ## Item 9: Lemma A.4 over `x` -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: the commutator average `𝕏_{ij}(a, x)` is jointly
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: the commutator average `𝕏_{ij}(a, x)` is jointly
 measurable in the centre and the coefficients (the heat average of the jointly measurable version
 of `Ξ_{e_j}`, `measurable_integral_heatKernel_mul` with a measurable centre). -/
 theorem p427_measurable_xiAvg_uncurry {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
@@ -131,7 +136,7 @@ theorem p427_measurable_xiAvg_uncurry {Λ : ℝ} {P : Measure (CoefficientField 
   rw [e]
   exact h
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: the joint clause of `p427_step6_localization` at
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: the joint clause of `p427_step6_localization` at
 `U = V = ℝ²` gives the joint measurability of `(x, a) ↦ S(T, x)_{ij}`. -/
 theorem p427_measurable_localS_uncurry {Λ : ℝ}
     {Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ} {abar : Mat 2} {T : ℝ}
@@ -152,7 +157,7 @@ theorem p427_measurable_localS_uncurry {Λ : ℝ}
   have h2 := (h.mono hle le_rfl).comp measurable_swap
   simpa only [Function.uncurry_def, Function.comp_def, Prod.fst_swap, Prod.snd_swap] using h2
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **Lemma A.4 over `x`** (Lemma A.4 against
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: **Lemma A.4 over `x`** (Lemma A.4 against
 `|g| dx`, `osBound_integral_mul_lemma536`, and its integrability part): if `F`, `H` are
 jointly measurable, `|F(x)| = O_s(θ_F)` and `|F(x) − H(x)| = O_s(θ)` for every `x`, `s ≥ 1`,
 and `g` is integrable with `∫|g| ≤ M`, then almost surely `gF` and `gH` are integrable, and
@@ -226,12 +231,12 @@ theorem p427_aeOsBound_integral_mul_sub {Ω : Type*} [MeasurableSpace Ω] {P : M
 
 /-! ## Item 9: the variables `S_k` and their `F(Ã_k)`-measurability -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: the time `T_k = (ρ 2^{-m})^{2/(1+δ)}` at the scale
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: the time `T_k = (ρ 2^{-m})^{2/(1+δ)}` at the scale
 `ρ = r2^k` (the printed `T_k = (r2^{k−3})^{2/(1+ε)}` with `2^{-m}` in place of `2^{-3}`), so that
 the range of `S(T_k, x)` is `T_k^{(1+δ)/2} = ρ 2^{-m}` (`p427StepTime_rpow`). -/
 def p427StepTime (δ : ℝ) (m : ℕ) (ρ : ℝ) : ℝ := (ρ / 2 ^ m) ^ (2 / (1 + δ))
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: `T_k^{(1+δ)/2} = ρ 2^{-m}`. -/
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: `T_k^{(1+δ)/2} = ρ 2^{-m}`. -/
 theorem p427StepTime_rpow {δ : ℝ} (hδ : 0 < δ) (m : ℕ) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     p427StepTime δ m ρ ^ ((1 + δ) / 2) = ρ / 2 ^ m := by
   have h1 : (1 + δ) ≠ 0 := by positivity
@@ -239,7 +244,7 @@ theorem p427StepTime_rpow {δ : ℝ} (hδ : 0 < δ) (m : ℕ) {ρ : ℝ} (hρ : 
   rw [← Real.rpow_mul (by positivity), div_mul_div_comm, mul_comm 2 (1 + δ),
     div_self (mul_ne_zero h1 two_ne_zero), Real.rpow_one]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **`S_k = −∫ ∇Ψ_k · S(T_k, ·)e`** in coordinates,
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: **`S_k = −∫ ∇Ψ_k · S(T_k, ·)e`** in coordinates,
 `−Σ_i Σ_j e_j ∫ ∂_iΨ S(T, ·)_{ij}` (gap §3 item 9). The printed Step 6 has
 `S_k = Σ_j ∫ η_k ∂_jG J₁^{(δ₂)}(T_k, x, e, e_j)` instead. -/
 def p427Sk {Λ : ℝ} (Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d → Vec d → ℝ) (abar : Mat d)
@@ -249,7 +254,7 @@ def p427Sk {Λ : ℝ} (Jδ : CoefficientField d Λ → Vec d → ℝ → Vec d �
 /-- The geometry of item 9: a point at distance `< ρ2^{-m}` from a point `x` with
 `ρ²a ≤ |Q⁻¹x|² < ρ²b` lies in `Ã_k` (`ρ = r2^k`), when `|Q⁻¹v| ≤ |v|`,
 `(1/8 + 2^{-m})² ≤ a` and `b ≤ (2 − 2^{-m})²`. -/
-private theorem mem_adaptedAnnulus_l369 {Q : Mat 2}
+theorem mem_adaptedAnnulus_l369 {Q : Mat 2}
     (hQc : ∀ v, euclideanNorm (Q⁻¹ *ᵥ v) ≤ euclideanNorm v) {r a b : ℝ} {k m : ℕ}
     (ham : (1 / 8 + (2 ^ m)⁻¹) ^ 2 ≤ a) (hbm : b ≤ (2 - (2 ^ m)⁻¹) ^ 2) (hr : 0 < r)
     {x y : Vec 2} (hx1 : (r * 2 ^ k) ^ 2 * a ≤ p427Quad Q x)
@@ -289,8 +294,8 @@ private theorem mem_adaptedAnnulus_l369 {Q : Mat 2}
   show _ ∧ _
   constructor <;> linarith
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: **`S_k` is `F(Ã_k)`-measurable** (the printed
-"`S_k` is `F(Ã_k)`-measurable", AKM 12020-12024). For the potential `Ψ_k` of a smooth profile
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: **`S_k` is `F(Ã_k)`-measurable** (the printed
+"`S_k` is `F(Ã_k)`-measurable", p. 187). For the potential `Ψ_k` of a smooth profile
 vanishing on `(-∞, a)` and `[b, ∞)` at the scale `ρ = r2^k`, `∂_iΨ_k ≠ 0` only where
 `ρ²a ≤ |Q⁻¹x|² < ρ²b`; with `(1/8 + 2^{-m})² ≤ a`, `b ≤ (2 − 2^{-m})²` and `|Q⁻¹v| ≤ |v|`
 (`ā ≥ I`), the ball `B_{T_k^{(1+δ)/2}}(x) = B_{ρ2^{-m}}(x)` of such `x` lies in `Ã_k`
@@ -354,7 +359,7 @@ theorem p427_measurable_sk {Λ δ : ℝ} (hδ : 0 < δ)
 
 /-! ## Item 9: the weight `∂_iΨ_k` of Lemma A.4 -/
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: the weight `∂_iΨ_ρ` of Lemma A.4, for the
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: the weight `∂_iΨ_ρ` of Lemma A.4, for the
 potential `Ψ_ρ` of the profile `η̂(v/ρ²)` (as in `p427_step5_psi`): `|∂_iΨ_ρ| ≤ L ρ⁻¹`
 (`Ψ_ρ = |det Q|⁻¹Ψ₁(ρ⁻¹Q⁻¹·)`, `p427Psi_scale_eq`), `∂_iΨ_ρ` vanishes off `B_{κρ}`, and
 `∫|∂_iΨ_ρ| ≤ 4κ²L ρ` (the printed `∫_{A_k}|∇G| ≤ C r2^k` of Step 6). -/
@@ -484,13 +489,14 @@ theorem p427_coordinateDerivative_psi_bounds {η : ℝ → ℝ} {a b : ℝ} (ha 
     _ ≤ L * ρ⁻¹ * (4 * κ ^ 2 * ρ ^ 2) := mul_le_mul_of_nonneg_left hvol (by positivity)
     _ = 4 * κ ^ 2 * L * ρ := hρρ
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, Lemma A.4 at the weight `∂_iΨ_ρ`: with `δ`, `C`
-and `J₁^{(δ)}` of `p427_step6_pointwise` and `L`, `κ` of `p427_coordinateDerivative_psi_bounds`,
-for `T ≥ 1` the products `∂_iΨ_ρ 𝕏_{ij}(·, √T)` and `∂_iΨ_ρ S(T, ·)_{ij}` are almost surely
-integrable and `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} · 4κ²Lρ)`
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9, Lemma A.4 at the weight `∂_lΨ_ρ` against the
+entry `(i, j)`, the index `l` free (for the weight `(Jā)∇Ψ` of (6.16)): with `δ`, `C` and
+`J₁^{(δ)}` of `p427_step6_pointwise` and `L`, `κ` of `p427_coordinateDerivative_psi_bounds`, for
+`T ≥ 1` the products `∂_lΨ_ρ 𝕏_{ij}(·, √T)` and `∂_lΨ_ρ S(T, ·)_{ij}` are almost surely integrable
+and `|∫ ∂_lΨ_ρ 𝕏_{ij} − ∫ ∂_lΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} · 4κ²Lρ)`
 (`p427_aeOsBound_integral_mul_sub`; `|𝕏_{ij}| = 2|Φ ∗ Ξ_{e_j/2}| = O_s(C)` by (4.3),
-`p427_xi_heat_large_l267`). -/
-theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
+`p427_xi_heat_large_l267`). `p427_step6_integral_sub` is the case `l = i`. -/
+theorem p427_step6_integral_sub_index {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
     {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
     (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
     ∃ δ C L κ : ℝ, 0 < δ ∧ 1 + 2 * δ ≤ 2 / s ∧ 0 < C ∧ 0 < L ∧ 0 < κ ∧
@@ -503,18 +509,18 @@ theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤
       ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
         (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
         (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
-        ∀ ρ : ℝ, 0 < ρ → ∀ T : ℝ, 1 ≤ T → ∀ i j : Fin 2,
+        ∀ ρ : ℝ, 0 < ρ → ∀ T : ℝ, 1 ≤ T → ∀ l i j : Fin 2,
         (∀ᵐ w ∂P,
-          Integrable (fun x => coordinateDerivative i
+          Integrable (fun x => coordinateDerivative l
             (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
               p427XiAvg S.doubleHalf w x (Real.sqrt T) i j) ∧
-          Integrable (fun x => coordinateDerivative i
+          Integrable (fun x => coordinateDerivative l
             (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
               p427LocalS Jδ S.homogenized w x T i j)) ∧
-        AEOsBound P (fun w => |(∫ x, coordinateDerivative i
+        AEOsBound P (fun w => |(∫ x, coordinateDerivative l
             (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
               p427XiAvg S.doubleHalf w x (Real.sqrt T) i j) -
-          ∫ x, coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+          ∫ x, coordinateDerivative l (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
             p427LocalS Jδ S.homogenized w x T i j|) s
           (C * T ^ (-(1 + 3 * δ / 2) / 2) * (4 * κ ^ 2 * L * ρ)) := by
   obtain ⟨δ, C, hδ, hδs, hC, Jδ, hpt, hjoint⟩ := p427_step6_pointwise hΛ hs1 hs2
@@ -522,12 +528,12 @@ theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤
     p427_xi_heat_large_l267 (d := 2) le_rfl hΛ (by linarith : (0 : ℝ) < s) hs2
   obtain ⟨L, κ, hL, hκ, hw⟩ := p427_coordinateDerivative_psi_bounds ha hη h0 h1 K
   refine ⟨δ, C, L, κ, hδ, hδs, hC, hL, hκ, Jδ, hjoint, ?_⟩
-  intro P hP S Q hQ hQ1 hQK hQiK ρ hρ T hT i j
+  intro P hP S Q hQ hQ1 hQK hQiK ρ hρ T hT l i j
   have := hP.1
-  obtain ⟨-, -, hgi, hgM⟩ := hw Q hQ hQ1 hQK hQiK ρ hρ i
-  have hgm : Measurable (coordinateDerivative i
+  obtain ⟨-, -, hgi, hgM⟩ := hw Q hQ hQ1 hQK hQiK ρ hρ l
+  have hgm : Measurable (coordinateDerivative l
       (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b))) :=
-    measurable_fderiv_apply_const ℝ _ (unitVector i)
+    measurable_fderiv_apply_const ℝ _ (unitVector l)
   have hr1 : 1 ≤ Real.sqrt T := by rw [← Real.sqrt_one]; exact Real.sqrt_le_sqrt hT
   have hr0 : 0 < Real.sqrt T := by linarith
   have hT0 : 0 < T := by linarith
@@ -562,7 +568,45 @@ theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤
     (p427_measurable_xiAvg_uncurry S.doubleHalf (Real.sqrt T) i j) hHm hs1 hθ hθF hF
     fun x => (hpt P hP S x T hT i j).2
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9: for `|e| ≤ 1`, `T ≥ 1` and a bounded
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9, Lemma A.4 at the weight `∂_iΨ_ρ`: with `δ`, `C`
+and `J₁^{(δ)}` of `p427_step6_pointwise` and `L`, `κ` of `p427_coordinateDerivative_psi_bounds`,
+for `T ≥ 1` the products `∂_iΨ_ρ 𝕏_{ij}(·, √T)` and `∂_iΨ_ρ S(T, ·)_{ij}` are almost surely
+integrable and `|∫ ∂_iΨ_ρ 𝕏_{ij} − ∫ ∂_iΨ_ρ S(T, ·)_{ij}| = O_s(C T^{-(1+3δ/2)/2} · 4κ²Lρ)`
+(`p427_aeOsBound_integral_mul_sub`; `|𝕏_{ij}| = 2|Φ ∗ Ξ_{e_j/2}| = O_s(C)` by (4.3),
+`p427_xi_heat_large_l267`). -/
+theorem p427_step6_integral_sub {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 : s < 2)
+    {η : ℝ → ℝ} {a b : ℝ} (ha : 0 < a) (hη : ContDiff ℝ ∞ η) (h0 : ∀ v, v < a → η v = 0)
+    (h1 : ∀ v, b ≤ v → η v = 0) (K : ℝ) :
+    ∃ δ C L κ : ℝ, 0 < δ ∧ 1 + 2 * δ ≤ 2 / s ∧ 0 < C ∧ 0 < L ∧ 0 < κ ∧
+      ∃ Jδ : CoefficientField 2 Λ → Vec 2 → ℝ → Vec 2 → Vec 2 → ℝ,
+      (∀ (abar : Mat 2) (T : ℝ), 0 ≤ T → ∀ (U V : Set (Vec 2)), MeasurableSet U →
+        (∀ x ∈ U, ball x (T ^ ((1 + δ) / 2)) ⊆ V) → ∀ i j : Fin 2,
+        @Measurable (CoefficientField 2 Λ × Vec 2) ℝ
+          (@Prod.instMeasurableSpace _ _ (localSigma V) _) _
+          (fun w => U.indicator (fun x => p427LocalS Jδ abar w.1 x T i j) w.2)) ∧
+      ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P → ∀ (S : HomogenizationData P)
+        (Q : Mat 2), IsUnit Q.det → 1 ≤ |Q.det| →
+        (∀ v, euclideanNorm (Q *ᵥ v) ≤ K * euclideanNorm v) → ‖p427MulVecCLM Q⁻¹‖ ≤ K →
+        ∀ ρ : ℝ, 0 < ρ → ∀ T : ℝ, 1 ≤ T → ∀ i j : Fin 2,
+        (∀ᵐ w ∂P,
+          Integrable (fun x => coordinateDerivative i
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+              p427XiAvg S.doubleHalf w x (Real.sqrt T) i j) ∧
+          Integrable (fun x => coordinateDerivative i
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+              p427LocalS Jδ S.homogenized w x T i j)) ∧
+        AEOsBound P (fun w => |(∫ x, coordinateDerivative i
+            (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+              p427XiAvg S.doubleHalf w x (Real.sqrt T) i j) -
+          ∫ x, coordinateDerivative i (p427Psi Q (fun v => η (v / ρ ^ 2)) (ρ ^ 2 * b)) x *
+            p427LocalS Jδ S.homogenized w x T i j|) s
+          (C * T ^ (-(1 + 3 * δ / 2) / 2) * (4 * κ ^ 2 * L * ρ)) := by
+  obtain ⟨δ, C, L, κ, hδ, hδs, hC, hL, hκ, Jδ, hjoint, h⟩ :=
+    p427_step6_integral_sub_index hΛ hs1 hs2 ha hη h0 h1 K
+  exact ⟨δ, C, L, κ, hδ, hδs, hC, hL, hκ, Jδ, hjoint,
+    fun P hP S Q hQ hQ1 hQK hQiK ρ hρ T hT i j => h P hP S Q hQ hQ1 hQK hQiK ρ hρ T hT i i j⟩
+
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9: for `|e| ≤ 1`, `T ≥ 1` and a bounded
 measurable `g` vanishing off a ball, almost surely
 `∫ Ξ_{e,i} Φ(T) ∗ g = Σ_j e_j ∫ g 𝕏_{ij}(·, √T)` (the symmetry of the heat semigroup,
 `integral_mul_heatSmooth_comm_l267`, and `Ξ_e = Σ_j e_j Ξ_{e_j}`,
@@ -619,7 +663,7 @@ theorem p427_ae_integral_xi_heatSmooth_eq {Λ : ℝ} (hΛ : 1 < Λ)
   simp only [p427XiAvg]
   rw [heatSmooth_eq_integral_heatKernel hT0]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, (4.163^ā) at a time `T ≥ 1`: with `δ` and
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9, (4.163^ā) at a time `T ≥ 1`: with `δ` and
 `J₁^{(δ)}` of `p427_step6_pointwise`, for `|e| ≤ 1`,
 `|S_k − Y_k| = O_s(C T^{1/2} ρ⁻¹ + C T^{-(1+3δ/2)/2} ρ)`, where `S_k = −∫ ∇Ψ_ρ · S(T, ·)e`
 (`p427Sk`) and `Y_k = −∫ ∇Ψ_ρ · Ξ_e` is the commutator form of the `k`-th term (item 4). The
@@ -739,7 +783,7 @@ theorem p427_step6_sk_time {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (
   push_cast
   nlinarith [mul_nonneg hk hX0, mul_nonneg hC5.le hY0]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, **(4.163^ā)**: at the time `T_k` of
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9, **(4.163^ā)**: at the time `T_k` of
 `p427StepTime` and every scale `ρ ≥ 2^m` (`ρ = r2^k`), `|S_k − Y_k| = O_s(C ρ^{-δ₅})` with
 `δ₅ = (δ/2)/(1+δ)` for `|e| ≤ 1` (`p427_step6_sk_time`: `T_k^{1/2} ρ⁻¹ ≤ ρ^{-δ/(1+δ)}` and
 `T_k^{-(1+3δ/2)/2} ρ = 2^{m(1+3δ/2)/(1+δ)} ρ^{-δ₅}`). -/
@@ -814,7 +858,7 @@ theorem p427_step6_sk {Λ : ℝ} (hΛ : 1 < Λ) {s : ℝ} (hs1 : 1 ≤ s) (hs2 :
   have hR : 0 ≤ ρ ^ (-(δ / 2) / (1 + δ)) := Real.rpow_nonneg hρ0.le _
   nlinarith [mul_le_mul_of_nonneg_left hA hC.le]
 
-/-- ROUTE DEVIATION (erratum E-4.27-S6), item 9, **(4.163^ā)** for the `k`-th term itself: with
+/-- Departure from the printed proof (erratum E-4.27-S6), item 9, **(4.163^ā)** for the `k`-th term itself: with
 `Y_k = ∫ η_k ā∇G^ā · ∇φ_e` (the `k`-th term of (4.159) in the metric of `ā`, for the correctors
 of `S.doubleHalf`), `|S_k − Y_k| = O_s(C ρ^{-δ₅})` (`p427_step6_sk`, and the commutator form
 `Y_k = −∫ ∇Ψ_k · Ξ_e` almost surely, `p427_term_eq_neg_integral_xi`). -/

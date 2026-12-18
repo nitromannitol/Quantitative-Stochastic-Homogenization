@@ -8,7 +8,7 @@ import QuantitativeStochasticHomogenization.Ch04.Opening
 # Section 8.5: statements of Theorems 8.15, 8.16, Lemma 8.19 and Remark 8.14
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.5 (Decay of the Green Functions and Their Gradients), AKM.txt 19820-20606.
+Chapter 8, Section 8.5 (Decay of the Green Functions and Their Gradients), pp. 320–332.
 
 Statements only. As in Sections 6.3, 7.1 and 8.2, the main statements are deterministic:
 
@@ -66,7 +66,7 @@ def setMeanLpNorm {X E : Type*} [MeasurableSpace X] [NormedAddCommGroup E] (μ :
    of `P(t, ·, y)` and `P(t, x, ·)`: (8.51)-(8.53) are bounds at the single time `t`;
 2. `DDP t x y i j = ∂_{y_j} ∂_{x_i} P(t, x, y)`: for almost every `x` and every `i`,
    `y ↦ ∂_{x_i} P(t, x, y)` has the weak gradient `DDP t x · i` at every `t > 0`, and
-   `(y, τ) ↦ ∂_{x_i} P(τ, x, y)` solves the equation in `(0, ∞) × ℝ^d` (AKM 20134-20136: "the
+   `(y, τ) ↦ ∂_{x_i} P(τ, x, y)` solves the equation in `(0, ∞) × ℝ^d` (p. 325: "the
    function (s, y) → ∂_{x_i} P(t, x, s, y) also solves the backwards equation", with `τ = t - s`).
 
 Both hold for the Green function of Proposition E.1 by interior regularity (time derivatives of
@@ -88,7 +88,7 @@ def NashAronsonUpperBound (P : ℝ → Vec d → Vec d → ℝ) (α K : ℝ) : P
 /-- **The gradient bound (E.8) of Proposition E.1** with exponent `α` and constant `K`: for every
 `t > 0`, `x, y` and `r ∈ (0, √t/2]`,
 `r (‖∇_x P(·, ·, y)‖_{L̲²(Q_r(t,x))} + ‖∇_y P(·, x, ·)‖_{L̲²(Q_r(t,y))}) ≤ K t^{-d/2} exp(-α|x-y|²/(4t))`,
-as in Proposition E.1 (`AppE/Statements.lean`). Cited in Step 3 of the proof of Lemma 8.19 (AKM 20476-20479). -/
+as in Proposition E.1 (`AppE/Statements.lean`). Cited in Step 3 of the proof of Lemma 8.19 (p. 330). -/
 def GreenGradientEnergyBound (DxP DyP : ℝ → Vec d → Vec d → Vec d)
     (α K : ℝ) : Prop :=
   ∀ t x y, 0 < t → ∀ r : ℝ, 0 < r → r ≤ Real.sqrt t / 2 →
@@ -132,8 +132,8 @@ The printed statement is the case `X = X_σ` of Remark 8.14, `CL` the constant o
 
 `DxP` is jointly measurable in `(x', y', τ)` and `DDP t` in `(x', y')` for every `t`: (8.53) is a
 norm on a product of balls at one time `t`, and its printed proof exchanges the integrals over
-`Q_r(t, x)` and `Q_r(s, y)` (AKM 20150-20168); the approved `IsParabolicGreenRegular` fixes these
-only section-wise (ruling lc-coord 10 Dec 03:32Z). -/
+`Q_r(t, x)` and `Q_r(s, y)` (p. 326); `IsParabolicGreenRegular` fixes these
+only section-wise. -/
 def theorem_8_15_statement : Prop :=
   ∀ (d : ℕ) (Λ α α₁ K CL : ℝ), 2 ≤ d → 1 ≤ Λ → 0 < α → α < α₁ → 0 < K → 0 < CL →
   ∃ C : ℝ, 0 < C ∧ ∀ (a : CoefficientField d Λ) (P : ℝ → Vec d → Vec d → ℝ)
@@ -202,11 +202,11 @@ there is `C` such that, for every coefficient field `a`, Green function data `P`
 Nash–Aronson bound (`α₁`, `K`) and Nash's Hölder estimate (`γ`, `KH`), with `G = ellipticGreenOf P`
 the elliptic Green function given by (8.49)/(8.50), every weak gradient `DG = ∇_x G` solving `-∇·(a∇G(·, y)) = 0` in `ℝ^d \ {y}`, and
 mixed derivative `DDG x y i j = ∂_{y_j}∂_{x_i} G(x, y)` with `y ↦ ∂_{x_i} G(x, y)` a solution in
-`ℝ^d \ {x}`, both solutions in the printed sense (0.38), `A(U) ⊂ H¹_loc(U)` (AKM 1304): besides the
-weak equation, the gradient is in `L²` of every ball whose closure avoids the pole (`R < |x - y|`)
-(ruling lc-coord 9 Dec 22:56Z); `DG` and `DDG` are jointly a.e.-strongly measurable on `ℝ^d × ℝ^d`
+`ℝ^d \ {x}`, both solutions in the printed sense (0.38), `A(U) ⊂ H¹_loc(U)` (p. xxxvi): besides the
+weak equation, the gradient is in `L²` of every ball whose closure avoids the pole (`R < |x - y|`);
+`DG` and `DDG` are jointly a.e.-strongly measurable on `ℝ^d × ℝ^d`
 (product measure), since (8.57) is a norm on products of balls and its printed proof integrates
-`|∇_x G(x', y'')|²` over a product (rulings lc-coord 10 Dec 01:30Z, 01:35Z); and every scale
+`|∇_x G(x', y'')|²` over a product; and every scale
 `X ≥ 1` above which (3.17)-(3.18) hold at every centre:
 
 * (8.55) for `½|x - y| > X(x)` and `r ∈ [X(x), ½|x - y|]`, `‖∇_x G(·, y)‖_{L̲²(B_r(x))} ≤ C|x - y|^{1-d}`;
@@ -219,7 +219,7 @@ weak equation, the gradient is in `L²` of every ball whose closure avoids the p
 Each conclusion states that the gradient is in `L²` of the ball together with the bound on its
 normalized norm `setMeanLpNorm`.
 
-Print (erratum 8.5-a, approved 8 Dec): (8.56) reads `‖∇_y G(·, y)‖_{L̲²(B_r(y))}`, a gradient with respect
+Print (erratum 8.5-a): (8.56) reads `‖∇_y G(·, y)‖_{L̲²(B_r(y))}`, a gradient with respect
 to the pole on a ball around the pole. The statement is (8.55) with the roles of `x` and `y` exchanged,
 the gradient `∇_x G(·, x)` on `B_r(y)`, which is what the book's "by symmetry" proves; it is not
 rewritten as `∇_y G(x, ·)`, because `G` is not symmetric in `d = 2`: with the renormalization (8.50),
@@ -262,7 +262,7 @@ def theorem_8_16_statement : Prop :=
         setMeanLpNorm volume (ball x r ×ˢ ball y r') 2 (fun q => matFrobeniusNorm (DDG q.1 q.2)) ≤
           ENNReal.ofReal (C * euclideanNorm (x - y) ^ (-(d : ℝ)))
 
-/-- **Theorem 8.16** (8.55)-(8.57), the printed random form (AKM 20071-20090). For `d ≥ 2`,
+/-- **Theorem 8.16** (8.55)-(8.57), the printed random form (pp. 324–325). For `d ≥ 2`,
 `Λ > 1` and `s ∈ (0, d)` there are constants `CX`, `CL` (those of the scale of Remark 3.13 with
 exponent `s`, `lipschitzScale_exists_statement`) such that for every law satisfying (0.10)-(0.11)
 there is a scale `X`, and for every `α₁, K, γ, KH > 0` there is `C` such that, for every law
@@ -281,7 +281,7 @@ surely (8.55)-(8.57) hold with the scale `X(a, ·)`:
 Reading choices:
 
 * the scale. The print's `X_s(x)` is that of Remark 8.14 (the maximum of the scales of Theorems
-  3.8, 8.12, Lemma 3.17 and Proposition 6.2, AKM 19935-19951); its proof (AKM 20262-20276) uses
+  3.8, 8.12, Lemma 3.17 and Proposition 6.2, pp. 322–323); its proof (p. 327) uses
   only Theorem 3.3 at the centre `x`, so the scale here is that of Theorem 3.3 with (3.84)
   (Remark 3.13), `IsLipschitzScale`, with exponent `s` and the integrability `O_s(CX)`. As in
   `theorem_7_1_statement`, the scale, an existential in the print, is universally quantified
@@ -399,7 +399,7 @@ def lemma_8_19_statement : Prop :=
 `(Φ(t/β, ·) ∗ f)(z) = C(β, d) ∫_0^∞ r^{d+1} exp(-βr²/4) ⨍_{B_{r√t}(z)} f dr`
 with `C(β, d) = (β/(4π))^{d/2} (β/2) |B_1|`, and (8.61):
 `(Φ(t/β, ·) ∗ f)(z) ≤ C'(β, d) ∫_1^∞ r^{d+1} exp(-βr²/4) ⨍_{B_{r√t}(z)} f dr`. Used again in
-Sections 8.6 and 9.1 (AKM 20765, 20956, 22525). -/
+Sections 8.6 and 9.1 (pp. 335, 338, 364). -/
 def heatKernel_layerCake_statement : Prop :=
   ∀ (d : ℕ) (β : ℝ), 1 ≤ d → 0 < β →
   ∃ C C' : ℝ, 0 < C ∧ 0 < C' ∧ ∀ (t : ℝ), 0 < t → ∀ (f : Vec d → ℝ≥0∞), Measurable f →

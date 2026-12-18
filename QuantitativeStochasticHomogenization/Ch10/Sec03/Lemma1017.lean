@@ -709,13 +709,13 @@ theorem convexOn_blockQuad {A : BlockMat d} (hA : IsSymmetricBlockMat A)
 
 /-! ## Lemma 10.17 -/
 
-/-- ROUTE DEVIATION (erratum E-10.17): the printed step "The bounds (10.55) follow from (10.48)"
-(AKM 25330), with (10.55) read as `|ξ|² ⩽ ξ·aξ` and `|aξ| ⩽ Λ|ξ|` (AKM 25302), fails: (10.48),
+/-- Departure from the printed proof (erratum E-10.17): the printed step "The bounds (10.55) follow from (10.48)"
+(p. 411), with (10.55) read as `|ξ|² ⩽ ξ·aξ` and `|aξ| ⩽ Λ|ξ|` (p. 410), fails: (10.48),
 `C⁻¹I ⩽ Ā ⩽ CI` with `C(d, Λ)`, gives neither bound. For `a = sI` (`s > 0`) the representative is
 `Ā = diag(sI, s⁻¹I)`, which satisfies (10.48) with `C = max(s, s⁻¹)`; for `s < 1` it has
 `ξ·aξ = s|ξ|² < |ξ|²`, and for `s > Λ` it has `|aξ| > Λ|ξ|`. Replacement:
 * upper bound: printed `Λ`, proved `C(d, Λ)`: `|aξ| ⩽ 2K|ξ|` from (10.48), the printed step, with the
-  constant `C(d, Λ)` of the statement (AKM 25300);
+  constant `C(d, Λ)` of the statement (p. 410);
 * lower bound: the printed constant `1`, by the energy form of (10.10),
   `μ(□_n, p, q) ⩾ p·q + (η / max(Λ, 1)) ((1 − η/2)|p|² − p·q)` for `0 < η ⩽ 2`
   (`doubleMu_ge_dot_add`), passed to `Ā` by (10.47) (`effective_two_mul_dot_add_le`), then

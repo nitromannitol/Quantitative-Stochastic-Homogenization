@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch05.Sec02.Proposition521Step3
 /-!
 # Proposition 5.21, Step 3: the maximum over the mesh
 
-Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 3 (AKM 13481-13497):
+Armstrong–Kuusi–Mourrat, Section 5.2, proof of Proposition 5.21, Step 3 (p. 214):
 "Moreover, using Green's representation formula again, we have, for every `x ∈ ℝ^d`, `t ∈ (0, 1]`
 and `z ∈ ℝ^d \ B₃`, `|∇u_{x,t}(z)| ≤ C|z|^{-d}`, and therefore,
 `|W((χ_{2r} − χ_r)∇u_{x,t})| ≤ O₂(C ‖(χ_{2r} − χ_r)∇u_{x,t}‖_{L²}) ≤ O₂(C r^{-d/2})`. From this, we
@@ -22,7 +22,7 @@ bound over the mesh, each point carrying the Gaussian tail of its test in `x`. H
   supported in `B̄₂`, by the Green bound `|∇u(z)| ≤ C|z|^{-d}‖F‖₁`
   (`exists_abs_foldr_annulusGradient_le` at order
   `0`) on the annulus `{r ≤ |z| ≤ 4r}` of volume `≤ (8r)^d`;
-* `exists_osBound_iSup_annulus_mesh`: the maximum over the mesh `t r^{-d/2} ℤ^d` (ruling R3 item 4)
+* `exists_osBound_iSup_annulus_mesh`: the maximum over the mesh `t r^{-d/2} ℤ^d`
   is `O₂(K r^{-d/2} (log(1 + t^{-1}) + log r)^{1/2})`, and finite almost surely. The number of mesh
   points that matter is `δ^{-d} = t^{-d} r^{d²/2}`, whence the level `log(1 + t^{-1}) + log r`; the
   `log^{1/2} r` is that of (5.51).
@@ -281,7 +281,7 @@ variable {a : Mat d} (hd : 0 < d) (hsym : a.IsSymm)
   (ha : ∀ ξ : Vec d, euclideanSq ξ ≤ dot ξ (a.mulVec ξ))
 include hd hsym ha
 
-/-- **The `L²` bound on the annulus** (AKM 13481-13486): for a vector test `F` supported in the
+/-- **The `L²` bound on the annulus** (p. 214): for a vector test `F` supported in the
 Euclidean ball `B̄₂` and `r ≥ 4`, `‖(χ_{2r} − χ_r) P_ā F‖²_{L²} ≤ C r^{-d} ‖F‖₁²`, `C = C(d, ā)`. -/
 theorem exists_integral_sq_annulus_le :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ F : Fin d → NoiseTest d,
@@ -351,9 +351,9 @@ theorem exists_integral_sq_annulus_le :
         field_simp
         ring
 
-/-- **The maximum over the mesh** (AKM 13486-13497): there is `K(d, ā)` such that, for a vector
+/-- **The maximum over the mesh** (p. 214): there is `K(d, ā)` such that, for a vector
 white noise `W` of covariance `Q` with `|Q| ≤ 1`, every `r ≥ 4`, `t ∈ (0, 1]` and direction `j`,
-the maximum over the mesh `t r^{-d/2} ℤ^d` (ruling R3 item 4) of
+the maximum over the mesh `t r^{-d/2} ℤ^d` of
 `|W((χ_{2r} − χ_r) P_ā(χ Φ(t, · − z) e_j))|` is
 `O₂(√8 K r^{-d/2} (log(1 + t^{-1}) + log r)^{1/2})`, and finite almost surely. -/
 theorem exists_osBound_iSup_annulus_mesh :

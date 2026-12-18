@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Extension
 /-!
 # Proposition E.3: the Caccioppoli inequality for `(u - k)₊` up to the lateral boundary
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: proved in
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: proved in
 the book by the parabolic De Giorgi–Nash–Moser theory. This file passes to the limit in the
 inequality `trunc_lintegral_le` of `PropositionE3Extension`, along `n = m`, `h = 1/(m+1)`:
 
@@ -19,7 +19,7 @@ The result, `caccioppoli_lintegral_le`, is the energy inequality between two tim
 + 8Λ (u - k)₊² |∇η|²)`.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the energy (Caccioppoli) inequality of
-the De Giorgi–Nash–Moser theory behind AKM.txt 30288–30289.
+the De Giorgi–Nash–Moser theory behind p. 501.
 -/
 
 open MeasureTheory Set Filter

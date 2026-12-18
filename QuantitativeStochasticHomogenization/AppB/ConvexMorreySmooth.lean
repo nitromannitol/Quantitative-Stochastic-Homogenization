@@ -9,8 +9,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Morrey's inequality for `C¹` functions on bounded convex sets
 
-Copied from SuperdiffusionCLT (https://github.com/scottnarmstrong/SuperdiffusionCLT), commit
-86a3370af08834e804bbb307b6f10e9157036dbe, file `SuperdiffusionCLT/Section7/Prereq/Morrey.lean`
+Copied from SuperdiffusionCLT (https://github.com/scottnarmstrong/SuperdiffusionCLT), file `SuperdiffusionCLT/Section7/Prereq/Morrey.lean`
 (author Scott Armstrong, licensed under the Apache License 2.0), which is not a dependency of this library.
 Changes: the namespace is `QSH.ConvexMorrey` in place of `SuperdiffusionCLT.Section7`; the module-system
 lines (`module`, `public import`, `@[expose] public section`) are removed; in this docstring the title is

@@ -7,13 +7,13 @@ import QuantitativeStochasticHomogenization.Ch06.Sec01.FluxCorrector
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*.
 In `d = 2`, the bound (6.25) of Remark 6.5, `X_{ε,p} ≤ O_s(C |log ε|^{1/2})`, which the random
 forms of Theorem 6.17 and Proposition 6.19 use, is obtained "By Theorem 4.1, Proposition 6.2 and
-Lemma A.4" (AKM 15715-15726). Its `d = 2` part rests on two printed estimates, stated here as
+Lemma A.4" (p. 252). Its `d = 2` part rests on two printed estimates, stated here as
 propositions:
 
-* `theorem_4_1_oscillation_sqrtLog_statement`: (4.7) of Theorem 4.1 (AKM 8249-8292), with the
+* `theorem_4_1_oscillation_sqrtLog_statement`: (4.7) of Theorem 4.1 (p. 124), with the
   printed factor `log^{1/2}`. The library proves it with `log` in place of `log^{1/2}`
   (`theorem_4_1_oscillation_log`); the printed form rests on Proposition 4.27.
-* `proposition_6_2_oscillation_sqrtLog_statement`: (6.16) of Proposition 6.2 (AKM 15582-15616).
+* `proposition_6_2_oscillation_sqrtLog_statement`: (6.16) of Proposition 6.2 (pp. 249–250).
 
 Through these, (4.7) bounds the corrector `φ^ε = φ(·/ε) − (φ ∗ Φ_{1/ε})(0)` on each cube
 `z + 2ε□₀`, `z ∈ B₁`, by `O_s(C log^{1/2}(1/ε))` (comparing the Gaussian averages at `z/ε` and scale
@@ -26,7 +26,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **Theorem 4.1, (4.7)**, as printed (`d = 2`). AKM 8249-8250 and 8285-8292: "Theorem 4.1
+/-- **Theorem 4.1, (4.7)**, as printed (`d = 2`). p. 124 and 8285-8292: "Theorem 4.1
 Fix `s < 2`. There exists `C(s, d, Λ) < ∞` such that, for every `r ⩾ 1`, `x ∈ ℝ^d` and
 `e ∈ B₁`, [...]
 In dimension `d = 2`, there exists `C(s, d, Λ) < ∞` such that, for every `r ∈ [2, ∞)`, `R ∈ [r, ∞)`
@@ -47,7 +47,7 @@ def theorem_4_1_oscillation_sqrtLog_statement : Prop :=
           ∫ z, heatKernel y R z * (S.corrector e).potential a z|)
         s (C * Real.sqrt (Real.log (2 + (R + euclideanNorm (x - y)) / r)))
 
-/-- **Proposition 6.2, (6.16)**, as printed (`d = 2`). AKM 15600-15609: "In dimension `d = 2`, for
+/-- **Proposition 6.2, (6.16)**, as printed (`d = 2`). p. 250: "In dimension `d = 2`, for
 each `s ∈ (0, 2)`, there exists `C(s, d, Λ) < ∞` such that, for every `e ∈ ∂B₁`, `1 ⩽ r < R/√2`
 and `x ∈ ℝ^d`, [(6.15)] and
 `|(S_e ∗ Φ_r)(x) − (S_e ∗ Φ_R)(y)| ⩽ O_s(C log^{1/2}(2 + (R + |x − y|)/r))`. (6.16)"

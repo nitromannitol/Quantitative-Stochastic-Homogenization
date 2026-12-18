@@ -5,8 +5,7 @@ import EllipticRegularity.Parabolic.Cauchy.Lions.KernelFluxL1
 /-!
 # The Cauchy–Dirichlet problem on `(s, T) × U`: spatial pairings in time
 
-Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1 (AKM.txt
-30656–30667). Copies of `PDE.Parabolic.Lions.cauchyLions_tensorTestIdentity`,
+Library lemmas (no book statement) for the existence input of Lemma E.8, Step 1. Copies of `PDE.Parabolic.Lions.cauchyLions_tensorTestIdentity`,
 `cauchyLions_pairing_testIdentity`, `cauchyLions_pairing_hasWeakDerivOnIoo` and
 `exists_cauchy_scalar_pairing_representative` for the Lions pair over the tests of `U`
 (`DomainRepresents`), with spatial tests `ψ ∈ C¹_c(U)`: the pairing `P_ψ(t) = ∫ u(x,t) ψ(x)` has
@@ -27,7 +26,7 @@ open PDE.Parabolic.Lions
 open PDE (vecDot matVecMul spaceGradC1 ParCoeffField IsParabolicCoeff basisVec parTimeDeriv
   parSpaceGrad)
 
-/-! ### Flux fields (library fill for the source term, no book step)
+/-! ### Flux fields (library lemmas for the source term, no book step)
 
 The chain below is stated for an `L²` flux field `Q` (`IsSlabFlux`) with the weak identity
 `DomainFluxIdentity U f u Q`; the source-free flux is `Q = a∇u` and the flux with a source `H`

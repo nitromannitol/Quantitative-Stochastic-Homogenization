@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.Lemma910Step2Sizes
 /-!
 # Lemma 9.10, Step 2: one family of cube sums
 
-Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, AKM.txt 22755-22800: each family of cube
+Armstrong–Kuusi–Mourrat, Lemma 9.10, proof, Step 2, pp. 367–368: each family of cube
 integrals (of `f(r, ·)` on the cubes of `rℤ^d`, of `g_k(r, ·)` on the cubes of `2^k rℤ^d`) is bounded
 on each cube by a stochastic part and a deterministic part (the `L¹` norm over the cube of the
 `L^∞` bound of Lemma 9.4), and Lemma A.12 sums them.

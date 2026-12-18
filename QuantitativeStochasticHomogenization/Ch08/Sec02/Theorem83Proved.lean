@@ -29,7 +29,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Lemma 8.4** (AKM 19164-19318), from the global Meyers estimate (8.17) (`meyers_8_17`). -/
+/-- **Lemma 8.4** (pp. 309–311), from the global Meyers estimate (8.17) (`meyers_8_17`). -/
 theorem lemma_8_4 : lemma_8_4_statement :=
   lemma_8_4_of_inputs meyers_8_17
 

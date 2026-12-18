@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 /-!
 # Appendix E: the continuous representative of a parabolic Hölder class
 
-Library lemma (no book statement), behind AKM.txt 30667 of the proof of Lemma E.8
+Library lemma (no book statement), behind p. 508 of the proof of Lemma E.8
 ("by Proposition E.3, u_δ is continuous on [0, ∞) × ℝ^d"): Proposition E.3 bounds the *essential*
 parabolic Hölder seminorm of a weak solution (`essParabolicHolderSeminorm`), and "continuous"
 means that the a.e. class has a continuous representative.

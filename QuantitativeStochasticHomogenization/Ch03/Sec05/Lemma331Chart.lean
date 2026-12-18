@@ -2,7 +2,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec05.GraphCylinder
 import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryStarShaped
 
 /-!
-# Lemma 3.31: the sandwich domains in the class `G_η` (fill F2 of the gap erratum L331-unif)
+# Lemma 3.31: the sandwich domains in the class `G_η` (gap erratum L331-unif)
 
 Let `U` be a `C^{1,γ}` domain with `0 ∈ ∂U`, `γ > 0`. In the chart `(Q, i, γ_U)` at `0` with
 `∇γ_U(0) = 0` (`exists_c1HolderChartBall_fderiv_eq_zero`) there is `T > 0` such that for every
@@ -12,10 +12,10 @@ satisfies (`exists_graphCylinder_sandwich`):
 * `V_t ∈ G_{1/20}` of side `3/10`: `ψ_t(0) = 0` and `ψ_t` is `1/20`-Lipschitz, since
   `|∇γ_U(z)| ≤ H|z|^γ ≤ H(3t/5)^γ ≤ 1/20` on the cube of half-side `3t/5`;
 * `V_t` is open and `V_t ⊆ B_{7/16} ⊆ □_0`;
-* `B_{t/2} ∩ U ⊆ 2t V_t ⊆ B_{7t/8} ∩ U` (the sandwich of F1);
+* `B_{t/2} ∩ U ⊆ 2t V_t ⊆ B_{7t/8} ∩ U` (the sandwich);
 * `|B_{t/16}| ≤ |B_{t/2} ∩ U|` (`exists_starShaped_ball_inter`), for the volume ratios.
 
-This is the geometric part of F2 (coord-check qa-272i §3): `t⁻¹W_t` lies in one class, so the
+Moreover `t⁻¹W_t` lies in one class, so the
 constants of Theorem 2.18 on the class do not depend on `t`.
 -/
 
@@ -68,18 +68,24 @@ theorem mem_ball_zero_iff'' {x : Vec d} {r : ℝ} : x ∈ ball (0 : Vec d) r ↔
   show euclideanNorm (x - 0) < r ↔ _
   rw [sub_zero]
 
-/-- **The sandwich domains** (F2, geometry): see the module docstring. -/
-theorem exists_graphCylinder_sandwich {γ₀ : ℝ≥0} {U : Set (Vec d)} (hU : IsCkAlphaDomain 1 γ₀ U)
-    (hγ : 0 < γ₀) (h0 : (0 : Vec d) ∈ frontier U) :
-    ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 < t → t ≤ T → ∃ V : Set (Vec d),
-      InGraphClass (1 / 20) (3 / 10) V ∧ IsOpen V ∧ V ⊆ ball 0 (7 / 16) ∧
-      ball 0 (t / 2) ∩ U ⊆ (2 * t) • V ∧ (2 * t) • V ⊆ ball 0 (7 / 8 * t) ∩ U ∧
-      volume (ball (0 : Vec d) (t / 16)) ≤ volume (ball 0 (t / 2) ∩ U) := by
-  obtain ⟨H, ρ, ε, Q, i, γ, hH0, hch, hD⟩ := exists_c1HolderChartBall_fderiv_eq_zero hU h0
-  obtain ⟨ρ₀, hρ₀, hstar⟩ := exists_starShaped_ball_inter hU h0
+/-- **The sandwich domains in a chart ball** (geometry): for a chart ball `(Q, i, γ)` at
+`0 ∈ ∂U` with `∇γ(0) = 0` and Hölder constant `H`, and `ρ₀` such that `B_ρ ∩ U` contains a ball
+of radius `ρ/8` for `ρ ≤ ρ₀`, the conclusion of `exists_graphCylinder_sandwich` holds for
+`t ≤ min (min (ρ/2) (ε/2)) (min (2ρ₀) ((1/20)/(H + 1))^{1/γ})`. -/
+theorem graphCylinder_sandwich_of_chartBall {γ₀ : ℝ≥0} {U : Set (Vec d)} (hUo : IsOpen U)
+    (hγ : 0 < γ₀) (h0 : (0 : Vec d) ∈ frontier U) {H ρ ε ρ₀ : ℝ} {Q : Mat d} {i : Fin d}
+    {γ : ({k : Fin d // k ≠ i} → ℝ) → ℝ} (hH0 : 0 ≤ H)
+    (hch : IsC1HolderChartBall U γ₀ H 0 ρ Q i γ ε) (hD : fderiv ℝ γ 0 = 0)
+    (hstar : ∀ ρ' : ℝ, 0 < ρ' → ρ' ≤ ρ₀ → ∃ p : Vec d, ball p (ρ' / 8) ⊆ ball 0 ρ' ∩ U) :
+    ∀ t : ℝ, 0 < t →
+      t ≤ min (min (ρ / 2) (ε / 2)) (min (2 * ρ₀) (((1 / 20) / (H + 1)) ^ (1 / (γ₀ : ℝ)))) →
+      ∃ V : Set (Vec d),
+        InGraphClass (1 / 20) (3 / 10) V ∧ IsOpen V ∧ V ⊆ ball 0 (7 / 16) ∧
+        ball 0 (t / 2) ∩ U ⊆ (2 * t) • V ∧ (2 * t) • V ⊆ ball 0 (7 / 8 * t) ∩ U ∧
+        volume (ball (0 : Vec d) (t / 16)) ≤ volume (ball 0 (t / 2) ∩ U) := by
   have hz0 : coordsExcept i (Q *ᵥ (0 : Vec d)) = 0 := by rw [Matrix.mulVec_zero]; rfl
   have hγ0 : γ 0 = 0 := by
-    have h := hch.apply_eq hU.1 h0
+    have h := hch.apply_eq hUo h0
     rwa [hz0, Matrix.mulVec_zero, Pi.zero_apply] at h
   have hρ : 0 < ρ := hch.1
   have hQ : Q ∈ Matrix.orthogonalGroup (Fin d) ℝ := hch.2.1
@@ -97,7 +103,7 @@ theorem exists_graphCylinder_sandwich {γ₀ : ℝ≥0} {U : Set (Vec d)} (hU : 
   have hα : (0 : ℝ) < γ₀ := hγ
   set L : ℝ := ((1 / 20) / (H + 1)) ^ (1 / (γ₀ : ℝ)) with hL
   have hL0 : 0 < L := Real.rpow_pos_of_pos (by positivity) _
-  refine ⟨min (min (ρ / 2) (ε / 2)) (min (2 * ρ₀) L), by positivity, fun t ht htT => ?_⟩
+  intro t ht htT
   have htρ : t ≤ ρ / 2 := htT.trans ((min_le_left _ _).trans (min_le_left _ _))
   have htε : t ≤ ε / 2 := htT.trans ((min_le_left _ _).trans (min_le_right _ _))
   have htρ₀ : t ≤ 2 * ρ₀ := htT.trans ((min_le_right _ _).trans (min_le_left _ _))
@@ -239,10 +245,25 @@ theorem exists_graphCylinder_sandwich {γ₀ : ℝ≥0} {U : Set (Vec d)} (hU : 
     rw [hψx x hy'.le, hcoordi] at h1
     exact lt_of_mul_lt_mul_left h1 (inv_nonneg.2 hc0.le)
   · -- the volume of `B_{t/2} ∩ U`
-    obtain ⟨p, hp, -⟩ := hstar (t / 2) (by positivity) (by linarith)
+    obtain ⟨p, hp⟩ := hstar (t / 2) (by positivity) (by linarith)
     rw [← volume_ball_center_eq p]
     have e : t / 2 / 8 = t / 16 := by ring
     rw [e] at hp
     exact measure_mono hp
+
+/-- **The sandwich domains** (geometry): see the module docstring. -/
+theorem exists_graphCylinder_sandwich {γ₀ : ℝ≥0} {U : Set (Vec d)} (hU : IsCkAlphaDomain 1 γ₀ U)
+    (hγ : 0 < γ₀) (h0 : (0 : Vec d) ∈ frontier U) :
+    ∃ T : ℝ, 0 < T ∧ ∀ t : ℝ, 0 < t → t ≤ T → ∃ V : Set (Vec d),
+      InGraphClass (1 / 20) (3 / 10) V ∧ IsOpen V ∧ V ⊆ ball 0 (7 / 16) ∧
+      ball 0 (t / 2) ∩ U ⊆ (2 * t) • V ∧ (2 * t) • V ⊆ ball 0 (7 / 8 * t) ∩ U ∧
+      volume (ball (0 : Vec d) (t / 16)) ≤ volume (ball 0 (t / 2) ∩ U) := by
+  obtain ⟨H, ρ, ε, Q, i, γ, hH0, hch, hD⟩ := exists_c1HolderChartBall_fderiv_eq_zero hU h0
+  obtain ⟨ρ₀, hρ₀, hstar⟩ := exists_starShaped_ball_inter hU h0
+  have hε : 0 < ε := (hch.exists_slope_radius one_pos).1
+  exact ⟨_, lt_min (lt_min (half_pos hch.1) (half_pos hε)) (lt_min (mul_pos two_pos hρ₀)
+    (Real.rpow_pos_of_pos (div_pos (by norm_num) (by linarith)) _)),
+    graphCylinder_sandwich_of_chartBall hU.1 hγ h0 hH0 hch hD
+      fun ρ' h1 h2 => (hstar ρ' h1 h2).imp fun _ hp => hp.1⟩
 
 end QSH

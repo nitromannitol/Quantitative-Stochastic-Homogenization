@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec03.Lemma89
 # Section 8.3: statements of Theorem 8.7 and Remark 8.8
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Chapter 8, Section 8.3 (A Parabolic `C^{0,1}`-Type Estimate). Book lines are those of the text
-extraction of AKM.
+Chapter 8, Section 8.3 (A Parabolic `C^{0,1}`-Type Estimate).
 
 Conventions of Sections 8.1–8.2 (`Ch08/Sec01/ParabolicSolutions.lean`,
 `Ch08/Sec02/Statements.lean`) and of the proved Lemma 8.9 (`Ch08/Sec03/Lemma89.lean`):
@@ -49,14 +48,14 @@ noncomputable section
 
 namespace QSH
 
-/-- **Theorem 8.7** (parabolic `C^{0,1}`-type estimate), (8.22)–(8.24), AKM 19483-19498: "Fix
+/-- **Theorem 8.7** (parabolic `C^{0,1}`-type estimate), (8.22)–(8.24), p. 314: "Fix
 `s ∈ (0, d)`. There exist a constant `C(s, d, Λ) < ∞` and a random variable `X_s : Ω → [1, ∞]`
 satisfying `X_s = O_s(C)` (8.22) such that the following holds: for every `R ⩾ X_s` and weak solution
 `u ∈ H¹_par(Q_R)` of `∂_t u − ∇·(a∇u) = 0` in `Q_R` (8.23), we have, for every `r ∈ [X_s, R]`, the
 estimate `r⁻¹ ‖u − (u)_{Q_r}‖_{L̲²(Q_r)} ⩽ C R⁻¹ ‖u − (u)_{Q_R}‖_{L̲²(Q_R)}` (8.24)."
 
 No printed proof; the proof of Theorem 3.3 transposed, as the book indicates ("The proof of
-Theorem 8.7 requires the following parabolic version of Lemma 3.4", AKM 19589): the caloric
+Theorem 8.7 requires the following parabolic version of Lemma 3.4", p. 316): the caloric
 approximation `section_8_3_caloric_approximation_statement` (from Theorem 8.3, in place of
 Proposition 3.2) and `lemma_8_9_halfCylinder` (in place of Lemma 3.4).
 
@@ -82,7 +81,7 @@ def theorem_8_7_statement : Prop :=
           C / R * scalarRms volume (parabolicCylinder d R)
             (fun z => u.toFun z - ⨍ y in parabolicCylinder d R, u.toFun y)
 
-/-- **Remark 8.8**, (8.24) and (8.25), AKM 19502-19513: "We can combine (8.24) with the parabolic
+/-- **Remark 8.8**, (8.24) and (8.25), p. 315: "We can combine (8.24) with the parabolic
 version of the Caccioppoli inequality (Lemma 8.1), the time slice lemma (Lemma 8.2) and the Poincaré
 inequality to deduce the following estimate: for every `R ⩾ X_s`, weak solution `u ∈ H¹_par(Q_R)` of
 (8.23) and `r ∈ [X_s, ½R]`, `sup_{t ∈ (−¼r², 0)} ‖∇u(t, ·)‖_{L̲²(B_{r/2})} ⩽ C ‖∇u‖_{L̲²(Q_R)}`
@@ -92,7 +91,7 @@ The `X_s` of (8.25) is that of Theorem 8.7, so the statement gives one random sc
 `X ≤ O_s(C)` above which both (8.24) (for every weak solution on `B_R × (-R², 0)`, as in
 `theorem_8_7_statement`) and (8.25) (for every weak solution `u ∈ H¹_par(Q_R)`) hold. Its proof is
 Theorem 8.7 followed by the deterministic step `remark_8_8_of_estimate_statement`, which is the
-book's argument (AKM 19517-19588).
+book's argument (pp. 315–316).
 
 Differences with the print: those of `theorem_8_7_statement`; the supremum over `t` is an
 essential supremum (an estimate for almost every `t`), since `∇u` is defined up to null sets of
@@ -116,7 +115,7 @@ def remark_8_8_statement : Prop :=
           vectorRms volume (ball (0 : Vec d) (r / 2)) (fun x => u.grad (x, t)) ≤
             C * vectorRms volume (parabolicCylinder d R) u.grad)
 
-/-- **The deterministic step of Remark 8.8**, AKM 19517-19528: "To see this, we first use Lemmas 8.1
+/-- **The deterministic step of Remark 8.8**, p. 315: "To see this, we first use Lemmas 8.1
 and 8.2 to get `sup_{t ∈ (−¼r², 0)} ‖∇u(t, ·)‖_{L̲²(B_{r/2})} ⩽ C ‖∇u‖_{L̲²(Q_r)} ⩽
 C r⁻¹ ‖u − (u)_{Q_{2r}}‖_{L̲²(Q_{2r})}`. Thus the left-hand side of (8.25) can be estimated by the
 left-hand side of (8.24) (up to replacing `r` by `2r`). It remains to show that the right-hand side
@@ -144,7 +143,7 @@ def remark_8_8_of_estimate_statement : Prop :=
           vectorRms volume (ball (0 : Vec d) (r / 2)) (fun x => u.grad (x, t)) ≤
             C * vectorRms volume (parabolicCylinder d R) u.grad
 
-/-- **(8.26)**, AKM 19533-19536: "By the triangle inequality, this reduces simply to the statement
+/-- **(8.26)**, p. 315: "By the triangle inequality, this reduces simply to the statement
 that `R⁻² ∫_{−R²}^0 |(u(t, ·))_{B_R} − (u)_{Q_R}|² dt ⩽ C R² ‖∇u‖²_{L̲²(Q_R)}` (8.26)."
 
 For `d ≥ 1` and `Λ ≥ 1` there is `C(d, Λ)` such that, for every coefficient field `a`, `R > 0` and
@@ -161,7 +160,7 @@ def equation_8_26_statement : Prop :=
             ⨍ z in parabolicCylinder d R, u.toFun z) ^ 2 ≤
         C * R ^ 2 * vectorRms volume (parabolicCylinder d R) u.grad ^ 2
 
-/-- **(8.27)**, AKM 19540-19560: "To prove (8.26), select `ϕ ∈ C_c^∞(B_R)` with `∫_{B_R} ϕ = 1` and
+/-- **(8.27)**, p. 315: "To prove (8.26), select `ϕ ∈ C_c^∞(B_R)` with `∫_{B_R} ϕ = 1` and
 `‖∇ϕ‖_{L^∞(B_R)} ⩽ C R^{−(d+1)}`. … In particular,
 `sup_{t₁, t₂ ∈ (−R², 0)} R⁻¹ |∫_{B_R} ϕ u(t₁, ·) − ∫_{B_R} ϕ u(t₂, ·) dx| ⩽ C ‖∇u‖_{L²(Q_R)}` (8.27)."
 
@@ -188,9 +187,9 @@ def equation_8_27_statement : Prop :=
           C * K * vectorRms volume (parabolicCylinder d R) u.grad
 
 /-- **Caloric approximation**, the parabolic form of Proposition 3.2 (not printed). The book, AKM
-19589: "The proof of Theorem 8.7 requires the following parabolic version of Lemma 3.4." The proof of
+p. 316: "The proof of Theorem 8.7 requires the following parabolic version of Lemma 3.4." The proof of
 Theorem 8.7 is omitted in the book; this is the input of Lemma 8.9 in the route of Theorem 3.3, the
-parabolic form of Proposition 3.2 (AKM 5415-5432).
+parabolic form of Proposition 3.2 (p. 74).
 
 For `d ≥ 2` and `Λ > 1` there is `α(d, Λ) > 0` such that, for `s ∈ (0, d)`, there is `C(s, d, Λ)`
 such that, for every law `P` satisfying the assumptions, there is `X_s ≥ 1` with `X_s ≤ O_s(C)`
@@ -223,7 +222,7 @@ def section_8_3_caloric_approximation_statement : Prop :=
             (fun z => u.toFun z - ⨍ y in parabolicCylinder d R, u.toFun y)
 
 /-- **Interior parabolic Meyers estimate** (missing tool, not in the book). The elliptic model is
-(3.14), AKM 5434-5440, in the proof of Proposition 3.2: "We first apply the interior Meyers estimate
+(3.14), p. 74, in the proof of Proposition 3.2: "We first apply the interior Meyers estimate
 (Theorem C.1), which states that there exist `δ(d, Λ) > 0` and `C(d, Λ) > 0` such that, for every
 `u ∈ H¹(B_R)` satisfying (3.12), we have that `∇u ∈ L^{2+δ}(B_{R/2})` and
 `‖∇u‖_{L^{2+δ}(B_{R/2})} ⩽ C R⁻¹ ‖u − (u)_{B_R}‖_{L²(B_R)}` (3.14)."
@@ -242,7 +241,7 @@ def interior_parabolic_meyers_statement : Prop :=
           (fun z => u.toFun z - ⨍ y in parabolicCylinder d R, u.toFun y))
 
 /-- **Existence for the Cauchy–Dirichlet problem** with a constant matrix (missing tool, not
-printed). Theorem 8.3 (AKM 19061-19066) and its use for Theorem 8.7 presuppose the homogenized
+printed). Theorem 8.3 (p. 308) and its use for Theorem 8.7 presuppose the homogenized
 solution "`u ∈ f + H¹_par,⊔(I × U)`" of the Cauchy–Dirichlet problem. For a bounded open `U`,
 `t₀ < t₁`, a symmetric `A` with `1 ≤ A ≤ Λ` and data `f ∈ W^{1,2}_par(I × U)` with `∂ₜf = ∇·G`
 (`IsParabolicW1pData` with `p = 2`), there is `u ∈ H¹_par(I × U)` with `u - f ∈ H¹_par,⊔(I × U)`

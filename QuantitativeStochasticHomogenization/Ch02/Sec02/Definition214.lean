@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch02.Sec01.DualEnergyMeasurability
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
 Section 2.2, Definition 2.14, (2.41)–(2.42): `ā_U := E[a*⁻¹(U)]⁻¹` (`averagedDualMatrix`), the
 expectation taken entrywise (`expectedDualInvMatrix`), and `Id ≤ ā_U ≤ Λ Id`
-(`averagedDualMatrix_bounds`), for a bounded open convex nonempty set `U` and a probability
+(`averagedDualMatrix_bounds`), for a bounded Lipschitz domain `U` and a probability
 measure on the coefficient fields.
 
 The entries of `a*⁻¹(U)` are measurable, as polarizations of the measurable function
@@ -110,14 +110,21 @@ theorem measurable_coarseDualInvMatrix_apply {U : Set (Vec d)} (hU0 : volume U �
   exact measurable_const.mul (((measurable_dualEnergy hU0 hU hΛ _).sub
     (measurable_dualEnergy hU0 hU hΛ _)).div_const 4)
 
-theorem abs_coarseDualInvMatrix_apply_le [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
-    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+theorem abs_coarseDualInvMatrix_apply_le_of_isLipschitzDomain [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
     (i j : Fin d) : |coarseDualInvMatrix a U i j| ≤ 1 := by
   have hΛ : 0 < Λ := zero_lt_one.trans_le (one_le_of_coefficientField a)
-  refine abs_apply_le_of_dot_le (coarseDualInvMatrix_transpose a hUo hUb hUc hne) zero_le_one
-    (fun v => ?_) (fun v => by simpa using dot_coarseDualInvMatrix_le a hUo hUb hUc hne v) i j
+  refine abs_apply_le_of_dot_le (coarseDualInvMatrix_transpose a hUL hUb)
+    zero_le_one (fun v => ?_)
+    (fun v => by simpa using dot_coarseDualInvMatrix_le a hUL hUb v) i j
   exact (mul_nonneg (inv_nonneg.mpr hΛ.le) (euclideanSq_nonneg v)).trans
-    (inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne v)
+    (inv_mul_le_dot_coarseDualInvMatrix a hUL hUb v)
+
+theorem abs_coarseDualInvMatrix_apply_le [NeZero d] (a : CoefficientField d Λ) {U : Set (Vec d)}
+    (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty)
+    (i j : Fin d) : |coarseDualInvMatrix a U i j| ≤ 1 :=
+  abs_coarseDualInvMatrix_apply_le_of_isLipschitzDomain a
+    (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb i j
 
 /-! ## Definition 2.14 -/
 
@@ -129,27 +136,26 @@ def expectedDualInvMatrix (P : Measure (CoefficientField d Λ)) (U : Set (Vec d)
 def averagedDualMatrix (P : Measure (CoefficientField d Λ)) (U : Set (Vec d)) : Mat d :=
   (expectedDualInvMatrix P U)⁻¹
 
-section Bounds
+section LipschitzBounds
 
 variable [NeZero d] (P : Measure (CoefficientField d Λ)) [IsProbabilityMeasure P]
-  {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
-  (hne : U.Nonempty)
-include hUo hUb hUc hne
+  {U : Set (Vec d)} (hUL : IsLipschitzDomain U) (hUb : Bornology.IsBounded U)
+include hUL hUb
 
-theorem integrable_coarseDualInvMatrix_apply (hΛ : 1 ≤ Λ) (i j : Fin d) :
+theorem integrable_coarseDualInvMatrix_apply_of_isLipschitzDomain (hΛ : 1 ≤ Λ) (i j : Fin d) :
     Integrable (fun a : CoefficientField d Λ => coarseDualInvMatrix a U i j) P := by
   have hU : volume U ≠ ⊤ := hUb.measure_lt_top.ne
-  have hU0 : volume U ≠ 0 := (hUo.measure_pos volume hne).ne'
+  have hU0 : volume U ≠ 0 := (hUL.1.measure_pos volume hUL.2.1.nonempty).ne'
   refine (integrable_const (1 : ℝ)).mono'
     (measurable_coarseDualInvMatrix_apply hU0 hU (zero_le_one.trans hΛ) i j).aestronglyMeasurable
     (Eventually.of_forall fun a => ?_)
   rw [Real.norm_eq_abs]
-  exact abs_coarseDualInvMatrix_apply_le a hUo hUb hUc hne i j
+  exact abs_coarseDualInvMatrix_apply_le_of_isLipschitzDomain a hUL hUb i j
 
-theorem dot_expectedDualInvMatrix_mulVec (hΛ : 1 ≤ Λ) (p : Vec d) :
+theorem dot_expectedDualInvMatrix_mulVec_of_isLipschitzDomain (hΛ : 1 ≤ Λ) (p : Vec d) :
     dot p ((expectedDualInvMatrix P U).mulVec p) =
       ∫ a, dot p ((coarseDualInvMatrix a U).mulVec p) ∂P := by
-  have hint := integrable_coarseDualInvMatrix_apply P hUo hUb hUc hne hΛ
+  have hint := integrable_coarseDualInvMatrix_apply_of_isLipschitzDomain P hUL hUb hΛ
   simp only [dot, Matrix.mulVec, dotProduct, expectedDualInvMatrix, Matrix.of_apply]
   rw [integral_finsetSum _ fun i _ => (integrable_finsetSum _ fun j _ =>
     (hint i j).mul_const _).const_mul _]
@@ -158,52 +164,92 @@ theorem dot_expectedDualInvMatrix_mulVec (hΛ : 1 ≤ Λ) (p : Vec d) :
   congr 1
   exact Finset.sum_congr rfl fun j _ => (integral_mul_const _ _).symm
 
-theorem expectedDualInvMatrix_bounds (hΛ : 1 ≤ Λ) (p : Vec d) :
+theorem expectedDualInvMatrix_bounds_of_isLipschitzDomain (hΛ : 1 ≤ Λ) (p : Vec d) :
     Λ⁻¹ * euclideanSq p ≤ dot p ((expectedDualInvMatrix P U).mulVec p) ∧
       dot p ((expectedDualInvMatrix P U).mulVec p) ≤ euclideanSq p := by
-  have hint := integrable_coarseDualInvMatrix_apply P hUo hUb hUc hne hΛ
+  have hint := integrable_coarseDualInvMatrix_apply_of_isLipschitzDomain P hUL hUb hΛ
   have hq : Integrable (fun a : CoefficientField d Λ =>
       dot p ((coarseDualInvMatrix a U).mulVec p)) P := by
     simp only [dot, Matrix.mulVec, dotProduct]
     exact integrable_finsetSum _ fun i _ => (integrable_finsetSum _ fun j _ =>
       (hint i j).mul_const _).const_mul _
-  rw [dot_expectedDualInvMatrix_mulVec P hUo hUb hUc hne hΛ]
+  rw [dot_expectedDualInvMatrix_mulVec_of_isLipschitzDomain P hUL hUb hΛ]
   constructor
   · calc Λ⁻¹ * euclideanSq p = ∫ _a : CoefficientField d Λ, Λ⁻¹ * euclideanSq p ∂P := by
           simp
       _ ≤ _ := integral_mono (integrable_const _) hq fun a =>
-          inv_mul_le_dot_coarseDualInvMatrix a hUo hUb hUc hne p
+          inv_mul_le_dot_coarseDualInvMatrix a hUL hUb p
   · calc ∫ a, dot p ((coarseDualInvMatrix a U).mulVec p) ∂P ≤
           ∫ _a : CoefficientField d Λ, euclideanSq p ∂P :=
           integral_mono hq (integrable_const _) fun a =>
-            dot_coarseDualInvMatrix_le a hUo hUb hUc hne p
+            dot_coarseDualInvMatrix_le a hUL hUb p
       _ = euclideanSq p := by simp
 
 omit [IsProbabilityMeasure P] in
-theorem expectedDualInvMatrix_transpose :
+theorem expectedDualInvMatrix_transpose_of_isLipschitzDomain :
     (expectedDualInvMatrix P U).transpose = expectedDualInvMatrix P U := by
   ext i j
   simp only [expectedDualInvMatrix, Matrix.transpose_apply, Matrix.of_apply]
   refine integral_congr_ae (Eventually.of_forall fun a => ?_)
-  have h := coarseDualInvMatrix_transpose a hUo hUb hUc hne
+  have h := coarseDualInvMatrix_transpose a hUL hUb
   exact congrFun (congrFun h i) j
 
 /-- **(2.42)**: `Id ≤ ā_U ≤ Λ Id`, and `ā_U` is symmetric. -/
-theorem averagedDualMatrix_bounds (hΛ : 1 ≤ Λ) :
+theorem averagedDualMatrix_bounds_of_isLipschitzDomain (hΛ : 1 ≤ Λ) :
     (averagedDualMatrix P U).transpose = averagedDualMatrix P U ∧
       ∀ p : Vec d, euclideanSq p ≤ dot p ((averagedDualMatrix P U).mulVec p) ∧
         dot p ((averagedDualMatrix P U).mulVec p) ≤ Λ * euclideanSq p := by
   have hΛ0 : 0 < Λ := zero_lt_one.trans_le hΛ
-  have hb := expectedDualInvMatrix_bounds P hUo hUb hUc hne hΛ
-  obtain ⟨-, hinv⟩ := inv_mulVec_bounds (expectedDualInvMatrix_transpose P hUo hUb hUc hne)
+  have hb := expectedDualInvMatrix_bounds_of_isLipschitzDomain P hUL hUb hΛ
+  obtain ⟨-, hinv⟩ := inv_mulVec_bounds (expectedDualInvMatrix_transpose_of_isLipschitzDomain P hUL hUb)
     (inv_pos.mpr hΛ0) (inv_le_one_of_one_le₀ hΛ) (fun p => (hb p).1)
     (fun p => by simpa using (hb p).2)
   refine ⟨?_, fun p => ?_⟩
   · rw [averagedDualMatrix, Matrix.transpose_nonsing_inv,
-      expectedDualInvMatrix_transpose P hUo hUb hUc hne]
+      expectedDualInvMatrix_transpose_of_isLipschitzDomain P hUL hUb]
   · have h := hinv p
     rw [inv_one, one_mul, inv_inv] at h
     exact h
+
+end LipschitzBounds
+
+section Bounds
+
+variable [NeZero d] (P : Measure (CoefficientField d Λ)) [IsProbabilityMeasure P]
+  {U : Set (Vec d)} (hUo : IsOpen U) (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U)
+  (hne : U.Nonempty)
+include hUo hUb hUc hne
+
+theorem integrable_coarseDualInvMatrix_apply (hΛ : 1 ≤ Λ) (i j : Fin d) :
+    Integrable (fun a : CoefficientField d Λ => coarseDualInvMatrix a U i j) P :=
+  integrable_coarseDualInvMatrix_apply_of_isLipschitzDomain P
+    (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hΛ i j
+
+theorem dot_expectedDualInvMatrix_mulVec (hΛ : 1 ≤ Λ) (p : Vec d) :
+    dot p ((expectedDualInvMatrix P U).mulVec p) =
+      ∫ a, dot p ((coarseDualInvMatrix a U).mulVec p) ∂P :=
+  dot_expectedDualInvMatrix_mulVec_of_isLipschitzDomain P
+    (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hΛ p
+
+theorem expectedDualInvMatrix_bounds (hΛ : 1 ≤ Λ) (p : Vec d) :
+    Λ⁻¹ * euclideanSq p ≤ dot p ((expectedDualInvMatrix P U).mulVec p) ∧
+      dot p ((expectedDualInvMatrix P U).mulVec p) ≤ euclideanSq p :=
+  expectedDualInvMatrix_bounds_of_isLipschitzDomain P
+    (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hΛ p
+
+omit [IsProbabilityMeasure P] in
+theorem expectedDualInvMatrix_transpose :
+    (expectedDualInvMatrix P U).transpose = expectedDualInvMatrix P U :=
+  expectedDualInvMatrix_transpose_of_isLipschitzDomain P
+    (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb
+
+/-- **(2.42)** for a bounded open convex nonempty set. -/
+theorem averagedDualMatrix_bounds (hΛ : 1 ≤ Λ) :
+    (averagedDualMatrix P U).transpose = averagedDualMatrix P U ∧
+      ∀ p : Vec d, euclideanSq p ≤ dot p ((averagedDualMatrix P U).mulVec p) ∧
+        dot p ((averagedDualMatrix P U).mulVec p) ≤ Λ * euclideanSq p :=
+  averagedDualMatrix_bounds_of_isLipschitzDomain P
+    (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb hΛ
 
 end Bounds
 

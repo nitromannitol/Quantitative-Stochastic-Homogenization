@@ -3,11 +3,10 @@ import QuantitativeStochasticHomogenization.AppD.BesselLiftPairing
 /-!
 # Appendix D, the corrected (D.25): decay of the heat flow of `u ∈ W^{-α,p}`
 
-Part of the filled gap bsl (ERRATUM E-D.25, `besselLift_statement`), piece B2 (step R1 of the
-route). For `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, `α = m + β`, and a word `ν`:
+Part of the filled gap for the corrected (D.25) (ERRATUM E-D.25, `besselLift_statement`). For `u = ∑_{l ∈ S} ∂^l f_l`, `f_l ∈ L^p`, `α = m + β`, and a word `ν`:
 `‖∂^ν (u ∗ Φ(t, ·))‖_{L^p} ≤ C (t^{-(|ν|+α)/2} + 1) ‖u‖_{W^{-α,p}}` for every `t > 0`
 (`exists_eLpNorm_distribHeatFlowDeriv_le`), by duality over `C_c^∞` tests
-(`eLpNorm_restrict_le_testSup`), the pairing transfer and the cutoff bound of piece B1, and the test
+(`eLpNorm_restrict_le_testSup`), the pairing transfer and the cutoff bound of `BesselLiftPairing.lean`, and the test
 bound `‖Φ(t, ·) ∗ ∂^ν h‖_{W^{α,q}} ≤ C (t^{-(|ν|+α)/2} + 1) ‖h‖_{L^q}`
 (`exists_fractionalSobolevNorm_heatSmooth_foldr_le`). The Gagliardo part of the test bound is
 scale-exact: `∫ min(1, |z|/√t)^q |z|^{-d-βq} dz ≤ c t^{-βq/2}`, by the dilation `z = √t y` of

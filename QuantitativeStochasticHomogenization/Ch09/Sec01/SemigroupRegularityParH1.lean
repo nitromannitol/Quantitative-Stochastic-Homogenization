@@ -4,9 +4,9 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.SemigroupRegularityContin
 /-!
 # The solution (9.2) as a function of `H¹_par` on cylinders
 
-Library FILL for `semigroupSolution_regular_statement` (batch b16, AKM.txt 21516–21526), piece P5a.
+Filled gap for `semigroupSolution_regular_statement` (p. 347).
 For `0 < t₀ < t₁` and `R > 0`, the solution `u` of (9.1) (`semigroupSolution`) with its spatial
-gradient `Du` (`semigroupGradient`, piece P4) is a function of `H¹_par(B_R × [t₀, t₁])`
+gradient `Du` (`semigroupGradient`) is a function of `H¹_par(B_R × [t₀, t₁])`
 (`semigroupParH1`), with the same values and gradient at every point:
 
 * `u` is bounded on `[t₀, ∞) × ℝ^d` (`exists_abs_semigroupSolution_le`, from (9.9));
@@ -15,9 +15,9 @@ gradient `Du` (`semigroupGradient`, piece P4) is a function of `H¹_par(B_R × [
   (E.8) (`lintegral_sq_le_mul_lintegral_div`, `lintegral_ball_sq_lintegral_gradY_le`) the square
   of the right side is integrable on balls, uniformly in time
   (`lintegral_cylinder_sq_gradY_lt_top`);
-* the slices have the weak gradients of P4 (`isSolutionGradient_semigroupGradient`);
+* the slices have the weak gradients of `semigroupGradient` (`isSolutionGradient_semigroupGradient`);
 * `t ↦ ∫_{B_R} u(t, x) ψ(x) dx` is continuous by dominated convergence, `u` being continuous in
-  `(t, x)` (piece P3, `continuousOn_semigroupSolution`).
+  `(t, x)` (`continuousOn_semigroupSolution`).
 -/
 
 open MeasureTheory Set Filter

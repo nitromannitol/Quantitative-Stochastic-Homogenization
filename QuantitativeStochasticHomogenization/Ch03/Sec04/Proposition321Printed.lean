@@ -6,18 +6,18 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.UniformGaussianRatePrelim
 # Proposition 3.21 by the printed proof, first part
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Proposition 3.21 (AKM 7184-7203): Lemma 3.22 with `β = 2d`, `ψ(x) = exp(−|x|²/4)`, and
+proof of Proposition 3.21 (pp. 103–104): Lemma 3.22 with `β = 2d`, `ψ(x) = exp(−|x|²/4)`, and
 Lemma 3.17 (3.85) under the `t`-integral.
 
 * `p321Gauss`, `heatKernel_eq_p321Gauss`: the mask `Φ_{c,r}` is `(4π)^{-d/2} r^{-d} ψ_b(x/r)` with
   `ψ_b(y) = exp(−|y − b|²/4)`, `b = c/r` (the printed `ψ` is `ψ_0`).
 * `p321_lintegral_le`: the printed computation
-  `r^{-1} ∫₁^∞ t^{-d-1} (tr)^{1−δ} dt/t ≤ C r^{-δ}` (AKM 7193-7196).
+  `r^{-1} ∫₁^∞ t^{-d-1} (tr)^{1−δ} dt/t ≤ C r^{-δ}` (p. 104).
 * `p321_pairing_le`: Lemma 3.22 at `k = 1`, `β = 2d`, followed by that computation: if
   `‖f‖_{W̲^{-1,p}(B_{tr})} ≤ K (tr)^{1−γ}` for `t > 1`, then
-  `|∫ f r^{-d} ψ(·/r)| ≤ C A K/(d + γ) r^{-γ}` (AKM 7189-7197).
+  `|∫ f r^{-d} ψ(·/r)| ≤ C A K/(d + γ) r^{-γ}` (pp. 103–104).
 * `p321_homogenized_eq_homogenizedMatrix`: the matrix `ā` of the data `S` is the matrix of
-  Definition 1.2 (fill: both are given by the limit (1.22)).
+  Definition 1.2 (filled gap: both are given by the limit (1.22)).
 -/
 
 open MeasureTheory Filter Set
@@ -31,7 +31,7 @@ variable {d : ℕ} {Λ : ℝ}
 
 /-! ## The Gaussian of the printed proof -/
 
-/-- The Gaussian `ψ_b(y) = exp(−|y − b|²/4)`; the printed `ψ` (AKM 7187) is `ψ_0`. -/
+/-- The Gaussian `ψ_b(y) = exp(−|y − b|²/4)`; the printed `ψ` (p. 103) is `ψ_0`. -/
 def p321Gauss (b y : Vec d) : ℝ := Real.exp (-(euclideanSq (y - b)) / 4)
 
 /-- The mask `Φ_{c,r}` in terms of the printed `ψ`: `Φ_{c,r}(x) = (4π)^{-d/2} r^{-d} ψ_b(x/r)`,
@@ -58,7 +58,7 @@ theorem heatKernel_eq_p321Gauss (c : Vec d) {r : ℝ} (hr : 0 < r) (x : Vec d) :
 
 /-! ## The printed computation under the `t`-integral -/
 
-/-- The printed computation of AKM 7193-7196 (fill: the integral of a power):
+/-- The printed computation of p. 104 (filled gap: the integral of a power):
 if `N(t) ≤ K (tr)^{1−γ}` for `t > 1`, then
 `∫₁^∞ t^{D−β−k} N(t) dt/t ≤ K r^{1−γ} / (β + k + γ − D − 1)`. -/
 theorem p321_lintegral_le {D β k K γ r : ℝ} (hK : 0 ≤ K) (hr : 0 < r)
@@ -105,11 +105,10 @@ theorem p321_lintegral_le {D β k K γ r : ℝ} (hK : 0 ≤ K) (hr : 0 < r)
         field_simp
         ring
 
-/-- **Lemma 3.22 at `k = 1`, `β = 2d`, with the printed computation** (AKM 7186-7197): under
+/-- **Lemma 3.22 at `k = 1`, `β = 2d`, with the printed computation** (pp. 103–104): under
 (3.104) for `ψ` with constant `A`, if
 `‖f‖_{W̲^{-1,p}(B_{tr})} ≤ K (tr)^{1−γ}` for every `t > 1`, then
-`|∫ f r^{-d} ψ(·/r)| ≤ C A K/(d + γ) r^{-γ}`. The printed `k = 2` is not used (ruling qa-228,
-item 2). -/
+`|∫ f r^{-d} ψ(·/r)| ≤ C A K/(d + γ) r^{-γ}`. The printed `k = 2` is not used. -/
 theorem p321_pairing_le (hd : 1 ≤ d) :
     ∃ C : ℝ, 0 < C ∧ ∀ p : ℝ≥0∞, 1 ≤ p → ∀ r A K γ : ℝ, 0 < r → 0 < A → 0 ≤ K → 0 < γ →
       ∀ ψ f : Vec d → ℝ, ContDiff ℝ (⊤ : ℕ∞) ψ →
@@ -181,7 +180,7 @@ theorem p321_eq_of_dot_mulVec_eq {M N : Mat d} (hM : M.transpose = M) (hN : N.tr
     rwa [Matrix.transpose_apply] at this
   linarith
 
-/-- The matrix `ā` of the data `S` is the homogenized matrix of Definition 1.2 (fill: the limit
+/-- The matrix `ā` of the data `S` is the homogenized matrix of Definition 1.2 (filled gap: the limit
 (1.22) of `E[μ(□_n, e)]` is `½ e·S.ā e` by `variational_limit` and `½ e·āe` by Definition 1.2). -/
 theorem p321_homogenized_eq_homogenizedMatrix {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 0 ≤ Λ) (S : HomogenizationData P) :

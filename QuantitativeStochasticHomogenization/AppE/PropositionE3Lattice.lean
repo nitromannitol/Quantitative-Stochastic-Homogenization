@@ -9,7 +9,7 @@ import EllipticRegularity.Parabolic.Energy.Slab
 /-!
 # Proposition E.3: lattice operations in `H¹₀(U)`
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 by "the parabolic De Giorgi–Nash–Moser theory, see Nash [110] and Moser [100, 101]". The
 De Giorgi argument up to the parabolic boundary truncates the solution at levels above the boundary
 data: `(u - k)₊` with `k ≥ ψ` vanishes on the lateral boundary, since `u - ψ ∈ H¹₀(U)` at almost
@@ -27,7 +27,7 @@ measure:
   `H¹_par,⊔` data.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the lattice facts about `H¹₀(U)` used
-in the De Giorgi–Nash–Moser theory behind AKM.txt 30288–30289.
+in the De Giorgi–Nash–Moser theory behind p. 501.
 -/
 
 open MeasureTheory Set Filter

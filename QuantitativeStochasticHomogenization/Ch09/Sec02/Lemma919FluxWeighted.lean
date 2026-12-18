@@ -3,11 +3,11 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Flux
 /-!
 # Lemma 9.19, Step 1: the integrability hypotheses of (9.87) from weighted bounds
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, AKM.txt 23766-23771: (9.87) "for each
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, Step 1, p. 383: (9.87) "for each
 t′ ∈ (t, t + s − 1)". The deterministic form `abs_integral_le_9_87` (Lemma919Flux) carries the
 integrability of each term of the computation as a hypothesis. The book does not discuss them.
 
-Filled gap (c95i, part of the computation the book omits): all of them follow from four kinds of
+Filled gap (part of the computation the book omits): all of them follow from four kinds of
 bounds, stated here with a weight `ω` (`0 ≤ ω ≤ 1`, integrable; it will be a Gaussian centred at
 `y`):
 * the derivatives of `Q` of order one and two are at most `M ω`, and `∇·(ā∇Q)` is bounded;
@@ -142,7 +142,7 @@ theorem integrable_dot_of_memLp {v g : Vec d → Vec d} (hv : ∀ i, MemLp (fun 
 
 /-! ## (9.87) at one time slice from the weighted bounds -/
 
-/-- **(9.87) at one time slice, with the integrability discharged** (Filled gap, c95i):
+/-- **(9.87) at one time slice, with the integrability discharged** (filled gap):
 `abs_integral_le_9_87` under the weighted bounds of the module docstring. The weight `ω` is
 `0 ≤ ω ≤ 1` and integrable; `|∂_kQ|, |∂_j∂_kQ| ≤ Mω`, `|∇·(ā∇Q)| ≤ M`; `φ_k`, `∂_jφ_k` and the
 entries of `S_k` are square integrable against `ω`; `u` is bounded and integrable and `g ∈ L²`. -/

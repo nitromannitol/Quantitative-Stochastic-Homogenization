@@ -8,9 +8,9 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.CorrectedGramLowerBound
 /-!
 # Theorem 8.20: Theorem 8.7 at every centre above the lattice scale
 
-Armstrong–Kuusi–Mourrat, Section 8.5, proof of Theorem 8.15 (AKM.txt 20096-20110: "An application
+Armstrong–Kuusi–Mourrat, Section 8.5, proof of Theorem 8.15 (p. 325: "An application
 of Theorem 8.7 yields that, for every `x, y` and `t > s > 0` with `½√(t - s) ⩾ X_s(x)`, ..."), with
-the minimal scale `X_s(x)` of Remark 8.14 (AKM 19935-19960), as used in the proof of Theorem 8.20.
+the minimal scale `X_s(x)` of Remark 8.14 (pp. 322–323), as used in the proof of Theorem 8.20.
 Theorem 8.7 is stated at the origin and at the final time `0`. The book applies it at every centre
 `(t, x)` above `X_s(x)`. This file derives that use from `theorem_8_7_statement`, which is a
 hypothesis here.

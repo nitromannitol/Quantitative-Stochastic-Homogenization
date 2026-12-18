@@ -32,8 +32,8 @@ The proof is the print's.
   layer being `R^{1/p - 1/q}` times the layer norms `X¹_ε`, `X²_ε` of (6.46) at the exponent `p'` of
   `lpTwoScaleExponent`.
 
-Difference of form (AKM 18451-18487): as in Proposition 7.17, the print integrates the local norms of the
-correctors over the centres, and the approved statement measures them by the lattice norms of (6.46), which
+Difference of form (pp. 296–297): as in Proposition 7.17, the print integrates the local norms of the
+correctors over the centres, and the statement measures them by the lattice norms of (6.46), which
 forces a comparison of the continuous and the lattice sums (`lintegral_localLatticeMajorant_eq`).
 * `‖∂_k u‖_{L^q(L + 3ε □₀)} ≤ C R^γ ‖∂_k u‖_{W^{α,q}}` is Lemma 6.14 with `β = γ`
   (`exists_eLpNorm_cubeThickening_boundaryLayer_le`); for `γ = 0`, in particular for `q = ∞`, it is
@@ -246,7 +246,7 @@ theorem latticeLqNorm_boundaryLayer_eq_lpTwoScaleExponent {U : Set (Vec d)} {ε 
 
 /-- **Lemma 7.18** (7.48), deterministic form.
 
-Difference of form (lc-chk3, 8 Dec, ra24 F-a; AKM 18451-18487): the norm on the layer is passed to `ζ_ε∗(1_L ·)` on
+Difference of form (pp. 296–297): the norm on the layer is passed to `ζ_ε∗(1_L ·)` on
 `ℝ^d` with `κ = 1`, and Lemma 6.9 is applied on `B_ε(z) ∩ L` at every centre; for centres in the layer this is the
 printed `U = B_ε(z)`; the extra centres only enlarge the right side. -/
 theorem lemma_7_18 : lemma_7_18_statement := by

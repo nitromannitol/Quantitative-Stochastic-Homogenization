@@ -60,8 +60,8 @@ theorem sum_inv_three_pow_mul_rpow_le {γ : ℝ} (hγ1 : γ < 1) (m : ℕ) :
   rw [← Finset.range_eq_Ico, pow_zero, one_div] at hg
   exact mul_le_mul_of_nonneg_right hg (by positivity)
 
-/-- ROUTE DEVIATION (erratum 2-23-E1): the printed middle step of (2.23) applies Young to
-`ε + O_r(θ)` and fails; Young is applied to the `O_r` part alone (lc-coord, 9 Dec 2026).
+/-- Departure from the printed proof (erratum 2-23-E1): the printed middle step of (2.23) applies Young to
+`ε + O_r(θ)` and fails; Young is applied to the `O_r` part alone.
 
 **Young's inequality (2.23)** of Remark 2.6: `Z ≤ ρ + ρ^{1-r} Z^r` for `Z ≥ 0`, `ρ > 0`,
 `r ≥ 1`. -/

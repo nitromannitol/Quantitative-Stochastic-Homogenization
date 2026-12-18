@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.AppB.C11Flattening
 /-!
 # The `C^{1,γ}` chart at a boundary point (proof of Lemma 3.29, Step 1)
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 1 (AKM 7506-7530): "By the assumption that `U`
+Armstrong–Kuusi–Mourrat, proof of Lemma 3.29, Step 1 (pp. 109–110): "By the assumption that `U`
 is a `C^{1,γ}`-domain, we can find `r_0` small enough so that the boundary of `U` is the graph
 `x_d = ψ(x')` ... The new coordinate system is given by `y = Φ(x) = (x', x_d − ψ(x'))` ...
 Moreover,

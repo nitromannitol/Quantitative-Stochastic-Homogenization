@@ -123,8 +123,8 @@ theorem euclideanSq_meanGradient_sub_le_partition [NeZero d] (a : CoefficientFie
   have hUfin : volume (triadicCube d (n + r)) ≠ ⊤ := volume_triadicCube_ne_top d (n + r)
   have : IsFiniteMeasure (volume.restrict (triadicCube d (n + r))) :=
     isFiniteMeasure_restrict.mpr hUfin
-  obtain ⟨v, g, hv⟩ := exists_isDefectMaximizer a hUo hUb hUc hne p q
-  choose wk h hwk using fun k => exists_isDefectMaximizer a (isOpen_partitionCube n r k)
+  obtain ⟨v, g, hv⟩ := exists_isDefectMaximizer_convex a hUo hUb hUc hne p q
+  choose wk h hwk using fun k => exists_isDefectMaximizer_convex a (isOpen_partitionCube n r k)
     (isBounded_partitionCube n r k) (convex_partitionCube n r k) (partitionCube_nonempty n r k) p q
   have hS := sum_setAverage_euclideanSq_sub_le a hUb (isOpen_partitionCube n r)
     (pairwise_disjoint_partitionCube n r) (partitionCube_subset n r)
@@ -230,24 +230,24 @@ theorem integral_meanGradient_partitionCube {P : Measure (CoefficientField d Λ)
 /-! ## The expectation of the mean gradient and (2.44) -/
 
 /-- `E M(U) = E[a*⁻¹(U)] q - p`. -/
-theorem integral_meanGradient_apply [NeZero d] {P : Measure (CoefficientField d Λ)}
-    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) (p q : Vec d) (i : Fin d) :
+theorem integral_meanGradient_apply_of_isLipschitzDomain [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUL : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) (p q : Vec d) (i : Fin d) :
     ∫ a, meanGradient a U p q i ∂P = ((expectedDualInvMatrix P U).mulVec q - p) i := by
-  have hint := integrable_coarseDualInvMatrix_apply P hUo hUb hUc hne hΛ
+  have hint := integrable_coarseDualInvMatrix_apply_of_isLipschitzDomain P hUL hUb hΛ
   unfold meanGradient
   simp only [Pi.sub_apply, Matrix.mulVec, dotProduct, expectedDualInvMatrix, Matrix.of_apply]
   rw [integral_sub (integrable_finsetSum _ fun j _ => (hint i j).mul_const _) (integrable_const _),
     integral_finsetSum _ fun j _ => (hint i j).mul_const _, integral_const, probReal_univ, one_smul]
   simp only [integral_mul_const]
 
-theorem det_expectedDualInvMatrix_ne_zero [NeZero d] {P : Measure (CoefficientField d Λ)}
-    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) :
+theorem det_expectedDualInvMatrix_ne_zero_of_isLipschitzDomain [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUL : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) :
     (expectedDualInvMatrix P U).det ≠ 0 := by
   intro h0
   obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
-  have hb := (expectedDualInvMatrix_bounds P hUo hUb hUc hne hΛ v).1
+  have hb := (expectedDualInvMatrix_bounds_of_isLipschitzDomain P hUL hUb hΛ v).1
   rw [hv] at hb
   have hz : dot v 0 = 0 := by simp [dot]
   rw [hz] at hb
@@ -262,13 +262,31 @@ theorem det_expectedDualInvMatrix_ne_zero [NeZero d] {P : Measure (CoefficientFi
   nlinarith
 
 /-- `ā_U⁻¹ = E[a*⁻¹(U)]`. -/
-theorem inv_averagedDualMatrix [NeZero d] {P : Measure (CoefficientField d Λ)}
-    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
-    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) :
+theorem inv_averagedDualMatrix_of_isLipschitzDomain [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUL : IsLipschitzDomain U)
+    (hUb : Bornology.IsBounded U) :
     (averagedDualMatrix P U)⁻¹ = expectedDualInvMatrix P U := by
   unfold averagedDualMatrix
   exact Matrix.nonsing_inv_nonsing_inv _
-    (isUnit_iff_ne_zero.mpr (det_expectedDualInvMatrix_ne_zero hΛ hUo hUb hUc hne))
+    (isUnit_iff_ne_zero.mpr (det_expectedDualInvMatrix_ne_zero_of_isLipschitzDomain hΛ hUL hUb))
+
+theorem integral_meanGradient_apply [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) (p q : Vec d) (i : Fin d) :
+    ∫ a, meanGradient a U p q i ∂P = ((expectedDualInvMatrix P U).mulVec q - p) i :=
+  integral_meanGradient_apply_of_isLipschitzDomain hΛ (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb p q i
+
+theorem det_expectedDualInvMatrix_ne_zero [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) :
+    (expectedDualInvMatrix P U).det ≠ 0 :=
+  det_expectedDualInvMatrix_ne_zero_of_isLipschitzDomain hΛ (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb
+
+theorem inv_averagedDualMatrix [NeZero d] {P : Measure (CoefficientField d Λ)}
+    [IsProbabilityMeasure P] (hΛ : 1 ≤ Λ) {U : Set (Vec d)} (hUo : IsOpen U)
+    (hUb : Bornology.IsBounded U) (hUc : Convex ℝ U) (hne : U.Nonempty) :
+    (averagedDualMatrix P U)⁻¹ = expectedDualInvMatrix P U :=
+  inv_averagedDualMatrix_of_isLipschitzDomain hΛ (isLipschitzDomain_of_convex hUo hne hUc hUb) hUb
 
 /-- **(2.44)**: for `q ∈ B₁` and `m ≤ m + r`, `|ā_{m+r}⁻¹ q - ā_m⁻¹ q|² ≤ 2 Σ_{k=m}^{m+r-1} τ_k`. -/
 theorem euclideanSq_inv_averagedDualMatrix_sub_le [NeZero d] {P : Measure (CoefficientField d Λ)}

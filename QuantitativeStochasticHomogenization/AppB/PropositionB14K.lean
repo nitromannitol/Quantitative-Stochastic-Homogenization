@@ -4,14 +4,14 @@ import QuantitativeStochasticHomogenization.AppB.DefinitionB1
 /-!
 # Proposition B.14 (extension theorem) at integer orders: the statement
 
-Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (AKM 28488-28507) at integer orders
+Armstrong–Kuusi–Mourrat, Appendix B, Proposition B.14 (pp. 469–470) at integer orders
 `α = k ∈ ℕ`, `p ∈ (1, ∞)`, on bounded Lipschitz domains, as printed:
-`proposition_B_14_k_statement`. Not proved yet: the printed route cites Stein's extension theorem
-[124, VI.5]. The case `k = 2`, `p = 2` on bounded convex or `C^{1,1}` domains is
+`proposition_B_14_k_statement`. See `proposition_B_14_k` in `SteinLipschitzExtension.lean`.
+The book cites Stein's extension theorem [124, VI.5]. The case `k = 2`, `p = 2` on bounded convex or `C^{1,1}` domains is
 `proposition_B_14_H2` (`AppB/H2Statements.lean` and its proofs).
 
 Readings: `k = 0` is included (the print has `α ∈ [0, ∞)`); `d ≥ 2` is the standing assumption
-(AKM 523), as in `proposition_B_14_H2_statement`; `Ext` is linear on all functions `Vec d → ℝ`;
+(p. xvii), as in `proposition_B_14_H2_statement`; `Ext` is linear on all functions `Vec d → ℝ`;
 `wkpNorm` sums over lists of coordinates, equivalent to (B.1) up to a factor `k!`.
 -/
 
@@ -22,7 +22,7 @@ noncomputable section
 
 namespace QSH
 
-/-- **Proposition B.14 (extension theorem) at integer orders `α = k ∈ ℕ`** (AKM 28493-28505).
+/-- **Proposition B.14 (extension theorem) at integer orders `α = k ∈ ℕ`** (pp. 469–470).
 Let `U ⊆ ℝ^d` be a bounded Lipschitz domain, `k ∈ ℕ` and `p ∈ (1, ∞)`. There exist `C(U, k, p, d)`
 and a linear operator `Ext` such that for every `u ∈ W^{k,p}(U)` (weak derivatives `g`),
 `Ext u ∈ W^{k,p}(ℝ^d)` (weak derivatives `G`), `Ext u = u` a.e. in `U`, and

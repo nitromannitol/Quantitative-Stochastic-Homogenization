@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.AppE.PropositionE3Initial
 /-!
 # Proposition E.3: the local `L^∞` bound, unconditionally
 
-Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (AKM.txt 30267–30289). Filled gap: the book
+Armstrong–Kuusi–Mourrat, Appendix E, Proposition E.3 (p. 501). Filled gap: the book
 proves E.3 in one sentence by the parabolic De Giorgi–Nash–Moser theory. The local `L^∞` bound
 `LocalLinftyBound` (one of the inputs `PropositionE3Inputs`) was proved in
 `localLinftyBound_of_crossingEnergy` from the energy inequalities on the cylinders crossing the
@@ -16,7 +16,7 @@ initial time, the hook `CrossingTruncationEnergy`. Those are
 * `localLinftyBound_holds`: the local `L^∞` bound for every `ψ`, `u` as in Proposition E.3.
 
 CORRESPONDENCE: no line of AKM states these lemmas; they are the local boundedness step of the
-De Giorgi–Nash–Moser theory behind AKM.txt 30288–30289.
+De Giorgi–Nash–Moser theory behind p. 501.
 -/
 
 open MeasureTheory Set

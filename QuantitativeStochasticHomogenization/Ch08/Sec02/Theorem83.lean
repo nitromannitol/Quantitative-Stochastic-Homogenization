@@ -5,7 +5,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec02.Expansion
 /-!
 # Section 8.2: proof of Theorem 8.3
 
-Armstrong–Kuusi–Mourrat, Section 8.2, the proof of Theorem 8.3 (AKM 19460-19466): the estimate
+Armstrong–Kuusi–Mourrat, Section 8.2, the proof of Theorem 8.3 (p. 314): the estimate
 (8.21) from Lemmas 8.5 and 8.6, by the triangle inequality through the expansion `w^ε` of (8.14).
 With `X = ‖u^ε - w^ε‖_{H̲¹_par(I × U)}` (Lemma 8.5) and the three terms of Lemma 8.6:
 
@@ -277,7 +277,7 @@ theorem timeVectorNegativeSobolevNorm_sub_le {U : Set (Vec d)} {I : Set ℝ}
 
 /-! ## Theorem 8.3 -/
 
-/-- **Theorem 8.3, the estimate (8.21)** (AKM 19460-19466), from the global Meyers estimate (8.17)
+/-- **Theorem 8.3, the estimate (8.21)** (p. 314), from the global Meyers estimate (8.17)
 and the existence of the expansion `w^ε` of (8.14) in `H¹_par(I × U)`: Lemmas 8.5 (`lemma_8_5`) and
 8.6 (`lemma_8_6_of_inputs`) with the cutoff `η` of (8.15) (`exists_cauchyDirichletCutoff`) and the
 triangle inequality through `w^ε`; `δ₀` is the smaller of the exponents of the two lemmas. -/
@@ -408,7 +408,7 @@ theorem theorem_8_3_of_inputs (h3 : meyers_8_17_statement) (hA : expansion_exist
           ENNReal.ofReal_add zero_le_one hc₁0, ENNReal.ofReal_one]
         ring
 
-/-- **Theorem 8.3, the estimate (8.21)** (AKM 19460-19466), from the global Meyers estimate
+/-- **Theorem 8.3, the estimate (8.21)** (p. 314), from the global Meyers estimate
 (8.17): `theorem_8_3_of_inputs` with the expansion of (8.14) in `H¹_par(I × U)`
 (`expansion_exists`). -/
 theorem theorem_8_3_of_meyers (h3 : meyers_8_17_statement) : theorem_8_3_statement :=

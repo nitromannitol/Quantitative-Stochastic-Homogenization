@@ -6,8 +6,7 @@ import QuantitativeStochasticHomogenization.AppC.InteriorMeyers
 /-!
 # The elliptic Step 3: general pieces
 
-Armstrong–Kuusi–Mourrat, the proof of (8.71) (Step 3 of the proof of Theorem 8.20, AKM.txt
-21274–21426) and its elliptic repetition for (8.75) (AKM.txt 21443–21445). The pieces here do
+Armstrong–Kuusi–Mourrat, the proof of (8.71) (Step 3 of the proof of Theorem 8.20) and its elliptic repetition for (8.75) (p. 345). The pieces here do
 not depend on the Green function; they are kept general so that the parabolic Step 3 can use
 the same statements:
 
@@ -26,8 +25,7 @@ the same statements:
   divergence form, `-∇·(a∇v) = ∇·F` in `B_r(z)`:
   `‖∇v‖_{L̲²(B_{r/2}(z))} ⩽ C (r⁻¹ ‖v - k‖_{L̲²(B_r(z))} + ‖F‖_{L̲²(B_r(z))})` for every `k` (Lemma
   C.2
-  with `‖∇·F‖_{H̲⁻¹} ⩽ ‖F‖_{L̲²}`; the inequality used in the last step of Step 3, AKM.txt
-  21430–21432).
+  with `‖∇·F‖_{H̲⁻¹} ⩽ ‖F‖_{L̲²}`; the inequality used in the last step of Step 3).
 -/
 
 open MeasureTheory Set Filter

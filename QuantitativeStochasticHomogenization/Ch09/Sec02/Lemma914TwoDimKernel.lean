@@ -8,8 +8,8 @@ import QuantitativeStochasticHomogenization.Ch01.Sec02.DirichletEnergyBounds
 /-!
 # Lemma 9.14, `d = 2`: the kernel `P̄(1, ·)` is in `H²` with mass one
 
-AKM.txt 23207–23213 (proof of Lemma 9.14, `d = 2`): "Once we prove (9.69), we may apply (4.7) and
-Remark 4.28 obtain that, in dimension d = 2, …". Remark 4.28 (AKM.txt 12097–12104) is stated for
+p. 374 (proof of Lemma 9.14, `d = 2`): "Once we prove (9.69), we may apply (4.7) and
+Remark 4.28 obtain that, in dimension d = 2, …". Remark 4.28 (p. 188) is stated for
 `f ∈ H²(ℝ²)` with `∫ f = 1`; the kernel used there is `f = P̄(1, ·)`.
 
 Filled gap (not printed): `P̄(1, ·) ∈ H²(ℝ^d)`, `∫ P̄(1, ·) = 1`, and the two conditions added by
@@ -30,9 +30,9 @@ the Gaussian bounds of `Ch09/HomogenizedKernel.lean`; the mass is `integral_homo
 | all four, for `A` and for `ā = homogenizedMatrix P` | `homogenizedHeatKernel_one_remark428_hyps`, `homogenizedMatrix_heatKernel_one_remark428_hyps` | proved (filled gap) |
 | `P̄_A(1, ·)` in the bounded class of Remark 4.28 with `M = M(d, Λ)`, uniformly in `A` | `homogenizedHeatKernel_one_class_le` (`classMajorant`, `homogenizedHeatKernel_one_le_gaussian`) | proved (filled gap) |
 
-Filled gap (ruling D5-unif, AKM.txt 23207–23212): the print applies Remark 4.28 to `f = P̄(1, ·)`,
+Filled gap (p. 374): the print applies Remark 4.28 to `f = P̄(1, ·)`,
 the kernel of `ā`, which depends on the law, with a constant independent of the law. With
-(4.169) in its bounded-class form (b23b-u: `C(M, s, Λ)` uniform over
+(4.169) in its bounded-class form (`C(M, s, Λ)` uniform over
 `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫ |z||f| ≤ M`), this needs `P̄_A(1, ·)` in the class with one `M(d, Λ)` for
 every `1 ≤ A ≤ Λ` (`homogenizedHeatKernel_one_class_le`): every entry `∂^l P̄_A(1, ·)`, `|l| ≤ 2`,
 lies under `(1 + |x|²)(4π)^{-d/2} exp(−|x|²/(4Λ))` (`det A ≥ 1`, `x·A⁻¹x ≥ |x|²/Λ`).
@@ -213,7 +213,7 @@ theorem homogenizedMatrix_heatKernel_one_remark428_hyps {Λ : ℝ} (hΛ : 1 ≤ 
   obtain ⟨hsymm, hA⟩ := Estimate970.homogenizedMatrix_symm_bounds hP hΛ
   exact homogenizedHeatKernel_one_remark428_hyps hsymm hA (by linarith)
 
-/-! ## The bounded class of Remark 4.28 (ruling D5-unif): bounds uniform in `A` -/
+/-! ## The bounded class of Remark 4.28: bounds uniform in `A` -/
 
 /-- **`P̄(1, x) ≤ (4π)^{-d/2} exp(−|x|²/(4Λ))`**, uniformly in `A` with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²`. -/
 theorem homogenizedHeatKernel_one_le_gaussian {A : Mat d} (hsymm : A.transpose = A) {Λ : ℝ}
@@ -366,10 +366,9 @@ theorem abs_foldr_le_classMajorant {A : Mat d} (hsymm : A.transpose = A) {Λ : �
     (mul_le_mul_of_nonneg_left (homogenizedHeatKernel_one_le_gaussian hsymm hA x)
       (by linarith [euclideanSq_nonneg_hk x]))
 
-/-- **`P̄_A(1, ·)` lies in the bounded class of Remark 4.28 with `M = M(d, Λ)`** (ruling D5-unif;
-filled gap, not printed): with `g` the classical derivatives, `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫|z||f| ≤ M`
+/-- **`P̄_A(1, ·)` lies in the bounded class of Remark 4.28 with `M = M(d, Λ)`** (filled gap, not printed): with `g` the classical derivatives, `‖f‖_{H²} + ‖∇f‖_{L¹} + ∫|z||f| ≤ M`
 for every symmetric `A` with `|ξ|² ≤ ξ·Aξ ≤ Λ|ξ|²`, where `‖f‖_{H²}` is the sum of the `L²` norms of
-the family entries of length `≤ 2` (as in `remark_4_28_statement`, b23b-u). All entries are under
+the family entries of length `≤ 2` (as in `remark_4_28_statement`). All entries are under
 `classMajorant d Λ`, which does not depend on `A`. -/
 theorem homogenizedHeatKernel_one_class_le {Λ : ℝ} (hΛ : 0 < Λ) :
     ∃ M : ℝ, ∀ A : Mat d, A.transpose = A → HomogenizedMatrixBounds A Λ →

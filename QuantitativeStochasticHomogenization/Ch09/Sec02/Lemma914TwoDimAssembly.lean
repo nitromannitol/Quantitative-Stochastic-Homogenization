@@ -10,7 +10,7 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.MeasurableCorrectorsProof
 /-!
 # Lemma 9.14 for `d = 2`: (9.65) from (9.69), (4.7) and Remark 4.28
 
-Armstrong–Kuusi–Mourrat, AKM.txt 23207–23214:
+Armstrong–Kuusi–Mourrat, p. 374:
 
 "Once we prove (9.69), we may apply (4.7) and Remark 4.28 obtain that, in dimension d = 2, for
 every x ∈ Rd and s′ ⩾ s ⩾ 1, ∫_{1+s′}^{1+s} u_e(t, x) dt = O_σ(C log^{1/2}(2 + s′/s)). As
@@ -18,31 +18,31 @@ u_e(t, x) = ∂_t m(t, x) · e and |m(1, x)| ⩽ C, this gives us (9.65) in the 
 
 (The extraction loses the primes, the `Φ`s and the integral signs; restored as above.)
 
-| book step (AKM.txt) | Lean | status |
+| book step | Lean | status |
 |---|---|---|
-| 23207–23212: Remark 4.28 at `f = P̄(1, ·)` (with `P̄(r², ·) = f_r`) | `comparison_of_remark428`, `homogenizedHeatKernel_sq_eq` | printed step proved; input b23b open |
-| 23207–23212: (4.7) at the centre `x` between the scales `1` and `√s′` | `Lemma915.scale_centre_two` (scales `1 → 2` by (4.148)'s argument with (4.2), `2 → √s′` by (4.147), qa-269 form, by the stationarity transfer; filled gap 5) | proved from team A's (4.147), open |
-| 23207–23212: the display `∫_{1+s′}^{1+s} u_e = O_σ(C log^{1/2}(2 + s′/s))`, used at `s = 1` | `exists_corrector_bound`, `estimate_9_69_smul_of` | printed step proved; inputs open |
-| 23213–23214: "As u_e = ∂_t m · e and \|m(1, x)\| ⩽ C, this gives us (9.65) in the case d = 2" | `abs_greenMoment_coord_le`, `estimate_9_65_two_of` | printed step proved; inputs open |
-| Lemma 9.14 | `lemma_9_14_of` (`d > 2`: `lemma_9_14_three_le_of`) | printed steps proved; inputs open (E.1, Theorem 9.1, Lemma 9.6, b23, b23b, (4.147)) |
+| Remark 4.28 at `f = P̄(1, ·)` (with `P̄(r², ·) = f_r`) | `comparison_of_remark428`, `homogenizedHeatKernel_sq_eq` | printed step proved; input Remark 4.28 open |
+| (4.7) at the centre `x` between the scales `1` and `√s′` | `Lemma915.scale_centre_two` (scales `1 → 2` by (4.148)'s argument with (4.2), `2 → √s′` by (4.147), by the stationarity transfer; filled gap 5) | proved from (4.147), open |
+| the display `∫_{1+s′}^{1+s} u_e = O_σ(C log^{1/2}(2 + s′/s))`, used at `s = 1` | `exists_corrector_bound`, `estimate_9_69_smul_of` | printed step proved; inputs open |
+| "As u_e = ∂_t m · e and \|m(1, x)\| ⩽ C, this gives us (9.65) in the case d = 2" | `abs_greenMoment_coord_le`, `estimate_9_65_two_of` | printed step proved; inputs open |
+| Lemma 9.14 | `lemma_9_14_of` (`d > 2`: `lemma_9_14_three_le_of`) | printed steps proved; inputs open (E.1, Theorem 9.1, Lemma 9.6, (9.3), Remark 4.28, (4.147)) |
 
 Filled gaps:
-1. Uniformity in the law (ruling D5-unif): the print applies Remark 4.28 to `f = P̄(1, ·)`, the kernel
+1. Uniformity in the law: the print applies Remark 4.28 to `f = P̄(1, ·)`, the kernel
    of `ā`, which depends on the law, with a constant independent of the law. (4.169) is used in its
-   bounded-class form (b23b), and `P̄_A(1, ·)` lies in the class with one `M(2, Λ)` for every
+   bounded-class form, and `P̄_A(1, ·)` lies in the class with one `M(2, Λ)` for every
    `1 ≤ A ≤ Λ` (`homogenizedHeatKernel_one_class_le`, `Lemma914TwoDimKernel.lean`).
-2. R1: `e = (2Λ)⁻¹e_k`, so that `e ∈ B₁` for every `Λ ≥ 1`. b23's `u_e` is `½·momentSolution`
+2. `e = (2Λ)⁻¹e_k`, so that `e ∈ B₁` for every `Λ ≥ 1`. The `u_e` of (9.3) is `½·momentSolution`
    (`semigroupSolution_b23_smul_eq`), the same identification as in `semigroupSolution_b23_eq`.
 3. The print uses the display at `s = 1` only. `∫₁² u_e` and `|m(1, x)| ⩽ C` are folded into
    `|m(2, x)| ⩽ C√2` by (9.63). For `t ≤ 3`, (9.63) is used directly (`estimate_9_65_bounded_time`).
 4. `Λ = 1`: every coefficient field is the identity and `0` is a corrector (`QSH.zeroCorrectorOne`,
    `MeasurableCorrectorsProof.lean`).
    The corrector term then vanishes and neither (4.7) nor Remark 4.28 is used.
-5. (4.7) below its printed range: (4.7) is printed for `r ∈ [2, ∞)` (AKM.txt 8281–8291), and the
+5. (4.7) below its printed range: (4.7) is printed for `r ∈ [2, ∞)` (p. 124), and the
    print applies it at `r = √s′ ≥ 1` (here between the scales `1` and `√(t − 1)`).
    `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument of (4.148) with (4.2)
-   (AKM.txt 11650–11689; `aeOsBound_abs_heatAverage_sub_log`), and from `2` to `√(t − 1)` by
-   (4.147). The same tools; the fill is marked in `Lemma915Two`'s route table.
+   (pp. 181–182; `aeOsBound_abs_heatAverage_sub_log`), and from `2` to `√(t − 1)` by
+   (4.147). The same tools.
 -/
 
 open MeasureTheory Set Filter
@@ -79,10 +79,10 @@ theorem homogenizedHeatKernel_sq_eq (A : Mat 2) {r : ℝ} (hr : 0 < r) (w : Vec 
 
 /-! ## The comparison step: Remark 4.28 at `f = P̄(1, ·)`, uniformly in `ā` -/
 
-/-- **Remark 4.28 at `f = P̄(1, ·)`** (AKM.txt 23207–23212): for `s ∈ (0, 2)` there is `C`, chosen
+/-- **Remark 4.28 at `f = P̄(1, ·)`** (p. 374): for `s ∈ (0, 2)` there is `C`, chosen
 before the law, such that for the correctors `φ_e` of homogenization data, `e ∈ B₁`, `r ≥ 1` and
-every `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ P̄(r², ·))(x)| ≤ O_s(C)`. From `remark_4_28_statement` (b23b,
-bounded-class form) and `P̄(r², ·) = f_r` (`homogenizedHeatKernel_sq_eq`).
+every `x`, `|(φ_e ∗ Φ_r)(x) − (φ_e ∗ P̄(r², ·))(x)| ≤ O_s(C)`. From `remark_4_28_statement` (bounded-class
+form) and `P̄(r², ·) = f_r` (`homogenizedHeatKernel_sq_eq`).
 
 Filled gap: the print applies Remark 4.28 to `f = P̄(1, ·)`, which depends on the law through `ā`,
 with a constant independent of the law; `P̄_A(1, ·)` lies in the bounded class with one
@@ -138,18 +138,18 @@ theorem euclideanNorm_half_inv_smul_unitVector_lt {Λ : ℝ} (hΛ : 1 ≤ Λ) (k
   rw [hsm, hu, mul_one, Real.sqrt_sq (by positivity)]
   linarith
 
-/-- **The corrector term of (9.69) at `s = 1`, `s′ = t − 1`**: for `e = (2Λ)⁻¹e_k` (R1) a corrector
+/-- **The corrector term of (9.69) at `s = 1`, `s′ = t − 1`**: for `e = (2Λ)⁻¹e_k` a corrector
 `φ_e` and, for `t > 3`, a random variable `W ≥ |(φ_e ∗ (P̄(t − 1, ·) − P̄(1, ·)))(y)|` with
 `W ≤ O_σ(K(log^{1/2} t + 1))`. For `Λ > 1`: Remark 4.28 at `r = √(t − 1)` and `r = 1`
 (`comparison_of_remark428`) and (4.7) at the centre `y` between the scales `1` and `√(t − 1)`
-(`Lemma915.scale_centre_two`, from (4.147), team A's Proposition 4.27, at a general centre by the
+(`Lemma915.scale_centre_two`, from (4.147), Proposition 4.27, at a general centre by the
 stationarity transfer). For `Λ = 1`: the zero corrector, `W = 0`.
 
 Filled gaps: `Λ = 1` is not separated in the print; the corrector is `0` there
-(`QSH.zeroCorrectorOne`, `MeasurableCorrectorsProof.lean`). R1: `e = (2Λ)⁻¹e_k ∈ B₁`, which is
+(`QSH.zeroCorrectorOne`, `MeasurableCorrectorsProof.lean`). Also `e = (2Λ)⁻¹e_k ∈ B₁`, which is
 where `B₁` is needed (`euclideanNorm_half_inv_smul_unitVector_lt`). (4.7) below its printed range
-`r ≥ 2` (AKM.txt 8281–8291): `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument
-of (4.148) with (4.2) (AKM.txt 11650–11689) and from `2` to `√(t − 1)` by (4.147). -/
+`r ≥ 2` (p. 124): `Lemma915.scale_centre_two` goes from scale `1` to `2` by the argument
+of (4.148) with (4.2) (pp. 181–182) and from `2` to `√(t − 1)` by (4.147). -/
 theorem exists_corrector_bound (h428 : remark_4_28_statement) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (h427 : 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
@@ -291,15 +291,15 @@ theorem abs_greenMoment_coord_le {d : ℕ} {Λ : ℝ} (hE1 : propositionE1_state
   have h4 := mul_le_mul_of_nonneg_left hJb hΛ0.le
   linarith
 
-/-- **(9.65) for `d = 2`**, AKM.txt 23207–23214: for `σ ∈ (0, 2)` there is `C` such that
+/-- **(9.65) for `d = 2`**, p. 374: for `σ ∈ (0, 2)` there is `C` such that
 `|m(t, y)| ≤ O_σ(C log^{1/2}(1 + t))` for `t ≥ 1`. For `t ≤ 3`, (9.63)
 (`estimate_9_65_bounded_time`); for `t > 3`, `m_k(t) = m_k(2) + Λ∫₂ᵗ ∂ₜm_k/Λ`, (9.69) at `s = 1`,
 `s′ = t − 1` for `e = (2Λ)⁻¹e_k` (`estimate_9_69_smul_of`) and the corrector term by (4.7) and
 Remark 4.28 (`exists_corrector_bound`). Printed step proved; inputs open (Proposition E.1,
-Theorem 9.1, Lemma 9.6, b23, b23b, Proposition 4.27).
+Theorem 9.1, Lemma 9.6, (9.3), Remark 4.28, Proposition 4.27).
 
 Filled gaps: the print uses the display at `s = 1` only, with `∫₁² u` and `|m(1, x)| ≤ C` folded
-into `|m(2, x)| ≤ C√2` (9.63); `e = (2Λ)⁻¹e_k` (R1), so that `e ∈ B₁` for every `Λ ≥ 1`, with
+into `|m(2, x)| ≤ C√2` (9.63); `e = (2Λ)⁻¹e_k`, so that `e ∈ B₁` for every `Λ ≥ 1`, with
 `u_e = ½·momentSolution` (`semigroupSolution_b23_smul_eq`); Remark 4.28 at `f = P̄(1, ·)` uniformly
 in `ā` (`comparison_of_remark428`); `Λ = 1` by the zero corrector. -/
 theorem estimate_9_65_two_of {Λ : ℝ} (hE1 : propositionE1_statement 2 Λ)
@@ -411,15 +411,15 @@ theorem estimate_9_65_two_of {Λ : ℝ} (hE1 : propositionE1_statement 2 Λ)
 
 /-! ## Lemma 9.14 -/
 
-/-- **Lemma 9.14** (AKM.txt 23129–23256): `d > 2` from `lemma_9_14_three_le_of`; `d = 2` from
+/-- **Lemma 9.14** (pp. 373–375): `d > 2` from `lemma_9_14_three_le_of`; `d = 2` from
 (9.63), (9.64) and `estimate_9_65_two_of`. Printed steps proved; inputs open:
 * `hE1`: Proposition E.1 (`propositionE1_statement`);
 * `h91`: Theorem 9.1 (`theorem_9_1_statement`);
 * `h96`: Lemma 9.6 (`lemma_9_6_statement`);
-* `hb23`: (9.3) in the form of b23 (`correctorRepresentation_9_3_statement`), the limit `T → ∞`
-  in probability (restatement b23r), used in (9.69) along an almost surely convergent subsequence;
-* `h428`: Remark 4.28 in its bounded-class form, b23b (`remark_4_28_statement`);
-* `h427`: (4.147) of Proposition 4.27 in the form of team A's statement qa-269, as in
+* `hb23`: (9.3) (`correctorRepresentation_9_3_statement`), the limit `T → ∞`
+  in probability, used in (9.69) along an almost surely convergent subsequence;
+* `h428`: Remark 4.28 in its bounded-class form (`remark_4_28_statement`);
+* `h427`: (4.147) of Proposition 4.27, as in
   `lemma_9_15_of`. -/
 theorem lemma_9_14_of
     (hE1 : ∀ d : ℕ, 2 ≤ d → ∀ Λ : ℝ, 1 ≤ Λ → propositionE1_statement d Λ)

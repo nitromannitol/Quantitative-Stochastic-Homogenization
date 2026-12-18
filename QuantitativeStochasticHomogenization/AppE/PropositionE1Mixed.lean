@@ -4,10 +4,10 @@ import QuantitativeStochasticHomogenization.Ch09.Sec01.SemigroupRegularityIdenti
 /-!
 # Proposition E.1 from Lemma E.8: the mixed second derivative and (E.9)
 
-A library alternative for (E.9), NOT the printed route. The printed proof (AKM.txt 30800-30810)
+A library alternative for (E.9), NOT the printed route. The printed proof (p. 510)
 observes that `wᵢ := ∂_{yᵢ}P(·, ·, y)` solves the equation, applies Lemma E.4 to `wᵢ`, then, by
 (E.3), Lemma E.4 once more after integrating in `y`, and (E.7); `propositionE1_of` follows that
-route (AppE/PropositionE1PoleBound.lean, ruling c60fix-F1, route audit ra-c60 RQ1). This file
+route (AppE/PropositionE1PoleBound.lean). This file
 uses instead the representation
 
   `∇_y ∇ₓP(t, x, y) = ∫ ∇ₓP(t/2, x, ξ) ⊗ ∇_yP(t/2, ξ, y) dξ`
@@ -271,7 +271,7 @@ def CE9 (d : ℕ) (α₀ α Cα : ℝ) : ℝ :=
   d * (3 / 2) ^ d * (2 * (Cα * (3 / 8 : ℝ) ^ (-(d : ℝ) / 2)) *
     Real.exp (9 * (α * α₀ / (α - α₀)) / 16)) ^ 2 * (Real.pi / α₀) ^ ((d : ℝ) / 2)
 
-/-- **(E.9) for `D2`** (library alternative, NOT the printed route of AKM.txt 30800-30810; the
+/-- **(E.9) for `D2`** (library alternative, NOT the printed route of p. 510; the
 printed route is `gradYX_cylinder_le`): `r² ‖∇_y∇ₓP‖_{L̲²((B_r(x) × B_r(y)) × (t - r², t))} ≤
 CE9 t^{-d/2} e^{-α₀|x - y|²/(4t)}` for `r ≤ √t/2`, `α₀ < α < Λ⁻¹`. -/
 theorem D2_cylinder_le (hE : ∀ y, E8Column β C a y (u y) (Du y)) {α₀ α : ℝ} (hα₀ : 0 < α₀)

@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch01.Sec03.Proposition17
 # The end of the proof of Proposition 2.11: Lemma 2.7 and `â = ā`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 2.2, proof of Proposition 2.11, AKM 4781-4787: "In view of Lemma 2.7, we obtain
+Section 2.2, proof of Proposition 2.11, p. 61: "In view of Lemma 2.7, we obtain
 `|E[a(□_n)] - â| + |E[a*(□_n)] - â| ≤ C 3^{-nα/2}`. Comparing this to Definition 1.2, we see that
 `â = ā`. Therefore (2.63) is the same as (2.29)."
 
@@ -141,7 +141,7 @@ theorem propIter_limit_symm_bounds {M : ℕ → Mat d} {L : Mat d} {b : ℕ → 
 
 /-! ## Lemma 2.7 for `â` -/
 
-/-- **Lemma 2.7 for `â`, in expectation** (AKM 4781-4784): for every `Λ ≥ 1` there are
+/-- **Lemma 2.7 for `â`, in expectation** (p. 61): for every `Λ ≥ 1` there are
 `α(d, Λ) > 0` and `C(d, Λ) < ∞` such that, for every law satisfying (0.10)–(0.11), the matrix
 `â` of (2.63) is symmetric with `Id ≤ â ≤ Λ Id`, satisfies (2.63), and, for every coefficient
 field, `|a(□_n) - â| + |a*(□_n) - â| ≤ C (2^d Σᵢ J(□_n, eᵢ, âeᵢ))^{1/2}` (Lemma 2.7, with the
@@ -167,7 +167,7 @@ theorem propIter_estimate_lemma_2_7 [NeZero d] :
             C * (3 : ℝ) ^ (-((n : ℝ) * (α / 2))) := by
   intro Λ hΛ
   obtain ⟨α, C63, hα, hC63, h63⟩ := propIter_estimate_2_63 (d := d) Λ hΛ
-  obtain ⟨C27, hC27, h27⟩ := lemma_2_7 (d := d) (Λ := Λ)
+  obtain ⟨C27, hC27, h27⟩ := lemma_2_7_convex (d := d) (Λ := Λ)
   obtain ⟨K, hKdef⟩ : ∃ K : ℝ, K = (C27 ^ 2 * (2 ^ d * ((d : ℝ) * (4 * C63))) + 1) / 2 :=
     ⟨_, rfl⟩
   have hK : 0 ≤ K := by
@@ -310,7 +310,7 @@ theorem propIter_estimate_lemma_2_7 [NeZero d] :
 
 /-! ## Definition 1.2 and `â = ā` -/
 
-/-- "Comparing this to Definition 1.2" (AKM 4786): if `E|a(□_n) - A| ≤ c_n → 0`, then
+/-- "Comparing this to Definition 1.2" (p. 61): if `E|a(□_n) - A| ≤ c_n → 0`, then
 `E μ(□_n, e) = ½ e·E[a(□_n)]e → ½ e·Ae` (fill: `|e·Ne| ≤ d² |N| |e|²`). -/
 theorem propIter_tendsto_expectedDirichletEnergy [NeZero d] {P : Measure (CoefficientField d Λ)}
     (hP : LawHypotheses P) (hΛ : 1 ≤ Λ) (A : Mat d) {c : ℕ → ℝ} (hc : Tendsto c atTop (𝓝 0))
@@ -372,7 +372,7 @@ theorem propIter_tendsto_expectedDirichletEnergy [NeZero d] {P : Measure (Coeffi
     dsimp only
     linarith [h.2]
 
-/-- **The end of the proof of Proposition 2.11** (AKM 4781-4787): for every `Λ ≥ 1` there are
+/-- **The end of the proof of Proposition 2.11** (p. 61): for every `Λ ≥ 1` there are
 `α(d, Λ) ∈ (0, ½]` and `C(d, Λ) < ∞` such that, for every law satisfying (0.10)–(0.11) and every
 `n`, `sup_{p ∈ B₁} E[J(□_n, p, ā p)] ≤ C 3^{-nα}` (2.29), the supremum of a set bounded above of
 expectations of integrable variables. By Lemma 2.7, `E|a(□_n) - â| ≤ C 3^{-nα/2}`; compared with

@@ -11,7 +11,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38RoundIII
 /-!
 # Theorem 8.12 `(iii)_1` at every centre above the lattice scale
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM 21290-21300, (8.93)): "by Theorem 8.12
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (p. 343, (8.93)): "by Theorem 8.12
 (applied with `k = 1`)" at the centre `(t, x)`, above the scale `X(x)` of Remark 8.14. Theorem 8.12
 is stated at the origin and at the final time `0` (`parabolicStatementI`, `parabolicStatementIII`).
 The passage to every centre is the parabolic copy of Remark 3.13 (`Theorem38RoundIII.lean`), with the
@@ -516,7 +516,7 @@ theorem ae_caloric_iii_one_near_lattice {Λ : ℝ} (hΛ : 1 < Λ) : ∃ K : ℝ,
 /-! ## `(iii)_1` at every centre above the lattice scale -/
 
 /-- **Theorem 8.12 `(iii)_1` at every centre above the lattice scale, from Theorem 8.3 (random
-form)** (AKM 21290-21300, (8.93), with Remark 8.14): for `d ≥ 2`, `Λ > 1`, `s ∈ (0, d)` there are
+form)** (p. 343, (8.93), with Remark 8.14): for `d ≥ 2`, `Λ > 1`, `s ∈ (0, d)` there are
 `C` and `C_Z` such that for every law there is a random variable `X₀ ≥ 2` with `X₀ ≤ O_s(C_Z)`
 (the maximum of the scales of `(i)_1`, `(iii)_1` of `theorem_8_12_per_k_of_8_3` and a constant) such
 that, almost surely, for every lattice family `Y ≥ X₀(a(z + ·))` whose Remark 8.14 supremum is

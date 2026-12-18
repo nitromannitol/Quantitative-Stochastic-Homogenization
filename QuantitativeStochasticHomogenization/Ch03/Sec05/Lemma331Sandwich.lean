@@ -7,7 +7,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec04.HarmonicPairSpace
 /-!
 # Lemma 3.31: the sandwich domain (fill F1 of the gap erratum L331-unif)
 
-Armstrong–Kuusi–Mourrat, Section 3.5, Lemma 3.31 (AKM 7650-7671): the harmonic approximation `ū`
+Armstrong–Kuusi–Mourrat, Section 3.5, Lemma 3.31 (pp. 111–112): the harmonic approximation `ū`
 need only be `ā`-harmonic in `B_{t/2} ∩ U` with `ū = u` on `B_{t/2} ∩ ∂U`. It may therefore be taken
 as the `ā`-Dirichlet solution on an open bounded (Lipschitz) domain `W` with
 `B_{t/2} ∩ U ⊆ W ⊆ B_{θt} ∩ U`, with data `u` on `∂W`.
@@ -21,7 +21,7 @@ as the `ā`-Dirichlet solution on an open bounded (Lipschitz) domain `W` with
   which turns Theorem 2.18 on `W` into the bound on `B_{t/2} ∩ U` (the constant is the volume
   ratio).
 
-ROUTE DEVIATION (erratum L331-unif): the print applies Theorem 2.18 on `B_{t/2} ∩ U`, which need not
+Departure from the printed proof (erratum L331-unif): the print applies Theorem 2.18 on `B_{t/2} ∩ U`, which need not
 be Lipschitz; it is applied on a Lipschitz `W` sandwiched between `B_{t/2} ∩ U` and `B_{θt} ∩ U`.
 -/
 

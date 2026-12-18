@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch03.Sec04.EuclideanNormToLp
 /-!
 # The Rellich theorem on balls
 
-FILL: Rellich's theorem, used in the proof of Lemma 3.9 (AKM.txt 6127, "by the Rellich theorem"),
+Filled gap: Rellich's theorem, used in the proof of Lemma 3.9 (p. 86, "by the Rellich theorem"),
 is not in the library and not proved in the book. This file proves the form used there: a sequence
 bounded in `L²(B_R)` whose weak gradients are bounded in `L²(B_R)` has a subsequence converging in
 `L²(B_{R/2})` (`exists_subseq_tendsto_eLpNorm_ball`).

@@ -10,8 +10,8 @@ Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-S
 Section 5.4, (5.75)-(5.76), the limit objects of Theorem 5.26 and Theorem 5.32.
 
 The definitions `quadIndex`, `quadFormCovariance`, `quadCoeff` and `quadNoiseTest` are the
-approved statements of Theorem 5.26; `pairVec`, `quadFormValue` and `IsGaussianQuadraticForm`
-(approved with Proposition 5.25) are those of `Proposition525Steps`. For a Gaussian quadratic
+statements of Theorem 5.26; `pairVec`, `quadFormValue` and `IsGaussianQuadraticForm`
+are those of `Proposition525Steps`. For a Gaussian quadratic
 form `Q` of law `μ` ((5.75)) and a
 vector white noise `W` with the covariance `K` of the entries `(Q_{ij})`, `W (quadNoiseTest f p q)`
 is `∫ f(x) W(x, p, q) dx` of (5.76). We prove:
@@ -39,7 +39,7 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-! ## The approved definitions (5.75)-(5.76) (`pairVec`, `quadFormValue`,
+/-! ## The definitions (5.75)-(5.76) (`pairVec`, `quadFormValue`,
 `IsGaussianQuadraticForm`: `Proposition525Steps`) -/
 
 /-- The `(2d)²` entries of a `2d × 2d` matrix, as `Fin ((d + d) * (d + d))`. -/

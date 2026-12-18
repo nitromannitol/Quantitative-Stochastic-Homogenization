@@ -5,41 +5,41 @@ import QuantitativeStochasticHomogenization.AppA.AlmostSureOsBoundRpow
 /-!
 # The induction step (9.73) from Lemmas 9.15, 9.17, 9.18, 9.19 and the Duhamel formula (9.74)
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 9.12, AKM.txt 24103–24196: printed step proved; inputs
+Armstrong–Kuusi–Mourrat, proof of Theorem 9.12, pp. 388–390: printed step proved; inputs
 open (the Duhamel formula (9.74), `duhamel_9_74_statement`; Lemmas 9.15, 9.17, 9.18 and 9.19).
 
 ROUTE TABLE (book step | Lean):
-- "Fix T, C ∈ [1, ∞), σ, α and suppose that S(T, C, σ, α) holds" (24109–24110) | `hS` in
+- "Fix T, C ∈ [1, ∞), σ, α and suppose that S(T, C, σ, α) holds" | `hS` in
   `induction_9_73_core`.
 - "apply the formula (9.74) to a fixed t ∈ [η⁻¹T, T] and with s := (η − 1)t, where η ∈ [2, ∞)"
-  (24111–24114) | `t := t'/η`, `s := t' − t` for a target time `t' ∈ (T, 2T]`, so that
-  `t + s = t'`, `s = (η − 1)t` and `t ∈ (η⁻¹T, T]`. FILL: the book covers `[T, 2T]` through
+  | `t := t'/η`, `s := t' − t` for a target time `t' ∈ (T, 2T]`, so that
+  `t + s = t'`, `s = (η − 1)t` and `t ∈ (η⁻¹T, T]`. Filled gap: the book covers `[T, 2T]` through
   `ηt`, `t ∈ [η⁻¹T, T]`; for `t' ⩽ T` the hypothesis `S(T)` is used.
 - (9.103) | `hb20` at `(t, s, x, y)`, almost surely.
-- the split (9.75) of the first term into three integrals (24124–24132) | `abs_integral_split`.
-  FILL: the integrability of `(P − K)(t, ·, y)` and of `(K − Q)(t, ·, y)P̄(s, x − ·)`, needed to
+- the split (9.75) of the first term into three integrals | `abs_integral_split`.
+  Filled gap: the integrability of `(P − K)(t, ·, y)` and of `(K − Q)(t, ·, y)P̄(s, x − ·)`, needed to
   split the integral, by Lemma A.4 (`lemmaA4`) from `S(T, C, σ, α)` and Lemma 9.15.
-- "We use Lemmas 9.18, 9.17 and 9.15, respectively" (24133–24134) | `h18`, `h17`, and `h15` with
+- "We use Lemmas 9.18, 9.17 and 9.15, respectively" | `h18`, `h17`, and `h15` with
   Lemma A.4 and the Gaussian convolution `Lemma918.gauss_prod` for the third integral (the book
-  writes "already treated", FILL: the integration against `P̄(s, x − ·)` of the bound of
+  writes "already treated", filled gap: the integration against `P̄(s, x − ·)` of the bound of
   Lemma 9.15).
-- "η − 1 is larger than the constant M in Lemma 9.17" (24134–24136) | `η := max 2 (M + 2)`.
+- "η − 1 is larger than the constant M in Lemma 9.17" | `η := max 2 (M + 2)`.
 - "T ⩾ C₀ with C₀ large enough that t ⩾ η⁻¹C₀ and s ⩾ ηt imply C (s/t)^{1/2} s^{−δ} ⩽ 1/4"
-  (24137–24142) | `C₀ ⩾ η r^{−1/δ}` and `hsδ`, with `1/4` replaced by the parameter `ε` of the
+  | `C₀ ⩾ η r^{−1/δ}` and `hsδ`, with `1/4` replaced by the parameter `ε` of the
   closing rule (`ε = 1/4` for `σ ⩾ 1`, as printed). The printed "s ⩾ ηt" is read with the book's
-  later "t ⩽ s ⩽ Ct" (24148), here `s ≤ ηt`: the proof uses `s ≤ ηt` (`hsη`).
-- the second term, Lemma 9.19, "since s ⩽ Ct" (24150–24160) | `h19` and `rpow_split`
+  later "t ⩽ s ⩽ Ct", here `s ≤ ηt`: the proof uses `s ≤ ηt` (`hsη`).
+- the second term, Lemma 9.19, "since s ⩽ Ct" | `h19` and `rpow_split`
   (`t^{−1/2} = η^{1/2}(t + s)^{−1/2}`).
-- "Comparing the previous two displays with (9.103) ... if C ⩾ C₀ ... C̄ ⩽ ½C" (24161–24184) |
+- "Comparing the previous two displays with (9.103) ... if C ⩾ C₀ ... C̄ ⩽ ½C" |
   the closing rule `hclose` of `induction_9_73_core`, with `C₀ ⩾ K(a₃ + a₄)`. For `σ ∈ [1, 2)` it
   is the triangle inequality of `O_σ` (`closing_of_one_le`, `ε = 1/4`, `K = 2`), as printed. For
-  `σ ∈ (0, 1)`: ROUTE DEVIATION (erratum E-9.73-sum), `closing_of_lt_one` (`AEOsBound.add_rpow`,
+  `σ ∈ (0, 1)`: departure from the printed proof (erratum E-9.73-sum), `closing_of_lt_one` (`AEOsBound.add_rpow`,
   `ε = ((1 − 4^{−σ})/2)^{1/σ}`, `K = (4/(1 − 4^{−σ}))^{1/σ}`).
-- "S(ηT, C, σ, α) is valid. Since η ⩾ 2, we have proved the implication (9.73)" (24185–24196) |
+- "S(ηT, C, σ, α) is valid. Since η ⩾ 2, we have proved the implication (9.73)" |
   the conclusion `S(2T, C, σ, α)`.
 
 d = 2: "an additional factor log^{1/2}(t + s) should be inserted inside each of the Oσ(·)"
-(24106–24108): carried by `dimLog`; the terms of Lemmas 9.17 and 9.15 carry `dimLog d (1 + t)`,
+is carried by `dimLog`; the terms of Lemmas 9.17 and 9.15 carry `dimLog d (1 + t)`,
 at most `dimLog d (1 + t')`; the term of Lemma 9.18 carries none, and `log^{1/2} 2 ⩽ dimLog d (1 + t')`.
 -/
 
@@ -193,7 +193,7 @@ theorem abs_integral_split {p k q gs pb : Vec d → ℝ} {c : ℝ}
   · rw [integral_undef hI, abs_zero]
     positivity
 
-/-- **The closing step for `σ ∈ [1, 2)`** (AKM.txt 24161–24184), by the triangle inequality of
+/-- **The closing step for `σ ∈ [1, 2)`** (p. 389), by the triangle inequality of
 `O_σ` (`AEOsBound.add`): the four bounds `¼Cg`, `¼Cg`, `a₃g`, `a₄g` with `2(a₃ + a₄) ⩽ C` sum to
 `O_σ(Cg)`. -/
 theorem closing_of_one_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {σ : ℝ}
@@ -204,8 +204,8 @@ theorem closing_of_one_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {σ
     AEOsBound P (fun ω => X₁ ω + X₂ ω + X₃ ω + X₄ ω) σ (Cs * g) :=
   (((h₁.add h₂ hσ1).add h₃ hσ1).add h₄ hσ1).mono_scale (by nlinarith)
 
-/-- **The closing step for `σ ∈ (0, 1)`**, ROUTE DEVIATION (erratum E-9.73-sum): AKM.txt
-24149–24184 sums the `O_σ` bounds with the exact triangle inequality, which is false for `σ < 1`;
+/-- **The closing step for `σ ∈ (0, 1)`**, departure from the printed proof (erratum E-9.73-sum): the print
+sums the `O_σ` bounds with the exact triangle inequality, which is false for `σ < 1`;
 replaced by the `σ`-triangle inequality `AEOsBound.add_rpow` and, for the term of Lemma 9.18,
 `ε := ((1 − 4^{−σ})/2)^{1/σ}` in place of `1/4`. With `K := (4/(1 − 4^{−σ}))^{1/σ}` and
 `K(a₃ + a₄) ⩽ C`:
@@ -272,7 +272,7 @@ theorem closing_of_lt_one {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {σ
       ≤ ((Cs * g) ^ σ) ^ σ⁻¹ := Real.rpow_le_rpow (by positivity) hsum (inv_nonneg.2 hσ0.le)
     _ = Cs * g := Real.rpow_rpow_inv hc.le hσ0'
 
-/-- **The choice of `C₀` for Lemma 9.18** (AKM.txt 24137–24142): if `s ⩽ ηt`, `s ⩾ r^{−1/δ}` and
+/-- **The choice of `C₀` for Lemma 9.18** (p. 389): if `s ⩽ ηt`, `s ⩾ r^{−1/δ}` and
 `c₁₈η^{1/2}r = ε log^{1/2} 2`, then `C₁₈(s/t)^{1/2}s^{−δ} ⩽ εL` for `L ⩾ log^{1/2} 2`. -/
 theorem scale_9_18 {C₁₈ c18 η r δ ε s t l2 L : ℝ} (hC18 : C₁₈ ≤ c18) (hc18p : 0 < c18)
     (hη0 : 0 < η) (hrp : 0 < r) (hδ : 0 < δ) (ht0 : 0 < t) (hs0 : 0 < s) (hsη : s ≤ η * t)
@@ -303,7 +303,7 @@ variable {Λ : ℝ} {P : Measure (CoefficientField d Λ)}
   {G : CoefficientField d Λ → ℝ → Vec d → Vec d → ℝ}
   {φ : (k : Fin d) → Corrector P (unitVector k)}
 
-/-- FILL: the almost sure integrability of `(P − K)(t, ·, y)`, by Lemma A.4 from the bound of
+/-- Filled gap: the almost sure integrability of `(P − K)(t, ·, y)`, by Lemma A.4 from the bound of
 `S(T, C, σ, α)` at every `z` (needed to split the integral (9.75)). -/
 theorem integrable_P_K [IsProbabilityMeasure P]
     (hG : Measurable
@@ -332,7 +332,7 @@ theorem integrable_P_K [IsProbabilityMeasure P]
       Real.exp (-α * euclideanSq (z - y) / (4 * t)))
     ((hGm.sub hKm).abs) (fun _ _ => abs_nonneg _) hθm (hgi.const_mul _) hθpos hS).1
 
-/-- **The third integral of (9.75)**, "already treated in Lemma 9.15": FILL, the bound of
+/-- **The third integral of (9.75)**, "already treated in Lemma 9.15": filled gap, the bound of
 Lemma 9.15 at every `z`, times `P̄(s, x − z) ⩽ (4πs)^{−d/2}exp(−α|x − z|²/(4s))`, integrated by
 Lemma A.4 and the Gaussian convolution (`gauss_prod`, `conv_scale`); with the almost sure
 integrability of `(K − Q)(t, ·, y)P̄(s, x − ·)`. -/
@@ -420,7 +420,7 @@ end Induction973
 
 open Lemma917 Lemma918 Induction973
 
-/-- **The induction step (9.73) for a given closing rule** (AKM.txt 24103–24196): printed step
+/-- **The induction step (9.73) for a given closing rule** (pp. 388–390): printed step
 proved; inputs open (the Duhamel formula (9.74), Lemmas 9.15, 9.17, 9.18, 9.19). The closing rule
 `hclose` sums the four `O_σ` bounds of the proof: the term of Lemma 9.18 at `εCg` (the book's
 `ε = 1/4`), the term of Lemma 9.17 at `¼Cg`, and the terms of Lemmas 9.15 and 9.19 at `a₃g`, `a₄g`,
@@ -504,7 +504,7 @@ theorem induction_9_73_core (hb20 : duhamel_9_74_statement) (h915 : lemma_9_15_s
   · exact hS t' ht'1 (ENNReal.ofReal_le_ofReal hle) x y
   replace hle : T < t' := not_le.1 hle
   have ht'2T : t' ≤ 2 * T := (ENNReal.ofReal_le_ofReal_iff (by linarith)).1 ht'T
-  -- the times `t = t'/η` and `s = t' − t` (AKM.txt 24111–24114)
+  -- the times `t = t'/η` and `s = t' − t` (p. 388)
   obtain ⟨t, htdef⟩ : ∃ t : ℝ, t = t' / η := ⟨_, rfl⟩
   obtain ⟨s, hsdef⟩ : ∃ s : ℝ, s = t' - t := ⟨_, rfl⟩
   have hts' : t + s = t' := by rw [hsdef]; ring
@@ -540,7 +540,7 @@ theorem induction_9_73_core (hb20 : duhamel_9_74_statement) (h915 : lemma_9_15_s
   have hl2L : l2 ≤ L := by rw [hl2, hL]; exact Theorem912.log_two_rpow_le_dimLog (by linarith)
   have hsδ : C₁₈ * (s / t) ^ (1 / 2 : ℝ) * s ^ (-δ) ≤ ε * L :=
     scale_9_18 hC18 hc18p hη0 hrp hδ ht0 hs0 hsη (hrt.trans hts) hr' hε hl2L
-  -- almost sure integrability (FILL) and the third integral (Lemma 9.15 with Lemma A.4)
+  -- almost sure integrability (filled gap) and the third integral (Lemma 9.15 with Lemma A.4)
   have hPK := integrable_P_K hdata.family.measurable_green hφ (σ := σ) y hα0 ht0
     (by positivity) (fun z => hS t ht1.le (ENNReal.ofReal_le_ofReal htT) z y)
   have hT3 := third_term hsymm hAb hdet hΛ0 hdata.family.measurable_green hφ x y (σ := σ) hα0
@@ -644,10 +644,10 @@ theorem induction_9_73_core (hb20 : duhamel_9_74_statement) (h915 : lemma_9_15_s
   refine (abs_sub_le_abs_add _ _).trans ?_
   linarith [hsplit]
 
-/-- **The induction step (9.73)** (AKM.txt 23337–23340, proved at 24103–24196): printed step
+/-- **The induction step (9.73)** (p. 376): printed step
 proved; inputs open (the Duhamel formula (9.74), `duhamel_9_74_statement`; Lemmas 9.15, 9.17,
-9.18, 9.19). For `σ ∈ [1, 2)` as printed (`closing_of_one_le`). For `σ ∈ (0, 1)`: ROUTE DEVIATION
-(erratum E-9.73-sum): AKM.txt 24149–24184 sums the `O_σ` bounds of Lemmas 9.18, 9.17, 9.15 and
+9.18, 9.19). For `σ ∈ [1, 2)` as printed (`closing_of_one_le`). For `σ ∈ (0, 1)`: departure from the printed proof
+(erratum E-9.73-sum): p. 389 sums the `O_σ` bounds of Lemmas 9.18, 9.17, 9.15 and
 9.19 with the exact triangle inequality `X + Y ⩽ O_σ(θ₁ + θ₂)`, which is false for `σ < 1`; replaced
 by the `σ`-triangle inequality `X + Y ⩽ O_σ((θ₁^σ + θ₂^σ)^{1/σ})` (`AEOsBound.add_rpow`) and, for
 the term of Lemma 9.18, `C₀` chosen so that its factor is at most `ε = ((1 − 4^{−σ})/2)^{1/σ}` in

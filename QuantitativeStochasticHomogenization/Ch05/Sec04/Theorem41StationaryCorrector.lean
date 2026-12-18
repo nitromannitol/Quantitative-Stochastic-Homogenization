@@ -31,8 +31,8 @@ way by requiring `(φ_e)_∞ = 0`.
   hypothesis `Theorem41LocalBoundAtOne`.
 * Centring by `c = E ∫_{□₀} φ̃_e` and uniqueness (`ae_eq_of_stationary_potential`).
 
-The final statement is `theorem_4_1_stationaryCorrector_of_localBound`; its conclusion is the
-approved (4.5) (`theorem_4_1_stationaryCorrector` of the drafts).
+The final statement is `theorem_4_1_stationaryCorrector_of_localBound`; its conclusion is
+(4.5) (`theorem_4_1_stationaryCorrector`).
 -/
 
 open MeasureTheory Set Filter Topology
@@ -282,8 +282,7 @@ def Theorem41LocalBoundAtOne (d : ℕ) (Λ : ℝ) : Prop :=
 /-- **Theorem 4.1, (4.5)** and the sentence before it, `d ≥ 3`, from (4.135) at `R = 1`
 (`Theorem41LocalBoundAtOne`): there is a `ℤ^d`-stationary potential `φ_e` of `∇φ_e` with
 `E[∫_{□₀} φ_e] = 0` and `‖φ_e‖_{L²(□₀)} ≤ O_{2+δ}(C)`, unique among the stationary potentials
-with that normalization. The conclusion is the approved statement `theorem_4_1_stationaryCorrector`
-(drafts/thm41-statements.lean). -/
+with that normalization. The conclusion is the statement of `theorem_4_1_stationaryCorrector`. -/
 theorem theorem_4_1_stationaryCorrector_of_localBound (hd : 3 ≤ d) (hΛ : 1 < Λ)
     (hloc : Theorem41LocalBoundAtOne d Λ) :
     ∃ δ C : ℝ, 0 < δ ∧ 0 < C ∧ ∀ P : Measure (CoefficientField d Λ), LawHypotheses P →

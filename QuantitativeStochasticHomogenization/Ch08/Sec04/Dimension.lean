@@ -5,9 +5,9 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Statements
 # (8.39), the deterministic half: `dim Ā_k(Q_∞) = (d + k choose d)`
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-Section 8.4, (8.39), AKM.txt 19806–19809: "dim(A_k(Q_∞)) = dim(Ā_k(Q_∞)) = (d+k choose d)".
+Section 8.4, (8.39), p. 320: "dim(A_k(Q_∞)) = dim(Ā_k(Q_∞)) = (d+k choose d)".
 
-Filled gap (AKM.txt 19806–19809): the print states the dimension of `Ā_k(Q_∞)` without proof.
+Filled gap (p. 320): the print states the dimension of `Ā_k(Q_∞)` without proof.
 The argument here is the one recorded in the docstring of the statement: the map `P ↦ P(·, 0)`
 is a bijection from the `A`-caloric polynomials of parabolic degree at most `k` onto the spatial
 polynomials of degree at most `k`, with inverse `q ↦ ∑ₘ tᵐ (∑ᵢⱼ Aᵢⱼ ∂ⱼ∂ᵢ)ᵐ q / m!`.
@@ -460,7 +460,7 @@ theorem finrank_caloricSubmodule (A : Mat d) (k : ℕ) :
 end CaloricDimension
 
 open CaloricDimension in
-/-- **(8.39), the deterministic half** (AKM.txt 19806–19809): for every matrix `A`, the span of
+/-- **(8.39), the deterministic half** (p. 320): for every matrix `A`, the span of
 `Ā_k(Q_∞)` (which is `Ā_k(Q_∞)` itself) has dimension `(d + k choose d)`. -/
 theorem finrank_span_caloricPolys (d k : ℕ) (A : Mat d) :
     Module.finrank ℝ (Submodule.span ℝ (caloricPolys A k)) = (d + k).choose d := by

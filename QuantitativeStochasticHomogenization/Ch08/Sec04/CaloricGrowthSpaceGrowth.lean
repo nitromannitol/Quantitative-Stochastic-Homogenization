@@ -3,8 +3,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.CaloricPartsBound
 /-!
 # Growth of the elements of `A_k(Q_∞)` from `(i)_k` and (3.27)
 
-Armstrong–Kuusi–Mourrat, proof of (3.48) (AKM 6592-6595), with cylinders for Theorem 8.12
-(AKM 19812-19814): "The statements (i)_k and (ii)_k imply that every `φ ∈ A_k(ℝ^d)` satisfies, for
+Armstrong–Kuusi–Mourrat, proof of (3.48) (p. 93), with cylinders for Theorem 8.12
+(p. 320): "The statements (i)_k and (ii)_k imply that every `φ ∈ A_k(ℝ^d)` satisfies, for
 every `s ≥ r`, `‖φ‖_{L²(B_s)} ≤ C (s/r)^k ‖φ‖_{L²(B_r)}`."
 
 Filled gap: the print does not write the argument out. Above the scale `r₀`, `(i)_k` gives
@@ -23,8 +23,8 @@ namespace QSH
 
 variable {d : ℕ}
 
-/-- **Growth of `A_k(Q_∞)` above `r₀`** (AKM 6592-6595), from `(i)_k` above `r₀` and the
-parabolic (3.27), for `r₀ ≤ r ≤ s`: the range used at AKM 6597-6599. -/
+/-- **Growth of `A_k(Q_∞)` above `r₀`** (p. 93), from `(i)_k` above `r₀` and the
+parabolic (3.27), for `r₀ ≤ r ≤ s`: the range used on p. 93. -/
 theorem caloricGrowthSpace_growth (d : ℕ) {Λ' : ℝ} (hΛ' : 1 ≤ Λ') (k : ℕ) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ {Λ : ℝ} (a : CoefficientField d Λ) (A : Mat d), A.transpose = A →
       HomogenizedMatrixBounds A Λ' → ∀ (r₀ δ C₁ : ℝ), 0 < r₀ → 0 ≤ δ → 0 ≤ C₁ →

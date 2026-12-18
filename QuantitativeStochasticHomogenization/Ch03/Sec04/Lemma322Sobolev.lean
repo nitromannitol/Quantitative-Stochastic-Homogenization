@@ -9,8 +9,8 @@ import PDEFoundation.Sobolev.Ch4.Compact
 /-!
 # Lemma 3.22 for `ψ ∈ W^{k,p'}_loc`: lemmas independent of the statement
 
-Armstrong–Kuusi–Mourrat, Lemma 3.22 in the printed class `ψ ∈ W^{k,p'}_loc(ℝ^d)` (main's
-`lemma_3_22` has `ψ` smooth). The ingredients of the printed proof that do not depend on the
+Armstrong–Kuusi–Mourrat, Lemma 3.22 in the printed class `ψ ∈ W^{k,p'}_loc(ℝ^d)` (`lemma_3_22`
+has `ψ` smooth). The ingredients of the printed proof that do not depend on the
 wording of the statement:
 
 * the Leibniz rule for `u χ`, `u ∈ W^{k,q}_loc(U)` with its list-indexed weak derivatives and `χ`
@@ -23,7 +23,7 @@ wording of the statement:
   (`sobolevTestNormK_le_wkpNormRescaled`, `wkpNormRescaled_le_pow_mul_sobolevTestNormK`);
 * mollification `ρ_a ⋆ φ` (`PDE.wholeSpaceMollify`) of `φ ∈ W^{k,q}(ℝ^d)`: `|ρ_a ⋆ h| ≤ ‖h‖_{L^∞}`,
   Young's inequality for every `q ∈ [1, ∞]`, `∂_l (ρ_a ⋆ φ) = ρ_a ⋆ ∂_l φ`;
-* the density step of the pairing in the printed proof (a fill: the print pairs `f ∈ W^{-k,p}`
+* the density step of the pairing in the printed proof (a filled gap: the print pairs `f ∈ W^{-k,p}`
   with the non-smooth pieces `ψ (η_m - η_{m-1})`; Remark B.5 notes that `C_c^∞` is not dense in
   `W^{k,∞}`): `|⨍_U f φ| ≤ c ‖f‖_{W̲^{-k,p}(U)}` for `φ ∈ W^{k,p'}` with weak derivatives
   vanishing off a compact subset of `U`, `‖φ‖_{W̲^{k,p'}(U)} ≤ c` and `f ∈ L^p(U)`, every
@@ -346,7 +346,7 @@ private theorem eq_one_of_conjExponent_eq_top {p : ℝ≥0∞} (hp : 1 ≤ p)
   rw [ENNReal.inv_eq_top, tsub_eq_zero_iff_le] at h1
   exact le_antisymm h1 hp
 
-/-- Filled gap (AKM 7240-7245, 28341-28348): the print pairs `f ∈ W^{-k,p}` directly with the
+/-- Filled gap (pp. 104, 467): the print pairs `f ∈ W^{-k,p}` directly with the
 compactly supported `W^{k,p'}` pieces of the proof of Lemma 3.22 (Remark B.5); this convergence
 of the pairing along mollifications is the unprinted step (for `p = 1`, `C_c^∞` is not dense in
 `W^{k,∞}`).

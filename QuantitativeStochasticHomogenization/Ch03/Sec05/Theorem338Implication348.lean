@@ -1,14 +1,14 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.Theorem338Implication348Steps
 
 /-!
-# The implication (3.48) on half balls, for zero data (plan row H12a)
+# The implication (3.48) on half balls, for zero data
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, AKM 7962-7966: the proof "follows
-closely that of Theorem 3.8"), the step (3.48) of the proof of Theorem 3.8 (AKM 6518-6623), on the
+Armstrong–Kuusi–Mourrat, proof of Theorem 3.38 (Exercise 3.39, p. 117: the proof "follows
+closely that of Theorem 3.8"), the step (3.48) of the proof of Theorem 3.8 (pp. 92–93), on the
 half balls `E_r = B_r ∩ H_e`, deterministic, for one coefficient field `a`, as `implication_348`
 (Ch03/Sec03/Implication348.lean): from (3.146)⁰ (the flatness over `Ā_k⁰` on both sides, as
 `HalfSpaceFlat0.H50_zeroTrace_halfSpace` gives above a random scale), `(i)_k` and `(ii)_k` on half
-balls (`(ii)_k` in the form G9: the solution has the trace of `p`), every solution `u` in `E_R`
+balls (`(ii)_k` in the form where the solution has the trace of `p`), every solution `u` in `E_R`
 with zero trace on `B_R ∩ ∂H_e`, `R ⩾ r₀`, has some `φ ∈ A_k(H_e)` with zero trace and
 `‖u − φ‖_{L̲²(E_r)} ⩽ C (r/R)^{k+1−δ/2} ‖u‖_{L̲²(E_R)}` for `r ∈ [r₀, R]`: the form of
 `HalfSpace346.HalfStatementIIIPrime`. The steps, their order and the constants are those of the
@@ -16,8 +16,7 @@ model:
 * the near-minimizers `p_{j−1}` along the radii `θ^j R` are taken in `Ā_k⁰`, a linear subspace of
   `Ā_k` (`HalfSpaceFlat0.zeroTraceHarmonicPolys`, `zeroTraceHarmonicPolys_le`) closed under the
   near-minimizer selection: the infimum of the flatness over `Ā_k⁰` is attained in `Ā_k⁰`
-  (`HalfSpaceFlat0.exists_eq_zeroTraceFlatness`, an argmin on the finite-dimensional space; ruling
-  qa-358r G9d, condition 2);
+  (`HalfSpaceFlat0.exists_eq_zeroTraceFlatness`, an argmin on the finite-dimensional space);
 * `(ii)_k` gives `φ_{j−1}` with the trace of `p_{j−1}`, i.e. `0`
   (`isSolutionHalfBall_zero_of_mem_zeroTraceHarmonicPolys`), so every `u_j = u − ∑ φ_m` has zero
   trace and (3.146)⁰ applies to it (`exists_correction_step_halfSpace`,
@@ -31,11 +30,11 @@ The pure real inequalities of the model are reused (`pow_mul_rpow_le_rpow`,
 balls `‖f‖_{L̲²(B_s)} ⩽ (r/s)^{d/2} ‖f‖_{L̲²(B_r)}` is `scalarRms_halfBall_dir_le` (so the constant
 `θ^{−d/2}` is written `(1/θ)^{d/2}`).
 
-Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
-that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is
+Filled gap: Theorem 3.38 is left as Exercise 3.39 ('follows closely
+that of Theorem 3.8', p. 117); on H_e the iteration of the proof of (3.48) (p. 92) is
 run with the flatness of (3.146) taken over the zero-trace polynomials
 Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The printed proof of Lemma 3.35
-(AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
+(pp. 115–116) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
 vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
 infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in
 (3.146) do not decay at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1.
@@ -60,7 +59,7 @@ section Dyadic
 variable {a : CoefficientField (n + 1) Λ} {e : Vec (n + 1)} {k : ℕ} {r₀ R K G γ U : ℝ}
   {u : Vec (n + 1) → ℝ} {φ : ℝ → Vec (n + 1) → ℝ}
 
-/-- One dyadic step on half balls (as `scalarRms_dyadic_step`, AKM 6587-6590): if `φ_r`
+/-- One dyadic step on half balls (as `scalarRms_dyadic_step`, pp. 92–93): if `φ_r`
 satisfies (3.73) on `E_r` for `r ∈ [r₀, R]`, then
 `‖φ_{2ρ} − φ_ρ‖_{L̲²(E_ρ)} ⩽ K (1 + 2^{d/2} 2^{k+1}) (ρ/R)^{k+γ} U` for `ρ ⩾ r₀`, `2ρ ⩽ R`. -/
 theorem scalarRms_dyadic_step_halfSpace (he : euclideanNorm e = 1) (hR : 0 < R) (hK : 0 ≤ K)
@@ -104,7 +103,7 @@ theorem scalarRms_dyadic_step_halfSpace (he : euclideanNorm e = 1) (hR : 0 < R) 
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left h5 hK) hU
     _ = _ := by ring
 
-/-- The dyadic sum on half balls (as `scalarRms_dyadic_sum`, AKM 6591-6605): with the growth of
+/-- The dyadic sum on half balls (as `scalarRms_dyadic_sum`, p. 93): with the growth of
 the elements of `A_k(H_e)`, `‖φ_{2^m r₀} − φ_{r₀}‖_{L̲²(E_s)} ⩽
 3 G K (1 + 2^{d/2} 2^{k+1}) (2^m r₀/s)^γ (s/R)^{k+γ} U` for `2^m r₀ ⩽ s ⩽ R`. -/
 theorem scalarRms_dyadic_sum_halfSpace (he : euclideanNorm e = 1) (hR : 0 < R) (hK : 0 ≤ K)
@@ -188,7 +187,7 @@ theorem scalarRms_dyadic_sum_halfSpace (he : euclideanNorm e = 1) (hR : 0 < R) (
       _ = _ := by ring
 
 /-- **The end of the proof of (3.48) on half balls** (as `scalarRms_sub_fixed_le`,
-AKM 6584-6618): if `φ_r ∈ A_k(H_e)` satisfies (3.73) on `E_r` for every `r ∈ [r₀, R]` and every
+pp. 92–93): if `φ_r ∈ A_k(H_e)` satisfies (3.73) on `E_r` for every `r ∈ [r₀, R]` and every
 element of `A_k(H_e)` grows like `(s/t)^k` above `r₀`, then `φ := φ_{r₀}` satisfies
 `‖u − φ‖_{L̲²(E_r)} ⩽ K M (r/R)^{k+γ} U` for every `r ∈ [r₀, R]`. Filled gap of the model (the
 book sums over dyadic radii only): a radius `r` between `ρ = 2^m r₀` and `2ρ` is compared with `ρ`
@@ -321,24 +320,24 @@ end Dyadic
 /-- **The implication (3.48) on half balls, for zero data** (as `implication_348`), deterministic:
 for one coefficient field `a`, (3.146)⁰ above the scale `r₀` (the flatness over `Ā_k⁰` on both
 sides), `(i)_k` and `(ii)_k` on half balls above `r₀` (`(ii)_k` for `p ∈ Ā_k⁰`, with a solution
-having the trace of `p`: the form G9), and `r₀` large, give `(iii')_k` on half balls: every
+having the trace of `p`), and `r₀` large, give `(iii')_k` on half balls: every
 solution `u` in `E_R` with `u = 0` on `B_R ∩ ∂H_e`, `R ⩾ r₀`, has some `φ ∈ A_k(H_e)` with
 `φ = 0` on `∂H_e` and `‖u − φ‖_{L̲²(E_r)} ⩽ C (r/R)^{k+1−δ/2} ‖u‖_{L̲²(E_R)}` for every
 `r ∈ [r₀, R]`, with `C(θ, δ, k, d, Λ)` (the form of `HalfSpace346.HalfStatementIIIPrime`).
-The proof is the model's (AKM 6545-6618): (3.73) at every radius (`estimate_3_73_halfSpace`),
+The proof is the model's (pp. 92–93): (3.73) at every radius (`estimate_3_73_halfSpace`),
 with the near-minimizers taken in `Ā_k⁰`, a linear subspace of `Ā_k` closed under the
-near-minimizer selection (`exists_eq_zeroTraceFlatness`; ruling qa-358r G9d, condition 2); the
+near-minimizer selection (`exists_eq_zeroTraceFlatness`); the
 growth of every element of `A_k(H_e)` by `(i)_k` and (3.27) on half balls
 (`scalarRms_growth_of_near_halfSpaceHarmonic`); the dyadic sum and `φ := φ_{r₀}`
 (`scalarRms_sub_fixed_le_halfSpace`). As in the model, the selected `p_{j−1}` is bounded in
 `L̲²(E_{θ^{j+1} R})` by `((1/θ)^{d/2} + 1) ‖u_j‖_{L̲²(E_{θ^j R})}`
 (in place of the book's `L^∞` bound, of which only this consequence is used).
 
-Filled gap (G9d; lc-chk2 qa-358r: ACCEPT): Theorem 3.38 is left as Exercise 3.39 ('follows closely
-that of Theorem 3.8', AKM 7962-7966); on H_e the iteration of the proof of (3.48) (AKM 6545-6583) is
+Filled gap: Theorem 3.38 is left as Exercise 3.39 ('follows closely
+that of Theorem 3.8', p. 117); on H_e the iteration of the proof of (3.48) (p. 92) is
 run with the flatness of (3.146) taken over the zero-trace polynomials
 Ā_k⁰ = {p ∈ Ā_k : p = 0 on ∂H_e}, for zero boundary data. The printed proof of Lemma 3.35
-(AKM 7848-7880) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
+(pp. 115–116) gives a zero-trace approximant when g = 0 (q = 0, and the Taylor polynomial of v_r
 vanishes on ∂H_e), and (ii)_k preserves the trace, so every correction has zero trace. With the
 infimum over all of Ā_k, the corrections carry nonzero polynomial traces whose data terms in
 (3.146) do not decay at the rate θ^{(k+1−δ/2)(n−j)} for k ⩾ 1. -/

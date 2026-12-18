@@ -113,7 +113,7 @@ private theorem two_thirds_le_one_sub_iterationDelta_rpow (ξ : ℝ) :
       Real.one_le_rpow_of_pos_of_le_one_of_nonpos (by norm_num) (by norm_num) (not_lt.1 h)
     linarith
 
-/-- ROUTE DEVIATION (erratum E-C.6): the printed `δ := 1 - (2/3)^{1/ξ}` (proof of Lemma C.6) is
+/-- Departure from the printed proof (erratum E-C.6): the printed `δ := 1 - (2/3)^{1/ξ}` (proof of Lemma C.6) is
 undefined at `ξ = 0`, which the statement allows (`A, ξ ⩾ 0`); there `δ := 1/2` is taken (then
 `½ (1 - δ)^{-ξ} = ½ ≤ ¾` and `δ^{-ξ} = 1`). For `ξ > 0` the printed `δ` is used.
 

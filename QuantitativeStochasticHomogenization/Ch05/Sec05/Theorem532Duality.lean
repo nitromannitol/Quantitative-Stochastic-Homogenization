@@ -6,7 +6,7 @@ import QuantitativeStochasticHomogenization.Ch04.Sec01.Proposition43
 # Theorem 5.32, step 2: the deterministic part of the cutoff argument
 
 Armstrong–Kuusi–Mourrat, *Quantitative Stochastic Homogenization and Large-Scale Regularity*,
-proof of Theorem 5.32, the reduction (5.137) ⇐ (5.138) (AKM 15041-15055). The book closes it with
+proof of Theorem 5.32, the reduction (5.137) ⇐ (5.138) (p. 239). The book closes it with
 "the bound (5.136), and elementary estimates on the convergence of `F ∗ Φ_{r^{η-1}}` to `F` in
 `H^γ(ℝ^d)`". Pairing the field `F ∗ Φ_t - F` against the bound (5.136) on a ball needs a cutoff
 `χ` (fill). This file proves the two deterministic inputs of that fill:

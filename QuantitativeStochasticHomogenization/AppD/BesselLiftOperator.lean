@@ -5,8 +5,7 @@ import QuantitativeStochasticHomogenization.AppD.LiftingObservationInteger
 /-!
 # Appendix D, the corrected (D.25): the order-`0` operator `∂_w (1 - Δ)^{-M}`
 
-Part of the filled gap bsl (ERRATUM E-D.25, `besselLift_statement`), piece B4 (step R4 of the
-route). For `M ≥ 1`, `|w| = 2M` and `r ∈ (1, ∞)`:
+Part of the filled gap for the corrected (D.25) (ERRATUM E-D.25, `besselLift_statement`). For `M ≥ 1`, `|w| = 2M` and `r ∈ (1, ∞)`:
 
 * `exists_eLpNorm_kconv_besselKernel_foldr_le`: `‖B_M ∗ ∂_w g‖_{L^r} ≤ C ‖g‖_{L^r}` for tests `g`.
   By duality with a test `χ`, `∫ χ (B_M ∗ ∂_w g)` is a `t`-integral
@@ -19,7 +18,7 @@ route). For `M ≥ 1`, `|w| = 2M` and `r ∈ (1, ∞)`:
   (`fractionalSeminorm_le_of_translate`).
 
 Also Hölder's inequality and the joint integrability on `ℝ^d × (0, ∞)` of the `t`-integrands
-(`integrable_bessel_prod`, `integrable_besselSmooth_prod`), used here and in piece B5.
+(`integrable_bessel_prod`, `integrable_besselSmooth_prod`), used here and in `BesselLiftFamily.lean`.
 -/
 
 open MeasureTheory Filter Set

@@ -4,7 +4,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec04.Implication348Tools
 # The parts of parabolic weight `i` of a space-time polynomial
 
 Armstrong–Kuusi–Mourrat, Section 8.4, Theorem 8.12, whose proof is that of Theorem 3.8 with balls
-replaced by parabolic cylinders (AKM.txt 19812-19815). The parabolic reading of the homogeneous
+replaced by parabolic cylinders (p. 320). The parabolic reading of the homogeneous
 parts `(π_i - π_{i-1}) p` of (3.26) is the part of parabolic weight `i` (`parabolicPart`), and
 `P(λx, λ²t) = ∑_{i ≤ k} λ^i P_i(x, t)` (`evalSpaceTime_dilate_eq_sum`). The coefficients of a
 polynomial in one variable are fixed combinations of its values at `t_j ∈ (0, 1]`
@@ -12,8 +12,7 @@ polynomial in one variable are fixed combinations of its values at `t_j ∈ (0, 
 on the parts in `GrowthIterationTools.lean` (linearity, caloric parts).
 
 The parabolic (3.27) is `caloric_equation_3_27` (`CaloricPartsBound.lean`), from the parabolic
-(3.7), as printed. The bound of an earlier version of this file, which estimated the parts through
-the dilates without (3.7) (commit `36f10a9d`), is removed.
+(3.7), as printed.
 -/
 
 open MeasureTheory Filter Set Topology

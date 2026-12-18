@@ -3,7 +3,7 @@ import QuantitativeStochasticHomogenization.Ch08.Sec06.Theorem820GradientExpansi
 /-!
 # Theorem 8.20, (8.71), Step 3: the small radii
 
-Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (AKM.txt 21266-21420), for one realization:
+Armstrong–Kuusi–Mourrat, proof of Theorem 8.20, Step 3 (pp. 343–345), for one realization:
 the slope step (`green_slope_le`, at `r₀ = ½ t^{(1-θ)/2}`) and the comparison with `∇ₓH`
 (`green_gradient_sub_expansion_le`) combined, for every radius `r ∈ [X, ρ]` with a parameter
 `ρ ≤ √t/8`. The bound is
@@ -11,7 +11,7 @@ the slope step (`green_slope_le`, at `r₀ = ½ t^{(1-θ)/2}`) and the compariso
   (K₁ ρ/√t + K₂ r₀/√t + K₃ (t/2)^{-δ'(d-σ)} √t/r₀ + K₄ r₀^{-γ} + K₅ (√t)^{-γ'}) t^{-1/2} c G`,
 with `G = t^{-d/2} e^{-α|x-y|²/(4t)}` and `c = c(d, α, ε)`. With `r₀ = ½ t^{(1-θ)/2}` the
 terms are `t^{-1/2} c G` times `ρ/√t`, `t^{-θ/2}`, `t^{θ/2-δ'(d-σ)}`, `t^{-γ(1-θ)/2}` and
-`t^{-γ'/2}`; the print's restriction `r ⩽ t^{1/2-δ(d-σ)/2}` (AKM 21420) is the choice
+`t^{-γ'/2}`; the print's restriction `r ⩽ t^{1/2-δ(d-σ)/2}` (p. 345) is the choice
 `ρ = t^{1/2-δ(d-σ)/2}` of the parameter.
 -/
 
@@ -31,7 +31,7 @@ theorem one_le_envelopeConst {α ε : ℝ} (hα : 0 ≤ α) (hε : 0 < ε) :
   exact one_le_mul_of_one_le_of_one_le (Real.one_le_rpow (by norm_num) (by positivity))
     (Real.one_le_exp (by positivity))
 
-/-- **(8.71) for the small radii** (AKM 21266-21420), for one realization: under the hypotheses
+/-- **(8.71) for the small radii** (pp. 343–345), for one realization: under the hypotheses
 of `green_slope_le` (with `r₀ = ½ t^{(1-θ)/2}`) and of `green_gradient_sub_expansion_le` (the
 Hessian bound of `P̄` with exponent `α₂`, (3.94) at `y` above `X_y ≤ √t`, and the corrector
 gradients `‖∇φ_{e_k}‖_{L̲²(B_r(x))} ≤ L` for `r ∈ [X, ρ]`), for every `r ∈ [X, ρ]`, `ρ ≤ √t/8`:

@@ -4,25 +4,23 @@ import QuantitativeStochasticHomogenization.Ch09.Sec02.Lemma919Step1
 /-!
 # Lemma 9.19 for `s ∈ [1, 2)`: erratum L919-tau
 
-Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, AKM.txt 23667-23729: "For t′ ∈ [t, t + s] and
+Armstrong–Kuusi–Mourrat, proof of Lemma 9.19, pp. 381–382: "For t′ ∈ [t, t + s] and
 z ∈ ℝ^d we define τ(t′) := 1 ∧ (t + s − 1 − t′) ∨ 0 and
 K̃(t′, z) := τ(t′)K(t′, z, y) + (1 − τ(t′))K̄(z).
-Notice that (9.83) is indeed satisfied, so that (9.84) is valid." (AKM.txt 23712-23717.)
+Notice that (9.83) is indeed satisfied, so that (9.84) is valid." (p. 382.)
 
-ROUTE DEVIATION (erratum L919-tau, approved by lc-coord2, 11 Dec 2026, on lc-chk2's
-`tasks/coord-check-L919-tau.md`; `teams/C/errata/L919-tau.md`; DEVIATIONS.md): for
+Departure from the printed proof (erratum L919-tau; DEVIATIONS.md): for
 `1 ≤ t ≤ s < 2` the printed `τ` has `τ(t) = 1 ∧ (s − 1) = s − 1 < 1`, so (9.83) fails and the
 printed chain (9.84)-(9.85) bounds only `(s − 1)L`, `L` the left side of (9.82). The repair
 (R1)-(R5):
-* (R1) (9.84)'s outer equality for `K` (AKM.txt 23686-23694):
+* (R1) (9.84)'s outer equality for `K` (p. 382):
   `L = K(t + s, x, y) − ∫K(t, z, y)P(s, x, z) dz`;
 * (R2) the same integration by parts for `K̄`, independent of `t′` with `∇ · a∇K̄ = 0`
-  (AKM.txt 23717-23718): `∫K̄(z)P(s, x, z) dz = K̄(x) = K(t + s, x, y)`;
+  (p. 382): `∫K̄(z)P(s, x, z) dz = K̄(x) = K(t + s, x, y)`;
 * (R3) hence `L = ∫(K̄(z) − K(t, z, y))P(s, x, z) dz` (`display_9_85_short`);
-* (R4) at `t′ = t`: (9.70), (9.90), (9.94), the semigroup property and Lemma A.4 (lc-chk2's
-  amendment; Step 2's first display is used only as the decomposition `K − K̄ = A + B − B̄`):
+* (R4) at `t′ = t`: (9.70), (9.90), (9.94), the semigroup property and Lemma A.4 (Step 2's first display is used only as the decomposition `K − K̄ = A + B − B̄`):
   `A` by (9.70) with the Nash–Aronson bound and the semigroup property, without the near/far split
-  and without (8.63) (`integral_A_abs_le`, N7′), `B` and `B̄` by (9.70) and (9.94) with Lemma A.4
+  and without (8.63) (`integral_A_abs_le`), `B` and `B̄` by (9.70) and (9.94) with Lemma A.4
   (`integral_B_le`, `integral_Bbar_le`); all times lie in `[1, 4)` (`step2_det_short`,
   `step2_pointwise_short`);
 * (R5) `(t + s)^{−1/2} ≤ t^{−1/2}`: (9.82) (`lemma_9_19_short`).
@@ -43,15 +41,14 @@ variable {d : ℕ}
 
 /-! ## (R1)-(R3): the identity at the instant `t′ = t` -/
 
-/-- ROUTE DEVIATION (erratum L919-tau): **(9.85) for `s ∈ [1, 2)`, the cut-off moved to the
-instant `t′ = t`**. Book location AKM.txt 23712-23717, (9.83)-(9.85): the printed
+/-- Departure from the printed proof (erratum L919-tau): **(9.85) for `s ∈ [1, 2)`, the cut-off moved to the
+instant `t′ = t`**. Book location p. 382, (9.83)-(9.85): the printed
 `τ(t′) = 1 ∧ (t + s − 1 − t′) ∨ 0` has `τ(t) = s − 1 < 1` for `s ∈ [1, 2)`, so (9.83) fails and the
 printed chain bounds only `(s − 1)L`. Replacement: (9.84) for `K` (`duhamel_kernel`, (R1)) and for
-`K̄` ((R2): b20 for the time-independent coefficients of `K̄`, whose integrand vanishes at almost
+`K̄` ((R2): `duhamelTwoScale_statement` for the time-independent coefficients of `K̄`, whose integrand vanishes at almost
 every time, `ae_terminal_classIntegrand_eq_zero`, and `K̄(x) = K(t + s, x, y)`,
 `terminalExpansion_self`), giving (R3)
-`L = ∫(K̄(z) − K(t, z, y))P(s, x, z) dz`. Approved by lc-coord2, 11 Dec 2026
-(`teams/C/errata/L919-tau.md`, on lc-chk2's `tasks/coord-check-L919-tau.md`).
+`L = ∫(K̄(z) − K(t, z, y))P(s, x, z) dz`.
 
 Statement: almost surely, for continuous potentials, every `y` at which `m(·, y)` is differentiable
 at positive times, `0 < t`, `0 < s` with `∂ₜm(·, y)` bounded on `[t, t + s]`, every `x`, if
@@ -127,17 +124,16 @@ theorem display_9_85_short (hb20 : duhamelTwoScale_statement) {d : ℕ} (hd : 2 
 
 /-! ## (R4): the bound at `t′ = t`: (9.70), (9.90), (9.94), the semigroup property, Lemma A.4 -/
 
-/-- ROUTE DEVIATION (erratum L919-tau): **the bound at one time `t′` with `t′ + r ≤ 4`,
+/-- Departure from the printed proof (erratum L919-tau): **the bound at one time `t′` with `t′ + r ≤ 4`,
 deterministic part**, the variant of `step2_det` for the branch `s ∈ [1, 2)` (R4 of erratum
-L919-tau as amended by lc-chk2: (9.70), (9.90), (9.94), the semigroup property and Lemma A.4 at
-`t′ = t`). Book location AKM.txt 23712-23717 (the cut-off; see `display_9_85_short`). It differs
-from `step2_det` only in the `A`-part: `integral_A_abs_le` (N7′: `|Q| ≤ CΦ` and `√τ|∇Q| ≤ CΦ` by
+L919-tau: (9.70), (9.90), (9.94), the semigroup property and Lemma A.4 at
+`t′ = t`). Book location p. 382 (the cut-off; see `display_9_85_short`). It differs
+from `step2_det` only in the `A`-part: `integral_A_abs_le` (`|Q| ≤ CΦ` and `√τ|∇Q| ≤ CΦ` by
 (9.70), the Nash–Aronson bound at `β = (α + Λ⁻¹)/2` and the semigroup property, no near/far split,
 no (8.63)), then `Φ(T/α) ≤ 2T^{−1/2}Φ(T/α)` for `T = t′ + r ≤ 4`. The `B`- and `B̄`-parts are
 those of `step2_det` ((9.70) for `∂_{x_k}Q(t′, z, y)` and `∂_{x_k}Q(T, x, y)`, `integral_step2_le`).
 Also: `K̄P(r, x, ·)` is integrable (the affine part of `K̄` against the Gaussian moments, the
-corrector part as `B̄`). Approved by lc-coord2, 11 Dec 2026 (`teams/C/errata/L919-tau.md`; route
-(b) of ra-L919S2 (O2), director's choice in card c95tauL). -/
+corrector part as `B̄`). -/
 theorem step2_det_short (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} (hΛ : 1 ≤ Λ)
     (hE1 : propositionE1_statement d Λ) {α : ℝ} (hα : α ∈ Ioo (0 : ℝ) Λ⁻¹) :
     ∃ KAp c₀ : ℝ, 0 < KAp ∧ 0 < c₀ ∧ ∀ (P : Measure (CoefficientField d Λ))
@@ -334,16 +330,15 @@ theorem step2_det_short (h914 : lemma_9_14_statement) (hd : 2 ≤ d) {Λ : ℝ} 
     (wB := fun z => phiShort β t' (z - y) * greenGauss α r x z) (wBb := greenGauss α r x)
     hc hcont hBc hPm hAi hA' h8 h9 hB hBb
 
-/-- ROUTE DEVIATION (erratum L919-tau): **the bound at one time with `t′ + r ≤ 4`**, the variant of
-`step2_pointwise` (N10) for the branch `s ∈ [1, 2)`: for `1 ≤ t′`, `0 < r ≤ 2`, `T = t′ + r ≤ 4`,
+/-- Departure from the printed proof (erratum L919-tau): **the bound at one time with `t′ + r ≤ 4`**, the variant of
+`step2_pointwise` for the branch `s ∈ [1, 2)`: for `1 ≤ t′`, `0 < r ≤ 2`, `T = t′ + r ≤ 4`,
 there is `X` with, almost surely (where `m(·, y)` is differentiable), `K̄P(r, x, ·)` and
 `(K(t′, ·, y) − K̄)P(r, x, ·)` integrable, `∫|(K(t′, z, y) − K̄(z))P(r, x, z)| dz ≤ X`, and
-`X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`. Book location AKM.txt 23712-23717 (see
-`display_9_85_short`); the route is R4 of erratum L919-tau as amended: (9.70), (9.90), (9.94), the
+`X ≤ O_σ(C dimLog(1 + T)T^{−1/2}Φ(T/α, x − y))`. Book location p. 382 (see
+`display_9_85_short`); the route is R4 of erratum L919-tau: (9.70), (9.90), (9.94), the
 semigroup property and Lemma A.4 at one time (`step2_det_short`, with `integral_A_abs_le` in place
 of the near/far `integral_A_le`; `integral_B_le`, `integral_Bbar_le` for the corrector factors,
-Lemma A.4 in `z`). The `O`-bounds are added at `max σ 1` and lowered to `σ` (RULING c95h Q2).
-Approved by lc-coord2, 11 Dec 2026 (`teams/C/errata/L919-tau.md`). -/
+Lemma A.4 in `z`). The `O`-bounds are added at `max σ 1` and lowered to `σ`. -/
 theorem step2_pointwise_short (h914 : lemma_9_14_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →
@@ -539,18 +534,17 @@ theorem aemeasurable_integral_9_19 {Λ : ℝ} (hΛ : 1 ≤ Λ) (hE1 : propositio
 
 /-! ## (R5): (9.82) for `1 ≤ t ≤ s < 2` -/
 
-/-- ROUTE DEVIATION (erratum L919-tau): **Lemma 9.19, (9.82), for `1 ≤ t ≤ s < 2`**, in the objects
+/-- Departure from the printed proof (erratum L919-tau): **Lemma 9.19, (9.82), for `1 ≤ t ≤ s < 2`**, in the objects
 of `lemma_9_19_statement` (no continuity hypothesis on the potentials). Book location
-AKM.txt 23712-23717 and 24101 (Step 3): the printed cut-off fails for `s < 2`, so (9.84)-(9.85) and
+p. 382 (Step 3): the printed cut-off fails for `s < 2`, so (9.84)-(9.85) and
 Steps 1-3 do not give (9.82) there. Replacement (R1)-(R5) of erratum L919-tau:
 `L = ∫(K̄ − K(t, ·, y))P(s, x, ·)` (`display_9_85_short`), bounded by
 `∫|(K(t, ·, y) − K̄)P(s, x, ·)| ≤ O_σ(C dimLog(1 + t + s)(t + s)^{−1/2}Φ((t + s)/α, x − y))`
 (`step2_pointwise_short` at `t′ = t`, `r = s`: (9.70), (9.90), (9.94), the semigroup property and
 Lemma A.4), and `(t + s)^{−1/2} ≤ t^{−1/2}`. The correctors are replaced by correctors with
-continuous, jointly measurable potentials (`exists_continuous_transfer`, FILL c95g); `m(·, y)` is
+continuous, jointly measurable potentials (`exists_continuous_transfer`, filled gap); `m(·, y)` is
 differentiable with `|∂ₜm| ≤ C` on `[1, ∞)` by (9.63) (`Lemma914.estimate_9_63_of`); the random
-variable is measurable by `exists_measurable_integrand_9_19`. Approved by lc-coord2, 11 Dec 2026
-(`teams/C/errata/L919-tau.md`, on lc-chk2's `tasks/coord-check-L919-tau.md`). -/
+variable is measurable by `exists_measurable_integrand_9_19`. -/
 theorem lemma_9_19_short (h914 : lemma_9_14_statement) (hb20 : duhamelTwoScale_statement)
     (h427 : ∀ Λ : ℝ, 1 < Λ → ∀ s : ℝ, 0 < s → s < 2 →
       ∃ C : ℝ, 0 < C ∧ ∀ P : Measure (CoefficientField 2 Λ), LawHypotheses P →

@@ -3,6 +3,7 @@ import QuantitativeStochasticHomogenization.AppB.C11ChartCover
 import QuantitativeStochasticHomogenization.AppB.HalfSpaceReflectionH2
 import QuantitativeStochasticHomogenization.Ch03.Sec04.CutoffOpenSet
 import QuantitativeStochasticHomogenization.Ch03.Sec03.WeakRestriction
+import QuantitativeStochasticHomogenization.Ch03.Sec03.Theorem38Dimension
 
 /-!
 # Proposition B.14 for `H²` on bounded `C^{1,1}` domains
@@ -23,8 +24,8 @@ where `Ψ_j = Φ_j⁻¹` and `E` is the reflection `halfSpaceExtension` across `
 linear in `u` and is defined from `u` alone. On `U` it equals `ζ₀ u + ∑_j ζ_j u = u`; each piece is
 in `H²` on an open set and vanishes near its boundary, hence is in `H²(ℝ^d)`.
 
-* `HasWeakPartialDerivative.ae_eq`, `HasWeakGradient.ae_eq`: uniqueness of weak derivatives on an
-  open set.
+* `HasWeakGradient.ae_eq`: uniqueness of weak gradients on an open set, from
+  `HasWeakPartialDerivative.ae_eq` in `Ch03/Sec03/Theorem38Dimension.lean`.
 * `IsW2p.univ_of_forall_notMem_eq_zero`: a function of `W^{2,2}(O)`, `O` open, vanishing outside
   a compact subset of `O`, is in `W^{2,2}(ℝ^d)` with the same norm (derivatives extended by zero).
 * `IsW2p.finset_sum`, `w2pNorm_finset_sum_le`: finite sums.
@@ -45,33 +46,6 @@ namespace QSH
 variable {d : ℕ}
 
 /-! ## Uniqueness of weak derivatives -/
-
-/-- **Uniqueness of weak partial derivatives on open sets.** -/
-theorem HasWeakPartialDerivative.ae_eq {U : Set (Vec d)} (hU : IsOpen U) {i : Fin d}
-    {f g₁ g₂ : Vec d → ℝ} (H₁ : HasWeakPartialDerivative U i f g₁)
-    (H₂ : HasWeakPartialDerivative U i f g₂) :
-    ∀ᵐ x ∂(volume : Measure (Vec d)), x ∈ U → g₁ x = g₂ x := by
-  have hloc : LocallyIntegrableOn (fun x => g₁ x - g₂ x) U volume := H₁.2.1.sub H₂.2.1
-  have h0 := hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero hloc fun ψ hψ hψc hψU => by
-    have htest : IsSpatialTest U ψ := ⟨hψ, hψc, hψU⟩
-    have e1 := H₁.2.2 ψ htest
-    have e2 := H₂.2.2 ψ htest
-    have i1 : IntegrableOn (fun x => g₁ x * ψ x) U := integrableOn_mul_spatialTest H₁.2.1 htest
-    have i2 : IntegrableOn (fun x => g₂ x * ψ x) U := integrableOn_mul_spatialTest H₂.2.1 htest
-    have hsplit : ∫ x in U, g₁ x * ψ x = ∫ x in U, g₂ x * ψ x := by linarith
-    have e0 : ∫ x, ψ x • (g₁ x - g₂ x) = ∫ x in U, (g₁ x - g₂ x) * ψ x := by
-      rw [setIntegral_eq_integral_of_tsupport_subset hψU]
-      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-      simp only [smul_eq_mul]
-      ring
-    have e : ∫ x in U, (g₁ x - g₂ x) * ψ x = (∫ x in U, g₁ x * ψ x) - ∫ x in U, g₂ x * ψ x := by
-      rw [← integral_sub i1 i2]
-      refine integral_congr_ae (Eventually.of_forall fun x => ?_)
-      simp only
-      ring
-    rw [e0, e, hsplit, sub_self]
-  filter_upwards [h0] with x hx hxU
-  linarith [hx hxU]
 
 /-- **Uniqueness of weak gradients on open sets.** -/
 theorem HasWeakGradient.ae_eq {U : Set (Vec d)} (hU : IsOpen U) {f : Vec d → ℝ}

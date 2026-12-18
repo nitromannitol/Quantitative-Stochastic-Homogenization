@@ -4,8 +4,8 @@ import QuantitativeStochasticHomogenization.Ch08.Sec05.GreenSliceLargeRadius
 /-!
 # Appendix E: Lemma E.8, Step 3 — the gradient bound (E.31) for almost every time near `t`
 
-Armstrong–Kuusi–Mourrat, Lemma E.8 (AKM.txt 30603-30660), Step 3 of the proof
-(AKM.txt 30691-30715):
+Armstrong–Kuusi–Mourrat, Lemma E.8 (pp. 507–508), Step 3 of the proof
+(pp. 508–509):
 
 "By the Caccioppoli estimate and Lemma 8.2 we have, for every t > 0 and r ∈ (0, ⅛(Λ⁻¹ − α)√t),
 that r²‖∇u(t, ·)‖²_{L̲²(B_r(z))} ⩽ C ⨍_{t−(2r)²}^t ⨍_{B_{3r}(z)} |u(s, z')|² dz' ds ⩽ ...
@@ -79,7 +79,7 @@ theorem abs_le_envelope {α α₁ ε K : ℝ} {u : Vec d × ℝ → ℝ}
         mul_le_mul_of_nonneg_left hs hK
     _ = _ := by ring
 
-/-- **(E.31) on one ball, for almost every time of `(t, t + δ)`** (Step 3, AKM.txt 30691-30697):
+/-- **(E.31) on one ball, for almost every time of `(t, t + δ)`** (Step 3, p. 508):
 Lemma 8.2 at the centre `(t + δ, x₀)` with radius `ρ ⩽ √t/8`, the Caccioppoli inequality (8.8) at
 radius `2ρ`, and (E.30) on `Q_{4ρ}(t + δ, x₀) ⊆ (3t/4, t + δ) × B_{(d+1)√t}(x)`. -/
 theorem ball_ae_E31 {Λ C₁ C₂ K α α₁ ε : ℝ} (h81 : CentredLemma81 d Λ C₁)

@@ -1,10 +1,10 @@
 import QuantitativeStochasticHomogenization.Ch03.Sec05.BoundaryChartNormal
 
 /-!
-# Graph cylinders and the class `G_η` (fill F2 of the gap erratum L331-unif)
+# Graph cylinders and the class `G_η` (gap erratum L331-unif)
 
 The class of domains on which Theorem 2.18 is used, with constants uniform in the domain, in the
-proof of Lemma 3.31 (coord-check qa-272i §3 F2): in a chart `(Q, i)` (`Q` orthogonal, `i` the
+proof of Lemma 3.31: in a chart `(Q, i)` (`Q` orthogonal, `i` the
 vertical coordinate), the graph cylinder of a function `ψ` of the horizontal coordinates is
 `{|(Qx)'| < a, ψ((Qx)') < (Qx)_i < ψ((Qx)') + a}`, with `(Qx)'` the coordinates of `Qx` other than
 `i` and `|·|` the Euclidean norm (`graphCylinder`); the class `G_η` of side `a` consists of the
